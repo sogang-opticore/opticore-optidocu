@@ -1,0 +1,59 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets/
+
+# Source documents are never repository assets
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[hH][wW][pP]
+*.[hH][wW][pP][xX]
+
+# Runtime data, indexes, generated responses and evaluation outputs
+/data/*
+!/data/README.md
+/artifacts/*
+!/artifacts/README.md
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.parquet
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.faiss
+*.pt
+*.pth
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Web
+node_modules/
+.next/
+coverage/
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/

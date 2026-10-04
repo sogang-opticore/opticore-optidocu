@@ -1,0 +1,1 @@
+"""OptiDocu validation module scaffold."""

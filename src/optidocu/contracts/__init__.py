@@ -1,0 +1,1 @@
+"""OptiDocu contracts module scaffold."""

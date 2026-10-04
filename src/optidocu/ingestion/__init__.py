@@ -1,0 +1,1 @@
+"""OptiDocu ingestion module scaffold."""

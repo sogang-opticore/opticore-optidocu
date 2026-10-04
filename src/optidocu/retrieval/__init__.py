@@ -1,0 +1,1 @@
+"""OptiDocu retrieval module scaffold."""

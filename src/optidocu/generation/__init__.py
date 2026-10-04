@@ -1,0 +1,1 @@
+"""OptiDocu generation module scaffold."""
