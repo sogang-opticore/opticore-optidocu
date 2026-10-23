@@ -1,5 +1,10 @@
 # OptiDocu 아키텍처 초안
 
+- 문서 역할: 초기 모듈 구조와 계약 설계안
+- 정리 기준일: 2026-10-23
+
+[현재 요구 해석](REQUESTS_OPTIONS_LIMITS_2026-10-17.md)에 따라 최종 입력·출력과 제공 환경은 미확정입니다. 아래 흐름은 초기 설계이며, 번역·담당 전달·PMS 기능의 재사용 또는 신규 구현 범위를 확정한 구성도가 아닙니다. 관련 결정은 [미해결 질문 Q-01~Q-06·Q-09](OPEN_QUESTIONS.md)에서 추적합니다.
+
 착수 문서의 과업 1~5를 독립적으로 개발하고, 웹 시연으로 연결할 수 있게 구성합니다. 모듈 경계는 초기 제안이며 인터페이스와 기술 스택은 시스템 설계 회의에서 확정합니다.
 
 ## 구성과 흐름
@@ -8,7 +13,7 @@
 flowchart LR
     Assets[과거 문서자산] --> Ingestion[ingestion 정제·조항 분할]
     Ingestion --> Retrieval[retrieval 색인·근거 검색]
-    RFP[새 RFP] --> Requirements[requirements 체크리스트]
+    Request[새 요청서] --> Requirements[requirements 체크리스트]
     Requirements --> Retrieval
     Retrieval --> Generation[generation 근거 기반 초안]
     Requirements --> Validation[validation 누락·위험 점검]
@@ -22,7 +27,7 @@ API는 코어 패키지를 호출합니다. 코어는 웹 프레임워크나 화
 | :--- | :--- | :--- |
 | `src/optidocu/contracts` | 공통 계약 | 문서, 조항, 요구사항, 근거, 초안 문장, 점검 결과 |
 | `ingestion` | PDF·XLSX 파싱, HWP 변환 텍스트 입력, 비근거 영역 필터, 조항 분할 | 문서 → 원문 위치가 보존된 조항 |
-| `requirements` | 요구사항 추출·체크리스트 | 새 RFP 조항 → 고유 ID를 가진 요구사항 |
+| `requirements` | 요구사항 추출·체크리스트 | 새 요청서 조항 → 고유 ID를 가진 요구사항 |
 | `retrieval` | 색인과 키워드·임베딩·하이브리드 검색 | 요구사항 → 문서·페이지가 있는 Top-k 근거 |
 | `generation` | 대응표·일정·가정·제외범위 반영 | 요구사항과 근거 → 근거가 연결된 초안 문장 |
 | `validation` | 미응답·모호 응답·위험 문구 표시 | 체크리스트와 초안 → 항목별 점검 결과 |
