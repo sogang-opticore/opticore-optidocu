@@ -25,6 +25,13 @@ secrets/
 # Runtime data, indexes, generated responses and evaluation outputs
 /data/*
 !/data/README.md
+# Public reference originals stay local; keep the Markdown catalog in Git.
+!/data/public-reference/
+/data/public-reference/*
+!/data/public-reference/automotive/
+/data/public-reference/automotive/**
+!/data/public-reference/automotive/**/
+!/data/public-reference/automotive/**/*.md
 /artifacts/*
 !/artifacts/README.md
 *.sqlite
