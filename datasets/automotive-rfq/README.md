@@ -6,7 +6,7 @@
 
 ```text
 automotive-rfq/
-  company-a/       회사 정의와 공통 업무 규칙·기준자료
+  company-a/       회사·고객·협력사 관계와 공통 업무 기준
   rfqs/            고객 RFQ·첨부·고객의 후속 변경
   histories/       RFQ별 검토·질의·원가·승인·제출 기록
   support/         업무 용어·빈 양식 등 공통 참고자료
@@ -19,7 +19,7 @@ automotive-rfq/
 
 | 위치 | 저장할 내용 |
 | --- | --- |
-| [company-a](company-a/README.md) | 여러 RFQ에서 공유하는 회사 정의·규칙·역량·기준자료 |
+| [company-a](company-a/README.md) | 여러 RFQ에서 공유하는 A의 회사·고객·협력사·제조/검사·원가/자원·운영 기준 |
 | [rfqs](rfqs/README.md) | 고객에게 받은 요청과 첨부. 사례 ID별 하위 폴더에 저장 |
 | [histories](histories/README.md) | 같은 사례 ID의 RFQ에 대한 회사 A의 처리 기록 |
 | [support](support/README.md) | 용어와 빈 양식 등 업무 참고자료 |
