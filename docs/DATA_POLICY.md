@@ -13,4 +13,6 @@
 
 `data/`와 `artifacts/`는 로컬 데이터·생성 산출물 위치이며 기본적으로 각 폴더의 README 외에는 Git에서 제외합니다. [공개 자동차 부품 참고 문서](../data/public-reference/automotive/README.md)는 `data/public-reference/automotive/`에 보관하고, 이 폴더의 설명·출처 기록용 Markdown만 추가로 Git에 보관합니다. 공개 참고 문서 원본도 Git에서 제외하며, 공개 열람 가능 여부를 재배포·학습 허용 라이선스로 간주하지 않습니다. 기업 환경에서는 승인된 외부 경로를 설정으로 연결합니다. PDF·HWP·XLSX·DOCX 등 원문 문서 형식은 Git에서 제외합니다. 저장소 밖의 파일과 기존 기획 PDF는 이동·삭제하지 않습니다.
 
-Git에 넣을 테스트 데이터는 `tests/fixtures/synthetic/`에서 직접 작성합니다. `.gitignore`는 실수 방지 장치이며 자료 취급 승인이나 접근 통제를 대신하지 않습니다.
+작은 기능 검증용 데이터는 `tests/fixtures/synthetic/`에서 직접 작성합니다. 검토를 마친 가상 회사·RFQ·연결된 처리 이력과 평가자료는 [`datasets/`](../datasets/README.md)에서 별도로 버전 관리합니다. 이 디렉터리에는 직접 작성한 가상 자료와 출처 설명을 넣고, 실제 기업 자료·공개 원본·검색 색인·실행 결과를 넣지 않습니다. 평가 정답은 업무 입력에서 분리합니다.
+
+`.gitignore`는 실수 방지 장치이며 자료 취급 승인이나 접근 통제를 대신하지 않습니다.

@@ -37,6 +37,7 @@ scripts/                실행·색인·평가 보조 명령
 experiments/            실험 설정과 재현 방법
 artifacts/              로컬 생성 결과, README 외 Git 추적 제외
 data/                   로컬 데이터·공개 참고자료, 원본은 Git 추적 제외
+datasets/               직접 작성한 가상 회사·RFQ·처리 이력과 평가자료
 tests/
   unit/                 모듈 단위 검증
   integration/          파이프라인·API 통합 검증
@@ -50,6 +51,8 @@ docs/
 기업 자료는 위 `data/`를 포함한 개인 PC 디렉터리에 복사하지 않습니다. 기업이 지정한 환경의 경로를 설정으로 연결합니다. 구조·의존성은 [아키텍처 초안](docs/ARCHITECTURE.md)을 참고합니다.
 
 설계·시험에 사용할 공개 문서는 [자동차 부품 RFQ 참고자료](data/public-reference/automotive/README.md)에 정리했습니다.
+
+직접 작성한 가상 자료는 [자동차 부품 RFQ 데이터셋](datasets/automotive-rfq/README.md)에서 관리합니다. 회사 배경·RFQ·처리 이력·참고자료·평가자료를 용도에 따라 구분합니다.
 
 ## 개발 시작
 
