@@ -1,62 +1,52 @@
 # OptiDocu
 
 **근거로 쓰고, 빠짐없이 답한다.**
+
 Every Answer, With Evidence
 
-OptiCore 팀의 2026학년도 2학기 산학 캡스톤 프로젝트입니다. 제조기업의 RFQ 요구사항 검토와 응답문서 작성을 돕고, 근거·누락·위험 문구를 확인하는 PoC를 개발합니다.
+OptiCore 팀의 2026학년도 2학기 산학 캡스톤 프로젝트입니다. 자동차 부품 공급사가 고객 RFQ를 검토하고 부서별 근거를 모아 응답 초안을 작성하며 누락·상충을 확인하도록 돕는 PoC를 준비합니다.
 
-현재는 **착수 및 설계 단계**입니다. 이 저장소에는 초기 구조와 개발·평가 기준을 정리했습니다. 파이프라인, API, 웹 화면은 아직 구현되지 않았습니다.
+현재는 **가상 업무 데이터 제작·검수 단계**입니다. 공개자료를 참고해 회사와 거래 사실을 정하고, 필요한 RFQ·첨부·처리 이력·평가정답을 직접 작성한 뒤 구현에 착수합니다. 준비 완료 조건은 [데이터 제작 안내](datasets/README.md)를 따릅니다.
 
-## 초기 제안 범위
+## 업무 환경과 현재 상태
 
-- 한국어 RFP 1종, 과거 문서 30~50건을 대상으로 합니다.
-- PDF·XLSX를 입력으로 다루며 HWP는 텍스트 변환 후 처리합니다.
-- 문서 업로드 → 요구사항 표 → 응답 초안 → 문서·페이지 근거 확인을 시연합니다.
-- 요구사항 누락·모호 응답과 납기·보증·위약 관련 위험 문구를 표시합니다.
-- 다국어 RFQ, 견적 금액 산정, OCR, PMS 실연동과 운영 배포는 초기 범위에서 제외합니다. PMS는 연동 설계안까지 작성합니다.
+가상 회사 A는 고객 도면에 따라 소형 금속 브래킷·장착판을 생산하는 2차 협력사입니다. 고객 B는 전장모듈, C는 하네스·연결 어셈블리를 공급합니다. A의 영업은 생산기술·품질·구매·생산계획의 검토를 취합하고 승인된 조건을 고객에게 회신합니다. 일반 역량과 개별 거래에서 확인한 가격·납기·승인을 구분합니다.
 
-기업 미팅에서는 RFQ 분석과 응답 작성이 중심으로 논의됐습니다. 위 범위는 착수 당시 제안이며, 대상 언어·출력 양식·PMS 연동 수준과 평가 기준은 협의 중입니다.
+2026-11-02 기준 공유 자료 상태는 다음과 같습니다.
 
-## 디렉터리 구조
+| 구분 | 현재 상태 |
+| --- | --- |
+| [회사 A 공통기준](datasets/automotive-rfq/company-a/README.md) | 회사·거래관계·고객 요구·제조/검사·원가/자원·운영의 6문서와 설정 근거 작성 |
+| RFQ·첨부·처리 이력 | 저장 기준 마련. 실제 업무문서 미생성; 과거 24건은 제작 목표 |
+| 평가자료 | 분리·검수 기준 마련. 실제 정답·허용 근거 목록 미생성; 신규 사례 수·배분 미확정 |
+| 날짜별 회사 상태 | 주문·재고·금형·자원 배정을 통합한 판단 기준시점의 상태 검수 미완료 |
+| 제품 구현 | Python 패키지 뼈대만 존재. 파이프라인·API·웹·실행 스크립트·테스트 미구현 |
 
-```text
-apps/
-  api/                  웹 API와 작업 상태 관리
-  web/                  업로드·요구사항·초안·근거 확인 화면
-src/optidocu/
-  contracts/            모듈 간 문서·조항·요구사항·근거 계약
-  ingestion/            파싱·정제·조항 분할·색인 입력
-  requirements/         RFP 요구사항 추출과 체크리스트
-  retrieval/            키워드·임베딩·하이브리드 근거 검색
-  generation/           근거 인용을 포함한 초안 생성
-  validation/           누락·모호 응답·위험 문구 점검
-  evaluation/           정량·정성 평가 집계
-configs/                비밀값 없는 실행·실험 설정
-prompts/                추출·생성·점검 프롬프트
-scripts/                실행·색인·평가 보조 명령
-experiments/            실험 설정과 재현 방법
-artifacts/              로컬 생성 결과, README 외 Git 추적 제외
-data/                   로컬 데이터·공개 참고자료, 원본은 Git 추적 제외
-datasets/               직접 작성한 가상 회사·RFQ·처리 이력과 평가자료
-tests/
-  unit/                 모듈 단위 검증
-  integration/          파이프라인·API 통합 검증
-  fixtures/synthetic/   직접 만든 가공 테스트 데이터
-docs/
-  meetings/             회의록 템플릿
-  progress/             주간 진척 템플릿
-.github/                이슈·PR 템플릿
-```
+공개 RFQ·매뉴얼·빈 양식의 보유 수는 완성된 거래 사례 수가 아닙니다. 합성 자료의 검증 결과는 실제 기업의 제조능력이나 업무 효과와 구분합니다.
 
-기업 자료는 위 `data/`를 포함한 개인 PC 디렉터리에 복사하지 않습니다. 기업이 지정한 환경의 경로를 설정으로 연결합니다. 구조·의존성은 [아키텍처 초안](docs/ARCHITECTURE.md)을 참고합니다.
+## 지원할 흐름
 
-설계·시험에 사용할 공개 문서는 [자동차 부품 RFQ 참고자료](data/public-reference/automotive/README.md)에 정리했습니다.
+RFQ와 첨부 확인 → 요구사항·담당 기능 정리 → 적용 가능한 회사 기준·과거 이력 검색 → 부서 회신과 미확인 사항 취합 → 근거가 연결된 응답 초안 → 누락·상충·개정·승인 상태 검토를 목표로 합니다.
 
-직접 작성한 가상 자료는 [자동차 부품 RFQ 데이터셋](datasets/automotive-rfq/README.md)에서 관리합니다. 회사 배경·RFQ·처리 이력·참고자료·평가자료를 용도에 따라 구분합니다.
+승인된 산출표의 금액·조건을 인용할 수 있지만 모델이 공정시간·수율·마진을 정해 판매가격이나 납기를 확약하지 않습니다. 자동 견적 결정·생산 스케줄러·OCR·PMS 실연동·운영 배포는 현재 구현 범위에 넣지 않습니다. PMS 설계안은 보류하며 최종 기능·입출력 형식·평가 수치는 [요구사항](docs/REQUIREMENTS.md)과 [설계 결정](docs/DECISIONS.md)의 상태를 따릅니다.
 
-## 개발 시작
+## 저장소 안내
 
-Python 코어는 `src/optidocu`에 둡니다. Python 3.11 이상을 초기 제안으로 사용하며, 웹/API 프레임워크와 검색·LLM 라이브러리는 설계 후 확정합니다.
+| 위치 | 역할 |
+| --- | --- |
+| [datasets/](datasets/README.md) | 직접 작성·검토한 가상 회사·RFQ·이력·평가자료의 공유 원본 |
+| [data/](data/README.md) | 공개 참고 원본과 로컬 변환본. 원본 파일은 Git 제외 |
+| [artifacts/](artifacts/README.md) | 임시 초안·색인·실행 결과와 발표자료 등 로컬 산출물 |
+| `src/optidocu/` | 향후 계약·정제·추출·검색·초안·점검·평가를 구현할 Python 모듈 뼈대 |
+| [configs/](configs/README.md) · [prompts/](prompts/README.md) · [scripts/](scripts/README.md) | 설정·프롬프트·보조 명령의 관리 기준. 실제 실행 구성은 아직 없음 |
+| [experiments/](experiments/README.md) · `tests/` | 실험 재현과 기능 검증의 관리 기준 |
+| [docs/](docs/ARCHITECTURE.md) · `.github/` | 프로젝트 기준 문서와 협업 양식 |
+
+API·웹은 향후 `apps/api/`·`apps/web/`에 구현할 계획입니다. 해당 경로의 중복 안내문은 [아키텍처](docs/ARCHITECTURE.md)로 통합했으며 실행 가능한 앱은 없습니다.
+
+## 개발 환경 준비
+
+Python 메타데이터는 현재 3.11 이상과 `src` 패키징을 선언합니다. 데이터 준비 후 구현을 시작할 때 아래 절차로 패키지 뼈대를 설치할 수 있습니다.
 
 ```bash
 python3 -m venv .venv
@@ -65,17 +55,12 @@ python -m pip install -e .
 cp .env.example .env
 ```
 
-현재 설치되는 것은 패키지 구조뿐입니다. 실행 가능한 시연 명령과 모델 의존성은 구현 PR에서 추가합니다. `.env`는 Git에서 제외됩니다.
+현재 설치만으로 시연이 실행되지는 않습니다. API·웹 프레임워크, 검색·LLM 라이브러리와 제공자는 미선정이며 `.env`는 Git에서 제외합니다.
 
-## 협업
+## 협업과 기준 문서
 
-- `main`은 통합 기준 브랜치입니다. 기능은 `feature/<topic>`, 수정은 `fix/<topic>`에서 진행합니다.
-- `main`에 직접 push하지 않고 PR을 올려 팀원 1명 이상 승인 후 병합합니다.
-- 커밋은 `feat:`, `fix:`, `docs:`, `refactor:`, `test:` 형식을 사용합니다.
-- 이슈마다 담당자·완료 조건·마감일을 기록하고 주간 진척을 MD 문서로 정리합니다.
+`main`을 통합 기준으로 기능은 `feature/<topic>`, 수정은 `fix/<topic>`에서 진행합니다. 직접 push 대신 PR을 작성하고 팀원 1명 이상 승인 후 병합합니다. 커밋은 `feat:`, `fix:`, `docs:`, `refactor:`, `test:` 형식을 사용하며 이슈에 담당·완료 조건·기한을 기록합니다.
 
-[기여 방법](CONTRIBUTING.md) · [자료 관리](docs/DATA_POLICY.md) · [요구사항](docs/REQUIREMENTS.md) · [평가 계획](docs/EVALUATION.md) · [일정](docs/ROADMAP.md) · [설계 결정](docs/DECISIONS.md)
+[기여 방법](CONTRIBUTING.md) · [자료 관리](docs/DATA_POLICY.md) · [평가 계획](docs/EVALUATION.md) · [진행 단계](docs/ROADMAP.md) · [공개 참고자료](data/public-reference/automotive/README.md)
 
-## 기준 문서
-
-[프로젝트 착수 문서 및 킥오프 회의록](https://docs.google.com/document/d/1svYmLZ2dlCQsKx3e27QojTLFXGoIicoP/edit) — 2026-09-30 작성본을 기준으로 초기 구조를 정리했습니다. 원문과 서명·학번은 저장소에 복제하지 않습니다.
+2026-09-30의 [프로젝트 착수 문서 및 킥오프 회의록](https://docs.google.com/document/d/1svYmLZ2dlCQsKx3e27QojTLFXGoIicoP/edit)은 초기 제안의 출처입니다. 당시 RFP 1종·과거 문서 30~50건과 일정은 현재 데이터 제작 범위나 진척을 뜻하지 않습니다. 원문과 서명·학번은 저장소에 복제하지 않습니다.
