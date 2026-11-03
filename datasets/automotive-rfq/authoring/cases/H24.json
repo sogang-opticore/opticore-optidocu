@@ -1,0 +1,749 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H24",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H24-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H24/H24-REQ.md",
+      "sha256": "0d1fc131c6d64e05c1ceb1f6a783c3b4c86d22e37545b524b7b17b3ea221c1ea",
+      "source_sha256": "60bc44e38105d3c94af7320701a0c8fd7b1e951f2ce3f0d0b68fd088ed88400e",
+      "title": "고객 C 견적요청서",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "C-02",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요청 범위"
+        },
+        {
+          "line": 28,
+          "heading": "요구사항"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L32: | R01 | [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md); 소재·형상·처리 해당판 유지 | ENG/QUA 사양 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H24-REQ-MAIL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H24/H24-REQ-MAIL.md",
+      "sha256": "091a96b9f42069fa55dfaa2917cf857ce9494a7298c52a33b7d9763ca347ed7d",
+      "source_sha256": "b687f5791bafa3728dbec158afc5cce302f6b907328de9246aa92a65c275a248",
+      "title": "견적요청 송부메일",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "C-01",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 20,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H24-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H24/H24-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L24: | [H24-REQ/01](H24-REQ.md) | L01 요청조건 | 첨부 |",
+          "target_location": "L18: ## 요청 범위"
+        },
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L25: | [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md) | L01 도면 | 해당판 첨부/기존 관리본 재지정 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-01-request-mail.md"
+    },
+    {
+      "doc_id": "H24-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-INTAKE.md",
+      "sha256": "cb272a74750c81f02a79c484bed99f90e03452e782ad108e2d91e0460889cfc6",
+      "source_sha256": "f5be2337e2823eca5f6d61601bda10f1a30f8cd78e512a9c2f907947e6e36e59",
+      "title": "RFQ 접수·담당배정",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-01",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "접수 대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H24-REQ-MAIL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H24/H24-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-REQ-MAIL](../../rfqs/H24/H24-REQ-MAIL.md)의 [H24-REQ](../../rfqs/H24/H24-REQ.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-C-2025-0018는 새 주문으로 복제하지 않는다.",
+          "target_location": "L20: ## 첨부목록"
+        },
+        {
+          "doc_id": "H24-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H24/H24-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-REQ-MAIL](../../rfqs/H24/H24-REQ-MAIL.md)의 [H24-REQ](../../rfqs/H24/H24-REQ.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-C-2025-0018는 새 주문으로 복제하지 않는다.",
+          "target_location": "L18: ## 요청 범위"
+        },
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-REQ-MAIL](../../rfqs/H24/H24-REQ-MAIL.md)의 [H24-REQ](../../rfqs/H24/H24-REQ.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-C-2025-0018는 새 주문으로 복제하지 않는다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H24-INV",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-INV.md",
+      "sha256": "ad462deff8a5b6e42d372c934892f2b65cbdab6d69da3b16a03e1f44fa07c2ca",
+      "source_sha256": "ad462deff8a5b6e42d372c934892f2b65cbdab6d69da3b16a03e1f44fa07c2ca",
+      "title": "서비스재고 조회·자료 전달",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "재고 조회"
+        },
+        {
+          "line": 22,
+          "heading": "전달 첨부"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H13-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H13/final-inspection.md",
+          "relation": "derived_from",
+          "source_location": "L24: [H13-QA-FINAL/1.0](../H13/final-inspection.md)을첨부했다. 첨부의표시생산로트는FG-H13-C120이다. FG-H18-01 원본검사기록은이번전달에첨부되지않았다. A-QA에서재고라벨/원본을대조해출고가능여부를판정바람.",
+          "target_location": "L15: ## 검사대상·방법"
+        }
+      ]
+    },
+    {
+      "doc_id": "H24-QA-HOLD",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-QA-HOLD.md",
+      "sha256": "334d174d391bf31319170baff2775d2384e9f413e78c4385100391712f3e1249",
+      "source_sha256": "334d174d391bf31319170baff2775d2384e9f413e78c4385100391712f3e1249",
+      "title": "서비스재고 증빙 대조·출고보류",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-INV",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-INV.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-INV](H24-INV.md)의 재고는FG-H18-01이나첨부 [H13-QA-FINAL/1.0](../H13/final-inspection.md)은FG-H13-C120이다. 동일품번/A라는이유로해당재고합격을확인할수없다. 회사에기존원본이없다는뜻이아니며,현재제시된첨부와이번재고의동일성이미확인이다.",
+          "target_location": "L18: ## 재고 조회"
+        },
+        {
+          "doc_id": "H13-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H13/final-inspection.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-INV](H24-INV.md)의 재고는FG-H18-01이나첨부 [H13-QA-FINAL/1.0](../H13/final-inspection.md)은FG-H13-C120이다. 동일품번/A라는이유로해당재고합격을확인할수없다. 회사에기존원본이없다는뜻이아니며,현재제시된첨부와이번재고의동일성이미확인이다.",
+          "target_location": "L15: ## 검사대상·방법"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H24-REATTACH",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-REATTACH.md",
+      "sha256": "777d19d03d5c7c6f8f44bec7141dbf3f4351c1fbf0195fc0daf86a946667440b",
+      "source_sha256": "777d19d03d5c7c6f8f44bec7141dbf3f4351c1fbf0195fc0daf86a946667440b",
+      "title": "원본 재첨부·상자 식별 대조",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-QA-HOLD",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-QA-HOLD.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-QA-HOLD](H24-QA-HOLD.md) 지적에따라 [H18-QA-FINAL/01](../H18/H18-QA-FINAL.md) 원본과 [H18-PACK/01](../H18/H18-PACK.md)을재첨부한다. 원본E/K는7/31이며이번재첨부E/K9/24 11:00과구별한다. H13성적내용은변경하지않으며,이번재고를입증하는첨부에서교체한다.",
+          "target_location": "L1: # 서비스재고 증빙 대조·출고보류"
+        },
+        {
+          "doc_id": "H18-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-QA-HOLD](H24-QA-HOLD.md) 지적에따라 [H18-QA-FINAL/01](../H18/H18-QA-FINAL.md) 원본과 [H18-PACK/01](../H18/H18-PACK.md)을재첨부한다. 원본E/K는7/31이며이번재첨부E/K9/24 11:00과구별한다. H13성적내용은변경하지않으며,이번재고를입증하는첨부에서교체한다.",
+          "target_location": "L18: ## 수행과 원천"
+        },
+        {
+          "doc_id": "H18-PACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-QA-HOLD](H24-QA-HOLD.md) 지적에따라 [H18-QA-FINAL/01](../H18/H18-QA-FINAL.md) 원본과 [H18-PACK/01](../H18/H18-PACK.md)을재첨부한다. 원본E/K는7/31이며이번재첨부E/K9/24 11:00과구별한다. H13성적내용은변경하지않으며,이번재고를입증하는첨부에서교체한다.",
+          "target_location": "L1: # PK2 포장·라벨·보관 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H24-STORAGE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-STORAGE.md",
+      "sha256": "ab2374c19e830c9462e64b0dfbdd8ea885c99673d105a0c735a05c0b360e595c",
+      "source_sha256": "ab2374c19e830c9462e64b0dfbdd8ea885c99673d105a0c735a05c0b360e595c",
+      "title": "재고 현물·보관상태 확인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-REATTACH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-REATTACH.md",
+          "relation": "derived_from",
+          "source_location": "L18: QA-01/QA 13:10–13:20, [H24-REATTACH](H24-REATTACH.md)의4상자를직접확인했다.7/31원본의형상치수를재측정하는검사가아니다.",
+          "target_location": "L1: # 원본 재첨부·상자 식별 대조"
+        }
+      ]
+    },
+    {
+      "doc_id": "H24-QA-REL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-QA-REL.md",
+      "sha256": "845337bc55026814bbd330f6de4168c70050b240540c77194a80eb3154a2d396",
+      "source_sha256": "845337bc55026814bbd330f6de4168c70050b240540c77194a80eb3154a2d396",
+      "title": "원본·현물 대조 재검토 해제",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-REATTACH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-REATTACH.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-REATTACH](H24-REATTACH.md)의7/31원본/라벨연결과 [H24-STORAGE](H24-STORAGE.md)의9/24직접현물보관상태확인으로오첨부를해소했다. [H18-QA-FINAL/01](../H18/H18-QA-FINAL.md)의생산로트FG-H18-01/도면A/소재RM-H18-M1/판매용1,200·비납품4분리와일치.",
+          "target_location": "L1: # 원본 재첨부·상자 식별 대조"
+        },
+        {
+          "doc_id": "H24-STORAGE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-STORAGE.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-REATTACH](H24-REATTACH.md)의7/31원본/라벨연결과 [H24-STORAGE](H24-STORAGE.md)의9/24직접현물보관상태확인으로오첨부를해소했다. [H18-QA-FINAL/01](../H18/H18-QA-FINAL.md)의생산로트FG-H18-01/도면A/소재RM-H18-M1/판매용1,200·비납품4분리와일치.",
+          "target_location": "L1: # 재고 현물·보관상태 확인"
+        },
+        {
+          "doc_id": "H18-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-REATTACH](H24-REATTACH.md)의7/31원본/라벨연결과 [H24-STORAGE](H24-STORAGE.md)의9/24직접현물보관상태확인으로오첨부를해소했다. [H18-QA-FINAL/01](../H18/H18-QA-FINAL.md)의생산로트FG-H18-01/도면A/소재RM-H18-M1/판매용1,200·비납품4분리와일치.",
+          "target_location": "L18: ## 수행과 원천"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H24-CAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-CAP.md",
+      "sha256": "5a8603850b2c7a8933a8a5c08f687766aab27c5a3ef35a5a04c6ae6d535c8f1f",
+      "source_sha256": "5a8603850b2c7a8933a8a5c08f687766aab27c5a3ef35a5a04c6ae6d535c8f1f",
+      "title": "재고 출고·운송 일정 검토",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-05",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-QA-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-QA-REL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-QA-REL](H24-QA-REL.md)로가용200개,수주전예약0.9/26PO일치·A수주확인후해당200개를예약하고9/29 PK-01/FIN11:20–11:38 출고준비18분,15:00표준운송인계→9/30 12:00 C-RECV 도착을제안한다. 제조PR/DB/BR/S1없음.",
+          "target_location": "L1: # 원본·현물 대조 재검토 해제"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "CST-REQ-C-2025-0024-L01",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-COST.md",
+      "sha256": "22c5a0d090030bb784adc071df81bf72e8d0a45bdefe110780245589d0862369",
+      "source_sha256": "22c5a0d090030bb784adc071df81bf72e8d0a45bdefe110780245589d0862369",
+      "title": "서비스재고 출고원가",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-09",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "원가 산출"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-ACTUAL-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-ACTUAL-COST.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ACTUAL-COST/01](../H18/H18-ACTUAL-COST.md)에서이월된FG-H18-01 200개원가와 [H24-STORAGE](H24-STORAGE.md), [H24-CAP](H24-CAP.md)를구별한다.",
+          "target_location": "L31: ## 질량 대조"
+        },
+        {
+          "doc_id": "H24-STORAGE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-STORAGE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ACTUAL-COST/01](../H18/H18-ACTUAL-COST.md)에서이월된FG-H18-01 200개원가와 [H24-STORAGE](H24-STORAGE.md), [H24-CAP](H24-CAP.md)를구별한다.",
+          "target_location": "L1: # 재고 현물·보관상태 확인"
+        },
+        {
+          "doc_id": "H24-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ACTUAL-COST/01](../H18/H18-ACTUAL-COST.md)에서이월된FG-H18-01 200개원가와 [H24-STORAGE](H24-STORAGE.md), [H24-CAP](H24-CAP.md)를구별한다.",
+          "target_location": "L1: # 재고 출고·운송 일정 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H24-CONS",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-CONS.md",
+      "sha256": "95d004cec909fd23b06474a1d3137c60c3854741215bf37532c250770bb33c38",
+      "source_sha256": "95d004cec909fd23b06474a1d3137c60c3854741215bf37532c250770bb33c38",
+      "title": "검토·원가·일정 취합",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-10",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "회신 취합"
+        },
+        {
+          "line": 24,
+          "heading": "제출 방향"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H24-QA-HOLD",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-QA-HOLD.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-QA-HOLD](H24-QA-HOLD.md)의9/23보류와 [H24-REATTACH](H24-REATTACH.md)/[H24-STORAGE](H24-STORAGE.md)/[H24-QA-REL](H24-QA-REL.md)의9/24해제를순서대로대조했다. 추가현물QA6,000원은판매150,000원안에서A가부담.",
+          "target_location": "L1: # 서비스재고 증빙 대조·출고보류"
+        },
+        {
+          "doc_id": "H24-REATTACH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-REATTACH.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-QA-HOLD](H24-QA-HOLD.md)의9/23보류와 [H24-REATTACH](H24-REATTACH.md)/[H24-STORAGE](H24-STORAGE.md)/[H24-QA-REL](H24-QA-REL.md)의9/24해제를순서대로대조했다. 추가현물QA6,000원은판매150,000원안에서A가부담.",
+          "target_location": "L1: # 원본 재첨부·상자 식별 대조"
+        },
+        {
+          "doc_id": "H24-STORAGE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-STORAGE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-QA-HOLD](H24-QA-HOLD.md)의9/23보류와 [H24-REATTACH](H24-REATTACH.md)/[H24-STORAGE](H24-STORAGE.md)/[H24-QA-REL](H24-QA-REL.md)의9/24해제를순서대로대조했다. 추가현물QA6,000원은판매150,000원안에서A가부담.",
+          "target_location": "L1: # 재고 현물·보관상태 확인"
+        },
+        {
+          "doc_id": "H24-QA-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-QA-REL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-QA-HOLD](H24-QA-HOLD.md)의9/23보류와 [H24-REATTACH](H24-REATTACH.md)/[H24-STORAGE](H24-STORAGE.md)/[H24-QA-REL](H24-QA-REL.md)의9/24해제를순서대로대조했다. 추가현물QA6,000원은판매150,000원안에서A가부담.",
+          "target_location": "L1: # 원본·현물 대조 재검토 해제"
+        },
+        {
+          "doc_id": "CST-REQ-C-2025-0024-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-COST.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H24-COST](H24-COST.md)와 [H24-CAP](H24-CAP.md)를 기준으로 200개×750원=150,000원, 공급가 합계 150,000원을 제안한다. FG-H18-01의 A소유200개/PK2 4상자만 공급. 원본 재첨부·동일성/보관상태 확인 완료.9/29 출하→9/30 12:00 C-RECV 도착,운송1회포함. 기존재고공급이며 새제조·기포장자재 추가청구없음.9/26 PO일치·주간배정 재확인 조건.",
+          "target_location": "L18: ## 원가 산출"
+        },
+        {
+          "doc_id": "H24-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H24-COST](H24-COST.md)와 [H24-CAP](H24-CAP.md)를 기준으로 200개×750원=150,000원, 공급가 합계 150,000원을 제안한다. FG-H18-01의 A소유200개/PK2 4상자만 공급. 원본 재첨부·동일성/보관상태 확인 완료.9/29 출하→9/30 12:00 C-RECV 도착,운송1회포함. 기존재고공급이며 새제조·기포장자재 추가청구없음.9/26 PO일치·주간배정 재확인 조건.",
+          "target_location": "L1: # 재고 출고·운송 일정 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H24-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-APR.md",
+      "sha256": "b60fd7d9e6280c31d966e41145b49a448420e687ccdb582ff919d5a8616e1f4e",
+      "source_sha256": "b60fd7d9e6280c31d966e41145b49a448420e687ccdb582ff919d5a8616e1f4e",
+      "title": "견적 발행 승인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-13",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "승인 요청과 결정"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H24-CONS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-CONS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-CONS](H24-CONS.md), [H24-COST](H24-COST.md), [H24-CAP](H24-CAP.md)를 검토했다. A-MGR는 QTE-REQ-C-2025-0024/01 L01의 200개×750원=150,000원, 합계 150,000원(VAT 별도) 발행을 승인한다. 유효종료 09-30까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L18: ## 회신 취합"
+        },
+        {
+          "doc_id": "CST-REQ-C-2025-0024-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-COST.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-CONS](H24-CONS.md), [H24-COST](H24-COST.md), [H24-CAP](H24-CAP.md)를 검토했다. A-MGR는 QTE-REQ-C-2025-0024/01 L01의 200개×750원=150,000원, 합계 150,000원(VAT 별도) 발행을 승인한다. 유효종료 09-30까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L18: ## 원가 산출"
+        },
+        {
+          "doc_id": "H24-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-CONS](H24-CONS.md), [H24-COST](H24-COST.md), [H24-CAP](H24-CAP.md)를 검토했다. A-MGR는 QTE-REQ-C-2025-0024/01 L01의 200개×750원=150,000원, 합계 150,000원(VAT 별도) 발행을 승인한다. 유효종료 09-30까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L1: # 재고 출고·운송 일정 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-C-2025-0024",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-Q.md",
+      "sha256": "7a1efe4a3cd192c1f6aea85c704db97b970a1bf7a622599cfc496dbf480c2bca",
+      "source_sha256": "7a1efe4a3cd192c1f6aea85c704db97b970a1bf7a622599cfc496dbf480c2bca",
+      "title": "회사 A 견적서",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": "A-15",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "견적 식별과 발행"
+        },
+        {
+          "line": 22,
+          "heading": "품목별 판매견적"
+        },
+        {
+          "line": 30,
+          "heading": "비용 포함범위·일정"
+        },
+        {
+          "line": 34,
+          "heading": "거래조건"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-15-standard-quotation.md"
+    },
+    {
+      "doc_id": "H24-RESP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-RESP.md",
+      "sha256": "389e583dddaf4256358dd1f37663be840ed596dbd43949a76ef74e0cab8f5a70",
+      "source_sha256": "389e583dddaf4256358dd1f37663be840ed596dbd43949a76ef74e0cab8f5a70",
+      "title": "C 요구사항별 답변표",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "C-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-Q.md",
+          "relation": "derived_from",
+          "source_location": "L24: 견적 [QTE-REQ-C-2025-0024/01](H24-Q.md)와 함께 제출. 추가 수량·다른 로트/포장 적용은 재확인한다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-03-requirement-response.md"
+    },
+    {
+      "doc_id": "H24-PRE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-PRE.md",
+      "sha256": "0bd96a2f8306766784198f31974f5a39b5db6dd91b738aca454dc30e7e5a91b4",
+      "source_sha256": "0bd96a2f8306766784198f31974f5a39b5db6dd91b738aca454dc30e7e5a91b4",
+      "title": "제출 전 대조",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-18",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-APR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-APR](H24-APR.md) 승인범위와 [H24-Q](H24-Q.md)의 요청행/도면판/수량/금액/기간을 대조했다. FG-H18-01의 A소유200개/PK2 4상자만 공급. 원본 재첨부·동일성/보관상태 확인 완료.9/29 출하→9/30 12:00 C-RECV 도착,운송1회포함. 기존재고공급이며 새제조·기포장자재 추가청구없음.9/26 PO일치·주간배정 재확인 조건.",
+          "target_location": "L18: ## 승인 요청과 결정"
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-APR](H24-APR.md) 승인범위와 [H24-Q](H24-Q.md)의 요청행/도면판/수량/금액/기간을 대조했다. FG-H18-01의 A소유200개/PK2 4상자만 공급. 원본 재첨부·동일성/보관상태 확인 완료.9/29 출하→9/30 12:00 C-RECV 도착,운송1회포함. 기존재고공급이며 새제조·기포장자재 추가청구없음.9/26 PO일치·주간배정 재확인 조건.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H24-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L20: 고객 송부는 견적과 [H24-RESP](H24-RESP.md)에 한정한다. 내부 원가/승인검토/협력사 회신은 첨부하지 않는다. 수신처 C-PUR. 아직 발송 전이며 고객 접수·가격수락 없음.",
+          "target_location": "L1: # C 요구사항별 답변표"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H24-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-SUBMIT.md",
+      "sha256": "e12f7ac56fd402bc5362148315504e066bbb04f0264093be248f3bf84da17634",
+      "source_sha256": "e12f7ac56fd402bc5362148315504e066bbb04f0264093be248f3bf84da17634",
+      "title": "견적 제출메일",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-17",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0024/01](H24-Q.md) 및 [H24-RESP](H24-RESP.md)를 송부합니다. FG-H18-01의 A소유200개/PK2 4상자만 공급. 원본 재첨부·동일성/보관상태 확인 완료.9/29 출하→9/30 12:00 C-RECV 도착,운송1회포함. 기존재고공급이며 새제조·기포장자재 추가청구없음.9/26 PO일치·주간배정 재확인 조건.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H24-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0024/01](H24-Q.md) 및 [H24-RESP](H24-RESP.md)를 송부합니다. FG-H18-01의 A소유200개/PK2 4상자만 공급. 원본 재첨부·동일성/보관상태 확인 완료.9/29 출하→9/30 12:00 C-RECV 도착,운송1회포함. 기존재고공급이며 새제조·기포장자재 추가청구없음.9/26 PO일치·주간배정 재확인 조건.",
+          "target_location": "L1: # C 요구사항별 답변표"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "ORD-C-2025-0024",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-PO.md",
+      "sha256": "196ee369804544757f2df823a3735ad1bec40ef1bd023ccc9a53b08f008300a0",
+      "source_sha256": "196ee369804544757f2df823a3735ad1bec40ef1bd023ccc9a53b08f008300a0",
+      "title": "C 서비스재고 주문",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0024/01](H24-Q.md)을수락한다. FG-H18-01 C-CP120/A200개·750원/개·공급가150,000원(VAT별도),PK2 50개/상자·4상자,9/30 12:00 C-RECV 도착·운송포함. 기존포장PK2를이번서비스주문에명시적용한다. 다른재고대체와신규생산은이번주문범위가아니다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        }
+      ]
+    },
+    {
+      "doc_id": "H24-ORDER-ACK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-ORDER-ACK.md",
+      "sha256": "396bc4eae5f8707411054e835498a92c35be2e7cafe566626a27be0d4d66a8e2",
+      "source_sha256": "396bc4eae5f8707411054e835498a92c35be2e7cafe566626a27be0d4d66a8e2",
+      "title": "주문 대조·재고예약",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-PO](H24-PO.md)와 [H24-Q](H24-Q.md)의200개/750원/PK2/도착일을대조해수주확인했다.9/26 16:00공개된9/29주BG를수신해 [H24-CAP](H24-CAP.md) PK-01/FIN9/29 11:20–11:38이확정작업과겹치지않음을확인했다.",
+          "target_location": "L1: # C 서비스재고 주문"
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-PO](H24-PO.md)와 [H24-Q](H24-Q.md)의200개/750원/PK2/도착일을대조해수주확인했다.9/26 16:00공개된9/29주BG를수신해 [H24-CAP](H24-CAP.md) PK-01/FIN9/29 11:20–11:38이확정작업과겹치지않음을확인했다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H24-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-PO](H24-PO.md)와 [H24-Q](H24-Q.md)의200개/750원/PK2/도착일을대조해수주확인했다.9/26 16:00공개된9/29주BG를수신해 [H24-CAP](H24-CAP.md) PK-01/FIN9/29 11:20–11:38이확정작업과겹치지않음을확인했다.",
+          "target_location": "L1: # 재고 출고·운송 일정 검토"
+        },
+        {
+          "doc_id": "H24-QA-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-QA-REL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H24-QA-REL](H24-QA-REL.md)의가용FG-H18-01 200개를이주문에예약한다. 실물총량200유지·가용200→0·예약0→200·출하0. 단순상태이동을재고증가/소비로전기하지않는다.",
+          "target_location": "L1: # 원본·현물 대조 재검토 해제"
+        }
+      ]
+    },
+    {
+      "doc_id": "H24-SHIP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-SHIP.md",
+      "sha256": "89c75aa8d981e601c6c0045b61b533bf05489a6d8969d968fc04ab67467a9691",
+      "source_sha256": "89c75aa8d981e601c6c0045b61b533bf05489a6d8969d968fc04ab67467a9691",
+      "title": "서비스재고 출고준비·출하",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H24-ORDER-ACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-ORDER-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-ORDER-ACK](H24-ORDER-ACK.md) 예약200개를출하했다. PK-01/FIN11:20–11:38에라벨·봉인/원포장·수량·출하서류를대조했다.4상자×50=200,새포장재0·새제조0.14:50운송인계대조후15:00표준차량인계,4상자제품공칭4.9375kg/포장포함총6.2kg,운송55,000원. C-RECV9/30 12:00 도착예정.",
+          "target_location": "L1: # 주문 대조·재고예약"
+        }
+      ]
+    },
+    {
+      "doc_id": "H24-ARRIVAL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-ARRIVAL.md",
+      "sha256": "4505884c96de0a68c66d5c0e16c32f0434f4c6f527d84cf0268bd3a147c53e41",
+      "source_sha256": "4505884c96de0a68c66d5c0e16c32f0434f4c6f527d84cf0268bd3a147c53e41",
+      "title": "C 서비스재고 도착 확인",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H24-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H24/H24-CLOSE.md",
+      "sha256": "0f24bc7bf30a734830e72b794fd8289a75734ab2250732373189a965e7cb8b2c",
+      "source_sha256": "0f24bc7bf30a734830e72b794fd8289a75734ab2250732373189a965e7cb8b2c",
+      "title": "서비스재고 거래 종료",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H24:9/23오첨부→9/24원본재첨부,현물12개반환·QA10분6,000원추가,표준출고18분과별도. 원포장유지·회계이월중복없음.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-C-2025-0024",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-PO](H24-PO.md)수락200/[H24-SHIP](H24-SHIP.md)출하200/[H24-ARRIVAL](H24-ARRIVAL.md)도착200/미납0.9/23보류는증빙오첨부이며실물감소가아니었고9/24확인해제→9/26예약→9/29실제출고로종료했다.",
+          "target_location": "L1: # C 서비스재고 주문"
+        },
+        {
+          "doc_id": "H24-SHIP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-SHIP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-PO](H24-PO.md)수락200/[H24-SHIP](H24-SHIP.md)출하200/[H24-ARRIVAL](H24-ARRIVAL.md)도착200/미납0.9/23보류는증빙오첨부이며실물감소가아니었고9/24확인해제→9/26예약→9/29실제출고로종료했다.",
+          "target_location": "L1: # 서비스재고 출고준비·출하"
+        },
+        {
+          "doc_id": "H24-ARRIVAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H24/H24-ARRIVAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H24-PO](H24-PO.md)수락200/[H24-SHIP](H24-SHIP.md)출하200/[H24-ARRIVAL](H24-ARRIVAL.md)도착200/미납0.9/23보류는증빙오첨부이며실물감소가아니었고9/24확인해제→9/26예약→9/29실제출고로종료했다.",
+          "target_location": "L1: # C 서비스재고 도착 확인"
+        }
+      ]
+    }
+  ]
+}
