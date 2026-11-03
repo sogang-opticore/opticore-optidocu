@@ -1,0 +1,1755 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H10",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H10-MAIL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H10/request-mail.md",
+      "sha256": "ca6a9c189424875d8d37bf5175edb11edfbeee8ad1c04c9a782c83596b750724",
+      "source_sha256": "19b2c6ce086dee67601911ee9a43858101bdb065ac679d04e7791fc9ef96f4f3",
+      "title": "B-EM110 B 견적 요청메일",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "B-01",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "요청 정보"
+        },
+        {
+          "line": 15,
+          "heading": "첨부목록"
+        },
+        {
+          "line": 24,
+          "heading": "추가 전달사항"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H10/rfq.md",
+          "relation": "derived_from",
+          "source_location": "L19: | 01 | H10-REQ/1.0 | [견적요청서](rfq.md) | L01/접수 첨부 |",
+          "target_location": "L11: ## 요청 구분과 적용 대상"
+        },
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L20: | 02 | DWG-B-EM110/B | [DWG-B-EM110/B §2](../../company-a/records/technical/B110-B.md) | L01/변경도면 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "RT-B110-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L21: | 03 | RT-B110-R1-IP/1.0 | [RT-B110-R1-IP/1.0 §2 IP-B110-I1](../../company-a/records/technical/B110-A-process.md) | R02 검사기준 전달; A 개정 표 인용 |",
+          "target_location": "L6: ## 1. 경로·시간"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-01-request-mail.md"
+    },
+    {
+      "doc_id": "H10-REQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H10/rfq.md",
+      "sha256": "8c099ecb6861fc754ae88e0645e084a1c6caeee56e6ff5884f0f8a6d5765c13a",
+      "source_sha256": "4d005d5e9b72b16767e947a3cc8a24b19b3970b279410e6379c7a279989359f2",
+      "title": "B 견적요청서 — B-EM110 B",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "B-02",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "요청 구분과 적용 대상"
+        },
+        {
+          "line": 18,
+          "heading": "수량 조건"
+        },
+        {
+          "line": 26,
+          "heading": "고객 희망가격"
+        },
+        {
+          "line": 30,
+          "heading": "요청 일정·제출조건"
+        },
+        {
+          "line": 34,
+          "heading": "요구사항 목록"
+        },
+        {
+          "line": 44,
+          "heading": "첨부와 변경"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L38: | R01 | L01 | H1 자유단거리15±.15→17±.15mm; 그 외 동일 | [DWG-B-EM110/B §2](../../company-a/records/technical/B110-B.md) | B-ENG |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "RT-B110-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L39: | R02 | L01 | 검사표 참조 | [RT-B110-R1-IP/1.0 §2 IP-B110-I1](../../company-a/records/technical/B110-A-process.md) | B-QUA; 변경특성 적용성 확인 필요 |",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "FS-ZN8-R1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/FS-ZN8-R1.md",
+          "relation": "derived_from",
+          "source_location": "L40: | R03 | L01 | FS-ZN8-R1 8∼12μm·무색3가 패시베이션 | [FS-ZN8-R1/1.0](../../company-a/records/technical/FS-ZN8-R1.md) | B-QUA |",
+          "target_location": "L1: # 표면·공급상태 사양 FS-ZN8-R1"
+        },
+        {
+          "doc_id": "H10-MAIL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H10/request-mail.md",
+          "relation": "derived_from",
+          "source_location": "L46: [요청메일](request-mail.md) 첨부01∼03과 일치. 본 RFQ 요청개정은01이며 A→B는 도면개정이다. 변경품 양산효력은 후속 B-QUA 서면승인으로 확인한다.",
+          "target_location": "L11: ## 요청 정보"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H10-INTAKE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/intake.md",
+      "sha256": "f374e36e37c6e5f32524978142f2271a612b0f67612b604cb6a00a2d2156b06a",
+      "source_sha256": "28c2fba907e630fd932433907aec02f5c2e46f2ffe9157ca13b095f3bd44cddb",
+      "title": "RFQ 접수·담당배정",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-01",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "접수 정보"
+        },
+        {
+          "line": 15,
+          "heading": "담당배정"
+        },
+        {
+          "line": 25,
+          "heading": "이전 검토"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-MAIL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H10/request-mail.md",
+          "relation": "derived_from",
+          "source_location": "L13: 4월21일10:00 [H10-MAIL](../../rfqs/H10/request-mail.md)/[H10-REQ](../../rfqs/H10/rfq.md)를 수신했다. 신규 REQ-B-2025-0010/01. 도면B와 검사표R1/I1 모두 열림. 도면개정과 검사기준 간 적용성 확인 필요. 고객 회신기한5월2일17:00, 접수확인은10:15 A-SALES가 B-PUR에 발송했다.",
+          "target_location": "L11: ## 요청 정보"
+        },
+        {
+          "doc_id": "H10-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H10/rfq.md",
+          "relation": "derived_from",
+          "source_location": "L13: 4월21일10:00 [H10-MAIL](../../rfqs/H10/request-mail.md)/[H10-REQ](../../rfqs/H10/rfq.md)를 수신했다. 신규 REQ-B-2025-0010/01. 도면B와 검사표R1/I1 모두 열림. 도면개정과 검사기준 간 적용성 확인 필요. 고객 회신기한5월2일17:00, 접수확인은10:15 A-SALES가 B-PUR에 발송했다.",
+          "target_location": "L11: ## 요청 구분과 적용 대상"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H10-ENG",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/engineering-review.md",
+      "sha256": "0afb45976198354806eb24810bd7d1ef6a1542213853ad87d5b98222991af9c8",
+      "source_sha256": "e5f91ce0eb64929394e47138b92bcac15023a1f3790ad7faa049d9f2dc553b36",
+      "title": "생산기술 변경 검토회신",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-02",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "요구별 검토"
+        },
+        {
+          "line": 20,
+          "heading": "공정·수량·소재"
+        },
+        {
+          "line": 24,
+          "heading": "미해결·조치"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L15: | R01 | 조건부 | H1 자유단15→17mm; 피어싱 인서트 개조 필요. 소재·외형·90° 한 절곡 유지 | [DWG-B-EM110/B §2](../../company-a/records/technical/B110-B.md) |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "RT-B110-R2-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B-process.md",
+          "relation": "derived_from",
+          "source_location": "L22: [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md)의 R2를 견적·계획 기준으로 채택. PR-01 통합 한 절곡→DB→S1→QA→PK. PR2052개/162.6분, DB2021개/82.3666666667분, S1투입2016, 최종2005 중 납품2000/보관5. 소재50.948306560kg=2052×.024341280+정상셋업1kg. 계획수율은 추정이며 작업 실적은 별도 기록한다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H10-QA",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/quality-review.md",
+      "sha256": "9e13d2b1db880cc731a983226bcf13b4b6a2dee98ad0a3a0878f50ca65ed9ee0",
+      "source_sha256": "dd86ceea774ce060a4a6d261d98577e4513769e757d11a6517004fc3e56192f8",
+      "title": "품질 검토회신 — 변경특성·승인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-03",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "검사 상충"
+        },
+        {
+          "line": 15,
+          "heading": "검사 수행 검토"
+        },
+        {
+          "line": 19,
+          "heading": "제출·양산 조건"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H10/rfq.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-REQ](../../rfqs/H10/rfq.md) R01은 H1=17±.15mm인데 첨부 IP-B110-I1은 도면 A의15±.15mm를 참조한다. I1로 B합격을 판단할 수 없다. R02를 IP-B110-I2로 전환할 고객 확인을 요청한다.",
+          "target_location": "L11: ## 요청 구분과 적용 대상"
+        },
+        {
+          "doc_id": "H01-GAGE-STATUS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H01/gauge-status.md",
+          "relation": "derived_from",
+          "source_location": "L17: G-CAL01/G-HGT01·정반으로 자유단/직선측변/장착면 기준을 확인하고 G-PINSET01로 구멍, G-ANG01로 각도 확인. 조절식 JG-B110-I1의17mm 스토퍼 접근성·반복성 확인 후 I2표시. 기기 유효성은 [H01-GAGE-STATUS](../H01/gauge-status.md), 변경전 도금은 [H01-S1-CERT](../H01/surface-certificate.md)와 H06 동사양 성적을 확인한다.",
+          "target_location": "L9: ## 관리 상태"
+        },
+        {
+          "doc_id": "H01-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H01/surface-certificate.md",
+          "relation": "derived_from",
+          "source_location": "L17: G-CAL01/G-HGT01·정반으로 자유단/직선측변/장착면 기준을 확인하고 G-PINSET01로 구멍, G-ANG01로 각도 확인. 조절식 JG-B110-I1의17mm 스토퍼 접근성·반복성 확인 후 I2표시. 기기 유효성은 [H01-GAGE-STATUS](../H01/gauge-status.md), 변경전 도금은 [H01-S1-CERT](../H01/surface-certificate.md)와 H06 동사양 성적을 확인한다.",
+          "target_location": "L10: ## 처리·계수"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H10-INQ-T1",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/supplier-inquiry.md",
+      "sha256": "a63402da9bc9bb8432855dcc722d123a52bf3d9d3d45a74be4a7fd704aa9feff",
+      "source_sha256": "8fd3d2dc751e4893ba9becb82e773a7c09855228516b090d735f34bc38891b42",
+      "title": "T1 피어싱 인서트 개조 견적문의",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-06",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "문의 조건"
+        },
+        {
+          "line": 15,
+          "heading": "요청 금형 범위"
+        },
+        {
+          "line": 19,
+          "heading": "가격·일정·권리"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L17: TL-B110-v1 B소유/A-PLANT 보관. [DWG-B-EM110/B §2](../../company-a/records/technical/B110-B.md)에 맞춰 첫 홀 자유단15→17mm 피어싱 인서트 개조, PR-01 통합 한 절곡 유지. 두께/성형부 변경·신규 금형은 요청하지 않는다. 공급자 설계/작업/검수·운송 포함범위와 A현장 시운전 제외 여부를 구분해 회신 바랍니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "H10-SUP-T1",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/supplier-quotation.md",
+      "sha256": "8bb30634dd53d9bdf20acb0add5d369cb9fcf2c5c04a87ba0c416a0a9166b00a",
+      "source_sha256": "8bb30634dd53d9bdf20acb0add5d369cb9fcf2c5c04a87ba0c416a0a9166b00a",
+      "title": "T1 개조 범위·가격 회신",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-07",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "회신 식별"
+        },
+        {
+          "line": 15,
+          "heading": "금형·비용"
+        },
+        {
+          "line": 28,
+          "heading": "현물 상태"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-INQ-T1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/supplier-inquiry.md",
+          "relation": "derived_from",
+          "source_location": "L13: 대상 [H10-INQ-T1/1.0](supplier-inquiry.md), 협력사 견적 H10-SUP-T1/1.0, PB-T1-MOD 범위확인. 본 회신은 작업수락/양산합격이 아니다.",
+          "target_location": "L11: ## 문의 조건"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H10-ASK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/customer-query.md",
+      "sha256": "74d19aaa620dac63191af1590196621d4020b29ac296b0c697ca808c5d350eff",
+      "source_sha256": "74d19aaa620dac63191af1590196621d4020b29ac296b0c697ca808c5d350eff",
+      "title": "B 변경도면·검사표·구품처리 질의",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-11",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "질의"
+        },
+        {
+          "line": 20,
+          "heading": "영향"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H10-ANS-ENG",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/engineering-response.md",
+      "sha256": "4aaa129bfc53024c6b9b532586919705c4152498b2e78512e797e9d6a9e32d9d",
+      "source_sha256": "4aaa129bfc53024c6b9b532586919705c4152498b2e78512e797e9d6a9e32d9d",
+      "title": "B-ENG 변경·구품처리 회신",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-12",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "항목별 답변"
+        },
+        {
+          "line": 15,
+          "heading": "구품처리"
+        },
+        {
+          "line": 19,
+          "heading": "권한과 미결"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-ASK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/customer-query.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-ASK](customer-query.md) Q01: H1 자유단17±.15mm인 DWG-B-EM110 B를 적용하십시오. 첨부한 A용 검사표는 변경특성을 대체하지 않습니다. R2/I2에서 B를 검사하도록 정정합니다. 이번 RFQ 요청번호/요청개정01은 유지하며 설계·검사 적용지시만 본 회신으로 명확히 합니다.",
+          "target_location": "L11: ## 질의"
+        },
+        {
+          "doc_id": "H10-ASK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/customer-query.md",
+          "relation": "derived_from",
+          "source_location": "L17: Q02: B 도면의 별도 주문에는 A 제품을 대체 납품하지 마십시오. 기존 A 확정주문에만 A 승인조건으로 소진 가능하며, 고객 승인 없이 A 재고를B로 재표시/개조/폐기하지 마십시오. [H10-ASK](customer-query.md) Q02로 전달받은 A의 조회요약(판매가능 A완제품0/미납주문0)을 확인했습니다. 내부 구매수불/원천단가 자료는 받지 않았습니다. 비납품 보관품과 격리소재는 별도 유지하십시오.",
+          "target_location": "L11: ## 질의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H10-BUY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/procurement-review.md",
+      "sha256": "535880e9732ffb2a8174c7e20e33c10504bc928bc605b4163a3d049aae9ca155",
+      "source_sha256": "535880e9732ffb2a8174c7e20e33c10504bc928bc605b4163a3d049aae9ca155",
+      "title": "구매·외주 조건 취합",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-04",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "조달별 적용"
+        },
+        {
+          "line": 21,
+          "heading": "경계"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H06-INV-0421",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/inventory-query.md",
+          "relation": "derived_from",
+          "source_location": "L15: | M01 | RM-H06-M1 잔92.189459200kg, 원천1,450원/kg | [H06-INV-0421](../H06/inventory-query.md); 과거 특별가격은 신규발주에 만료 |",
+          "target_location": "L10: ## 조회 기준"
+        },
+        {
+          "doc_id": "H10-SUP-T1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/supplier-quotation.md",
+          "relation": "derived_from",
+          "source_location": "L16: | T01 | TL-B110 인서트 개조900,000원 | [H10-SUP-T1](supplier-quotation.md);5/7 수락조건 |",
+          "target_location": "L11: ## 회신 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-04-procurement-review.md"
+    },
+    {
+      "doc_id": "H10-CAP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/capacity-review.md",
+      "sha256": "00bf5b57fb052ae14818820d622451ec09df95dca862ec45cd0f3495af774a21",
+      "source_sha256": "00bf5b57fb052ae14818820d622451ec09df95dca862ec45cd0f3495af774a21",
+      "title": "생산·금형 일정 검토",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-05",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "검토 기준"
+        },
+        {
+          "line": 15,
+          "heading": "조건부 공정 일정"
+        },
+        {
+          "line": 27,
+          "heading": "자원 대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H06-INV-0421",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/inventory-query.md",
+          "relation": "derived_from",
+          "source_location": "L13: 2,000개 납품/5개 보관, R2, 고객6월13일 도착희망. [H06-INV-0421](../H06/inventory-query.md) A 미납0, TL-B110 개조기간은 생산금지. [T1 회신](supplier-quotation.md)과 [B-ENG 회신](engineering-response.md)을 확인했다. 이번 회신은 조건부 일정 검토이며 확정예약은 아니다.",
+          "target_location": "L10: ## 조회 기준"
+        },
+        {
+          "doc_id": "H10-SUP-T1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/supplier-quotation.md",
+          "relation": "derived_from",
+          "source_location": "L13: 2,000개 납품/5개 보관, R2, 고객6월13일 도착희망. [H06-INV-0421](../H06/inventory-query.md) A 미납0, TL-B110 개조기간은 생산금지. [T1 회신](supplier-quotation.md)과 [B-ENG 회신](engineering-response.md)을 확인했다. 이번 회신은 조건부 일정 검토이며 확정예약은 아니다.",
+          "target_location": "L11: ## 회신 식별"
+        },
+        {
+          "doc_id": "H10-ANS-ENG",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/engineering-response.md",
+          "relation": "derived_from",
+          "source_location": "L13: 2,000개 납품/5개 보관, R2, 고객6월13일 도착희망. [H06-INV-0421](../H06/inventory-query.md) A 미납0, TL-B110 개조기간은 생산금지. [T1 회신](supplier-quotation.md)과 [B-ENG 회신](engineering-response.md)을 확인했다. 이번 회신은 조건부 일정 검토이며 확정예약은 아니다.",
+          "target_location": "L11: ## 항목별 답변"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "CST-REQ-B-2025-0010-L01",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H10/cost-01.md",
+      "sha256": "da37a401b3d6a06870b0aca3b641ff534eef2f05a0d7980b7659c48e654ea0e9",
+      "source_sha256": "7ed360778515027e8ffde6580a4ce79008e0bf6532710c45cd7d34e5beb8a4d6",
+      "title": "견적 원가 산출·취합표",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-09",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "산출 기준"
+        },
+        {
+          "line": 15,
+          "heading": "원가 항목별 산출"
+        },
+        {
+          "line": 32,
+          "heading": "반올림·비용 경계"
+        },
+        {
+          "line": 36,
+          "heading": "일회성·미해결"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "RT-B110-R2-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B-process.md",
+          "relation": "derived_from",
+          "source_location": "L13: 계산개정01, B-EM110 B / R2/I2 / 납품2,000개·보관5개. 재고 RM-H06-M1 원천1,450원/kg, KRW VAT별도. [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md) 및 [A-COST-CAP-W/1.0](../../company-a/records/common/costing-and-capacity.md) 적용. 판매견적 QTE-REQ-B-2025-0010/01과 별개 개정이다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "relation": "derived_from",
+          "source_location": "L13: 계산개정01, B-EM110 B / R2/I2 / 납품2,000개·보관5개. 재고 RM-H06-M1 원천1,450원/kg, KRW VAT별도. [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md) 및 [A-COST-CAP-W/1.0](../../company-a/records/common/costing-and-capacity.md) 적용. 판매견적 QTE-REQ-B-2025-0010/01과 별개 개정이다.",
+          "target_location": "L6: ## 1. 적용과 단위"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H10-CMP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/consolidation.md",
+      "sha256": "d99c7dc9d279516dee9d52a6582a91e64e69c1936edfb25c0186d9463bc5c4b3",
+      "source_sha256": "d99c7dc9d279516dee9d52a6582a91e64e69c1936edfb25c0186d9463bc5c4b3",
+      "title": "검토·원가·일정 취합",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-10",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "회신 취합"
+        },
+        {
+          "line": 21,
+          "heading": "제출방향"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-ENG",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/engineering-review.md",
+          "relation": "derived_from",
+          "source_location": "L15: | ENG | [H10-ENG](engineering-review.md) | 조건부 | T1개조·치구/초품검증 |",
+          "target_location": "L11: ## 요구별 검토"
+        },
+        {
+          "doc_id": "H10-QA",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/quality-review.md",
+          "relation": "derived_from",
+          "source_location": "L16: | QA | [H10-QA](quality-review.md) | 조건부 | B-QUA 양산범위/효력 미수신 |",
+          "target_location": "L11: ## 검사 상충"
+        },
+        {
+          "doc_id": "H10-BUY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/procurement-review.md",
+          "relation": "derived_from",
+          "source_location": "L17: | BUY | [H10-BUY](procurement-review.md) | 회신 | A 시운전 내부 추가분 산정 전 |",
+          "target_location": "L11: ## 조달별 적용"
+        },
+        {
+          "doc_id": "H10-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/capacity-review.md",
+          "relation": "derived_from",
+          "source_location": "L18: | PLAN | [H10-CAP](capacity-review.md) | 조건부 | PO/개조/시운전/승인/외주수락 |",
+          "target_location": "L11: ## 검토 기준"
+        },
+        {
+          "doc_id": "CST-REQ-B-2025-0010-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H10/cost-01.md",
+          "relation": "derived_from",
+          "source_location": "L23: [CST-REQ-B-2025-0010-L01/01](cost-01.md) 반복617,772.38원과 T1 900,000원. QTE-REQ-B-2025-0010/01:420원/개×2,000 및 개조판매1,100,000원.5/7 PO·개조착수와 별도 내부비용 재검토, B-QUA 승인/효력, 최종검사를 조건으로 제출한다. RFQ 요청개정01·도면B·원가01·견적01을 각각 유지한다.",
+          "target_location": "L11: ## 산출 기준"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H10-APR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/approval.md",
+      "sha256": "eeb78d5f004e2701440c737964d438c215d8fd0da6df4765808d5863b50a4e6f",
+      "source_sha256": "eeb78d5f004e2701440c737964d438c215d8fd0da6df4765808d5863b50a4e6f",
+      "title": "견적 발행 승인 결정",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-13",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "승인 대상"
+        },
+        {
+          "line": 15,
+          "heading": "결정"
+        },
+        {
+          "line": 19,
+          "heading": "권한·효력"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "CST-REQ-B-2025-0010-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H10/cost-01.md",
+          "relation": "derived_from",
+          "source_location": "L13: QTE-REQ-B-2025-0010/01 L01, B-EM110 B2,000개,420원/개 및 개조판매1,100,000원. 공급가 합계1,940,000원, VAT별도. [CST-REQ-B-2025-0010-L01/01](cost-01.md), [H10-CMP](consolidation.md)와 조건부 일정안을 검토했다.",
+          "target_location": "L11: ## 산출 기준"
+        },
+        {
+          "doc_id": "H10-CMP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/consolidation.md",
+          "relation": "derived_from",
+          "source_location": "L13: QTE-REQ-B-2025-0010/01 L01, B-EM110 B2,000개,420원/개 및 개조판매1,100,000원. 공급가 합계1,940,000원, VAT별도. [CST-REQ-B-2025-0010-L01/01](cost-01.md), [H10-CMP](consolidation.md)와 조건부 일정안을 검토했다.",
+          "target_location": "L11: ## 회신 취합"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-0010",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H10/quotation.md",
+      "sha256": "a78e4425cf24bce96ccc06fc922b33c96ce1b25b8571672217f06058ab9cd602",
+      "source_sha256": "a78e4425cf24bce96ccc06fc922b33c96ce1b25b8571672217f06058ab9cd602",
+      "title": "B 지정 견적표 — B-EM110 B",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "B-03",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "견적 식별과 발행"
+        },
+        {
+          "line": 15,
+          "heading": "품목별 판매견적"
+        },
+        {
+          "line": 24,
+          "heading": "비용 포함범위"
+        },
+        {
+          "line": 28,
+          "heading": "금형 권리"
+        },
+        {
+          "line": 32,
+          "heading": "A 제안 일정과 전제"
+        },
+        {
+          "line": 36,
+          "heading": "거래조건·답변"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-ANS-ENG",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/engineering-response.md",
+          "relation": "derived_from",
+          "source_location": "L30: TL-B110은 B소유, A-PLANT 보관/전용사용. T1 개조인계 후 A 반환. 임의 타용도/폐기/큰수리·추가개조 불가. B-ENG 회신 [H10-ANS-ENG](engineering-response.md) 범위만 적용.",
+          "target_location": "L11: ## 항목별 답변"
+        },
+        {
+          "doc_id": "H10-RESP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/requirement-response.md",
+          "relation": "derived_from",
+          "source_location": "L38: 월말검수 다음달말 지급. 개조비 별도청구, 취소/변경은 착수비·잔재 협의. [H10-RESP/1.0](requirement-response.md) 요구별 답변을 함께 제출한다. 견적 수락은 주문대조 후 A 수주확인으로 확정한다.",
+          "target_location": "L11: ## 요구별 대응"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md"
+    },
+    {
+      "doc_id": "H10-RESP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/requirement-response.md",
+      "sha256": "24e11b124d2157dd11dfbf77735e86a1063972b7b1755f00746aacf9b6632ea1",
+      "source_sha256": "24e11b124d2157dd11dfbf77735e86a1063972b7b1755f00746aacf9b6632ea1",
+      "title": "B 변경·요구 대응표",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-16",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "요구별 대응"
+        },
+        {
+          "line": 21,
+          "heading": "첨부 경계"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-ANS-ENG",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/engineering-response.md",
+          "relation": "derived_from",
+          "source_location": "L15: | R01 | B도면17±.15 적용·인서트개조 | [H10-ANS-ENG](engineering-response.md) | 현장검증 필요 |",
+          "target_location": "L11: ## 항목별 답변"
+        },
+        {
+          "doc_id": "H10-ASK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/customer-query.md",
+          "relation": "derived_from",
+          "source_location": "L16: | R02 | I1재사용불가, I2변경검증 | [H10-ASK](customer-query.md) | B-QUA 승인범위·효력 미회신 |",
+          "target_location": "L11: ## 질의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-16-requirement-disposition.md"
+    },
+    {
+      "doc_id": "H10-CHECK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/pre-submission-check.md",
+      "sha256": "592b5b183bf51ad8f29a7f68a6a5836f2bba190c11019ee35b5d5f4d8a602f24",
+      "source_sha256": "592b5b183bf51ad8f29a7f68a6a5836f2bba190c11019ee35b5d5f4d8a602f24",
+      "title": "견적 제출 전 대조",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-18",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "대조 결과"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/approval.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-APR](approval.md)의 승인대상 QTE-REQ-B-2025-0010/01과 [견적파일](quotation.md), [H10-RESP](requirement-response.md)를 대조했다. 요청01,도면B,2,000개,420원/개,개조1,100,000원,5/7수락 및 조건부일정 일치. B-PUR를 수신처로 지정했다. 현재 아직 발송 전이며 고객 접수·가격수락·주문은 미확인이다.",
+          "target_location": "L11: ## 승인 대상"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0010",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H10/quotation.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-APR](approval.md)의 승인대상 QTE-REQ-B-2025-0010/01과 [견적파일](quotation.md), [H10-RESP](requirement-response.md)를 대조했다. 요청01,도면B,2,000개,420원/개,개조1,100,000원,5/7수락 및 조건부일정 일치. B-PUR를 수신처로 지정했다. 현재 아직 발송 전이며 고객 접수·가격수락·주문은 미확인이다.",
+          "target_location": "L11: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H10-RESP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/requirement-response.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-APR](approval.md)의 승인대상 QTE-REQ-B-2025-0010/01과 [견적파일](quotation.md), [H10-RESP](requirement-response.md)를 대조했다. 요청01,도면B,2,000개,420원/개,개조1,100,000원,5/7수락 및 조건부일정 일치. B-PUR를 수신처로 지정했다. 현재 아직 발송 전이며 고객 접수·가격수락·주문은 미확인이다.",
+          "target_location": "L11: ## 요구별 대응"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H10-SUBMIT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/submission-mail.md",
+      "sha256": "836a1edb2fb2929ef225b5bbadb5e1c3fb6fd5cd5597ef751a3cea4263c27a05",
+      "source_sha256": "836a1edb2fb2929ef225b5bbadb5e1c3fb6fd5cd5597ef751a3cea4263c27a05",
+      "title": "B 지정 견적 및 변경대응 송부",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-17",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "송부"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0010",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H10/quotation.md",
+          "relation": "derived_from",
+          "source_location": "L13: 요청 REQ-B-2025-0010/01에 대해 [QTE-REQ-B-2025-0010/01](quotation.md)과 [H10-RESP/1.0](requirement-response.md)를 송부합니다.2,000개420원/개 및 개조비1,100,000원 VAT별도입니다.5/7착수·변경검증·B-QUA 승인/효력·외주수락을 전제로6/13도착을 제안드립니다. 새 치구·새 도금시편 요구 시 비용/일정 재확인 바랍니다. 송부시점에 고객 수락은 확인되지 않았습니다.",
+          "target_location": "L11: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H10-RESP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/requirement-response.md",
+          "relation": "derived_from",
+          "source_location": "L13: 요청 REQ-B-2025-0010/01에 대해 [QTE-REQ-B-2025-0010/01](quotation.md)과 [H10-RESP/1.0](requirement-response.md)를 송부합니다.2,000개420원/개 및 개조비1,100,000원 VAT별도입니다.5/7착수·변경검증·B-QUA 승인/효력·외주수락을 전제로6/13도착을 제안드립니다. 새 치구·새 도금시편 요구 시 비용/일정 재확인 바랍니다. 송부시점에 고객 수락은 확인되지 않았습니다.",
+          "target_location": "L11: ## 요구별 대응"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "ORD-B-2025-0010",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/purchase-order.md",
+      "sha256": "3875538c4b3f87a8c17c49aa7893c037c62103e723f6bcec6662ced6b66f11cb",
+      "source_sha256": "3875538c4b3f87a8c17c49aa7893c037c62103e723f6bcec6662ced6b66f11cb",
+      "title": "B 구매주문서",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "주문"
+        },
+        {
+          "line": 17,
+          "heading": "수락 조건"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0010",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H10/quotation.md",
+          "relation": "derived_from",
+          "source_location": "L14: | L01/R01 | B-EM110 B | 2,000개 | 420원/개 VAT별도 | 개조1,100,000원 VAT별도 | [QTE-REQ-B-2025-0010/01](quotation.md) |",
+          "target_location": "L11: ## 견적 식별과 발행"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-START-APR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/trial-cost-acceptance.md",
+      "sha256": "47a1765a08a5e912c4762f16ea542383960f7d21b3c2278fa945625b517af060",
+      "source_sha256": "aff2206b756f2cc7ec8c2b1d8e0a662ce085c33f7202ba121fb1778646c6fc5f",
+      "title": "개조 착수·추가 내부비용 승인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-13",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "주문·착수 대조"
+        },
+        {
+          "line": 15,
+          "heading": "별도 시운전 소요"
+        },
+        {
+          "line": 26,
+          "heading": "부담과 경계"
+        },
+        {
+          "line": 30,
+          "heading": "검증 계획과 승인 권한"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "ORD-B-2025-0010",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/purchase-order.md",
+          "relation": "derived_from",
+          "source_location": "L13: [ORD-B-2025-0010](purchase-order.md)2,000개/420원 및 개조판매1,100,000원을 [QTE/01](quotation.md)과 대조했다. B-ENG 개조동의 및 T1 범위를 확인했다. A-MGR은 공급자900,000원 개조발주와 아래 별도 A 시운전비를 승인한다. A-SALES는 본 조건으로 수주확인한다.",
+          "target_location": "L10: ## 주문"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0010",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H10/quotation.md",
+          "relation": "derived_from",
+          "source_location": "L13: [ORD-B-2025-0010](purchase-order.md)2,000개/420원 및 개조판매1,100,000원을 [QTE/01](quotation.md)과 대조했다. B-ENG 개조동의 및 T1 범위를 확인했다. A-MGR은 공급자900,000원 개조발주와 아래 별도 A 시운전비를 승인한다. A-SALES는 본 조건으로 수주확인한다.",
+          "target_location": "L11: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "TP-B110-B-01",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B-trial-plan.md",
+          "relation": "derived_from",
+          "source_location": "L32: [TP-B110-B-01/1.0](../../company-a/records/technical/B110-B-trial-plan.md)를 A-ENG/A-QA가 채택한다.5/20 시험20개 중 조정폐기5개, 비납품15개(보관5·평가10), 도금·출하 없음. 치구 적합성·처리전15개 측정은 실행 후 보고한다. 본 계획과 추가비 승인은5/2견적의 사전 확정원가가 아니다. 고객 양산승인은 별도다.",
+          "target_location": "L6: ## 1. 적용·해제 조건"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H10-ALLOC",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/allocation.md",
+      "sha256": "8aabf8e49b8cdef478c409025b11f3d213feaefe58e51a0e84a14448dd61c2a0",
+      "source_sha256": "8aabf8e49b8cdef478c409025b11f3d213feaefe58e51a0e84a14448dd61c2a0",
+      "title": "개조·시험·양산 조건부 배정표",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-05",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "적용"
+        },
+        {
+          "line": 15,
+          "heading": "시운전 자원·인력"
+        },
+        {
+          "line": 27,
+          "heading": "정상양산 자원·인력"
+        },
+        {
+          "line": 45,
+          "heading": "부하·순서 확인"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-START-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-cost-acceptance.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-START-APR](trial-cost-acceptance.md)와 주문수락에 따라 배정. 시험과 정상양산은 분리하고 양산은 B-QUA 승인수신·5/26 이후 효력과 선행검증 완료 조건으로 유지한다. 미충족이면 작업지시를 해제하지 않는다.",
+          "target_location": "L11: ## 주문·착수 대조"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H10-PO-T1",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/tool-order.md",
+      "sha256": "bc0d6d61cf025b634714745c2b8cb2072300596b151a020db0c1896090e9bc92",
+      "source_sha256": "bc0d6d61cf025b634714745c2b8cb2072300596b151a020db0c1896090e9bc92",
+      "title": "T1 금형개조 발주",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "발주"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-SUP-T1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/supplier-quotation.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-SUP-T1](supplier-quotation.md) 및 A-MGR 구매발주 승인번호 H10-START-APR에 따라 TL-B110 인서트 개조900,000원 VAT별도 발주. B소유·A보관, B-ENG H10-ANS-ENG 범위내 작업. 현물5/7인계,5/8·9·12·13·14 작업,5/15 A반송. A 시운전비/소재/치구검증·새치구는 발주금액 밖이며 추가작업은 사전승인 필요.",
+          "target_location": "L11: ## 회신 식별"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-T1-ACCEPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/tool-acceptance.md",
+      "sha256": "6f78ef8729fbd485a395158338385de5d47c4d890fdd7b3996f2380a1ccfc3c8",
+      "source_sha256": "6f78ef8729fbd485a395158338385de5d47c4d890fdd7b3996f2380a1ccfc3c8",
+      "title": "T1 개조 착수 수락",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "작업 수락"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-PO-T1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/tool-order.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-PO-T1](tool-order.md) 수락. 현물 TL-B110-v1과 DWG-B-EM110 B·B-ENG 허용범위 확인. 금형5/7인수,5/8∼14의5근무일 개조 후5/15반송. 금액900,000원/공급자 작업범위 유지. 개조중 생산사용 불가.",
+          "target_location": "L10: ## 발주"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-T1-RETURN",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/tool-return.md",
+      "sha256": "0349ae8e0b3e0e5dc607e57927fcdfaabc0102835b553da72862a032cd70be4f",
+      "source_sha256": "0349ae8e0b3e0e5dc607e57927fcdfaabc0102835b553da72862a032cd70be4f",
+      "title": "T1 개조 완료·금형 반송",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "완료·반송"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-T1-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/tool-acceptance.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-T1-ACCEPT](tool-acceptance.md) 범위의 H1 피어싱 인서트 개조·조립·공급자 기능확인 완료. TL-B110-v2/B 식별표 부착. 다른 홀/성형부/재질 변경 없음.5/15 10:00 A-PLANT 반송예정. A 수신관리 부기(5/15 10:00): 현물반송·부속부품/구품인서트 식별 인계를 확인했다. A 현장 I2 치구·초품확인 및 고객승인 이전에는 B 양산사용 불가.",
+          "target_location": "L10: ## 작업 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-TRIAL-ISSUE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/trial-material-issue.md",
+      "sha256": "5794ad6da95717bf1254ec6c93e927ee80eb70764f51de4e1359aa6988486072",
+      "source_sha256": "5794ad6da95717bf1254ec6c93e927ee80eb70764f51de4e1359aa6988486072",
+      "title": "개조 시험용 소재 불출",
+      "authored_real_at": "2026-11-04T03:12:25+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음. P03-F03: 같은 RM-H06-M1의3/28 A 자체5점 입고기록을 재확인하는 연결. 기존5/20 1점1.200mm는 작업전 추가관찰로 유지; 새5점 측정·추가표본/시간/수량은 발명하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "불출 내용"
+        },
+        {
+          "line": 14,
+          "heading": "식별·사용전 확인"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-START-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-cost-acceptance.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-START-APR](trial-cost-acceptance.md), [H10-ALLOC](allocation.md), [H06-RM-RECEIPT](../H06/material-receipt.md)에 따라 RM-H06-M1에서0.986825600kg 불출. 원천1,450원/kg,1,430.89712원. 불출 전92.189459200kg→불출 후91.202633600kg. 시험타발20개×.024341280kg+셋업.5kg. 정규 양산불출과 별개다.",
+          "target_location": "L11: ## 주문·착수 대조"
+        },
+        {
+          "doc_id": "H10-ALLOC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/allocation.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-START-APR](trial-cost-acceptance.md), [H10-ALLOC](allocation.md), [H06-RM-RECEIPT](../H06/material-receipt.md)에 따라 RM-H06-M1에서0.986825600kg 불출. 원천1,450원/kg,1,430.89712원. 불출 전92.189459200kg→불출 후91.202633600kg. 시험타발20개×.024341280kg+셋업.5kg. 정규 양산불출과 별개다.",
+          "target_location": "L11: ## 적용"
+        },
+        {
+          "doc_id": "H06-RM-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/material-receipt.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-START-APR](trial-cost-acceptance.md), [H10-ALLOC](allocation.md), [H06-RM-RECEIPT](../H06/material-receipt.md)에 따라 RM-H06-M1에서0.986825600kg 불출. 원천1,450원/kg,1,430.89712원. 불출 전92.189459200kg→불출 후91.202633600kg. 시험타발20개×.024341280kg+셋업.5kg. 정규 양산불출과 별개다.",
+          "target_location": "L10: ## 입고"
+        },
+        {
+          "doc_id": "H06-RM-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/material-receipt.md",
+          "relation": "derived_from",
+          "source_location": "L16: TRIAL-B110-B-0520, TL-B110-v2, DWG-B-EM110 B. 소재라벨·CERT-M1-H06-01과 외관을 대조했다. RM-H06-M1의 처리전 두께5점/소재로트 검사와 해제는 [H06-RM-RECEIPT](../H06/material-receipt.md)의3월28일 A 자체기록을 재확인했다. G-MIC01 영점/1.20mm기준편 확인 및 작업전 두께1점1.200mm 재확인은 그 입고5점 검사와 별도인 추가 관찰이며, 새5점 검사로 계수하지 않는다. 불출 소재는 비납품 시험에만 사용한다.",
+          "target_location": "L10: ## 입고"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-JIG-I2",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/jig-verification.md",
+      "sha256": "f2efc4b905d05bf2159bc7d05ac348638ae006c2db1801883cb259763c765f92",
+      "source_sha256": "f2efc4b905d05bf2159bc7d05ac348638ae006c2db1801883cb259763c765f92",
+      "title": "조절 치구 적용성 확인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "조절범위14~18mm·기준편 대조·재설치3값은 기존 조절식 선택을 구체화한 합성 결과. 신규치구비0 일반화·실제 제조검증을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "작업 범위"
+        },
+        {
+          "line": 14,
+          "heading": "현물·기기 대조"
+        },
+        {
+          "line": 25,
+          "heading": "승인 경계"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "H10-TRIAL-EXEC",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/trial-execution.md",
+      "sha256": "d6a527eb4f7604c3a59ff4e10e5736a52023ead486ab60c35aa15d2749dae828",
+      "source_sha256": "d6a527eb4f7604c3a59ff4e10e5736a52023ead486ab60c35aa15d2749dae828",
+      "title": "개조 시운전 작업·계수 기록",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "작업시간"
+        },
+        {
+          "line": 19,
+          "heading": "계수·인계"
+        },
+        {
+          "line": 31,
+          "heading": "관련·미결"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-TRIAL-ISSUE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-material-issue.md",
+          "relation": "derived_from",
+          "source_location": "L16: | 소재 | 13:00 불출 | 비적용 | [H10-TRIAL-ISSUE](trial-material-issue.md) .986825600kg |",
+          "target_location": "L10: ## 불출 내용"
+        },
+        {
+          "doc_id": "H10-JIG-I2",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/jig-verification.md",
+          "relation": "derived_from",
+          "source_location": "L33: [H10-JIG-I2](jig-verification.md) 적용성 확인 후 작업했다. 처리전 QA 측정15개와 판정기록은 아직 진행중이며 본 작업계수는 최종합격 보고가 아니다. S1도금·포장·고객출하는 수행하지 않았다.",
+          "target_location": "L10: ## 작업 범위"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-QA-I2",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/trial-quality-report.md",
+      "sha256": "24ff79375397423d1c121a2a871c339b0a887298ae4a45adf0db5bbfe3e08ca1",
+      "source_sha256": "24ff79375397423d1c121a2a871c339b0a887298ae4a45adf0db5bbfe3e08ca1",
+      "title": "B 개정 처리전 초품 측정 보고",
+      "authored_real_at": "2026-11-04T03:12:25+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "15개 전수 측정행·치구검증값은 합성. 처리전 단계의 변경특성을 설명하도록 허용범위 내 선택했고 실제 장비·제조능력을 검증한 것이 아님. P03-F04: 근거 없는 연속 홀지름 관측값을 폐기하고 기존 G-PINSET01의 GO통과/NO-GO불통과 결과로 교정한 합성 업무표현. 다른 특성·표본·시각·판정은 유지. 처리전 결과는 관통/게이지 통과상태 비교이며 처리후 최종 홀검사를 대체하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "검사 시간·상태"
+        },
+        {
+          "line": 14,
+          "heading": "측정 원기록"
+        },
+        {
+          "line": 37,
+          "heading": "판정·범위"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-TRIAL-EXEC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-execution.md",
+          "relation": "derived_from",
+          "source_location": "L12: QA준비13:10∼13:25, 치구확인13:30∼14:00,15시편측정15:56∼16:26, 판정/보고16:26∼16:41. 총90분. 완결보고 작성/열람16:45. [H10-TRIAL-EXEC](trial-execution.md)의 T01∼15를 처리전 상태에서 측정했다. 도금완제품 성적이 아니다.",
+          "target_location": "L10: ## 작업시간"
+        },
+        {
+          "doc_id": "H10-JIG-I2",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/jig-verification.md",
+          "relation": "derived_from",
+          "source_location": "L16: 연속 치수의 단위 mm, 각도°. 도면B H1 17±.15,폭중심15±.15,H2 12±.15,홀6.5±.10,다리45/30±.20,각도90±1,평탄≤.30. [H10-JIG-I2](jig-verification.md)의 기준면과 독립 HGT/CAL·게이지 대조를 적용했다. 두 홀 폭중심은 동일기준으로 대조했고 표에는 불리값을 기록한다. 홀은 G-PINSET01의6.40 GO/6.60 NO-GO로 두 홀 각각을 확인했고, 각 행의 결과는 두 홀 모두 GO 통과/NO-GO 불통과다. 처리전 시운전에서는 인서트 개조 후 관통상태와 미변경 홀의 한계게이지 통과상태를 비교 확인하며, 도금 후 최종 홀 판정을 대신하지 않는다.",
+          "target_location": "L10: ## 작업 범위"
+        },
+        {
+          "doc_id": "H01-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H01/surface-certificate.md",
+          "relation": "derived_from",
+          "source_location": "L39: 15개 변경특성 및 미변경치수 대조 적합, 균열/날카로운 돌출·면천 걸림 없음. T01∼05보관5, T06∼15평가10,조정폐기5는 판정대상에서 제외. [H01-S1-CERT](../H01/surface-certificate.md) 및 [H06-S1-CERT](../H06/surface-certificate.md)의 미변경 ZN8근거를 고객에게 별도 제출한다. 본 처리전 성적과 기존근거에 대한 고객수락이 필요하며 정상양산의 처리후 최종검사를 면제하지 않는다.",
+          "target_location": "L10: ## 처리·계수"
+        },
+        {
+          "doc_id": "H06-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/surface-certificate.md",
+          "relation": "derived_from",
+          "source_location": "L39: 15개 변경특성 및 미변경치수 대조 적합, 균열/날카로운 돌출·면천 걸림 없음. T01∼05보관5, T06∼15평가10,조정폐기5는 판정대상에서 제외. [H01-S1-CERT](../H01/surface-certificate.md) 및 [H06-S1-CERT](../H06/surface-certificate.md)의 미변경 ZN8근거를 고객에게 별도 제출한다. 본 처리전 성적과 기존근거에 대한 고객수락이 필요하며 정상양산의 처리후 최종검사를 면제하지 않는다.",
+          "target_location": "L10: ## 처리로트별 반송계수"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-TRIAL-STOCK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/trial-stock-posting.md",
+      "sha256": "829a063dcc248f6469d8a15b5e42bdf2915acb880b1c37688a4a7499601245d3",
+      "source_sha256": "829a063dcc248f6469d8a15b5e42bdf2915acb880b1c37688a4a7499601245d3",
+      "title": "시운전 소재·시편 마감",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "공통 장부의 원소재 질량/회수 추정과 추가원가 원값을 그대로 표현. 회수량은 실계근/매각으로 승격하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "원천 재고"
+        },
+        {
+          "line": 14,
+          "heading": "개발비·시편"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-TRIAL-ISSUE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-material-issue.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-TRIAL-ISSUE](trial-material-issue.md)와 [H10-TRIAL-EXEC](trial-execution.md)를 대조. RM-H06-M1 92.189459200−0.986825600=91.202633600kg, 원천1,450원/kg 유지. 예상공제와 실현매각은 분리한다.",
+          "target_location": "L10: ## 불출 내용"
+        },
+        {
+          "doc_id": "H10-TRIAL-EXEC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-execution.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-TRIAL-ISSUE](trial-material-issue.md)와 [H10-TRIAL-EXEC](trial-execution.md)를 대조. RM-H06-M1 92.189459200−0.986825600=91.202633600kg, 원천1,450원/kg 유지. 예상공제와 실현매각은 분리한다.",
+          "target_location": "L10: ## 작업시간"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-QA-SUBMIT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/approval-submission.md",
+      "sha256": "357c612d18c2f3b831af759e0853d22e53ad8cea1883d5be808176c7d41f2823",
+      "source_sha256": "357c612d18c2f3b831af759e0853d22e53ad8cea1883d5be808176c7d41f2823",
+      "title": "B 변경검증 자료 제출",
+      "authored_real_at": "2026-11-04T03:12:25+09:00",
+      "template_id": "A-17",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음. P03-F01: H06-S1-N은 H10 동일소재원천 추적을 겸하는 A개정 도금근거, H06-S1-O는 기존 동일처리사양 참고로 구분. H10 B양산 도금성적을 대체하지 않음. 제출일·고객승인범위/시각 유지.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "제출 자료"
+        },
+        {
+          "line": 15,
+          "heading": "승인 요청"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-QA-I2",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/trial-quality-report.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-QA-I2](trial-quality-report.md), [H10-JIG-I2](jig-verification.md), [H01-S1-CERT](../H01/surface-certificate.md), [H06-S1-CERT](../H06/surface-certificate.md)를 제출한다. 처리전 변경특성 검증+기존 동일 ZN8근거의 조합이다. H06 성적 중 H06-S1-N(RM-H06-M1) 표는 H10과 같은 소재 원천의 추적을 겸하는 기존 A개정 ZN8근거이고, H06-S1-O(OPEN-RM-B110) 표는 기존 동일 처리사양 참고로 구분한다. 두 표를 H10 B개정 양산의 처리후 성적으로 대체 사용하지 않는다. 시운전15개는 도금하지 않았다.",
+          "target_location": "L10: ## 검사 시간·상태"
+        },
+        {
+          "doc_id": "H10-JIG-I2",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/jig-verification.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-QA-I2](trial-quality-report.md), [H10-JIG-I2](jig-verification.md), [H01-S1-CERT](../H01/surface-certificate.md), [H06-S1-CERT](../H06/surface-certificate.md)를 제출한다. 처리전 변경특성 검증+기존 동일 ZN8근거의 조합이다. H06 성적 중 H06-S1-N(RM-H06-M1) 표는 H10과 같은 소재 원천의 추적을 겸하는 기존 A개정 ZN8근거이고, H06-S1-O(OPEN-RM-B110) 표는 기존 동일 처리사양 참고로 구분한다. 두 표를 H10 B개정 양산의 처리후 성적으로 대체 사용하지 않는다. 시운전15개는 도금하지 않았다.",
+          "target_location": "L10: ## 작업 범위"
+        },
+        {
+          "doc_id": "H01-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H01/surface-certificate.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-QA-I2](trial-quality-report.md), [H10-JIG-I2](jig-verification.md), [H01-S1-CERT](../H01/surface-certificate.md), [H06-S1-CERT](../H06/surface-certificate.md)를 제출한다. 처리전 변경특성 검증+기존 동일 ZN8근거의 조합이다. H06 성적 중 H06-S1-N(RM-H06-M1) 표는 H10과 같은 소재 원천의 추적을 겸하는 기존 A개정 ZN8근거이고, H06-S1-O(OPEN-RM-B110) 표는 기존 동일 처리사양 참고로 구분한다. 두 표를 H10 B개정 양산의 처리후 성적으로 대체 사용하지 않는다. 시운전15개는 도금하지 않았다.",
+          "target_location": "L10: ## 처리·계수"
+        },
+        {
+          "doc_id": "H06-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/surface-certificate.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-QA-I2](trial-quality-report.md), [H10-JIG-I2](jig-verification.md), [H01-S1-CERT](../H01/surface-certificate.md), [H06-S1-CERT](../H06/surface-certificate.md)를 제출한다. 처리전 변경특성 검증+기존 동일 ZN8근거의 조합이다. H06 성적 중 H06-S1-N(RM-H06-M1) 표는 H10과 같은 소재 원천의 추적을 겸하는 기존 A개정 ZN8근거이고, H06-S1-O(OPEN-RM-B110) 표는 기존 동일 처리사양 참고로 구분한다. 두 표를 H10 B개정 양산의 처리후 성적으로 대체 사용하지 않는다. 시운전15개는 도금하지 않았다.",
+          "target_location": "L10: ## 처리로트별 반송계수"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H10-B-APPROVAL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/customer-quality-approval.md",
+      "sha256": "45e4eb504aaf238fc38ff4f4f227fa61df46f34ad94383a84e33e6d6d43897e0",
+      "source_sha256": "45e4eb504aaf238fc38ff4f4f227fa61df46f34ad94383a84e33e6d6d43897e0",
+      "title": "B-QUA 변경품 양산 적용 승인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사용자 채택 조건에 따라 B-QUA가 처리전 변경특성+기존도금근거를 수락하는 합성 원문. 새 도금시편 선행요구 대안을 섞지 않으며 현실 고객/제조 승인으로 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "검토 자료·승인범위"
+        },
+        {
+          "line": 14,
+          "heading": "조건"
+        },
+        {
+          "line": 18,
+          "heading": "효력과 권한"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-QA-SUBMIT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/approval-submission.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-QA-SUBMIT](approval-submission.md)의 처리전 H1변경검증·JG-B110-I2 확인과 기존 동일 ZN8근거를 검토했다. B-ENG [H10-ANS-ENG](engineering-response.md)의 설계변경 범위와 일치한다. 승인 대상 B-EM110 B / DWG-B-EM110 B / RT-B110-R2 / IP-B110-I2 / TL-B110-v2 / A-PLANT·S1 FS-ZN8-R1.5월26일 이후 정상양산로트에 적용한다.",
+          "target_location": "L11: ## 제출 자료"
+        },
+        {
+          "doc_id": "H10-ANS-ENG",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/engineering-response.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-QA-SUBMIT](approval-submission.md)의 처리전 H1변경검증·JG-B110-I2 확인과 기존 동일 ZN8근거를 검토했다. B-ENG [H10-ANS-ENG](engineering-response.md)의 설계변경 범위와 일치한다. 승인 대상 B-EM110 B / DWG-B-EM110 B / RT-B110-R2 / IP-B110-I2 / TL-B110-v2 / A-PLANT·S1 FS-ZN8-R1.5월26일 이후 정상양산로트에 적용한다.",
+          "target_location": "L11: ## 항목별 답변"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-APP-CHECK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/approval-scope-check.md",
+      "sha256": "95291379654f6beb508bb788cb8bd279794a903bf14cf8c661dd90b026a8e787",
+      "source_sha256": "95291379654f6beb508bb788cb8bd279794a903bf14cf8c661dd90b026a8e787",
+      "title": "고객 승인 수신·적용범위 대조",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": "A-14",
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-B-APPROVAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/customer-quality-approval.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H10-B-APPROVAL](customer-quality-approval.md)5/23 16:00 수신. 발행5/22 15:00,효력5/26 00:00, 대상B/R2/I2/TL-B110-v2/A-PLANT/S1. B-QUA 권한과 B-ENG 설계지시 분리 확인. 정상양산5/26 이후 조건으로 배정 유지, 오늘5/23은 양산승인효력 전이다. 이번2,000개 주문과 일치하며 A재고전용 불가.",
+          "target_location": "L10: ## 검토 자료·승인범위"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-14-customer-decision-record.md"
+    },
+    {
+      "doc_id": "H10-RM-ISSUE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/production-material-issue.md",
+      "sha256": "9c2acc47d2d1dcc3708dd8236048c7e68ae264e596cfa07dc2c8096505a82cbb",
+      "source_sha256": "9c2acc47d2d1dcc3708dd8236048c7e68ae264e596cfa07dc2c8096505a82cbb",
+      "title": "B 양산로트 소재 불출",
+      "authored_real_at": "2026-11-04T03:12:25+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음. P03-F03: 같은 RM-H06-M1의3/28 A 자체5점 입고기록을 재확인하는 연결. 기존5/20 1점1.200mm는 작업전 추가관찰로 유지; 새5점 측정·추가표본/시간/수량은 발명하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "불출·배정"
+        },
+        {
+          "line": 14,
+          "heading": "PR 계수·검사"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-APP-CHECK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/approval-scope-check.md",
+          "relation": "derived_from",
+          "source_location": "L12: RUN-H10-B-0526 / ORD-B-2025-0010 L01/R01.5/26 13:00 현물불출,17:30장부확정. [H10-APP-CHECK](approval-scope-check.md)의 효력 확인 후 PR작업. RM-H06-M1 91.202633600−50.948306560=40.254327040kg. 불출원가73,875.044512000원(1,450원/kg).2,052개×.024341280+정상셋업1kg. 시운전 소요와 별개다. 소재라벨·원천 증빙을 대조하고, 같은 RM-H06-M1의 처리전 두께5점 검사·사용해제는 [H06-RM-RECEIPT](../H06/material-receipt.md)의3월28일 A 자체기록으로 재확인했다. 이번 불출에서 새5점 측정을 수행한 것으로 계수하지 않는다.",
+          "target_location": "L11: ## 대조"
+        },
+        {
+          "doc_id": "H06-RM-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H06/material-receipt.md",
+          "relation": "derived_from",
+          "source_location": "L12: RUN-H10-B-0526 / ORD-B-2025-0010 L01/R01.5/26 13:00 현물불출,17:30장부확정. [H10-APP-CHECK](approval-scope-check.md)의 효력 확인 후 PR작업. RM-H06-M1 91.202633600−50.948306560=40.254327040kg. 불출원가73,875.044512000원(1,450원/kg).2,052개×.024341280+정상셋업1kg. 시운전 소요와 별개다. 소재라벨·원천 증빙을 대조하고, 같은 RM-H06-M1의 처리전 두께5점 검사·사용해제는 [H06-RM-RECEIPT](../H06/material-receipt.md)의3월28일 A 자체기록으로 재확인했다. 이번 불출에서 새5점 측정을 수행한 것으로 계수하지 않는다.",
+          "target_location": "L10: ## 입고"
+        },
+        {
+          "doc_id": "H10-ALLOC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/allocation.md",
+          "relation": "derived_from",
+          "source_location": "L16: [H10-ALLOC](allocation.md): PR-01/F1 13:30∼16:12:36,162.6분. TL-B110-v2,PR2,052투입/2,021인계/31격리. 정규투입2,052개 안에 초품5개 포함. 셋업60분에는 별도셋업소재1kg 조정과 QA대기를 포함하며14:25:45∼14:26:00 초품가공15초는 정규가공102.6분 중 일부다. QA초품5개14:26∼14:30 해제 후 나머지2047개102.35분 연속가공,타발종료16:12:21 후15초계수정리를 셋업/정리시간에 포함하여16:12:36 PR작업마감.1000/2000 경계3개씩,종품5개16:12:36∼16:16:36. 표본비파괴는 공정흐름에 반환. H1측정16.97∼17.03mm,기타 B도면치수/외관 적합,추가격리 없음.",
+          "target_location": "L11: ## 적용"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-PROC",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/production-process.md",
+      "sha256": "a931289a7a75d37a86e8d28e23bd15c5b5d59049f175f8243a1be5c6b26baba2",
+      "source_sha256": "a931289a7a75d37a86e8d28e23bd15c5b5d59049f175f8243a1be5c6b26baba2",
+      "title": "B 양산로트 디버링·외주 인계",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "실행"
+        },
+        {
+          "line": 14,
+          "heading": "외주지시"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-RM-ISSUE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/production-material-issue.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-RM-ISSUE](production-material-issue.md) RUN-H10-B-0526. DB-01/FIN 11:20∼12:00 및15:40∼16:22:22,82.3666666667분.2,021개 투입/2,016개 S1인계대기/5개 격리. 균열·날카로운 돌출/면천 걸림 대조. BR-01 별도작업 없음.",
+          "target_location": "L10: ## 불출·배정"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-S1-ACCEPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/surface-acceptance.md",
+      "sha256": "c87099ec778d5f9b96609de98baf8343cf65f6c99988eedc52c5ff3689569d7e",
+      "source_sha256": "c87099ec778d5f9b96609de98baf8343cf65f6c99988eedc52c5ff3689569d7e",
+      "title": "S1 B 양산로트 작업 수락",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "수락"
+        },
+        {
+          "line": 14,
+          "heading": "위치·반송자료"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-PROC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/production-process.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-PROC](production-process.md)의 B-EM110 B / RUN-H10-B-0526 2,016개를5/28출고·5/29입고 수락. FS-ZN8-R1 동일조건,80원/투입개×2016=161,280원(VAT별도),기본5×3점 성적 포함,왕복운송40,000원별도. 5/30·6/2·6/4·6/5 4근무일 처리,6/5 17:00 준비,6/9 반송.",
+          "target_location": "L10: ## 실행"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-ZN8-RECORD",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/surface-location-acceptance.md",
+      "sha256": "f32eae8a25baa97d8b77633ef1efe836b95075eb0d09e003967cd6657abce373",
+      "source_sha256": "f32eae8a25baa97d8b77633ef1efe836b95075eb0d09e003967cd6657abce373",
+      "title": "도금 위치기록 형식 확인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사진을 허위첨부하지 않기 위해 로트별 텍스트 위치기록을 A-QA가 수락하는 합성 업무확인 추가. 공통 위치문서 수정/보편적 면제 아님.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "이번 로트 기록 수락"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-S1-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/surface-acceptance.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-S1-ACCEPT](surface-acceptance.md) 요청에 대해 RUN-H10-B-0526의 Z1/Z2/Z3 식별은 전개좌표·성형면·법선접근·제품라벨 대응을 기록한 텍스트 위치표로 수락한다. LOC-B110-ZN8의 사진반환 항목에 대한 이번 로트 기록형식 확인이며 위치/사양/측정점수는 변경하지 않는다. 위치사진이 첨부됐다고 기록하지 않는다. 검사가능성/위치대조 미확인 시 측정 보류.",
+          "target_location": "L10: ## 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-S1-CERT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/surface-certificate.md",
+      "sha256": "6043773cdc742bd03633e42af3056d4fd6c0ddd62898a21d75751f83d5af7488",
+      "source_sha256": "6043773cdc742bd03633e42af3056d4fd6c0ddd62898a21d75751f83d5af7488",
+      "title": "B 양산로트 도금성적·반송",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "15측정값은 합성. 식별가능한 텍스트 위치표를 수락하는 별도 업무확인 연결. 사진 생성/실제 빔 접근성 검증 아님.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "대상·계수"
+        },
+        {
+          "line": 14,
+          "heading": "위치·두께"
+        },
+        {
+          "line": 27,
+          "heading": "성적 경계"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-ZN8-RECORD",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/surface-location-acceptance.md",
+          "relation": "derived_from",
+          "source_location": "L16: [H10-ZN8-RECORD](surface-location-acceptance.md) 수락형식에 따라 Z1=첫플랜지7,7 / Z2=둘째플랜지7,65 / Z3=첫플랜지23,25,각면법선·스폿1mm,시편B01∼05 라벨로 대응. 범위8∼12μm.",
+          "target_location": "L10: ## 이번 로트 기록 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-QA-FINAL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/final-inspection.md",
+      "sha256": "9733c476132a946acacef8011f509b430672ab6a15d241ec662027057248f1d3",
+      "source_sha256": "9733c476132a946acacef8011f509b430672ab6a15d241ec662027057248f1d3",
+      "title": "B 양산로트 최종검사·해제",
+      "authored_real_at": "2026-11-04T03:12:25+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음. P03-F04: 근거 없는 연속 홀지름 관측값을 폐기하고 기존 G-PINSET01의 GO통과/NO-GO불통과 결과로 교정한 합성 업무표현. 다른 특성·표본·시각·판정은 유지.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "검사"
+        },
+        {
+          "line": 14,
+          "heading": "최종 표본10개"
+        },
+        {
+          "line": 28,
+          "heading": "로트 해제"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/surface-certificate.md",
+          "relation": "derived_from",
+          "source_location": "L12: 6/9 13:10∼13:28, IP-B110-I2/DWG-B-EM110 B,처리후검사. [H10-S1-CERT](surface-certificate.md)2,005양품/11격리와 [H10-B-APPROVAL](customer-quality-approval.md)의 범위/효력 대조. G-HGT01/CAL01/PINSET01/ANG01·JG-B110-I2 사용전 상태이상없음.",
+          "target_location": "L10: ## 대상·계수"
+        },
+        {
+          "doc_id": "H10-B-APPROVAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/customer-quality-approval.md",
+          "relation": "derived_from",
+          "source_location": "L12: 6/9 13:10∼13:28, IP-B110-I2/DWG-B-EM110 B,처리후검사. [H10-S1-CERT](surface-certificate.md)2,005양품/11격리와 [H10-B-APPROVAL](customer-quality-approval.md)의 범위/효력 대조. G-HGT01/CAL01/PINSET01/ANG01·JG-B110-I2 사용전 상태이상없음.",
+          "target_location": "L10: ## 검토 자료·승인범위"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-SHIP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/shipment.md",
+      "sha256": "aa9ccc17087d52367b091c3e0d37a672fd6b4b124ba1437f30effa6e364d1a4e",
+      "source_sha256": "aa9ccc17087d52367b091c3e0d37a672fd6b4b124ba1437f30effa6e364d1a4e",
+      "title": "B 개정품 출하 인계서",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "출하"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/final-inspection.md",
+          "relation": "derived_from",
+          "source_location": "L12: ORD-B-2025-0010/L01/R01, B-EM110 B,FG-H10-B-01. [H10-QA-FINAL](final-inspection.md) 해제2,000개,100개×20상자·개정B/원천로트라벨.6/9 15:40∼16:30 PK/FIN 포장완료.6/12 15:00 운송인계,6/13 12:00 B입고장도착 예정. 양산보관5·시험시편15·격리품은 미출하. 납품서/최종검사·S1성적 동봉. 운송1회55,000원 조건 적용.",
+          "target_location": "L10: ## 검사"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-DEL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/delivery-confirmation.md",
+      "sha256": "c1c2ff6a2386334be83f5b7637fcb1bf3378ac8e34232d72897b22b41133b616",
+      "source_sha256": "c1c2ff6a2386334be83f5b7637fcb1bf3378ac8e34232d72897b22b41133b616",
+      "title": "B 입고 확인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "입고"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H10-SHIP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/shipment.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H10-SHIP](shipment.md)의 B-EM110 B2,000개/20상자를6/13 12:00 B입고장에서 인수했습니다. 주문/개정/로트라벨 일치, 수량누계2,000개. 본 입고확인은 다른 품번·처리사양 승인이나 추가발주가 아닙니다.",
+          "target_location": "L10: ## 출하"
+        }
+      ]
+    },
+    {
+      "doc_id": "H10-CLOSE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H10/close.md",
+      "sha256": "f90447daebd8bbeeeebd9ca50a07d08769b3750c02d50c9caa091e1162d7d803",
+      "source_sha256": "f90447daebd8bbeeeebd9ca50a07d08769b3750c02d50c9caa091e1162d7d803",
+      "title": "B 개정 거래 이행 확인",
+      "authored_real_at": "2026-11-03T22:53:37+09:00",
+      "template_id": null,
+      "method": "02 빈 양식의 해당 업무 필드·권한·시점·연결 구조 적용. 실제 사건에 없는 조건부 블록은 생략하고 반복 행만 확장.",
+      "synthetic_choices": "사건 고정값을 유지하고 문장·로컬 기록번호·분 단위 업무 작성시각을 합성. 실제 기업의 측정/수신을 주장하지 않음.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "상태"
+        },
+        {
+          "line": 14,
+          "heading": "남은 자산·비용"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "ORD-B-2025-0010",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/purchase-order.md",
+          "relation": "derived_from",
+          "source_location": "L12: [ORD-B-2025-0010](purchase-order.md)수락2,000/ [H10-SHIP](shipment.md)출하2,000/ [H10-DEL](delivery-confirmation.md)도착2,000/미납0. B 양산승인은5/26효력으로 적용, 처리후 검사·해제 완료. TL-B110-v2는 B적용 사용가능, A제품전용재고와 혼합 없음.",
+          "target_location": "L10: ## 주문"
+        },
+        {
+          "doc_id": "H10-SHIP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/shipment.md",
+          "relation": "derived_from",
+          "source_location": "L12: [ORD-B-2025-0010](purchase-order.md)수락2,000/ [H10-SHIP](shipment.md)출하2,000/ [H10-DEL](delivery-confirmation.md)도착2,000/미납0. B 양산승인은5/26효력으로 적용, 처리후 검사·해제 완료. TL-B110-v2는 B적용 사용가능, A제품전용재고와 혼합 없음.",
+          "target_location": "L10: ## 출하"
+        },
+        {
+          "doc_id": "H10-DEL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/delivery-confirmation.md",
+          "relation": "derived_from",
+          "source_location": "L12: [ORD-B-2025-0010](purchase-order.md)수락2,000/ [H10-SHIP](shipment.md)출하2,000/ [H10-DEL](delivery-confirmation.md)도착2,000/미납0. B 양산승인은5/26효력으로 적용, 처리후 검사·해제 완료. TL-B110-v2는 B적용 사용가능, A제품전용재고와 혼합 없음.",
+          "target_location": "L10: ## 입고"
+        },
+        {
+          "doc_id": "H10-RM-ISSUE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/production-material-issue.md",
+          "relation": "derived_from",
+          "source_location": "L16: [H10-RM-ISSUE](production-material-issue.md) 기준 원천 RM-H06-M1 잔40.254327040kg·단가1,450원/kg. 정상양산보관5,시운전보관5/평가10은 별도 식별. 반복617,772.38원, T1 900,000원, 추가시운전 회수공제전154,180.89712원을 구분한다. 신규치구비 지출·추가 고객청구 없음. 회수매각은 미실현이며 이 문서는 회계기말 확정대장이 아니다.",
+          "target_location": "L10: ## 불출·배정"
+        }
+      ]
+    }
+  ]
+}
