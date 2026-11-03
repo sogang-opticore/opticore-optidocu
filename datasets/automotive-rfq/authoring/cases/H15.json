@@ -1,0 +1,285 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H15",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H15-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H15/H15-REQ.md",
+      "sha256": "0bdaf8a22b21044a6fddb6cdb541c8287f1ec6a87a54a6430dbc2e2c9bb6a621",
+      "source_sha256": "3818c1ecd7f726b03763f01de7890e0dfc21a209280bca38d9841fb59d160df4",
+      "title": "신규 사용구간 B-EM110 B 견적 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "B-02",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L22: 첨부 [B 개정 도면](../../company-a/records/technical/B110-B.md)는 기존 승인판을 전달한 것입니다. 본 구매표만으로 기존 승인 도면을 전역 개정하거나 고객 기술·품질 승인을 대신하지 않습니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H15-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-INTAKE.md",
+      "sha256": "92fb814a41ff17268ff698779d03d86da0849042424f3f5196d8383a63ce43f9",
+      "source_sha256": "b6d6b042c673cd5e64532df9f5c5695803835b40f51a56181b49d723f563bf1e",
+      "title": "상충 요구 접수·확인 담당 배정",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-01",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H15/H15-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-REQ](../../rfqs/H15/H15-REQ.md)를10:00 수신했다. 요구 R01과R02의 도금범위 차이를 표시하여6/11 ENG·QA에 공동검토를 배정했다. BUY는 제품조건을 확정한 것으로 취급하지 않고 S1의 공정 가능범위만 문의한다.",
+          "target_location": "L1: # 신규 사용구간 B-EM110 B 견적 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H15-CMP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-CMP.md",
+      "sha256": "43c9065cb164204017f33b0ce8a97aabd3c7b4f25112f40f3a3e29996f738c24",
+      "source_sha256": "18d6323dfdc5e085e10d4ec8e05d902050f6adaa9a9c8899b68e29dd7a39c260",
+      "title": "도면·구매표 상충과 검사조건 검토",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-10",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H15/H15-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-REQ](../../rfqs/H15/H15-REQ.md)의 동일 B 표기 아래 서로 다른 조건을 대조했다.",
+          "target_location": "L1: # 신규 사용구간 B-EM110 B 견적 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H15-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-ASK.md",
+      "sha256": "d57f1a15b2341a20d5fa89e1f3b000754d0b0ca1a598a41e4487e38f24378bf8",
+      "source_sha256": "a67f7a11c090f58d4b19656e95749f0248d16c29d63ed5d4ca7f4500ed322adc",
+      "title": "도금 우선요구와 처리 후 판정조건 확인 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-11",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H15/H15-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-REQ](../../rfqs/H15/H15-REQ.md)의 R01 8–12μm와R02 15–20μm가 상충합니다. 다음 항목을 권한자별 서면 회신하고 필요시 도면·규격 개정을 발행해 주십시오.",
+          "target_location": "L1: # 신규 사용구간 B-EM110 B 견적 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H15-S1-INQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-S1-INQ.md",
+      "sha256": "c9cdcfba4beb67afd568491f4990219e543bc4830e19bae67ae7db47f15f3b74",
+      "source_sha256": "ec3037893da18f4c57d9768d555eb3e0af019a13ef3637747daa017b2c480a80",
+      "title": "대안 도금의 공정 가능범위 문의",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-06",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L15: 도면 [B-EM110 B](../../company-a/records/technical/B110-B.md) 및 처리 [기존 ZN8](../../company-a/records/technical/FS-ZN8-R1.md)는 차이를 검토하기 위한 기준입니다. 공급사의 처리 가능 회신을 최종제품 적합 보증·고객 변경승인·발주수락으로 사용하지 않습니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "FS-ZN8-R1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/FS-ZN8-R1.md",
+          "relation": "derived_from",
+          "source_location": "L15: 도면 [B-EM110 B](../../company-a/records/technical/B110-B.md) 및 처리 [기존 ZN8](../../company-a/records/technical/FS-ZN8-R1.md)는 차이를 검토하기 위한 기준입니다. 공급사의 처리 가능 회신을 최종제품 적합 보증·고객 변경승인·발주수락으로 사용하지 않습니다.",
+          "target_location": "L1: # 표면·공급상태 사양 FS-ZN8-R1"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "H15-SUP-S1",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-SUP-S1.md",
+      "sha256": "47dbe917473f8c9f5ad8a0dea5113c181018f40ed0117d84e7c47ce305cc7a6b",
+      "source_sha256": "47dbe917473f8c9f5ad8a0dea5113c181018f40ed0117d84e7c47ce305cc7a6b",
+      "title": "대안 도금 공정 가능성 예산회신",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-07",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-S1-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-S1-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-S1-INQ](H15-S1-INQ.md)에 회신합니다. 아연도금15–20μm 범위를 목표로 한 처리 조건의 검토는 가능합니다. 다만 기존8–12μm와 다른 처리요구이므로 기존 B 품목 단가를 확정 적용하지 않습니다.",
+          "target_location": "L1: # 대안 도금의 공정 가능범위 문의  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H15-ANS-PUR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-ANS-PUR.md",
+      "sha256": "dc2b38eeedce151d2c7db9e41dd266c68e1d028bc901826c260fd629eb5bf31f",
+      "source_sha256": "7ec116af698f03c2a2f688b819fc655b57b8b386b078bc6acb61b7113f0c162c",
+      "title": "가격회신 일정 확인 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H15/H15-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H15-REQ](../../rfqs/H15/H15-REQ.md)의3,000개 가격회신이 필요합니다. 검토 중인 단가와 납기를 빨리 보내 주십시오. 기술·품질 항목에 대한 별도 승인 답변은 이 메일에 포함하지 않습니다.",
+          "target_location": "L1: # 신규 사용구간 B-EM110 B 견적 요청  "
+        }
+      ]
+    },
+    {
+      "doc_id": "H15-CONSOL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-CONSOL.md",
+      "sha256": "b2508f0c1f97669d6abd9ab8cb0001c8b96b60a3ce1fb840c2608383a6d990f3",
+      "source_sha256": "b2508f0c1f97669d6abd9ab8cb0001c8b96b60a3ce1fb840c2608383a6d990f3",
+      "title": "부분회신 취합·가격 산출보류",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-10",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-CMP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-CMP](H15-CMP.md) / [H15-ASK](H15-ASK.md) / [H15-SUP-S1](H15-SUP-S1.md) / [H15-ANS-PUR](H15-ANS-PUR.md)를 취합했다.",
+          "target_location": "L1: # 도면·구매표 상충과 검사조건 검토  "
+        },
+        {
+          "doc_id": "H15-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-CMP](H15-CMP.md) / [H15-ASK](H15-ASK.md) / [H15-SUP-S1](H15-SUP-S1.md) / [H15-ANS-PUR](H15-ANS-PUR.md)를 취합했다.",
+          "target_location": "L1: # 도금 우선요구와 처리 후 판정조건 확인 요청  "
+        },
+        {
+          "doc_id": "H15-SUP-S1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-SUP-S1.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-CMP](H15-CMP.md) / [H15-ASK](H15-ASK.md) / [H15-SUP-S1](H15-SUP-S1.md) / [H15-ANS-PUR](H15-ANS-PUR.md)를 취합했다.",
+          "target_location": "L1: # 대안 도금 공정 가능성 예산회신  "
+        },
+        {
+          "doc_id": "H15-ANS-PUR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-ANS-PUR.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-CMP](H15-CMP.md) / [H15-ASK](H15-ASK.md) / [H15-SUP-S1](H15-SUP-S1.md) / [H15-ANS-PUR](H15-ANS-PUR.md)를 취합했다.",
+          "target_location": "L1: # 가격회신 일정 확인 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H15-HOLD-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-HOLD-SUBMIT.md",
+      "sha256": "f68da9a2a36a42550ff7b9cc63bddac8ee2ca316f9910d0880e36c644d8a74bb",
+      "source_sha256": "f68da9a2a36a42550ff7b9cc63bddac8ee2ca316f9910d0880e36c644d8a74bb",
+      "title": "가격 제출 보류와 필요답변 재통지",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-17",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H15-ASK](H15-ASK.md)의 Q1–Q4가 아직 해소되지 않았습니다. 두께8–12μm와15–20μm의 우선요구, 처리 후 구멍 치수·검증 범위, 부식시험 판정부위와 합격조건이 필요합니다.",
+          "target_location": "L1: # 도금 우선요구와 처리 후 판정조건 확인 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H15-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H15/H15-CLOSE.md",
+      "sha256": "bae0772dfb7d8f6757d57e2eecb098ef92e9c352fbf296e4eb1758469d70e3ab",
+      "source_sha256": "bae0772dfb7d8f6757d57e2eecb098ef92e9c352fbf296e4eb1758469d70e3ab",
+      "title": "상충 대안 미회신 관측 마감",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H15-HOLD-SUBMIT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-HOLD-SUBMIT.md",
+          "relation": "derived_from",
+          "source_location": "L12: 6/27 16:30까지 고객 수신대장과 담당자 회신함을 대조했다. [H15-HOLD-SUBMIT](H15-HOLD-SUBMIT.md) 이후 B-ENG/QUA의 우선요구·치수/시험 판정 해소 회신은 없다. [H15-ANS-PUR](H15-ANS-PUR.md)의 가격 독촉만 보유한다.",
+          "target_location": "L1: # 가격 제출 보류와 필요답변 재통지  "
+        },
+        {
+          "doc_id": "H15-ANS-PUR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H15/H15-ANS-PUR.md",
+          "relation": "derived_from",
+          "source_location": "L12: 6/27 16:30까지 고객 수신대장과 담당자 회신함을 대조했다. [H15-HOLD-SUBMIT](H15-HOLD-SUBMIT.md) 이후 B-ENG/QUA의 우선요구·치수/시험 판정 해소 회신은 없다. [H15-ANS-PUR](H15-ANS-PUR.md)의 가격 독촉만 보유한다.",
+          "target_location": "L1: # 가격회신 일정 확인 요청  "
+        }
+      ]
+    }
+  ]
+}
