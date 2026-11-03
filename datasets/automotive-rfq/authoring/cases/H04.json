@@ -1,0 +1,404 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H04",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H04-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H04/H04-REQ.md",
+      "sha256": "1abfc80ce47bc5dc294ef71f9181beb4c3d7377b77aea078cf96f2f36895c6e0",
+      "source_sha256": "47388f8ca23e0daf780db4dfee66c50c40d9f84d210c68baa74a4aefaddceb91",
+      "title": "서비스 구매분 견적 요청·첨부 RFQ",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "C-02",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "요청 메일"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-HB110",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-A.md",
+          "relation": "derived_from",
+          "source_location": "L24: 기준 도면 [DWG-C-HB110/A](../../company-a/records/technical/C110-A.md)를 첨부합니다. 희망가격과 희망일은 A의 확인 전 확정 조건이 아닙니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H04-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-INTAKE.md",
+      "sha256": "d0f550cb9837a0e582a5c136282def4b35f798ed58bfa30678937c0502b579a6",
+      "source_sha256": "6f083692aeef8fa05d0be4b25683fe6c994c30962bf75536c8840c3f8016a62d",
+      "title": "소량 견적 접수·기능 배정",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-01",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H04-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H04/H04-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-REQ](../../rfqs/H04/H04-REQ.md)를10:00 수신하여 도면과 요구 R01–R04를 열어 대조했다. 10:20 C-PUR에 접수와2/24 회신목표를 알렸다.",
+          "target_location": "L13: ## 요청 메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H04-SUP-S1",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-SUP-S1.md",
+      "sha256": "707a4865b827d284d2fabe768c3f7f2786e62ab599d43bb76a9d72b8ef1cd6fe",
+      "source_sha256": "ef9ca18cf1180953429554833a05060230df7e028a52c7732b0e38182d8c80d7",
+      "title": "소량 C-HB110 A 도금 조건 회신",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-07",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-S1-H1-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H1-existing.md",
+          "relation": "derived_from",
+          "source_location": "L25: 3/4 완비입고·수락을 전제로3/5·6·7·10 처리,3/10 17:00 준비·3/11 반환의 가능 창구를 안내합니다. 발주/실제 입고수락·설비확정은 아직 없습니다. [상반기 처리조건](../../company-a/records/commercial/A-BUY-S1-H1-existing.md)의 대상 범위가 일치합니다.",
+          "target_location": "L1: # S1 처리 조달 기준 H1"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H04-CMP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-CMP.md",
+      "sha256": "6ecee3f9b3d157c61a1e07cc9f26617fecb83def270db5e793b226199f211618",
+      "source_sha256": "4ec1964a66c0546801d6e866f04fb9bcf3bc1fccf3631ccbb5176d7ae3a18ee3",
+      "title": "사양·검사·재고 소요 공동검토",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-10",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "적용 대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "RT-C110-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L23: [기존 공정·검사계획](../../company-a/records/technical/C110-A-process.md) / [기초 금형·승인](../../company-a/records/registers/open-tools-approvals.md) / [기초 배정재고](../../company-a/records/registers/open-inventory.md)를 대조했다. 형상·소재 변경이 없어 신규금형/신규시험 검토는 불필요하다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "A-TOOL-APP-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/open-tools-approvals.md",
+          "relation": "derived_from",
+          "source_location": "L23: [기존 공정·검사계획](../../company-a/records/technical/C110-A-process.md) / [기초 금형·승인](../../company-a/records/registers/open-tools-approvals.md) / [기초 배정재고](../../company-a/records/registers/open-inventory.md)를 대조했다. 형상·소재 변경이 없어 신규금형/신규시험 검토는 불필요하다.",
+          "target_location": "L1: # 기초 금형·측정기·승인범위 대장"
+        },
+        {
+          "doc_id": "A-INV-OPEN-20250106",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/open-inventory.md",
+          "relation": "derived_from",
+          "source_location": "L23: [기존 공정·검사계획](../../company-a/records/technical/C110-A-process.md) / [기초 금형·승인](../../company-a/records/registers/open-tools-approvals.md) / [기초 배정재고](../../company-a/records/registers/open-inventory.md)를 대조했다. 형상·소재 변경이 없어 신규금형/신규시험 검토는 불필요하다.",
+          "target_location": "L8: ## 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H04-CAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-CAP.md",
+      "sha256": "ead3c0f17f21d851c6e8c8faa0d7b01d9bf502417a3922402c85885bf6512077",
+      "source_sha256": "c7bed49055aa4031acd10b2162b76c0b337f65a9366743d63ab646d6d168da3a",
+      "title": "소량 한 로트 비예약 일정 검토",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-05",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H04-CMP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L13: 2/21 16:00의2/24주 BG release를 대조했다. [H04-CMP](H04-CMP.md)의 새 생산1로트가 필요하다. 아래는2/25까지 주문과 소재배정·S1창구를 확인할 경우의 가능안이며 예약은0이다.",
+          "target_location": "L13: ## 적용 대조"
+        },
+        {
+          "doc_id": "H04-SUP-S1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-SUP-S1.md",
+          "relation": "derived_from",
+          "source_location": "L19: | 외주 | 2/28 출발→3/4 완비입고수락(3/3 휴무)→3/5·6·7·10 처리→3/11 반환. [H04-SUP-S1](H04-SUP-S1.md)의 조건부 창구. |",
+          "target_location": "L1: # 소량 C-HB110 A 도금 조건 회신  "
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "derived_from",
+          "source_location": "L23: 금형과F2를 사용하는 공정은 겹쳐 잡지 않는다. [휴무/정비 달력](../../company-a/records/registers/calendar.md)와 [공유자원](../../company-a/records/registers/resources.md)를 적용한다. 2/25 이후 주문은 가격이 유효해도3/14 도착을 재확인해야 한다.",
+          "target_location": "L25: ## 날짜별 계획시간"
+        },
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "derived_from",
+          "source_location": "L23: 금형과F2를 사용하는 공정은 겹쳐 잡지 않는다. [휴무/정비 달력](../../company-a/records/registers/calendar.md)와 [공유자원](../../company-a/records/registers/resources.md)를 적용한다. 2/25 이후 주문은 가격이 유효해도3/14 도착을 재확인해야 한다.",
+          "target_location": "L17: ## BG 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H04-COST",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-COST.md",
+      "sha256": "a6639604ed472a598409d94ff391c945bbd9320631b58016ee54bd7e101a87ba",
+      "source_sha256": "a6639604ed472a598409d94ff391c945bbd9320631b58016ee54bd7e101a87ba",
+      "title": "소량 전경로 원가·판매가 취합",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-09",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H04-CMP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-CMP](H04-CMP.md)/[H04-CAP](H04-CAP.md)/[H04-SUP-S1](H04-SUP-S1.md)를 취합했다. 단일원천226장×0.02189208=4.94761008kg이며 실제불출 전이다.",
+          "target_location": "L13: ## 적용 대조"
+        },
+        {
+          "doc_id": "H04-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-CMP](H04-CMP.md)/[H04-CAP](H04-CAP.md)/[H04-SUP-S1](H04-SUP-S1.md)를 취합했다. 단일원천226장×0.02189208=4.94761008kg이며 실제불출 전이다.",
+          "target_location": "L1: # 소량 한 로트 비예약 일정 검토  "
+        },
+        {
+          "doc_id": "H04-SUP-S1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-SUP-S1.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-CMP](H04-CMP.md)/[H04-CAP](H04-CAP.md)/[H04-SUP-S1](H04-SUP-S1.md)를 취합했다. 단일원천226장×0.02189208=4.94761008kg이며 실제불출 전이다.",
+          "target_location": "L1: # 소량 C-HB110 A 도금 조건 회신  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H04-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-APR.md",
+      "sha256": "1de1fe596a16188694a80fbcdfdcbda552905b2619fe336813e675f6ca0950f5",
+      "source_sha256": "1de1fe596a16188694a80fbcdfdcbda552905b2619fe336813e675f6ca0950f5",
+      "title": "소량 판매견적 발행 승인",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-13",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H04-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-COST.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-COST](H04-COST.md)의 원가와 [H04-CAP](H04-CAP.md)의 비예약 도착안을 검토했다. C-HB110 A 200개,2,100원/개·공급가420,000원·운송1회 포함의 A 견적서와 C 요구답변표 발행을 승인한다.",
+          "target_location": "L1: # 소량 전경로 원가·판매가 취합  "
+        },
+        {
+          "doc_id": "H04-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-COST](H04-COST.md)의 원가와 [H04-CAP](H04-CAP.md)의 비예약 도착안을 검토했다. C-HB110 A 200개,2,100원/개·공급가420,000원·운송1회 포함의 A 견적서와 C 요구답변표 발행을 승인한다.",
+          "target_location": "L1: # 소량 한 로트 비예약 일정 검토  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-C-2025-0004",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-Q.md",
+      "sha256": "dd7fc3b64ace0cbe8f67008e7b1d12bca07a6c68cb6c3941789ecbf1d1c51dc0",
+      "source_sha256": "dd7fc3b64ace0cbe8f67008e7b1d12bca07a6c68cb6c3941789ecbf1d1c51dc0",
+      "title": "회사 A 견적서 — 서비스 구매 200개",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-15",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "가격 및 적용범위"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H04-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L28: 요구답변 [H04-RESP](H04-RESP.md)를 함께 제출합니다. 수량·개정·포장·납기 변경 또는 가격유효 경과 시 다시 검토합니다.",
+          "target_location": "L1: # C 요구사항별 답변 — 서비스 구매  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-15-standard-quotation.md"
+    },
+    {
+      "doc_id": "H04-RESP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-RESP.md",
+      "sha256": "2cd0fdb2cd240a17e3d9ea1be3c759d68b6fe5f6f47e06fcdbde5fd75206ca45",
+      "source_sha256": "113fe94a6769981ce0316fec2f5d61c4427e51dc3e0976b275e8558d3e1e6880",
+      "title": "C 요구사항별 답변 — 서비스 구매",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "C-03",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H04-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H04/H04-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H04-REQ](../../rfqs/H04/H04-REQ.md)에 대한 답변입니다.",
+          "target_location": "L13: ## 요청 메일"
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0004",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-Q.md",
+          "relation": "derived_from",
+          "source_location": "L22: 견적 [H04-Q](H04-Q.md)와 같은 범위이며 고객의 구매수락은 아직 받지 않았습니다.",
+          "target_location": "L13: ## 가격 및 적용범위"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-03-requirement-response.md"
+    },
+    {
+      "doc_id": "H04-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-SUBMIT.md",
+      "sha256": "874b248977539e14d3b097a21aff6da1af14524fd2c947627befeec01a7fa1be",
+      "source_sha256": "874b248977539e14d3b097a21aff6da1af14524fd2c947627befeec01a7fa1be",
+      "title": "서비스 구매 견적·요구답변 송부",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-17",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0004",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-Q.md",
+          "relation": "derived_from",
+          "source_location": "L13: [QTE-REQ-C-2025-0004/01](H04-Q.md)와 [H04-RESP](H04-RESP.md)를 송부합니다. 공급가420,000원/VAT별도이며,3/14 도착조건의 주문기한2/25와 가격유효3/7을 구분했습니다. 검토 후 주문조건이나 선정결과를 회신해 주십시오. 실제 고객접수 시각은 아직 확인하지 못했습니다.",
+          "target_location": "L13: ## 가격 및 적용범위"
+        },
+        {
+          "doc_id": "H04-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [QTE-REQ-C-2025-0004/01](H04-Q.md)와 [H04-RESP](H04-RESP.md)를 송부합니다. 공급가420,000원/VAT별도이며,3/14 도착조건의 주문기한2/25와 가격유효3/7을 구분했습니다. 검토 후 주문조건이나 선정결과를 회신해 주십시오. 실제 고객접수 시각은 아직 확인하지 못했습니다.",
+          "target_location": "L1: # C 요구사항별 답변 — 서비스 구매  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H04-ANS-RESULT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-ANS-RESULT.md",
+      "sha256": "077c30e4993bea87f37adbc9d9f79c49aa1450467d8a202c1d7bd0ff6eac0390",
+      "source_sha256": "077c30e4993bea87f37adbc9d9f79c49aa1450467d8a202c1d7bd0ff6eac0390",
+      "title": "서비스 구매 공급사 선정 결과",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0004",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-Q.md",
+          "relation": "derived_from",
+          "source_location": "L12: [QTE-REQ-C-2025-0004/01](H04-Q.md)에 대해 검토했습니다. 이번 서비스 구매분200개는 다른 공급사를 선정했습니다. 회사 A에 이번 건 구매주문을 발행하지 않습니다. 상세 평가나 타사 가격은 본 회신에 포함하지 않습니다.",
+          "target_location": "L13: ## 가격 및 적용범위"
+        }
+      ]
+    },
+    {
+      "doc_id": "H04-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H04/H04-CLOSE.md",
+      "sha256": "3fe2dcb4ad4c505bd62274b7d0748f6a0708733320d358d9620263a5f9b16aaa",
+      "source_sha256": "3fe2dcb4ad4c505bd62274b7d0748f6a0708733320d358d9620263a5f9b16aaa",
+      "title": "소량 견적 미선정·무실행 종료",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H04-ANS-RESULT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-ANS-RESULT.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H04-ANS-RESULT](H04-ANS-RESULT.md)를3/7 16:00 수신했다. 고객의 다른 공급사 선정 통지로 이번 견적 대응을 종료한다. 경쟁사 가격·품질이나 선정 이유의 상세는 확인하지 못했으므로 기록하지 않는다.",
+          "target_location": "L1: # 서비스 구매 공급사 선정 결과  "
+        },
+        {
+          "doc_id": "H04-SUBMIT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-SUBMIT.md",
+          "relation": "derived_from",
+          "source_location": "L21: 대응 [H04-SUBMIT](H04-SUBMIT.md)와 계산 [H04-COST](H04-COST.md)를 대조했다. 새 요청은 별도 접수한다.",
+          "target_location": "L1: # 서비스 구매 견적·요구답변 송부  "
+        },
+        {
+          "doc_id": "H04-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H04/H04-COST.md",
+          "relation": "derived_from",
+          "source_location": "L21: 대응 [H04-SUBMIT](H04-SUBMIT.md)와 계산 [H04-COST](H04-COST.md)를 대조했다. 새 요청은 별도 접수한다.",
+          "target_location": "L1: # 소량 전경로 원가·판매가 취합  "
+        }
+      ]
+    }
+  ]
+}
