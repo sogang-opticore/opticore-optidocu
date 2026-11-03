@@ -1,0 +1,255 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H20",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H20-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H20/H20-REQ.md",
+      "sha256": "af189ccbff5724ad6c66c324e16ffdabed597f7fa09dc3a96b916bdcaf10995d",
+      "source_sha256": "c760c8a65fbff6b8045f41238b11a5a95ea7134b7725350d13d6c93f7d2987f2",
+      "title": "새 조달기간 자격조건 확인 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "C-02",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "C-H1-PROC-2025-08",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-QUAL.md",
+          "relation": "derived_from",
+          "source_location": "L13: C-HB110 B의 새 조달기간 참여 여부를 확인합니다. 첨부 [H20-QUAL](../../histories/H20/H20-QUAL.md) C-H1-PROC-2025-08/01을 읽고 A-PLANT의 프로그램 양산공급 단계 적용 가능 여부를8/29까지 서면 회신해 주십시오.",
+          "target_location": "L12: ## 적용판과 필수조건"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "C-H1-PROC-2025-08",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-QUAL.md",
+      "sha256": "32097b1ab637ebee9c30ccf609fffdaf7debb2176784ea5f505a69b71df03bce",
+      "source_sha256": "32097b1ab637ebee9c30ccf609fffdaf7debb2176784ea5f505a69b71df03bce",
+      "title": "C 상위고객 전달요건 — 해당 조달 자격",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "적용판과 필수조건"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "H20-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-INTAKE.md",
+      "sha256": "49ece62e754822015f0f0538accaedfadc476319cd820737ca94ea8ba5b17830",
+      "source_sha256": "e816ce044708b6bf8b80f1fb119b4f2acd48833a7c5a6414d89bef84d7753847",
+      "title": "자격요건 접수·품질 검토 배정",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-01",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H20-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H20/H20-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H20-REQ](../../rfqs/H20/H20-REQ.md)와 [H20-QUAL](H20-QUAL.md)를10:00 수신·열기 확인했다.8/19 QA에 A의 인증상태·사업장/프로그램/단계와 예외 허용 여부 대조를 배정했다. 가격·금형·외주·생산계획 검토는 자격조건 확인 후 판단한다.",
+          "target_location": "L1: # 새 조달기간 자격조건 확인 요청  "
+        },
+        {
+          "doc_id": "C-H1-PROC-2025-08",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-QUAL.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H20-REQ](../../rfqs/H20/H20-REQ.md)와 [H20-QUAL](H20-QUAL.md)를10:00 수신·열기 확인했다.8/19 QA에 A의 인증상태·사업장/프로그램/단계와 예외 허용 여부 대조를 배정했다. 가격·금형·외주·생산계획 검토는 자격조건 확인 후 판단한다.",
+          "target_location": "L12: ## 적용판과 필수조건"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H20-QA",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-QA.md",
+      "sha256": "bc1f951c47b8ef78c14a8943d2bfee344ac50ebb8de3dcd640256d8d6d2705df",
+      "source_sha256": "1b9b70e6125d904bec6d03a4f6f511d7b3597eb4dc686ad39e9bf241119ce550",
+      "title": "A 사업장 인증상태·적용범위 검토",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-03",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "C-H1-PROC-2025-08",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-QUAL.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H20-QUAL](H20-QUAL.md)의01판과 회사 인증관리 상태를 대조했다.",
+          "target_location": "L12: ## 적용판과 필수조건"
+        },
+        {
+          "doc_id": "A-MQ-W",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/common/manufacturing-and-quality.md",
+          "relation": "derived_from",
+          "source_location": "L22: 근거 [회사 인증·품질 관리기준](../../company-a/records/common/manufacturing-and-quality.md)의 인증상태. 실제 인증서·기관 로고·등록번호를 이 기록으로 대신하지 않는다. 가격 상세 검토는 진행할 근거가 없다.",
+          "target_location": "L6: ## 1. 적용 범위와 판단 단위"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H20-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-ASK.md",
+      "sha256": "0dcaa9cb8f51b91804a8c777db5519b3162007dcaf02c19492288258883c2ce9",
+      "source_sha256": "0dcaa9cb8f51b91804a8c777db5519b3162007dcaf02c19492288258883c2ce9",
+      "title": "자격요건 적용·예외 가능 여부 확인",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-11",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "C-H1-PROC-2025-08",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-QUAL.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H20-QUAL](H20-QUAL.md) C-H1-PROC-2025-08/01의 적용범위를 재확인 요청합니다. A-PLANT는 IATF 16949 미보유이며 ISO 9001:2015 보유로 대체할 수 없음을 확인했습니다.",
+          "target_location": "L12: ## 적용판과 필수조건"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H20-ANS",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-ANS.md",
+      "sha256": "51f8a5716eed91c0c3f8b95cfa23a57dac33ad1716816f57f17a569c60697291",
+      "source_sha256": "51f8a5716eed91c0c3f8b95cfa23a57dac33ad1716816f57f17a569c60697291",
+      "title": "해당 조달 IATF 필수·예외 불허 확인",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H20-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H20-ASK](H20-ASK.md)에 회신합니다. [H20-QUAL](H20-QUAL.md) 01판은8/18–8/29 조달기간의 A-PLANT/PRG-C-H1/C-HB110 B 양산공급 단계에 적용합니다. IATF 16949는 필수이며 미보유 업체의 예외·조건부 면제를 허용하지 않습니다.",
+          "target_location": "L1: # 자격요건 적용·예외 가능 여부 확인  "
+        },
+        {
+          "doc_id": "C-H1-PROC-2025-08",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-QUAL.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H20-ASK](H20-ASK.md)에 회신합니다. [H20-QUAL](H20-QUAL.md) 01판은8/18–8/29 조달기간의 A-PLANT/PRG-C-H1/C-HB110 B 양산공급 단계에 적용합니다. IATF 16949는 필수이며 미보유 업체의 예외·조건부 면제를 허용하지 않습니다.",
+          "target_location": "L12: ## 적용판과 필수조건"
+        }
+      ]
+    },
+    {
+      "doc_id": "H20-NOBID",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-NOBID.md",
+      "sha256": "6c4a4021697b2e4668d138b3021dd0887a06ccad7cda9b1ef96b4a0bca89c4cd",
+      "source_sha256": "6c4a4021697b2e4668d138b3021dd0887a06ccad7cda9b1ef96b4a0bca89c4cd",
+      "title": "필수조건 미충족에 따른 입찰 불참 결정",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H20-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-QA.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H20-QA](H20-QA.md)의 미보유와 [H20-ANS](H20-ANS.md)의 적용·예외 불허를 확인했다. 이번 조달에 가격견적을 제출하지 않고 불참을 통지한다.",
+          "target_location": "L1: # A 사업장 인증상태·적용범위 검토  "
+        },
+        {
+          "doc_id": "H20-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H20-QA](H20-QA.md)의 미보유와 [H20-ANS](H20-ANS.md)의 적용·예외 불허를 확인했다. 이번 조달에 가격견적을 제출하지 않고 불참을 통지한다.",
+          "target_location": "L1: # 해당 조달 IATF 필수·예외 불허 확인  "
+        }
+      ]
+    },
+    {
+      "doc_id": "H20-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-SUBMIT.md",
+      "sha256": "d62b697afffbbca9f1d097e02dd1cbc4efd0de587d6ee48ec37d57a9695852c1",
+      "source_sha256": "d62b697afffbbca9f1d097e02dd1cbc4efd0de587d6ee48ec37d57a9695852c1",
+      "title": "새 조달 참여 불가 통지",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-17",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H20-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H20-ANS](H20-ANS.md)로 확인한 이번 조달의 IATF 16949 필수조건을 A-PLANT가 충족하지 못하므로 입찰에 참여하지 않습니다. 가격견적은 제출하지 않습니다.",
+          "target_location": "L1: # 해당 조달 IATF 필수·예외 불허 확인  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H20-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H20/H20-CLOSE.md",
+      "sha256": "1a55553fabdea7f7d8e3c78b5a2b48064206d861d3291cece97ed849a9608b96",
+      "source_sha256": "1a55553fabdea7f7d8e3c78b5a2b48064206d861d3291cece97ed849a9608b96",
+      "title": "인증 필수조건 미충족·미제출 종료",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H20-NOBID",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-NOBID.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H20-NOBID](H20-NOBID.md)에 따라 [H20-SUBMIT](H20-SUBMIT.md)를17:00 발송했다. 고객의 답신 수신은 아직 확인하지 못했으며, 실제 통지발송과 가격견적 미제출을 구분해 마감한다.",
+          "target_location": "L1: # 필수조건 미충족에 따른 입찰 불참 결정  "
+        },
+        {
+          "doc_id": "H20-SUBMIT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H20/H20-SUBMIT.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H20-NOBID](H20-NOBID.md)에 따라 [H20-SUBMIT](H20-SUBMIT.md)를17:00 발송했다. 고객의 답신 수신은 아직 확인하지 못했으며, 실제 통지발송과 가격견적 미제출을 구분해 마감한다.",
+          "target_location": "L1: # 새 조달 참여 불가 통지  "
+        }
+      ]
+    }
+  ]
+}
