@@ -1,0 +1,728 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H11",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H11-REQ-MAIL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ-MAIL.md",
+      "sha256": "2a57778acabb6f984e38d22ca8005f65edd42b182179ae4a9d26db8eb4a006b9",
+      "source_sha256": "ec672367957da4fcc3559f015994d548beb97b5c572e62630d8a7aa1e929f3dc",
+      "title": "C-HB110 B 추가 구매분 견적요청 메일",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "C-01",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "메일 정보"
+        },
+        {
+          "line": 29,
+          "heading": "요청 내용"
+        },
+        {
+          "line": 33,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L37: | ATT01 | H11-REQ/01 | [H11-REQ](H11-REQ.md) | L01 전체 |",
+          "target_location": "L19: ## 요청 구분과 선행 관계"
+        },
+        {
+          "doc_id": "DWG-C-HB110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-B.md",
+          "relation": "derived_from",
+          "source_location": "L38: | ATT02 | DWG-C-HB110/B | [도면 B](../../company-a/records/technical/C110-B.md) | L01 R11-01 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "EX-C110-01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/EX-C110-01.md",
+          "relation": "derived_from",
+          "source_location": "L39: | ATT03 | EX-C110-01/01 | [기존 예외 원문](../../histories/H07/EX-C110-01.md) | 이전 조건 참조; 신규 승인서 아님 |",
+          "target_location": "L19: ## 고객 결정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-01-request-mail.md"
+    },
+    {
+      "doc_id": "H11-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ.md",
+      "sha256": "2584c50ba9a2c5f2130514ab041c145810bff76375ca03392e66ec6e3c8162ae",
+      "source_sha256": "27d63a0c5fe583f64cc0d6fded3d2c1722e492b6cd611d636f3376e8496a755f",
+      "title": "고객 C 견적요청서 — 추가 구매분",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "C-02",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "원 사건에 없는 고객 희망도착5/23·회신5/9는 업무 기한용 합성선택; 확약으로 전환 금지. 이전가격 수치 미기재로 새 금액 발명하지 않음.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "요청 구분과 선행 관계"
+        },
+        {
+          "line": 29,
+          "heading": "수량 조건"
+        },
+        {
+          "line": 36,
+          "heading": "요청 일정·제출조건"
+        },
+        {
+          "line": 46,
+          "heading": "요구사항 목록"
+        },
+        {
+          "line": 55,
+          "heading": "요구의 효력"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-HB110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-B.md",
+          "relation": "derived_from",
+          "source_location": "L50: | R11-01 | 기술 | 도면 B 형상·소재·표면 및 E3/E4 버 높이 ≤0.05 mm | [DWG-C-HB110/B §1–3](../../company-a/records/technical/C110-B.md) | C-ENG·C-QUA |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "EX-C110-01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/EX-C110-01.md",
+          "relation": "derived_from",
+          "source_location": "L51: | R11-02 | 예외 | 지난 EX-C110-01 조건의 재사용 가능 여부 확인 요청 | [EX-C110-01/01 승인 범위](../../histories/H07/EX-C110-01.md) | C-ENG+C-QUA |",
+          "target_location": "L19: ## 고객 결정"
+        },
+        {
+          "doc_id": "H11-REQ-MAIL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L57: 본 요청의500개는 새 견적 대상이며 기존 예외의 수량·기간을 수정하는 승인이 아니다. 기술·품질 예외 변경은 C-ENG와 C-QUA 서면 수락 범위를 따른다. 도면·기존 예외는 [H11-REQ-MAIL](H11-REQ-MAIL.md)의 첨부와 같다.",
+          "target_location": "L19: ## 메일 정보"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H11-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-INTAKE.md",
+      "sha256": "9a7de9f963eb501af1406f10fc42486df0819b13a32700af7e96e481397920ba",
+      "source_sha256": "00157cd2a6154cb5913ffdd20a3e4d0c6e286c2fd28c159d94d4649dde58b706",
+      "title": "RFQ 접수·담당배정표",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-01",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "접수 정보"
+        },
+        {
+          "line": 28,
+          "heading": "수신 문서 대조"
+        },
+        {
+          "line": 36,
+          "heading": "담당배정"
+        },
+        {
+          "line": 44,
+          "heading": "이전 검토 재사용"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-REQ-MAIL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L23: | 수신 | 2025-05-07 10:00 / [H11-REQ-MAIL](../../rfqs/H11/H11-REQ-MAIL.md) |",
+          "target_location": "L19: ## 메일 정보"
+        },
+        {
+          "doc_id": "H11-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L32: | H11-REQ/01 | [H11-REQ](../../rfqs/H11/H11-REQ.md) 열림·요청번호 일치 | R11-01–04 |",
+          "target_location": "L19: ## 요청 구분과 선행 관계"
+        },
+        {
+          "doc_id": "DWG-C-HB110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-B.md",
+          "relation": "derived_from",
+          "source_location": "L33: | DWG-C-HB110/B | [도면 B](../../company-a/records/technical/C110-B.md) 파일·판본 일치 | R11-01 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "EX-C110-01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/EX-C110-01.md",
+          "relation": "derived_from",
+          "source_location": "L34: | EX-C110-01/01 | [../H07/EX-C110-01](../H07/EX-C110-01.md) 과거 원문 수신, 신규 승인 첨부 없음 | R11-02 |",
+          "target_location": "L19: ## 고객 결정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H11-ENG",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-ENG.md",
+      "sha256": "88ac78689f0d44a41997880011b8384c3a059121723fc5edcc12e67a5577fca6",
+      "source_sha256": "a9e03813c8d2e22b60fe89a2e35cf8a51dabf221e56ab965d76f10905124ed84",
+      "title": "C-HB110 B 추가 요청 기술 검토",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-02",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "요구별 검토결과"
+        },
+        {
+          "line": 26,
+          "heading": "공정·금형 검토"
+        },
+        {
+          "line": 30,
+          "heading": "필요 조치"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H07-ENG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/H07-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L23: | R11-01 | 일부 확인/일부 미확인 | [../H07/H07-ENG](../H07/H07-ENG.md)의 형상·소재·금형 불변 범위 유지. [DWG B §2](../../company-a/records/technical/C110-B.md)의 E3/E4 버 높이 요구도 유지. |",
+          "target_location": "L19: ## 요구별 검토결과"
+        },
+        {
+          "doc_id": "DWG-C-HB110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-B.md",
+          "relation": "derived_from",
+          "source_location": "L23: | R11-01 | 일부 확인/일부 미확인 | [../H07/H07-ENG](../H07/H07-ENG.md)의 형상·소재·금형 불변 범위 유지. [DWG B §2](../../company-a/records/technical/C110-B.md)의 E3/E4 버 높이 요구도 유지. |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H11-QA",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+      "sha256": "03b98c27ce55a9b8af49cd3c92a15f463c900865ac0a661f3261c4bf5587a604",
+      "source_sha256": "de37c977e3223d3a8bea698173d1407f25a3d8e010499cb95203894f42ec55e2",
+      "title": "추가 요청 예외잔량·검사 적합성 검토",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-03",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "예외 대조"
+        },
+        {
+          "line": 28,
+          "heading": "검사 수행 검토"
+        },
+        {
+          "line": 32,
+          "heading": "미해결 항목·후속조치"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "EX-C110-01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/EX-C110-01.md",
+          "relation": "derived_from",
+          "source_location": "L23: | EX-C110-01 대상 | H07 출하300+동일로트 보관5, 4/8–5/9 또는300개 먼저 종료 | [../H07/EX-C110-01](../H07/EX-C110-01.md) |",
+          "target_location": "L19: ## 고객 결정"
+        },
+        {
+          "doc_id": "H07-EXEC-SHP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/H07-EXEC-SHP.md",
+          "relation": "derived_from",
+          "source_location": "L24: | 실제 소비 | 4/25 15:00 출하300, 출하누계300, 잔여0 | [H07-EXEC-SHP §예외 수량대장](../H07/H07-EXEC-SHP.md) |",
+          "target_location": "L17: ## 실제 출하"
+        },
+        {
+          "doc_id": "H07-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/H07-REL.md",
+          "relation": "derived_from",
+          "source_location": "L25: | 해제 방법 | IX1 대체판정의 해당 로트 해제; 정규 수치 합격 아님 | [../H07/H07-REL](../H07/H07-REL.md)·[../H07/H07-QA-FINAL](../H07/H07-QA-FINAL.md) |",
+          "target_location": "L17: ## 해제 결정"
+        },
+        {
+          "doc_id": "H07-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/H07-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L25: | 해제 방법 | IX1 대체판정의 해당 로트 해제; 정규 수치 합격 아님 | [../H07/H07-REL](../H07/H07-REL.md)·[../H07/H07-QA-FINAL](../H07/H07-QA-FINAL.md) |",
+          "target_location": "L17: ## 검사 범위·실시"
+        },
+        {
+          "doc_id": "H11-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H11/H11-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L26: | 이번 적용 | 5/7 추가500개는 다른 요청, 기존 잔여0로 적용 불가 | [H11-REQ](../../rfqs/H11/H11-REQ.md) |",
+          "target_location": "L19: ## 요청 구분과 선행 관계"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H11-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-ASK.md",
+      "sha256": "0448573382b643f6a9f259e84f94d3f7382363ebf6b546523f36fcf430fbb573",
+      "source_sha256": "0448573382b643f6a9f259e84f94d3f7382363ebf6b546523f36fcf430fbb573",
+      "title": "추가500개 검사근거·예외 질의",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-11",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "질의 항목"
+        },
+        {
+          "line": 27,
+          "heading": "회신 요청과 영향"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+          "relation": "derived_from",
+          "source_location": "L29: 5월13일까지 항목별 회신 부탁드립니다. [H11-QA](H11-QA.md) 및 [../H07/H07-EXEC-SHP](../H07/H07-EXEC-SHP.md)를 대조했으며 기존 예외 잔여는0입니다. 답변 전 가격·원가·A 확약납기·견적은 제시하지 않습니다. 물량 요청이나 구매부 일정회신을 기술·품질 예외 승인으로 간주하지 않습니다.",
+          "target_location": "L19: ## 예외 대조"
+        },
+        {
+          "doc_id": "H07-EXEC-SHP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/H07-EXEC-SHP.md",
+          "relation": "derived_from",
+          "source_location": "L29: 5월13일까지 항목별 회신 부탁드립니다. [H11-QA](H11-QA.md) 및 [../H07/H07-EXEC-SHP](../H07/H07-EXEC-SHP.md)를 대조했으며 기존 예외 잔여는0입니다. 답변 전 가격·원가·A 확약납기·견적은 제시하지 않습니다. 물량 요청이나 구매부 일정회신을 기술·품질 예외 승인으로 간주하지 않습니다.",
+          "target_location": "L17: ## 실제 출하"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H11-RESP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-RESP.md",
+      "sha256": "7b46c8f0e06c5dcf5421d960344050ed54a41390bd687ba0426fbeb61061af92",
+      "source_sha256": "7b46c8f0e06c5dcf5421d960344050ed54a41390bd687ba0426fbeb61061af92",
+      "title": "C 요구사항별 답변표 — 질의·보류",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "C-03",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "견적 연결"
+        },
+        {
+          "line": 28,
+          "heading": "고객 요구와 A 답변"
+        },
+        {
+          "line": 37,
+          "heading": "미해결·근거"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+          "relation": "derived_from",
+          "source_location": "L39: A-SALES는 C-ENG/QUA 회신을 추적한다. 정규 검사 적합 또는 새로운 유효 예외를 확보한 뒤 기술·품질·비용·일정을 재검토한다. [H11-QA](H11-QA.md)·[H11-ASK](H11-ASK.md). 추가 구매분 주문·생산 착수를 수락한 바 없다.",
+          "target_location": "L19: ## 예외 대조"
+        },
+        {
+          "doc_id": "H11-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L39: A-SALES는 C-ENG/QUA 회신을 추적한다. 정규 검사 적합 또는 새로운 유효 예외를 확보한 뒤 기술·품질·비용·일정을 재검토한다. [H11-QA](H11-QA.md)·[H11-ASK](H11-ASK.md). 추가 구매분 주문·생산 착수를 수락한 바 없다.",
+          "target_location": "L19: ## 질의 항목"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-03-requirement-response.md"
+    },
+    {
+      "doc_id": "H11-SUBMIT-01",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-SUBMIT-01.md",
+      "sha256": "d63dfc15d5767565626c31004e329b44816a3a9843185d68e9613a5e99f92a06",
+      "source_sha256": "d63dfc15d5767565626c31004e329b44816a3a9843185d68e9613a5e99f92a06",
+      "title": "C-HB110 B 추가 요청 질의·보류 회신 메일",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-17",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "메일 정보"
+        },
+        {
+          "line": 29,
+          "heading": "제출 정보"
+        },
+        {
+          "line": 33,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L37: | H11-ASK/01 | [H11-ASK](H11-ASK.md) | Q11-01–03 |",
+          "target_location": "L19: ## 질의 항목"
+        },
+        {
+          "doc_id": "H11-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L38: | H11-RESP/01 | [H11-RESP](H11-RESP.md) | R11-01–04 |",
+          "target_location": "L19: ## 견적 연결"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H11-ANS-PUR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-ANS-PUR.md",
+      "sha256": "e132a6473a32199ebb08cc653407451e2e75853545f1268822a52bd574af1ba3",
+      "source_sha256": "e132a6473a32199ebb08cc653407451e2e75853545f1268822a52bd574af1ba3",
+      "title": "C 구매부 일정 부분회신",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-12",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "회신 원문 식별"
+        },
+        {
+          "line": 27,
+          "heading": "항목별 답변"
+        },
+        {
+          "line": 35,
+          "heading": "적용 조건"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H11-CONSOL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-CONSOL.md",
+      "sha256": "1f4cf1ea04683cd2552805227db6ccf3e5425c7ec1b5c603d130418761df76c5",
+      "source_sha256": "1f4cf1ea04683cd2552805227db6ccf3e5425c7ec1b5c603d130418761df76c5",
+      "title": "검토 회신 취합 — 부분회신 수신 후",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-10",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "회신 취합"
+        },
+        {
+          "line": 28,
+          "heading": "원가·가격·일정 취합"
+        },
+        {
+          "line": 32,
+          "heading": "제출방향·후속"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-ENG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L23: | R11-01 | A-ENG·A-QA 회신 / C-ENG·QUA 미회신 | [H11-ENG](H11-ENG.md)·[H11-QA](H11-QA.md) | 정규0.05 mm 측정 적합 미확립 |",
+          "target_location": "L19: ## 요구별 검토결과"
+        },
+        {
+          "doc_id": "H11-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+          "relation": "derived_from",
+          "source_location": "L23: | R11-01 | A-ENG·A-QA 회신 / C-ENG·QUA 미회신 | [H11-ENG](H11-ENG.md)·[H11-QA](H11-QA.md) | 정규0.05 mm 측정 적합 미확립 |",
+          "target_location": "L19: ## 예외 대조"
+        },
+        {
+          "doc_id": "H07-EXEC-SHP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H07/H07-EXEC-SHP.md",
+          "relation": "derived_from",
+          "source_location": "L24: | R11-02 | C-ENG·QUA 신규예외 미회신 | [../H07/H07-EXEC-SHP](../H07/H07-EXEC-SHP.md) | 과거 예외 잔여0 유지 |",
+          "target_location": "L17: ## 실제 출하"
+        },
+        {
+          "doc_id": "H11-ANS-PUR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ANS-PUR.md",
+          "relation": "derived_from",
+          "source_location": "L25: | R11-03 | C-PUR 부분회신 | [H11-ANS-PUR](H11-ANS-PUR.md) | 5/23 희망일 유지, A 확약 아님 |",
+          "target_location": "L19: ## 회신 원문 식별"
+        },
+        {
+          "doc_id": "H11-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L26: | R11-04 | 상업 산출 보류 | [H11-RESP](H11-RESP.md) | 검사방법·비용·일정 뒷받침 불가 |",
+          "target_location": "L19: ## 견적 연결"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H11-ASK",
+      "revision": "02",
+      "path": "datasets/automotive-rfq/histories/H11/H11-ASK-r02.md",
+      "sha256": "60515bfc42124bbdf0692c79d708c04c6b4f82c5bec5e29c1ff4e9fded13e595",
+      "source_sha256": "60515bfc42124bbdf0692c79d708c04c6b4f82c5bec5e29c1ff4e9fded13e595",
+      "title": "추가500개 미회신 항목 재확인",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-11",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "재확인 질의"
+        },
+        {
+          "line": 27,
+          "heading": "변경·근거"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L29: 이 문서는 [H11-ASK/01](H11-ASK.md)의 후속 개정02이며 요청번호/개정은 유지한다. [H11-ANS-PUR](H11-ANS-PUR.md)의 부분 답변을 반영했다. 기존 예외 수량0과 정규 검사 미확립은 변함없습니다. 5월23일까지 기술·품질 회신을 부탁드립니다.",
+          "target_location": "L19: ## 질의 항목"
+        },
+        {
+          "doc_id": "H11-ANS-PUR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ANS-PUR.md",
+          "relation": "derived_from",
+          "source_location": "L29: 이 문서는 [H11-ASK/01](H11-ASK.md)의 후속 개정02이며 요청번호/개정은 유지한다. [H11-ANS-PUR](H11-ANS-PUR.md)의 부분 답변을 반영했다. 기존 예외 수량0과 정규 검사 미확립은 변함없습니다. 5월23일까지 기술·품질 회신을 부탁드립니다.",
+          "target_location": "L19: ## 회신 원문 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H11-RESP",
+      "revision": "02",
+      "path": "datasets/automotive-rfq/histories/H11/H11-RESP-r02.md",
+      "sha256": "f4491bb8ba993fe3c9363c40d1f902ac08d013df3712615fe0ddf2d638503606",
+      "source_sha256": "f4491bb8ba993fe3c9363c40d1f902ac08d013df3712615fe0ddf2d638503606",
+      "title": "C 요구사항별 답변표 — 부분회신 반영",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "C-03",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "견적 연결"
+        },
+        {
+          "line": 28,
+          "heading": "고객 요구와 A 답변"
+        },
+        {
+          "line": 37,
+          "heading": "미해결·근거"
+        },
+        {
+          "line": 41,
+          "heading": "개정 내역"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+          "relation": "derived_from",
+          "source_location": "L39: A-SALES는 C-ENG/QUA 회신을 추적한다. 정규 검사 적합 또는 새로운 유효 예외를 확보한 뒤 기술·품질·비용·일정을 재검토한다. [H11-QA](H11-QA.md)·[H11-ASK](H11-ASK.md)·[H11-ANS-PUR](H11-ANS-PUR.md). 추가 구매분 주문·생산 착수를 수락한 바 없다.",
+          "target_location": "L19: ## 예외 대조"
+        },
+        {
+          "doc_id": "H11-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L39: A-SALES는 C-ENG/QUA 회신을 추적한다. 정규 검사 적합 또는 새로운 유효 예외를 확보한 뒤 기술·품질·비용·일정을 재검토한다. [H11-QA](H11-QA.md)·[H11-ASK](H11-ASK.md)·[H11-ANS-PUR](H11-ANS-PUR.md). 추가 구매분 주문·생산 착수를 수락한 바 없다.",
+          "target_location": "L19: ## 질의 항목"
+        },
+        {
+          "doc_id": "H11-ANS-PUR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ANS-PUR.md",
+          "relation": "derived_from",
+          "source_location": "L39: A-SALES는 C-ENG/QUA 회신을 추적한다. 정규 검사 적합 또는 새로운 유효 예외를 확보한 뒤 기술·품질·비용·일정을 재검토한다. [H11-QA](H11-QA.md)·[H11-ASK](H11-ASK.md)·[H11-ANS-PUR](H11-ANS-PUR.md). 추가 구매분 주문·생산 착수를 수락한 바 없다.",
+          "target_location": "L19: ## 회신 원문 식별"
+        },
+        {
+          "doc_id": "H11-ASK",
+          "revision": "02",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ASK-r02.md",
+          "relation": "derived_from",
+          "source_location": "L43: 개정01의 Q11-03 상태를 5/13 C-PUR 희망일 부분회신으로 갱신. R11-01·02의 기술·품질 미회신과 견적 보류는 유지. [H11-ASK/02](H11-ASK-r02.md)로 미회신 항목을 재확인한다.",
+          "target_location": "L19: ## 재확인 질의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-03-requirement-response.md"
+    },
+    {
+      "doc_id": "H11-SUBMIT-02",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-SUBMIT-02.md",
+      "sha256": "5a60d0461d9c3dd7ce0dcc885bc18bd5cce095f5fd3c1bec81e1cc727d677d2e",
+      "source_sha256": "5a60d0461d9c3dd7ce0dcc885bc18bd5cce095f5fd3c1bec81e1cc727d677d2e",
+      "title": "C-HB110 B 미회신 항목 재확인·보류 메일",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-17",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "제출 정보"
+        },
+        {
+          "line": 29,
+          "heading": "회신 본문"
+        },
+        {
+          "line": 33,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-ASK",
+          "revision": "02",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ASK-r02.md",
+          "relation": "derived_from",
+          "source_location": "L37: | H11-ASK/02 | [H11-ASK-r02](H11-ASK-r02.md) | 미회신 질의 |",
+          "target_location": "L19: ## 재확인 질의"
+        },
+        {
+          "doc_id": "H11-RESP",
+          "revision": "02",
+          "path": "datasets/automotive-rfq/histories/H11/H11-RESP-r02.md",
+          "relation": "derived_from",
+          "source_location": "L38: | H11-RESP/02 | [H11-RESP-r02](H11-RESP-r02.md) | 요구답변 개정 |",
+          "target_location": "L19: ## 견적 연결"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H11-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H11/H11-CLOSE.md",
+      "sha256": "20c3d1f8c6489f28382cb2c5ee68cec0890479df88ca0e9730912aea20043cba",
+      "source_sha256": "20c3d1f8c6489f28382cb2c5ee68cec0890479df88ca0e9730912aea20043cba",
+      "title": "추가 구매분 질의대기 상태 확인",
+      "authored_real_at": "2026-11-03T22:43:21+09:00",
+      "template_id": "A-18",
+      "method": "02 양식의 문서식별·역할·시점·범위 및 관련 검토/질의/회신 표를 실제 사건값으로 작성. 무관한 금액·승인·발주 칸은 비적용/없음으로 분리.",
+      "synthetic_choices": "세부 문구·직무 회신시각·기록 ID를 사건시간 범위 안에서 합성. 실제기업 관측사실 아님.",
+      "sections": [
+        {
+          "line": 19,
+          "heading": "송부·회신 확인"
+        },
+        {
+          "line": 30,
+          "heading": "업무 상태·후속"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H11-SUBMIT-02",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-SUBMIT-02.md",
+          "relation": "derived_from",
+          "source_location": "L23: | 최종 송부 | [H11-SUBMIT-02](H11-SUBMIT-02.md) / 5월16일17:00 질의·보류 발송 |",
+          "target_location": "L19: ## 제출 정보"
+        },
+        {
+          "doc_id": "H11-ANS-PUR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-ANS-PUR.md",
+          "relation": "derived_from",
+          "source_location": "L25: | 마지막 고객 회신 | [H11-ANS-PUR](H11-ANS-PUR.md) / C-PUR5월13일16:00 수신 |",
+          "target_location": "L19: ## 회신 원문 식별"
+        },
+        {
+          "doc_id": "H11-CONSOL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-CONSOL.md",
+          "relation": "derived_from",
+          "source_location": "L32: 2025-05-23 16:30 기준 질의대기·견적 보류를 유지한다. 고객 미선정이나 영구 대응불가로 종료하지 않는다. A-SALES가 Q11-01/02 회신을 추적하고 A-ENG/A-QA가 새 근거를 대조한 뒤 상업·일정 재검토를 시작한다. [H11-CONSOL](H11-CONSOL.md)의 미산출 상태를0원으로 바꾸지 않는다.",
+          "target_location": "L19: ## 회신 취합"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    }
+  ]
+}
