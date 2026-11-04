@@ -1,0 +1,1694 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r2",
+  "case_id": "H08",
+  "synthetic": true,
+  "review_scope": "시험 관측표·운전로그와 설명 도식을 작성했다. 시험 전후 사진 원문은 없고 사진 요구 미충족을 그대로 남겼다. 제한된 P0 수락을 사진 면제·전항목 완료·S2 또는 양산 승인으로 확대하지 않는다. 이는 제작 중 드러난 미충족을 보존한 채 채택한 범위이며 처음부터 의도한 누락이라고 소급 설명하지 않는다.",
+  "documents": [
+    {
+      "doc_id": "H08-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H08/H08-REQ.md",
+      "sha256": "ec272785a8c2786c2da9fbda2b31939f2a17ed73820ea1b57fae0dc0aca31bf3",
+      "source_sha256": "0903c6ac29de4cdee495f347fb55347c77913bb4359b115c2753887086de03be",
+      "title": "C 신규 개발 RFQ·요청메일",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "C-02",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-HB210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L20: 시제품 C-HB210 P0 100개와 신규 통합금형 TL-C210-P0/검사치구의 개발견적을 4/18까지 요청합니다. [DWG-C-HB210/P0](../../company-a/records/technical/C210-P0.md)를 첨부합니다. 향후 양산물량은 아직 발주가 아니며 이번 요청은 개발용입니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H08-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-INTAKE.md",
+      "sha256": "ff91bee4dcdee5c8e23bafb18502605887837101cd0d8cbf8bc936a7416b0507",
+      "source_sha256": "5651c25f842e24343ee223aeb771ab8db25af53d5016e089f0c8ca9496591b59",
+      "title": "개발요청 접수·회신 배정",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-01",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H08/H08-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-REQ](../../rfqs/H08/H08-REQ.md)의 도면과100개/신규금형/시험 요구를 접수했다. ENG는4/3 공정·신규금형/치구, QA는시험 미확정 조건과 검사방법, BUY는T1/S1/L1/M1 견적범위, PLAN은개발·시험의 선후관계를 회신한다. SALES가 질의·취합 후4/18 승인과 견적을 진행한다. 접수확인만이며 수주/발주/생산예약0.",
+          "target_location": "L1: # C 신규 개발 RFQ·요청메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H08-ENG",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-ENG.md",
+      "sha256": "c8102f5600c51fe4ee96afc2ae89481b691c413fd011a5bb8bc5412da0bdfee8",
+      "source_sha256": "a013a50c39d72dce7233764d4b2e294689c07ac05621fbeb25101bb3f9551e7d",
+      "title": "P0 신규형상·공정 검토",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-02",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-HB210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L20: [DWG-C-HB210/P0](../../company-a/records/technical/C210-P0.md)를 기준으로 공정안을 검토했다. PR-01에서 타발과 U형 두절곡을 통합하므로 별도 BR-01을 더하지 않는다. TL-C210/새 JG-C210-IP0 미입고 상태다. 홀/슬롯별 크기 게이지와 완성면 A/B/C의 위치·각도 접근을 새 치구로 확인해야 한다. 신규방법을 기초4품의 S0 승인으로 처리하지 않는다. 정상계획은 PR115→111/DB111→110/S1 110→108,108=납품100+보관5+NSS3. 이는 견적소요이며 실적/수율확정 아님.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H08-QA-v1",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-QA-v1.md",
+      "sha256": "1e3b7d4cce76721c957cf8a1fe11c2877f5f55227b98a85bbf3fa8512b1c74ff",
+      "source_sha256": "a4b92ac56b2958e616c9305635fa13574e69c04680edb7dd7d27ec4b50f3e638",
+      "title": "시험조건 미확정 검토",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-03",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H08/H08-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-REQ](../../rfqs/H08/H08-REQ.md)의 ASTM 표기만으로 제품 합격기준은 정해지지 않는다. 처리상태·시편3개 여부·연속노출시간·F1/F2 기능면·모서리/치구흔적 제외범위·적청/백청 판정·사진/로그·인정범위 요구를 고객에게 확인해야 한다. 현재 시험계획 승인/실제합격/양산출하승인 없음.",
+          "target_location": "L1: # C 신규 개발 RFQ·요청메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H08-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-ASK.md",
+      "sha256": "0e170b79c2c7ff886ce66bfdced62e18f581f99bd782a66ca594e34927547dc5",
+      "source_sha256": "227749c3213b96ef540e70d781b425212f9d185cf509167e7ca23d489e85af7b",
+      "title": "염수분무 요구조건 질의",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-11",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H08/H08-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-REQ](../../rfqs/H08/H08-REQ.md) R03에 관하여 시험전후 처리상태, 시편수와 채취, 노출시간, 기능면·제외부위와 적/백청 한계, 사진/로그/성적서 형식, 특정 인정성적 요구를 회신 바랍니다. 조건 확인 전 시험 적합성·비용·합격을 확정하지 않습니다.",
+          "target_location": "L1: # C 신규 개발 RFQ·요청메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H08-ANS",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+      "sha256": "c5b9f914e37c915b2b85ea51f9fada24017dae5d5038771c53ce1d3ae6d63d00",
+      "source_sha256": "c5b9f914e37c915b2b85ea51f9fada24017dae5d5038771c53ce1d3ae6d63d00",
+      "title": "C P0 시험조건 회신",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ASK](H08-ASK.md)에 회신합니다. ",
+          "target_location": "L1: # 염수분무 요구조건 질의"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-SUP-INQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SUP-INQ.md",
+      "sha256": "df7ff5b429ab0e44283074f03d5fcc698cb9f24250d1a783c8e61bb77dffac3b",
+      "source_sha256": "6ce664892c92745aff25e549e06d64df31982f95e1516cfbfa73f09c12ffec39",
+      "title": "개발 외주·원소재 조건 문의",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-06",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-HB210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L20: [DWG-C-HB210/P0](../../company-a/records/technical/C210-P0.md) 및 [H08-ANS](H08-ANS.md)의 해당 사양만 각 공급처에 전달했다. T1:통합금형·검사치구/전용게이지 범위와200현지시험 포함을 회신. S1:완제품형상/랙·기능면 접근/5×3점/110개 최소비·수락처리4일. L1:3개·96h/사진·로그/보고·샘플반환/가격유효. M1:MS-DQ10-P0 폭36코일100kg MOQ/증서/단가/납기. 타 공급처 가격과 A 내부 원가는 전달범위가 아니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "H08-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [DWG-C-HB210/P0](../../company-a/records/technical/C210-P0.md) 및 [H08-ANS](H08-ANS.md)의 해당 사양만 각 공급처에 전달했다. T1:통합금형·검사치구/전용게이지 범위와200현지시험 포함을 회신. S1:완제품형상/랙·기능면 접근/5×3점/110개 최소비·수락처리4일. L1:3개·96h/사진·로그/보고·샘플반환/가격유효. M1:MS-DQ10-P0 폭36코일100kg MOQ/증서/단가/납기. 타 공급처 가격과 A 내부 원가는 전달범위가 아니다.",
+          "target_location": "L1: # C P0 시험조건 회신"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "H08-SUP-T1-SCOPE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SUP-T1-SCOPE.md",
+      "sha256": "c583a86ed5ec00e15b449db4cc18c5415a987ea7be9b13f059e9969c46174e22",
+      "source_sha256": "c583a86ed5ec00e15b449db4cc18c5415a987ea7be9b13f059e9969c46174e22",
+      "title": "T1 통합금형·전용치구 범위 견적",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-07",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-INQ](H08-SUP-INQ.md)의 T1 범위에 회신합니다. 총15,050,000원=통합금형14,500,000+검사치구550,000, VAT별도. JG-C210-IP0의 두면받침/방향가이드와 G-PIN-C210-H01(5.40/5.60),G-SLOT-C210-W01(4.40/4.60),G-SLOT-C210-L01(8.80/9.20) 접촉부를550,000에 포함한다. 별도 동일치구비 추가없음. T1 현지시험200개·자체소재/조정1회 포함, A현장40개와원소재/조정은 미포함이다. 현지200은 A판매입고품이 아니다.",
+          "target_location": "L1: # 개발 외주·원소재 조건 문의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H08-SUP-S1",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SUP-S1.md",
+      "sha256": "b7c6c10eeb2113b189ff22a05fa7515606d5a71b9573aa4b16ddb658279eeafa",
+      "source_sha256": "b7c6c10eeb2113b189ff22a05fa7515606d5a71b9573aa4b16ddb658279eeafa",
+      "title": "S1 P0 도금 범위·위치 조건 회신",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-07",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-INQ](H08-SUP-INQ.md)의 S1 범위와 [H08-ANS](H08-ANS.md)의 위치를 수락한다. 110개×90원<최소120,000원이므로 이번품번·P0·단일소재로트 처리비120,000원. 세척/도금/무색3가/5개×3점 XRF성적 포함, 표준왕복운송40,000원 별도. 납품수량이 아니라 S1 투입수 기준이다.",
+          "target_location": "L1: # 개발 외주·원소재 조건 문의"
+        },
+        {
+          "doc_id": "H08-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-INQ](H08-SUP-INQ.md)의 S1 범위와 [H08-ANS](H08-ANS.md)의 위치를 수락한다. 110개×90원<최소120,000원이므로 이번품번·P0·단일소재로트 처리비120,000원. 세척/도금/무색3가/5개×3점 XRF성적 포함, 표준왕복운송40,000원 별도. 납품수량이 아니라 S1 투입수 기준이다.",
+          "target_location": "L1: # C P0 시험조건 회신"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H08-SUP-L1",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SUP-L1.md",
+      "sha256": "9370de31dbcd838807fd8c4031ec7ba41237b17e7af9c0a5ae357add50370c63",
+      "source_sha256": "9370de31dbcd838807fd8c4031ec7ba41237b17e7af9c0a5ae357add50370c63",
+      "title": "L1 3시편 NSS96 수행 견적",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-07",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ANS](H08-ANS.md)의 3개·96연속시간과 F1/F2별 적청/백청 판정, 사진/관찰·중단로그·보고 요구를 접수했다. 시험비240,000원, 시료10kg이하 운송15,000원/편도·왕복30,000원 별도. 이번 견적은6/30까지 조건/시료수락한 주문에 유효하며7월새주문에 자동사용하지 않는다. 특정공인인정 요구없음으로 확인했으며 공인인정성적 발행을 약속하지 않는다.",
+          "target_location": "L1: # C P0 시험조건 회신"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H08-SUP-M1",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SUP-M1.md",
+      "sha256": "46ea16aa926a0cc1a1c1de58465f3b5e840d5f4ef8084fd88cddf32e9f162365",
+      "source_sha256": "46ea16aa926a0cc1a1c1de58465f3b5e840d5f4ef8084fd88cddf32e9f162365",
+      "title": "M1 신규 DQ10 소재 공급조건",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-07",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-INQ](H08-SUP-INQ.md)의 MS-DQ10-P0/SPCD/S·1.00±.05·폭36코일100kg를1,570원/kg·157,000원(VAT별도)으로 견적한다. 슬릿/공급포장/A-PLANT운송 포함. 신규형태는 사양/주문 완비수락 다음7 A근무일 예산이며 실제도착일은 주문수락 때 특정합의한다. 소재증서·원천로트/두께3점 공급측 기록을 제공하며 A의입고5점검사로 대체하지 않는다.",
+          "target_location": "L1: # 개발 외주·원소재 조건 문의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H08-QA-v2",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-QA-v2.md",
+      "sha256": "7180e212250802e6950bd90e13776ad2ca613454a2fd023b9d7f4d5a5ecaedca",
+      "source_sha256": "ef5cdf99ccd55fedfd07395585e10afff37217e8f75770b98941577e20c9edc4",
+      "title": "시험·검사계획 요구 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-03",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ANS](H08-ANS.md)와 [H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)로시험조건질의가 해소되었다. [RT-C210-RP0/IP-C210-IP0](../../company-a/records/technical/C210-P0-process.md)의소량전수계획은 PR초품5×1분, 처리후108×1분+기록10분, 준비15+입고원기록대조5분으로143분. 별도최초입고A5측정시간은 아직 수행전이며 따로기록한다.",
+          "target_location": "L1: # C P0 시험조건 회신"
+        },
+        {
+          "doc_id": "H08-SUP-S1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-S1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ANS](H08-ANS.md)와 [H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)로시험조건질의가 해소되었다. [RT-C210-RP0/IP-C210-IP0](../../company-a/records/technical/C210-P0-process.md)의소량전수계획은 PR초품5×1분, 처리후108×1분+기록10분, 준비15+입고원기록대조5분으로143분. 별도최초입고A5측정시간은 아직 수행전이며 따로기록한다.",
+          "target_location": "L1: # S1 P0 도금 범위·위치 조건 회신"
+        },
+        {
+          "doc_id": "H08-SUP-L1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-L1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ANS](H08-ANS.md)와 [H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)로시험조건질의가 해소되었다. [RT-C210-RP0/IP-C210-IP0](../../company-a/records/technical/C210-P0-process.md)의소량전수계획은 PR초품5×1분, 처리후108×1분+기록10분, 준비15+입고원기록대조5분으로143분. 별도최초입고A5측정시간은 아직 수행전이며 따로기록한다.",
+          "target_location": "L1: # L1 3시편 NSS96 수행 견적"
+        },
+        {
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ANS](H08-ANS.md)와 [H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)로시험조건질의가 해소되었다. [RT-C210-RP0/IP-C210-IP0](../../company-a/records/technical/C210-P0-process.md)의소량전수계획은 PR초품5×1분, 처리후108×1분+기록10분, 준비15+입고원기록대조5분으로143분. 별도최초입고A5측정시간은 아직 수행전이며 따로기록한다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H08-CAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-CAP.md",
+      "sha256": "61e22676c22b60d3e23da5f9bb0b204c536cf605fffa8d697cccd8ddbf9249a2",
+      "source_sha256": "77d48fc92410f914d68de7dd38d20821f13eac739c6dd514248a5215f8a52f1e",
+      "title": "개발·시제품·시험 연계 일정 검토",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-05",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-T1-SCOPE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-T1-SCOPE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-T1-SCOPE](H08-SUP-T1-SCOPE.md)의4/23수락→30근무일6/11완료/12입고와6/13·16·17현장시운전을 검토했다. 정상PR6/17·DB6/18→6/19S1운송/20수락→23·24·25·26처리/27반송→6/30시제품출하/7/1도착,6/27별도3시료발송/6/30L1수락→7/3∼7/7 96h→7/9보고/7/11P0검토의 가능안이다.",
+          "target_location": "L1: # T1 통합금형·전용치구 범위 견적"
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "derived_from",
+          "source_location": "L22: 4월현재6월/7월BG는forecast다. 각주직전근무금요일16:00 release와착수시공유F1/FIN/QA 재대조 전확정기계배정아님. 추가시운전과정상PR·QA는서로다른소요로관리한다. [CAL-A-2025-v1](../../company-a/records/registers/calendar.md)·[공유자원/배정기준](../../company-a/records/registers/resources.md)의근무/점심·450분·월점검을보호한다. 고객희망일의무조건확약이나양산예약0.",
+          "target_location": "L25: ## 날짜별 계획시간"
+        },
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "derived_from",
+          "source_location": "L22: 4월현재6월/7월BG는forecast다. 각주직전근무금요일16:00 release와착수시공유F1/FIN/QA 재대조 전확정기계배정아님. 추가시운전과정상PR·QA는서로다른소요로관리한다. [CAL-A-2025-v1](../../company-a/records/registers/calendar.md)·[공유자원/배정기준](../../company-a/records/registers/resources.md)의근무/점심·450분·월점검을보호한다. 고객희망일의무조건확약이나양산예약0.",
+          "target_location": "L17: ## BG 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H08-BUY",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-BUY.md",
+      "sha256": "116ac077b5a1a4ac0d0eb0e61a995f33ea1eb712fd5f4f18a9c5d5ca65ad4cba",
+      "source_sha256": "116ac077b5a1a4ac0d0eb0e61a995f33ea1eb712fd5f4f18a9c5d5ca65ad4cba",
+      "title": "개발 구매조건 취합",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-04",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-T1-SCOPE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-T1-SCOPE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-T1-SCOPE](H08-SUP-T1-SCOPE.md)/[H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)/[H08-SUP-M1](H08-SUP-M1.md)을취합했다. T1 15,050,000/고객금형판매별도, M1 MOQ100kg157,000·실사용소요와잔량분리, S1최소120,000+왕복40,000, L1 240,000+왕복30,000이다. 공급사MOQ100kg전액을정상3.599920kg제품에단순배부하지않는다. 수락시점·운송특정조건과별도현장비를승인받고발주한다. 아직발주/수납/지급실적없음.",
+          "target_location": "L1: # T1 통합금형·전용치구 범위 견적"
+        },
+        {
+          "doc_id": "H08-SUP-S1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-S1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-T1-SCOPE](H08-SUP-T1-SCOPE.md)/[H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)/[H08-SUP-M1](H08-SUP-M1.md)을취합했다. T1 15,050,000/고객금형판매별도, M1 MOQ100kg157,000·실사용소요와잔량분리, S1최소120,000+왕복40,000, L1 240,000+왕복30,000이다. 공급사MOQ100kg전액을정상3.599920kg제품에단순배부하지않는다. 수락시점·운송특정조건과별도현장비를승인받고발주한다. 아직발주/수납/지급실적없음.",
+          "target_location": "L1: # S1 P0 도금 범위·위치 조건 회신"
+        },
+        {
+          "doc_id": "H08-SUP-L1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-L1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-T1-SCOPE](H08-SUP-T1-SCOPE.md)/[H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)/[H08-SUP-M1](H08-SUP-M1.md)을취합했다. T1 15,050,000/고객금형판매별도, M1 MOQ100kg157,000·실사용소요와잔량분리, S1최소120,000+왕복40,000, L1 240,000+왕복30,000이다. 공급사MOQ100kg전액을정상3.599920kg제품에단순배부하지않는다. 수락시점·운송특정조건과별도현장비를승인받고발주한다. 아직발주/수납/지급실적없음.",
+          "target_location": "L1: # L1 3시편 NSS96 수행 견적"
+        },
+        {
+          "doc_id": "H08-SUP-M1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-M1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-T1-SCOPE](H08-SUP-T1-SCOPE.md)/[H08-SUP-S1](H08-SUP-S1.md)/[H08-SUP-L1](H08-SUP-L1.md)/[H08-SUP-M1](H08-SUP-M1.md)을취합했다. T1 15,050,000/고객금형판매별도, M1 MOQ100kg157,000·실사용소요와잔량분리, S1최소120,000+왕복40,000, L1 240,000+왕복30,000이다. 공급사MOQ100kg전액을정상3.599920kg제품에단순배부하지않는다. 수락시점·운송특정조건과별도현장비를승인받고발주한다. 아직발주/수납/지급실적없음.",
+          "target_location": "L1: # M1 신규 DQ10 소재 공급조건"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-04-procurement-review.md"
+    },
+    {
+      "doc_id": "H08-INTERNAL-BUDGET",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-INTERNAL-BUDGET.md",
+      "sha256": "fe12389900c1d5610551007c77574761a6cdad2a499cebc4a7824f4255767d91",
+      "source_sha256": "fe12389900c1d5610551007c77574761a6cdad2a499cebc4a7824f4255767d91",
+      "title": "현장 시운전·시험취급 추가예산",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-09",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-ENG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)의신규방법확인·추가40개시운전예산을요청한다. 원소재1.904320kg×1570+PR157⅔분×1000+DB16.25×500+QA160×600=264,781.449066666…원. 시험취급은별도QA30분18,000+FIN10분4,000+시료포장1,500=23,500, 합288,281.449066666…원. 원L1시험240,000/왕복30,000/T1치구550,000과중복계상하지않는다.",
+          "target_location": "L1: # P0 신규형상·공정 검토"
+        },
+        {
+          "doc_id": "H08-QA-v2",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-QA-v2.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)의신규방법확인·추가40개시운전예산을요청한다. 원소재1.904320kg×1570+PR157⅔분×1000+DB16.25×500+QA160×600=264,781.449066666…원. 시험취급은별도QA30분18,000+FIN10분4,000+시료포장1,500=23,500, 합288,281.449066666…원. 원L1시험240,000/왕복30,000/T1치구550,000과중복계상하지않는다.",
+          "target_location": "L1: # 시험·검사계획 요구 대조"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H08-COST",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-COST.md",
+      "sha256": "b7f261f78e3b72c21de72b8774774ee4cafcedfee21e7def0493c1f5a01c2164",
+      "source_sha256": "b7f261f78e3b72c21de72b8774774ee4cafcedfee21e7def0493c1f5a01c2164",
+      "title": "개발견적 원가 취합",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-09",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-BUY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-BUY.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-INTERNAL-BUDGET](H08-INTERNAL-BUDGET.md)을기초로작성했다. 정상108경로의 회수전원가660,531.041066666…원=소재5,651.8744+가공77,479.166666…+QA85,800+포장노무4,800+자재1,800+S1120,000+외주운송40,000+고객운송55,000+NSS240,000+시험운송30,000이다. 예상스크랩390.30978095원차감비교660,140.731285716…원은실제회수/현금이아니다.",
+          "target_location": "L1: # 개발 구매조건 취합"
+        },
+        {
+          "doc_id": "H08-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-INTERNAL-BUDGET](H08-INTERNAL-BUDGET.md)을기초로작성했다. 정상108경로의 회수전원가660,531.041066666…원=소재5,651.8744+가공77,479.166666…+QA85,800+포장노무4,800+자재1,800+S1120,000+외주운송40,000+고객운송55,000+NSS240,000+시험운송30,000이다. 예상스크랩390.30978095원차감비교660,140.731285716…원은실제회수/현금이아니다.",
+          "target_location": "L1: # 개발·시제품·시험 연계 일정 검토"
+        },
+        {
+          "doc_id": "H08-INTERNAL-BUDGET",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-INTERNAL-BUDGET.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-INTERNAL-BUDGET](H08-INTERNAL-BUDGET.md)을기초로작성했다. 정상108경로의 회수전원가660,531.041066666…원=소재5,651.8744+가공77,479.166666…+QA85,800+포장노무4,800+자재1,800+S1120,000+외주운송40,000+고객운송55,000+NSS240,000+시험운송30,000이다. 예상스크랩390.30978095원차감비교660,140.731285716…원은실제회수/현금이아니다.",
+          "target_location": "L1: # 현장 시운전·시험취급 추가예산"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H08-CONSOL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-CONSOL.md",
+      "sha256": "5d5717668d6d8934a700382ee12ec4a2d29ce1e568eee6cb88b020c1d074d678",
+      "source_sha256": "5d5717668d6d8934a700382ee12ec4a2d29ce1e568eee6cb88b020c1d074d678",
+      "title": "개발회신 취합·발행요청",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-10",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-ENG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)/[H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-COST](H08-COST.md)을취합했다. 고객시험조건회신으로질의는닫혔고,검사목적확인·실제결과·양산승인은열려있다. 금형/지그16,200,000·시제품100개950,000·NSS240,000·시험왕복30,000을별도행으로발행요청한다. 6월현장비와입고실측추가비는A흡수예산이며수금/지급실적이아니다.",
+          "target_location": "L1: # P0 신규형상·공정 검토"
+        },
+        {
+          "doc_id": "H08-QA-v2",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-QA-v2.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)/[H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-COST](H08-COST.md)을취합했다. 고객시험조건회신으로질의는닫혔고,검사목적확인·실제결과·양산승인은열려있다. 금형/지그16,200,000·시제품100개950,000·NSS240,000·시험왕복30,000을별도행으로발행요청한다. 6월현장비와입고실측추가비는A흡수예산이며수금/지급실적이아니다.",
+          "target_location": "L1: # 시험·검사계획 요구 대조"
+        },
+        {
+          "doc_id": "H08-BUY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-BUY.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)/[H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-COST](H08-COST.md)을취합했다. 고객시험조건회신으로질의는닫혔고,검사목적확인·실제결과·양산승인은열려있다. 금형/지그16,200,000·시제품100개950,000·NSS240,000·시험왕복30,000을별도행으로발행요청한다. 6월현장비와입고실측추가비는A흡수예산이며수금/지급실적이아니다.",
+          "target_location": "L1: # 개발 구매조건 취합"
+        },
+        {
+          "doc_id": "H08-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)/[H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-COST](H08-COST.md)을취합했다. 고객시험조건회신으로질의는닫혔고,검사목적확인·실제결과·양산승인은열려있다. 금형/지그16,200,000·시제품100개950,000·NSS240,000·시험왕복30,000을별도행으로발행요청한다. 6월현장비와입고실측추가비는A흡수예산이며수금/지급실적이아니다.",
+          "target_location": "L1: # 개발·시제품·시험 연계 일정 검토"
+        },
+        {
+          "doc_id": "H08-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-COST.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ENG](H08-ENG.md)/[H08-QA-v2](H08-QA-v2.md)/[H08-BUY](H08-BUY.md)/[H08-CAP](H08-CAP.md)/[H08-COST](H08-COST.md)을취합했다. 고객시험조건회신으로질의는닫혔고,검사목적확인·실제결과·양산승인은열려있다. 금형/지그16,200,000·시제품100개950,000·NSS240,000·시험왕복30,000을별도행으로발행요청한다. 6월현장비와입고실측추가비는A흡수예산이며수금/지급실적이아니다.",
+          "target_location": "L1: # 개발견적 원가 취합"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H08-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-APR.md",
+      "sha256": "5367842f880a40364f18544d59f92b79112bc606bd67261c6e0571c92481ee2b",
+      "source_sha256": "5367842f880a40364f18544d59f92b79112bc606bd67261c6e0571c92481ee2b",
+      "title": "개발견적·내부흡수 예산 승인",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-13",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-CONSOL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-CONSOL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-CONSOL](H08-CONSOL.md) 및 [H08-COST](H08-COST.md)의총판매17,420,000원(VAT별도)을승인한다. 금형16,200,000원과시제품/시험/운송1,220,000원을구분한다. 추가현장/취급288,281.449066… 및최초A입고검사3,000원은A부담으로승인하며고객추가청구없음. 예산승인은실제수행/합격/수금/공급처지급을의미하지않는다. 개발PO대조후각발주승인을한다.",
+          "target_location": "L1: # 개발회신 취합·발행요청"
+        },
+        {
+          "doc_id": "H08-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-COST.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-CONSOL](H08-CONSOL.md) 및 [H08-COST](H08-COST.md)의총판매17,420,000원(VAT별도)을승인한다. 금형16,200,000원과시제품/시험/운송1,220,000원을구분한다. 추가현장/취급288,281.449066… 및최초A입고검사3,000원은A부담으로승인하며고객추가청구없음. 예산승인은실제수행/합격/수금/공급처지급을의미하지않는다. 개발PO대조후각발주승인을한다.",
+          "target_location": "L1: # 개발견적 원가 취합"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-C-2025-0008",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-Q.md",
+      "sha256": "42e9337131dd529ce3a2e8bef8fe2f46bbc83083198a9e67aab958b094e2d761",
+      "source_sha256": "42e9337131dd529ce3a2e8bef8fe2f46bbc83083198a9e67aab958b094e2d761",
+      "title": "C P0 개발 견적서",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-15",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-15-standard-quotation.md"
+    },
+    {
+      "doc_id": "H08-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SUBMIT.md",
+      "sha256": "7395fe7286ce71ad0d5fa3aee75e8359306079e5283f4c264772322cd2524eaa",
+      "source_sha256": "7395fe7286ce71ad0d5fa3aee75e8359306079e5283f4c264772322cd2524eaa",
+      "title": "P0 개발견적 제출",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-17",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0008",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-Q.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-Q](H08-Q.md)를송부합니다. [H08-ANS](H08-ANS.md)의개발요구범위와금형/시제품/시험행을구분했습니다. 표기시험조건은계획이며실제합격이나양산승인은아닙니다. 발주조건일치와납기를확인해회신바랍니다.",
+          "target_location": "L1: # C P0 개발 견적서"
+        },
+        {
+          "doc_id": "H08-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-Q](H08-Q.md)를송부합니다. [H08-ANS](H08-ANS.md)의개발요구범위와금형/시제품/시험행을구분했습니다. 표기시험조건은계획이며실제합격이나양산승인은아닙니다. 발주조건일치와납기를확인해회신바랍니다.",
+          "target_location": "L1: # C P0 시험조건 회신"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "ORD-C-2025-0008",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H08/H08-PO.md",
+      "sha256": "9db0584218bae8da9294f97d1a9f047986ca86bd9caa2727222b00a0dcd4d18e",
+      "source_sha256": "af861bdc8dfa4255aadd7d84a34c3a24808c62cfb5727f9707285f5157c328ec",
+      "title": "C 개발 주문서",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "C-02",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0008",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-Q.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-Q](../../histories/H08/H08-Q.md)의금형16,200,000+시제품100개950,000+NSS240,000+시험왕복30,000,공급가17,420,000원을수락한다. P0개발주문이며미래양산forecast는주문이아니다. 금형50/50조건·C소유/A보관·타용도사용금지,6/30출하·7/1수령목표와시험보고조건을적용한다. 금형검수와7/11P0수락은실제완료후별도확인한다.",
+          "target_location": "L1: # C P0 개발 견적서"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H08-ORDER-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-ORDER-APR.md",
+      "sha256": "daeca52363a409f3e19dd601b05e5f9c60e4587e7cfcc5b267240317b3929c37",
+      "source_sha256": "a71a61d13b2764241bf3ce575efe0677ec1d373cae5e519596faa99df68147c7",
+      "title": "개발 수주대조·구매발주 승인",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-13",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-C-2025-0008",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H08/H08-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-PO](../../rfqs/H08/H08-PO.md)와 [H08-Q](H08-Q.md)의조건이일치한다. P0개발수주100개와금형/시험행을확인하고T1 15,050,000·M1 100kg157,000·S1최소120,000/왕복40,000·L1 240,000/왕복30,000의범위를발주승인한다. M1 MOQ잔량은A재고로관리한다. [H08-APR](H08-APR.md)의추가A흡수예산을유지한다. 금형검수전50% 잔금청구조건만있으며수납/지급전표는아직없다.",
+          "target_location": "L1: # C 개발 주문서"
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0008",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-Q.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-PO](../../rfqs/H08/H08-PO.md)와 [H08-Q](H08-Q.md)의조건이일치한다. P0개발수주100개와금형/시험행을확인하고T1 15,050,000·M1 100kg157,000·S1최소120,000/왕복40,000·L1 240,000/왕복30,000의범위를발주승인한다. M1 MOQ잔량은A재고로관리한다. [H08-APR](H08-APR.md)의추가A흡수예산을유지한다. 금형검수전50% 잔금청구조건만있으며수납/지급전표는아직없다.",
+          "target_location": "L1: # C P0 개발 견적서"
+        },
+        {
+          "doc_id": "H08-APR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-APR.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-PO](../../rfqs/H08/H08-PO.md)와 [H08-Q](H08-Q.md)의조건이일치한다. P0개발수주100개와금형/시험행을확인하고T1 15,050,000·M1 100kg157,000·S1최소120,000/왕복40,000·L1 240,000/왕복30,000의범위를발주승인한다. M1 MOQ잔량은A재고로관리한다. [H08-APR](H08-APR.md)의추가A흡수예산을유지한다. 금형검수전50% 잔금청구조건만있으며수납/지급전표는아직없다.",
+          "target_location": "L1: # 개발견적·내부흡수 예산 승인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H08-T1-PO",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-T1-PO.md",
+      "sha256": "7b1b31fe70984b8f8c7ee5944dc0c848b9535f1cb6741b599dcf23b3e5e2b0fd",
+      "source_sha256": "7b1b31fe70984b8f8c7ee5944dc0c848b9535f1cb6741b599dcf23b3e5e2b0fd",
+      "title": "T1 신규금형·치구 발주",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-T1-SCOPE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-T1-SCOPE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-T1-SCOPE](H08-SUP-T1-SCOPE.md)의15,050,000원/현지시험200포함/치구550,000포함/50:50조건으로발주한다. 도면P0와전용게이지접촉부·방향가이드목록을변경없이적용한다. 4/23완비수락→6/11완료/6/12입고를확인해회신바란다. 이발주서가대금지급증빙은아니다.",
+          "target_location": "L1: # T1 통합금형·전용치구 범위 견적"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-T1-ACK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-T1-ACK.md",
+      "sha256": "9d28d34f262efbcd9f9bafd07c653af7c6c3ca0de9e24344dedef8369f68d778",
+      "source_sha256": "9d28d34f262efbcd9f9bafd07c653af7c6c3ca0de9e24344dedef8369f68d778",
+      "title": "T1 제작발주 수락",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-T1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-T1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-PO](H08-T1-PO.md)를도면/범위완비로수락한다. 다음근무일부터30일의제작기산을적용해6/11완료·6/12A도착약정. T1200현지시험과자체소재·조정은가격내, A현장시운전소재/작업비는포함하지않는다. 금형/치구를임의로양산승인품으로표시하지않는다.",
+          "target_location": "L1: # T1 신규금형·치구 발주"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-M1-PO",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-M1-PO.md",
+      "sha256": "65267aed48b092871a4bc23f1b3375b2e0b7240d82d2a546fb035b41238e8891",
+      "source_sha256": "e07baf2f1a71c1395676b874ba88af2bd41f49f07c7d229c489ab903e287fb2a",
+      "title": "M1 DQ10 원소재 발주",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-M1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-M1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-M1](H08-SUP-M1.md)와 [MS-DQ10-P0](../../company-a/records/technical/MS-DQ10-P0.md)의100kg×1,570=157,000원,폭36코일·슬릿/공급포장/운송포함을발주한다. 사양완비수락일과5/8 17:00특정도착을회신바란다. A입고검사·사용해제는별도다.",
+          "target_location": "L1: # M1 신규 DQ10 소재 공급조건"
+        },
+        {
+          "doc_id": "MS-DQ10-P0",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/MS-DQ10-P0.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-M1](H08-SUP-M1.md)와 [MS-DQ10-P0](../../company-a/records/technical/MS-DQ10-P0.md)의100kg×1,570=157,000원,폭36코일·슬릿/공급포장/운송포함을발주한다. 사양완비수락일과5/8 17:00특정도착을회신바란다. A입고검사·사용해제는별도다.",
+          "target_location": "L1: # 소재 구매사양 MS-DQ10-P0"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-M1-SPEC-ACK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-M1-SPEC-ACK.md",
+      "sha256": "eaa4a1e0ca29196b95e4cdd6cf7774472557b49597560cd650e9f39bdbe41114",
+      "source_sha256": "eaa4a1e0ca29196b95e4cdd6cf7774472557b49597560cd650e9f39bdbe41114",
+      "title": "M1 사양완비·특정도착 수락",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-M1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-M1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-M1-PO](H08-M1-PO.md)의사양/증빙조건을완비수락한다. 100kg157,000원/슬릿·포장·A운송포함. 다음7 A근무일 예산은4/24·25·28·29·30·5/2·7이므로5/7이다. 이번주문은운송배정1근무일여유를별도합의해5/8 17:00도착(8 A근무일)로약정하며추가운송료없음. 공통납기를8일로바꾸지않는다. 현재는납기약정이며5/8입고실적이아니다.",
+          "target_location": "L1: # M1 DQ10 원소재 발주"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-M1-CERT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-M1-CERT.md",
+      "sha256": "bd6103c0ec4c20ab15781370effd56a605fcd5362a611b216696dce216a5b970",
+      "source_sha256": "bd6103c0ec4c20ab15781370effd56a605fcd5362a611b216696dce216a5b970",
+      "title": "M1 DQ10 공급성적·출하명세",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-M1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-M1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-M1-PO](H08-M1-PO.md)용공급로트RM-H08-M1/용강DQ10-H0507/폭36코일100kg,SPCD/S·KS D3512:2024·비도금냉연/경방청유·MS-DQ10-P0. 공급측3점두께1.00/1.01/1.00mm,폭36.02/36.01/36.02mm. 공급등급/조질및주문사양적합을선언한다. 고객이추가지정한강도수치없음;이기록이A의5점입고실측이아니다. 표시100kg는공급명세수량이며A의실계근결과는별도다.5/8 17:00A도착예정.",
+          "target_location": "L1: # M1 DQ10 원소재 발주"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-RM-RECEIPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-RM-RECEIPT.md",
+      "sha256": "98373c9247bf28ab85eb3c8b1964e1a7876eb3065c99afcf09f926ea3bdc80a5",
+      "source_sha256": "98373c9247bf28ab85eb3c8b1964e1a7876eb3065c99afcf09f926ea3bdc80a5",
+      "title": "원소재 입고·수량 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-M1-SPEC-ACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-M1-SPEC-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-M1-SPEC-ACK](H08-M1-SPEC-ACK.md)약정대로17:00수령. [H08-M1-CERT](H08-M1-CERT.md)의RM-H08-M1/용강/사양/100kg와포장라벨·무손상상태를대조했다. RM-C210-05에보관하며신규원천100kg/157,000원을수량수락한다. A실계근미실시,공급명세수량기준. QA최초5점원기록확인전사용보류. A-BUY수량대조를A-QA측정으로대체하지않는다.",
+          "target_location": "L1: # M1 사양완비·특정도착 수락"
+        },
+        {
+          "doc_id": "H08-M1-CERT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-M1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-M1-SPEC-ACK](H08-M1-SPEC-ACK.md)약정대로17:00수령. [H08-M1-CERT](H08-M1-CERT.md)의RM-H08-M1/용강/사양/100kg와포장라벨·무손상상태를대조했다. RM-C210-05에보관하며신규원천100kg/157,000원을수량수락한다. A실계근미실시,공급명세수량기준. QA최초5점원기록확인전사용보류. A-BUY수량대조를A-QA측정으로대체하지않는다.",
+          "target_location": "L1: # M1 DQ10 공급성적·출하명세"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-RM-REL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-RM-REL.md",
+      "sha256": "aeb72b69b44817e9743421336dec45cd9631d53d9df0b4d0c17283f724756972",
+      "source_sha256": "aeb72b69b44817e9743421336dec45cd9631d53d9df0b4d0c17283f724756972",
+      "title": "A 최초 입고5점 측정·원천 해제",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-RM-RECEIPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-RM-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-RM-RECEIPT](H08-RM-RECEIPT.md)의동일코일을QA-01에서17:10∼17:15실측했다.5/2 16:00공개된5/5주BG와현재QA점유를대조했으며17:05∼10의다른입고검사를끝낸후착수했다. G-MIC01영점0.000/측정면청결·손상없음·관리표시유효대조. 접근 가능한 코일 선단의 폭방향 5위치를 측정했다. 좌측 1.00 / 폭 1/4 지점 1.01 / 중앙 1.00 / 폭 3/4 지점 0.99 / 우측 1.00mm로, 각 값은 0.95∼1.05mm 안이다. 공급사3점과별도원기록이다.",
+          "target_location": "L1: # 원소재 입고·수량 대조"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-T1-COMPLETE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-T1-COMPLETE.md",
+      "sha256": "d73402eb0992ae18ef272a7b0adafedba401f91f8188aaf7eec99f0f35c3bd3d",
+      "source_sha256": "d73402eb0992ae18ef272a7b0adafedba401f91f8188aaf7eec99f0f35c3bd3d",
+      "title": "T1 제작완료·구성품 인계명세",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-T1-ACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-T1-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-ACK](H08-T1-ACK.md)범위통합금형TL-C210-P0/치구JG-C210-IP0와홀H01·슬롯W01/L01접촉부·방향가이드를완성했다. T1현지시험200개는T1자체소재/조정에서사용·전량현지관리, A입고/정상115/시운전40에가산하지않는다. 현지동작확인만이며A현장목적확인·고객P0수락은별도다.6/12운송으로금형/치구/도면/구성목록을인계한다. 공급조건50/50은유지하며지급수령전표없음.",
+          "target_location": "L1: # T1 제작발주 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-T1-RECEIPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-T1-RECEIPT.md",
+      "sha256": "319f7c55dd47adabe16d1a108cc9588e0666d44826a4ea81cb21ea452f38436a",
+      "source_sha256": "319f7c55dd47adabe16d1a108cc9588e0666d44826a4ea81cb21ea452f38436a",
+      "title": "금형·치구 현물입고 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-T1-COMPLETE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-T1-COMPLETE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-COMPLETE](H08-T1-COMPLETE.md)의금형/치구/접촉부3종·방향가이드·구성목록을15:00인수하여운송손상/식별일치를대조했다. C소유/A-PLANT보관,다른품번전용금지. 이는구성/입고대조이며공정품실측이나QA목적검증완료가아니다. 다음날신규치구/각인·측정방향확인전생산해제없음.",
+          "target_location": "L1: # T1 제작완료·구성품 인계명세"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TRIAL-PLAN",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-PLAN.md",
+      "sha256": "735f49215fb08a209805137a9293ee605f6d7b579cf9732e550bf9f7935f3cc9",
+      "source_sha256": "735f49215fb08a209805137a9293ee605f6d7b579cf9732e550bf9f7935f3cc9",
+      "title": "P0 현장 시운전·정상로트 작업계획",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-T1-RECEIPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-T1-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-RECEIPT](H08-T1-RECEIPT.md)/[H08-RM-REL](H08-RM-REL.md)을선행조건으로추가TR13/TR16각20타발(셋업.5kg씩)과6/17정상115를분리한다. ",
+          "target_location": "L1: # 금형·치구 현물입고 대조"
+        },
+        {
+          "doc_id": "H08-RM-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-RM-REL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-RECEIPT](H08-T1-RECEIPT.md)/[H08-RM-REL](H08-RM-REL.md)을선행조건으로추가TR13/TR16각20타발(셋업.5kg씩)과6/17정상115를분리한다. ",
+          "target_location": "L1: # A 최초 입고5점 측정·원천 해제"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TRIAL-COST-ACCEPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-COST-ACCEPT.md",
+      "sha256": "e454cd3297f207194a957b1ccac4267fe8309734bd4049f4a4ff9c93af99e62b",
+      "source_sha256": "e454cd3297f207194a957b1ccac4267fe8309734bd4049f4a4ff9c93af99e62b",
+      "title": "추가현장비 흡수·작업조건 승인",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": "A-13",
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-TRIAL-PLAN",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-PLAN.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)/[H08-INTERNAL-BUDGET](H08-INTERNAL-BUDGET.md)의추가40/1.904320kg·시운전264,781.449066…+시험취급23,500=288,281.449066…원예산을A부담으로수락한다. 최초입고QA3,000원은5/8실행분으로별도대조하며포함누락/재계상없음.6/13이후작업은아직미실행이며실제원가가아니다. 미래BG는주별공개/착수재확인조건이고신규방법실패시정지한다. 고객판매·T1치구550,000원은증액하지않는다.",
+          "target_location": "L1: # P0 현장 시운전·정상로트 작업계획"
+        },
+        {
+          "doc_id": "H08-INTERNAL-BUDGET",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-INTERNAL-BUDGET.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)/[H08-INTERNAL-BUDGET](H08-INTERNAL-BUDGET.md)의추가40/1.904320kg·시운전264,781.449066…+시험취급23,500=288,281.449066…원예산을A부담으로수락한다. 최초입고QA3,000원은5/8실행분으로별도대조하며포함누락/재계상없음.6/13이후작업은아직미실행이며실제원가가아니다. 미래BG는주별공개/착수재확인조건이고신규방법실패시정지한다. 고객판매·T1치구550,000원은증액하지않는다.",
+          "target_location": "L1: # 현장 시운전·시험취급 추가예산"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H08-METHOD-CHECK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-METHOD-CHECK.md",
+      "sha256": "6e0a1c24c9aaf5fc3bd3cdc9b9227222fa5e705324fcd09e2d6537b595978277",
+      "source_sha256": "6e0a1c24c9aaf5fc3bd3cdc9b9227222fa5e705324fcd09e2d6537b595978277",
+      "title": "신규 C210 치구·측정 목적 확인",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-T1-RECEIPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-T1-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-RECEIPT](H08-T1-RECEIPT.md)와 [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)의도구를13:10∼14:10대조했다. JG-C210-IP0는바닥3점/직선측변2점/끝기준1점으로위치결정하고클램프로형상을눌러교정하지않는다. 바닥 A=장착면/B=폭측변/C=한쪽다리외측면,각다리 A=각장착면/B=폭측변/C=각자유단. 두다리를각각회전장착한다. H1/H2는G-PIN-C210-H01 GO5.40통과/NO5.60불통과,슬롯폭은W01 GO4.40/NO4.60를장축중앙직선부의단축양측면에접촉한다. 슬롯전체길이는L01 GO8.80진입착좌/NO9.20불가,장축x에정렬해양끝원호정점사이로판정한다. L01몸체폭측면릴리프/방향가이드로단축간섭과대각삽입을막는다. 원형핀으로슬롯길이/좌표를추정하지않으며한계판정을연속치수로바꾸지않는다. 바닥40/다리20·위치는CAL/HGT/정반,각도는ANG로연속값을기록한다.",
+          "target_location": "L1: # 금형·치구 현물입고 대조"
+        },
+        {
+          "doc_id": "H08-TRIAL-PLAN",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-PLAN.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-T1-RECEIPT](H08-T1-RECEIPT.md)와 [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)의도구를13:10∼14:10대조했다. JG-C210-IP0는바닥3점/직선측변2점/끝기준1점으로위치결정하고클램프로형상을눌러교정하지않는다. 바닥 A=장착면/B=폭측변/C=한쪽다리외측면,각다리 A=각장착면/B=폭측변/C=각자유단. 두다리를각각회전장착한다. H1/H2는G-PIN-C210-H01 GO5.40통과/NO5.60불통과,슬롯폭은W01 GO4.40/NO4.60를장축중앙직선부의단축양측면에접촉한다. 슬롯전체길이는L01 GO8.80진입착좌/NO9.20불가,장축x에정렬해양끝원호정점사이로판정한다. L01몸체폭측면릴리프/방향가이드로단축간섭과대각삽입을막는다. 원형핀으로슬롯길이/좌표를추정하지않으며한계판정을연속치수로바꾸지않는다. 바닥40/다리20·위치는CAL/HGT/정반,각도는ANG로연속값을기록한다.",
+          "target_location": "L1: # P0 현장 시운전·정상로트 작업계획"
+        },
+        {
+          "doc_id": "H08-RM-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-RM-REL.md",
+          "relation": "derived_from",
+          "source_location": "L26: | 소재5분 | 13:10∼15 [H08-RM-REL](H08-RM-REL.md) 원기록/원천동일성 재대조. 새두께측정0. |",
+          "target_location": "L1: # A 최초 입고5점 측정·원천 해제"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TR13",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TR13.md",
+      "sha256": "6131234a9799a57a6ef9db04d2716cb74bb79697bc84777641b02861bd6719c8",
+      "source_sha256": "6131234a9799a57a6ef9db04d2716cb74bb79697bc84777641b02861bd6719c8",
+      "title": "6월13일 추가시운전 계수·초품 기록",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-METHOD-CHECK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-METHOD-CHECK.md",
+          "relation": "derived_from",
+          "source_location": "L20: 13:30부터 PR 셋업을 진행하면서 QA 목적확인을 병행했다. [H08-METHOD-CHECK](H08-METHOD-CHECK.md)의 14:10 확인 완료 후, [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)에 따른 조정 타발을 14:35:00에 시작했다. RM-H08-M1에서셋업.5+20×.022608=.952160kg공칭불출,실계근미실시. PR13:30∼14:25셋업55,14:25∼35조정10,14:35∼35:20조정용5타,14:35:20∼45:20추가조정10,14:45:20∼45:40초품5타,QA14:45:40∼50:40해제대기,14:50:40∼51:20잔여10타.",
+          "target_location": "L1: # 신규 C210 치구·측정 목적 확인"
+        },
+        {
+          "doc_id": "H08-TRIAL-PLAN",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-PLAN.md",
+          "relation": "derived_from",
+          "source_location": "L20: 13:30부터 PR 셋업을 진행하면서 QA 목적확인을 병행했다. [H08-METHOD-CHECK](H08-METHOD-CHECK.md)의 14:10 확인 완료 후, [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)에 따른 조정 타발을 14:35:00에 시작했다. RM-H08-M1에서셋업.5+20×.022608=.952160kg공칭불출,실계근미실시. PR13:30∼14:25셋업55,14:25∼35조정10,14:35∼35:20조정용5타,14:35:20∼45:20추가조정10,14:45:20∼45:40초품5타,QA14:45:40∼50:40해제대기,14:50:40∼51:20잔여10타.",
+          "target_location": "L1: # P0 현장 시운전·정상로트 작업계획"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TR16",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TR16.md",
+      "sha256": "acab87b9fb49f576b5bb29d9218fd07aef6508394bcbb5656dda13857aa3116c",
+      "source_sha256": "acab87b9fb49f576b5bb29d9218fd07aef6508394bcbb5656dda13857aa3116c",
+      "title": "6월16일 추가시운전·DB·시편 처분",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-TR13",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TR13.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TR13](H08-TR13.md)뒤6/13 16:00공개된6/16주BG와당일13:00점유를대조하고시작했다.13:10∼30 QA는기기/치구재장착·양면접근·Z위치계획20분을확인,이전시료TR13-06을3회재장착한바닥39.98/39.99/39.98mm·평탄.12/.12/.13mm,손상없음. JG-C210-IP0는바닥3점/직선측변2점/끝기준1점으로위치결정하고클램프로형상을눌러교정하지않는다. 바닥 A=장착면/B=폭측변/C=한쪽다리외측면,각다리 A=각장착면/B=폭측변/C=각자유단. 두다리를각각회전장착한다. H1/H2는G-PIN-C210-H01 GO5.40통과/NO5.60불통과,슬롯폭은W01 GO4.40/NO4.60를장축중앙직선부의단축양측면에접촉한다. 슬롯전체길이는L01 GO8.80진입착좌/NO9.20불가,장축x에정렬해양끝원호정점사이로판정한다. L01몸체폭측면릴리프/방향가이드로단축간섭과대각삽입을막는다. 원형핀으로슬롯길이/좌표를추정하지않으며한계판정을연속치수로바꾸지않는다. 바닥40/다리20·위치는CAL/HGT/정반,각도는ANG로연속값을기록한다.",
+          "target_location": "L1: # 6월13일 추가시운전 계수·초품 기록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-PR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-PR.md",
+      "sha256": "78fa58086c32c3a2d61b1d68b4732ab71bee06ba236103301aeca232f64366fb",
+      "source_sha256": "78fa58086c32c3a2d61b1d68b4732ab71bee06ba236103301aeca232f64366fb",
+      "title": "정상 P0 로트 PR·초품 기록",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-TR16",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TR16.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TR16](H08-TR16.md)의시운전기록과 [H08-RM-REL](H08-RM-REL.md) 원기록을대조했다. QA13:10∼30은기기/치구15분+원소재기록재대조5분,최초실측추가0. 6/13release·당일점유확인후PR13:30∼14:37:40(10+30+27분40초의작업3구간)사용.13:30∼14:24:40셋업54분40초,14:24:40∼25:00정상초품N001∼005 5타,14:25∼30QA5분,14:30∼30:20연속타발설정20초,14:30:20∼37:40잔여110타. QA대기5분+설정20초도기존셋업60분안에포함한다.",
+          "target_location": "L1: # 6월16일 추가시운전·DB·시편 처분"
+        },
+        {
+          "doc_id": "H08-RM-REL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-RM-REL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TR16](H08-TR16.md)의시운전기록과 [H08-RM-REL](H08-RM-REL.md) 원기록을대조했다. QA13:10∼30은기기/치구15분+원소재기록재대조5분,최초실측추가0. 6/13release·당일점유확인후PR13:30∼14:37:40(10+30+27분40초의작업3구간)사용.13:30∼14:24:40셋업54분40초,14:24:40∼25:00정상초품N001∼005 5타,14:25∼30QA5분,14:30∼30:20연속타발설정20초,14:30:20∼37:40잔여110타. QA대기5분+설정20초도기존셋업60분안에포함한다.",
+          "target_location": "L1: # A 최초 입고5점 측정·원천 해제"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TRIAL-EXEC",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-EXEC.md",
+      "sha256": "3dd86471c4ae0fff76719e7285b7150d3545dda7b9736756f3990a4c36b6036b",
+      "source_sha256": "3dd86471c4ae0fff76719e7285b7150d3545dda7b9736756f3990a4c36b6036b",
+      "title": "현장시운전 3일 취합·금형 사용판정",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-TR13",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TR13.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TR13](H08-TR13.md)/[H08-TR16](H08-TR16.md)/[H08-PR](H08-PR.md)를15:10∼15:30QA20분으로취합했다. 추가두날짜40개는조정격리10+무도금검증30(보관5/평가25),재료1.904320kg. 정상115/계수111은별도이며3일차에별도추가소재/타발을계상하지않는다. T1현지200은A수량에없다.",
+          "target_location": "L1: # 6월13일 추가시운전 계수·초품 기록"
+        },
+        {
+          "doc_id": "H08-TR16",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TR16.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TR13](H08-TR13.md)/[H08-TR16](H08-TR16.md)/[H08-PR](H08-PR.md)를15:10∼15:30QA20분으로취합했다. 추가두날짜40개는조정격리10+무도금검증30(보관5/평가25),재료1.904320kg. 정상115/계수111은별도이며3일차에별도추가소재/타발을계상하지않는다. T1현지200은A수량에없다.",
+          "target_location": "L1: # 6월16일 추가시운전·DB·시편 처분"
+        },
+        {
+          "doc_id": "H08-PR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-PR.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TR13](H08-TR13.md)/[H08-TR16](H08-TR16.md)/[H08-PR](H08-PR.md)를15:10∼15:30QA20분으로취합했다. 추가두날짜40개는조정격리10+무도금검증30(보관5/평가25),재료1.904320kg. 정상115/계수111은별도이며3일차에별도추가소재/타발을계상하지않는다. T1현지200은A수량에없다.",
+          "target_location": "L1: # 정상 P0 로트 PR·초품 기록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TRIAL-COST-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-COST-CLOSE.md",
+      "sha256": "006a10e67dd299833b3312e9e6d3a17892ecacc1d26f3152ae51c40778a87940",
+      "source_sha256": "006a10e67dd299833b3312e9e6d3a17892ecacc1d26f3152ae51c40778a87940",
+      "title": "추가 시운전 실적비 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-TRIAL-EXEC",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TRIAL-EXEC.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-TRIAL-EXEC](H08-TRIAL-EXEC.md)의실제기록을대조했다.1.904320×1570=2,989.7824,PR157⅔×1000=157,666.666666…,DB16.25×500=8,125,QA160×600=96,000,회수전합264,781.449066666…원이다. A-MGR는승인예산내A부담실행비로수락한다.",
+          "target_location": "L1: # 현장시운전 3일 취합·금형 사용판정"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-DB",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-DB.md",
+      "sha256": "de2f97090a34dd9b0f66d842841f5ad05f92b72cf6cf5d0802513a812acbd936",
+      "source_sha256": "de2f97090a34dd9b0f66d842841f5ad05f92b72cf6cf5d0802513a812acbd936",
+      "title": "정상로트 DB 처리·외주대기 인계",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-PR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-PR.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-PR](H08-PR.md)의111개를11:20∼11:39:37.5 DB-01/FIN에서처리했다. 셋업15+111×2.5초=19.625분. N111모서리손상1격리,N001∼110=110을S1대기로인계. 기록은처리전수량/모서리상태이며후처리치수합격아님. 계수111=불량1+이관110. 정상PR4불량은다시DB수량에넣지않는다.",
+          "target_location": "L1: # 정상 P0 로트 PR·초품 기록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-S1-PO",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-S1-PO.md",
+      "sha256": "596ff3912be59351dae57249a8bac4aeff232d5e16dd6d199e255f31764aca3d",
+      "source_sha256": "596ff3912be59351dae57249a8bac4aeff232d5e16dd6d199e255f31764aca3d",
+      "title": "P0 110개 도금 발주·위치명세",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-S1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-S1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-S1](H08-SUP-S1.md)조건으로N001∼110/110개·RM-H08-M1 단일원천·C210P0/ZN8을발주한다. 처리최소120,000+왕복40,000원,6/20완비수락후4근무일·6/27반송조건. XRF시료N001∼005의Z1/Z2다리(u5,v9),Z3바닥(u16,v20)15값과라벨/위치표를반환한다. 각점8∼12μm,면법선1mm스폿·간섭없는랙배치확인후수락할것.불량/측정품전량반환·무단폐기금지.사진요구가있으나파일미첨부이면미첨부로명시하고표를사진으로칭하지않는다.",
+          "target_location": "L1: # S1 P0 도금 범위·위치 조건 회신"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-S1-DISPATCH",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-S1-DISPATCH.md",
+      "sha256": "11cebe2fa03bd2e84b3ec76ba47e61b32cbac9f002cb70398d6eb44d9f8db0fd",
+      "source_sha256": "11cebe2fa03bd2e84b3ec76ba47e61b32cbac9f002cb70398d6eb44d9f8db0fd",
+      "title": "S1 110개 운송 인계",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-S1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-S1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-S1-PO](H08-S1-PO.md)의110개N001∼110/1반환용기를15:00표준운송에인계했다. 공칭기재1.992742070kg,포장총중량은실계근미실시. 수량계수110/라벨P0·RM-H08-M1일치,고객출하0. 다음6/20수령·사양완비대조후처리기산한다. 외주왕복40,000원약정내외주행이다.",
+          "target_location": "L1: # P0 110개 도금 발주·위치명세"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-S1-ACCEPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-S1-ACCEPT.md",
+      "sha256": "b9b7c32f9e3c0631afb004c107f33f214d19d144c2db8d0aab08312958dd329f",
+      "source_sha256": "b9b7c32f9e3c0631afb004c107f33f214d19d144c2db8d0aab08312958dd329f",
+      "title": "S1 현물·사양완비 작업수락",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-S1-DISPATCH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-S1-DISPATCH.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-S1-DISPATCH](H08-S1-DISPATCH.md)와 [H08-S1-PO](H08-S1-PO.md)의110개/1용기를수령했다. 다리슬롯과바닥홀을피한Z1/Z2/Z3위치·면법선1mm스폿접근및랙접촉부비간섭을현물대조하고수락한다.110×90=9,900<120,000이므로최소120,000,왕복40,000별도. 수락다음6/23·24·25·26의4근무일처리·6/27 09:00A반환예정. 지금처리완료/양품은미확정이다.",
+          "target_location": "L1: # S1 110개 운송 인계"
+        },
+        {
+          "doc_id": "H08-S1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-S1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-S1-DISPATCH](H08-S1-DISPATCH.md)와 [H08-S1-PO](H08-S1-PO.md)의110개/1용기를수령했다. 다리슬롯과바닥홀을피한Z1/Z2/Z3위치·면법선1mm스폿접근및랙접촉부비간섭을현물대조하고수락한다.110×90=9,900<120,000이므로최소120,000,왕복40,000별도. 수락다음6/23·24·25·26의4근무일처리·6/27 09:00A반환예정. 지금처리완료/양품은미확정이다.",
+          "target_location": "L1: # P0 110개 도금 발주·위치명세"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-S1-CERT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-S1-CERT.md",
+      "sha256": "ff7d3104412f58b8280048c0c70abe101c949fd48f6abd696c7847c344a8ca70",
+      "source_sha256": "ff7d3104412f58b8280048c0c70abe101c949fd48f6abd696c7847c344a8ca70",
+      "title": "S1 도금계수·두께 성적서",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-S1-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-S1-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-S1-ACCEPT](H08-S1-ACCEPT.md)의6/23∼26처리를종료했다.110개중N109/N110국부외관벗겨짐2개부적합격리,합격N001∼108=108. 무색3가패시베이션·마스킹없음. 5시료N001∼005각3점은다음과같다.",
+          "target_location": "L1: # S1 현물·사양완비 작업수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-QA-FINAL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-QA-FINAL.md",
+      "sha256": "cf027c3ad4da6ec6f261ec44213d656c57d70094d1aa8916abf907e2a4958df8",
+      "source_sha256": "cf027c3ad4da6ec6f261ec44213d656c57d70094d1aa8916abf907e2a4958df8",
+      "title": "반송 정상108개 전수치수·외관 기록",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-S1-CERT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-S1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-S1-CERT](H08-S1-CERT.md)와반송현물을09:00수령하여합격표시108/불량표시2·측정품5·동일P0/원천/위치표를대조했다. 6/20 16:00공개6/23주BG와당일QA점유를확인하고13:10∼15:08 QA118분을실행했다.108×1분측정+기록10분,도금전두께는최초입고원기록이며가공품두께를새로소급측정하지않았다. JG-C210-IP0는바닥3점/직선측변2점/끝기준1점으로위치결정하고클램프로형상을눌러교정하지않는다. 바닥 A=장착면/B=폭측변/C=한쪽다리외측면,각다리 A=각장착면/B=폭측변/C=각자유단. 두다리를각각회전장착한다. H1/H2는G-PIN-C210-H01 GO5.40통과/NO5.60불통과,슬롯폭은W01 GO4.40/NO4.60를장축중앙직선부의단축양측면에접촉한다. 슬롯전체길이는L01 GO8.80진입착좌/NO9.20불가,장축x에정렬해양끝원호정점사이로판정한다. L01몸체폭측면릴리프/방향가이드로단축간섭과대각삽입을막는다. 원형핀으로슬롯길이/좌표를추정하지않으며한계판정을연속치수로바꾸지않는다. 바닥40/다리20·위치는CAL/HGT/정반,각도는ANG로연속값을기록한다.",
+          "target_location": "L1: # S1 도금계수·두께 성적서"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-POST-METHOD",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-POST-METHOD.md",
+      "sha256": "41634e9765077c30809466629bb0d842fa3e7df5f06b0cb71825fa35b6ae9053",
+      "source_sha256": "41634e9765077c30809466629bb0d842fa3e7df5f06b0cb71825fa35b6ae9053",
+      "title": "처리후 접근·시료 기능면 기록 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-QA-FINAL](H08-QA-FINAL.md)의처리후108기록을보류한상태에서15:08∼15:28추가20분을수행했다.5분은N006의바닥/두다리재위치·H/W/L게이지장축/릴리프/측정면접근을대조,바닥40.00/40.01/40.00mm·각90.0/90.1/90.0°로재위치일치. 도금/랙흔적이판정부위나게이지접촉을막지않음을확인했다.",
+          "target_location": "L1: # 반송 정상108개 전수치수·외관 기록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-NSS-MAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-NSS-MAP.md",
+      "sha256": "a9e4940d401c8a6bf02e0af6662d9db97f2a1471302a26fb12c8be97f3e990ae",
+      "source_sha256": "a9e4940d401c8a6bf02e0af6662d9db97f2a1471302a26fb12c8be97f3e990ae",
+      "title": "NSS 시료 위치도식·첨부목록",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-NSS-MAP-SVG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-NSS-MAP.svg",
+          "relation": "derived_from",
+          "source_location": "L22: ![NSS 기능면 위치도식](H08-NSS-MAP.svg)",
+          "target_location": "L1: <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1120\" height=\"720\" viewBox=\"0 0 1120 720\"><style>text{font-family:Arial,Apple SD Gothic Neo,sans-serif;fill:#18384a}.title{font-size:26px;font-weight:bold}.sub{font-size:16px}.small{font-size:14px}.label{font-size:17px;font-weight:bold}</style><rect width=\"1120\" height=\"720\" fill=\"#fff\"/><text x=\"34\" y=\"44\" class=\"title\">H08 NSS 기능면 위치도식 · 사진 아님</text><text x=\"34\" y=\"76\" class=\"sub\">N006 / N007 / N008 · P0 / S1 · 2025-06-27 15:28 · H08-NSS-MAP-SVG / 01</text><g transform=\"translate(95,140)\"><text x=\"0\" y=\"-22\" class=\"label\">F1 첫 외측다리</text><rect x=\"0\" y=\"0\" width=\"384\" height=\"240\" fill=\"#e8edf1\" stroke=\"#18384a\" stroke-width=\"2\"/><rect x=\"36\" y=\"36\" width=\"312\" height=\"132\" fill=\"#c9e3da\" stroke=\"#366e60\" stroke-dasharray=\"4 3\"/><rect x=\"102\" y=\"45\" width=\"180\" height=\"126\" rx=\"63\" fill=\"#e8edf1\" stroke=\"#a5694f\" stroke-dasharray=\"5 3\"/><rect x=\"138\" y=\"81\" width=\"108\" height=\"54\" rx=\"27\" fill=\"white\" stroke=\"#18384a\" stroke-width=\"2\"/><line x1=\"0\" y1=\"204\" x2=\"384\" y2=\"204\" stroke=\"#7b8c94\" stroke-dasharray=\"5 4\"/><text x=\"4\" y=\"230\" class=\"small\">절곡 접근 제외 · v ≥ 17</text><text x=\"147\" y=\"113\" class=\"small\">슬롯</text><text x=\"20\" y=\"-3\" class=\"small\">자유단 v=0</text><text x=\"297\" y=\"-3\" class=\"small\">u → 32</text><text x=\"-55\" y=\"115\" class=\"small\">v ↓</text><text x=\"48\" y=\"72\" class=\"small\">평탄면</text><text x=\"288\" y=\"145\" class=\"small\">평탄면</text><rect x=\"18\" y=\"5\" width=\"20\" height=\"20\" fill=\"#dfb39d\"/><text x=\"50\" y=\"22\" class=\"small\">랙흔적: 모서리 제외부</text></g><g transform=\"translate(615,140)\"><text x=\"0\" y=\"-22\" class=\"label\">F2 둘째 외측다리</text><rect x=\"0\" y=\"0\" width=\"384\" height=\"240\" fill=\"#e8edf1\" stroke=\"#18384a\" stroke-width=\"2\"/><rect x=\"36\" y=\"36\" width=\"312\" height=\"132\" fill=\"#c9e3da\" stroke=\"#366e60\" stroke-dasharray=\"4 3\"/><rect x=\"102\" y=\"45\" width=\"180\" height=\"126\" rx=\"63\" fill=\"#e8edf1\" stroke=\"#a5694f\" stroke-dasharray=\"5 3\"/><rect x=\"138\" y=\"81\" width=\"108\" height=\"54\" rx=\"27\" fill=\"white\" stroke=\"#18384a\" stroke-width=\"2\"/><line x1=\"0\" y1=\"204\" x2=\"384\" y2=\"204\" stroke=\"#7b8c94\" stroke-dasharray=\"5 4\"/><text x=\"4\" y=\"230\" class=\"small\">절곡 접근 제외 · v ≥ 17</text><text x=\"147\" y=\"113\" class=\"small\">슬롯</text><text x=\"20\" y=\"-3\" class=\"small\">자유단 v=0</text><text x=\"297\" y=\"-3\" class=\"small\">u → 32</text><text x=\"-55\" y=\"115\" class=\"small\">v ↓</text><text x=\"48\" y=\"72\" class=\"small\">평탄면</text><text x=\"288\" y=\"145\" class=\"small\">평탄면</text><rect x=\"18\" y=\"5\" width=\"20\" height=\"20\" fill=\"#dfb39d\"/><text x=\"50\" y=\"22\" class=\"small\">랙흔적: 모서리 제외부</text></g><rect x=\"34\" y=\"435\" width=\"1052\" height=\"245\" rx=\"10\" fill=\"#f2f6f8\"/><text x=\"54\" y=\"468\" class=\"label\">좌표와 관측 분모</text><text x=\"54\" y=\"501\" class=\"sub\">외측다리 u: 폭측변 기준 / v: 자유단 기준. 기능 평탄영역 u3∼29, v3∼14.</text><text x=\"54\" y=\"533\" class=\"sub\">녹색 후보영역에서 슬롯·절단 모서리 3mm 이내 및 실제 랙흔적을 제외한다.</text><text x=\"54\" y=\"565\" class=\"sub\">각 시편·각 면의 남은 실제 관찰영역을 100%로 정규화한다. 도식 면적을 측정값으로 쓰지 않는다.</text><text x=\"54\" y=\"597\" class=\"sub\">적청 없음 / 백청 ≤ 5%는 종료 후 개별 관측표로 판정한다. 이 도식에는 결과값이 없다.</text><text x=\"54\" y=\"640\" class=\"label\">첨부: 위치도식·부위표. 요구된 시험 전후 사진 원문 미첨부 · 사진 대체수락 없음.</text></svg>"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-L1-PO",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-L1-PO.md",
+      "sha256": "fd181f83a259efebf91a659d1765f9faf3d51fa13c8e19468c461c79e69c264e",
+      "source_sha256": "fd181f83a259efebf91a659d1765f9faf3d51fa13c8e19468c461c79e69c264e",
+      "title": "L1 3시편 NSS 시험발주",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-SUP-L1",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-L1.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-L1](H08-SUP-L1.md)와 [H08-ANS](H08-ANS.md)범위NSS3개240,000원/왕복운송30,000원을발주한다. 정상도금로트의N006∼008을처리후QA해제후인계할예정이며3개는납품수량밖이다.6/30내조건/시료수락,7/3 09:00∼7/7 09:00연속96h,7/9보고를확인해회신한다. 사진·관찰표·중단로그·개별면판정·사용품전량반환을요청한다. 시험은아직수행전이다.",
+          "target_location": "L1: # L1 3시편 NSS96 수행 견적"
+        },
+        {
+          "doc_id": "H08-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-SUP-L1](H08-SUP-L1.md)와 [H08-ANS](H08-ANS.md)범위NSS3개240,000원/왕복운송30,000원을발주한다. 정상도금로트의N006∼008을처리후QA해제후인계할예정이며3개는납품수량밖이다.6/30내조건/시료수락,7/3 09:00∼7/7 09:00연속96h,7/9보고를확인해회신한다. 사진·관찰표·중단로그·개별면판정·사용품전량반환을요청한다. 시험은아직수행전이다.",
+          "target_location": "L1: # C P0 시험조건 회신"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-QA-TEST-DISPATCH",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-QA-TEST-DISPATCH.md",
+      "sha256": "eabbdd7877e6016065427bfb756d7304f96829bd3eb1472effc9dc71e7c0fe17",
+      "source_sha256": "eabbdd7877e6016065427bfb756d7304f96829bd3eb1472effc9dc71e7c0fe17",
+      "title": "정상로트 분리포장·시험인계 내부기록",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-POST-METHOD",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-POST-METHOD.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-POST-METHOD](H08-POST-METHOD.md)의15:28해제후FIN이15:40∼52고객100개/1상자포장(12분·1,800원),15:52∼16:02시험3개별도포장(10분·1,500원)을수행했다. 동일시료생산추가0.16:15시험3개를L1행운송에인계했고고객100상자는6/30까지봉인보관한다.",
+          "target_location": "L1: # 처리후 접근·시료 기능면 기록 대조"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-L1-DISPATCH",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-L1-DISPATCH.md",
+      "sha256": "0484f7fa4cd28aa8a5ebb61ff913180617200265eadfea649bee2a6feef43cbc",
+      "source_sha256": "0484f7fa4cd28aa8a5ebb61ff913180617200265eadfea649bee2a6feef43cbc",
+      "title": "L1 시험시료 운송·첨부 인계",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-L1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-L1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-L1-PO](H08-L1-PO.md)의N006∼008/3개를1시료포장으로인계했다. [H08-NSS-MAP](H08-NSS-MAP.md)위치도식·부위표/라벨을첨부한다. 공칭기재.054347511kg,포장포함배송신고1kg상한·실계근미실시,서비스한도10kg내로수락한다. 편도15,000원,다음근무일6/30입고후사양대조/수락기산. 사진원문은첨부목록에없으며사진미첨부를수신대조에남길것. 시험후전량반환·납품전용금지.",
+          "target_location": "L1: # L1 3시편 NSS 시험발주"
+        },
+        {
+          "doc_id": "H08-NSS-MAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-NSS-MAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-L1-PO](H08-L1-PO.md)의N006∼008/3개를1시료포장으로인계했다. [H08-NSS-MAP](H08-NSS-MAP.md)위치도식·부위표/라벨을첨부한다. 공칭기재.054347511kg,포장포함배송신고1kg상한·실계근미실시,서비스한도10kg내로수락한다. 편도15,000원,다음근무일6/30입고후사양대조/수락기산. 사진원문은첨부목록에없으며사진미첨부를수신대조에남길것. 시험후전량반환·납품전용금지.",
+          "target_location": "L1: # NSS 시료 위치도식·첨부목록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-L1-ACCEPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-L1-ACCEPT.md",
+      "sha256": "204b7a662daa778029b57ff7ef24366b200d26e1f10c7a33be3ca63addf06711",
+      "source_sha256": "204b7a662daa778029b57ff7ef24366b200d26e1f10c7a33be3ca63addf06711",
+      "title": "L1 6월 조건·시료 수락",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-L1-DISPATCH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-L1-DISPATCH.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-L1-DISPATCH](H08-L1-DISPATCH.md)의3개와라벨/도식/부위조건을수령하고 [H08-L1-PO](H08-L1-PO.md)의240,000/왕복30,000원조건을6/30수락한다. 7월새발주가아니며이번수락3시료에H1가격을유지한다.7/1∼2준비,7/3 09:00부터7/7 09:00까지96h연속노출,7/8∼9보고예정이다. 현재시험합격미확정. 사진요구는수행/제출요건으로남아있고현재전달첨부에는위치도식/표만있다. 사진없는상태를면제된요구로표시하지않는다.",
+          "target_location": "L1: # L1 시험시료 운송·첨부 인계"
+        },
+        {
+          "doc_id": "H08-L1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-L1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-L1-DISPATCH](H08-L1-DISPATCH.md)의3개와라벨/도식/부위조건을수령하고 [H08-L1-PO](H08-L1-PO.md)의240,000/왕복30,000원조건을6/30수락한다. 7월새발주가아니며이번수락3시료에H1가격을유지한다.7/1∼2준비,7/3 09:00부터7/7 09:00까지96h연속노출,7/8∼9보고예정이다. 현재시험합격미확정. 사진요구는수행/제출요건으로남아있고현재전달첨부에는위치도식/표만있다. 사진없는상태를면제된요구로표시하지않는다.",
+          "target_location": "L1: # L1 3시편 NSS 시험발주"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-SHIP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-SHIP.md",
+      "sha256": "d529450e0e50401f090b9f58ea38d1ee72516c0d6a97507db642c0ba3f53017d",
+      "source_sha256": "d529450e0e50401f090b9f58ea38d1ee72516c0d6a97507db642c0ba3f53017d",
+      "title": "P0 시제품100개 출하 기록",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-QA-TEST-DISPATCH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-QA-TEST-DISPATCH.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-QA-TEST-DISPATCH](H08-QA-TEST-DISPATCH.md)의고객100개N009∼108/1상자를15:00표준고객차량에인계했다.6/27 16:00공개된6/30주BG·봉인/라벨/수량보관상태를대조했다.100개공칭기재1.811583700kg,포장총배송신고3kg상한·실계근미실시. 운송55,000원,7/1 12:00C입고예정. N001∼005보관5와N006∼008L1시험3은출하수량에포함하지않는다. P0개발주문에대한출하이며양산해제아니다.",
+          "target_location": "L1: # 정상로트 분리포장·시험인계 내부기록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-ARRIVAL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-ARRIVAL.md",
+      "sha256": "4f91545d0a58c238b4d167d66b79dc887de82688d20b11041922b96cfb4068db",
+      "source_sha256": "4f91545d0a58c238b4d167d66b79dc887de82688d20b11041922b96cfb4068db",
+      "title": "C P0 시제품 도착확인",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H08-L1-REPORT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-L1-REPORT.md",
+      "sha256": "a05936334dae0863988569347e1ea051db47e55f6e2dbc93611a21976890b6ef",
+      "source_sha256": "a05936334dae0863988569347e1ea051db47e55f6e2dbc93611a21976890b6ef",
+      "title": "L1 NSS96 노출·개별면 관측 보고",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-L1-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-L1-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-L1-ACCEPT](H08-L1-ACCEPT.md)의동일3개를7/1∼2에라벨/배치/평가부위대조후시험했다. 방법참조ASTM B117-19·고객지정P0요구,공인인정성적의발행은아니다. 다음운전기록으로96연속시간을대조했다.",
+          "target_location": "L1: # L1 6월 조건·시료 수락"
+        },
+        {
+          "doc_id": "H08-NSS-MAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-NSS-MAP.md",
+          "relation": "derived_from",
+          "source_location": "L33: 시험전6개면은적청없음/백청0.0%. 종료후관측은다음과같다. 백청비율의분모는각면에서 [H08-NSS-MAP](H08-NSS-MAP.md)의3mm모서리/랙흔적제외후남은유효평탄면적100%이며,기능면외부를혼합하지않았다. 관찰영역을등면적격자로대조해비율로기록했다.",
+          "target_location": "L1: # NSS 시료 위치도식·첨부목록"
+        },
+        {
+          "doc_id": "H08-NSS-OBS-SVG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-NSS-OBS.svg",
+          "relation": "derived_from",
+          "source_location": "L48: ![개별면 관측 도식](H08-NSS-OBS.svg)",
+          "target_location": "L1: <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1120\" height=\"720\" viewBox=\"0 0 1120 720\"><style>text{font-family:Arial,Apple SD Gothic Neo,sans-serif;fill:#18384a}.title{font-size:26px;font-weight:bold}.sub{font-size:16px}.small{font-size:14px}.label{font-size:17px;font-weight:bold}</style><rect width=\"1120\" height=\"720\" fill=\"#fff\"/><text x=\"34\" y=\"44\" class=\"title\">H08 NSS96 개별면 관측표 도식 · 사진 아님</text><text x=\"34\" y=\"76\" class=\"sub\">N006∼N008 · 2025-07-09 16:00 · H08-NSS-OBS-SVG / 01</text><text x=\"34\" y=\"111\" class=\"sub\">시험 2025-07-03 09:00 → 07-07 09:00 (96h). 각 면의 유효 관찰영역 = 100%.</text><text x=\"45\" y=\"180\" class=\"label\">N006 · F1</text><rect x=\"220\" y=\"155\" width=\"500\" height=\"36\" rx=\"4\" fill=\"#e4edf2\"/><rect x=\"220\" y=\"155\" width=\"120.0\" height=\"36\" rx=\"4\" fill=\"#528d7c\"/><text x=\"746\" y=\"180\" class=\"label\">백청 1.2% / 적청 없음</text><text x=\"45\" y=\"245\" class=\"label\">N006 · F2</text><rect x=\"220\" y=\"220\" width=\"500\" height=\"36\" rx=\"4\" fill=\"#e4edf2\"/><rect x=\"220\" y=\"220\" width=\"160.0\" height=\"36\" rx=\"4\" fill=\"#528d7c\"/><text x=\"746\" y=\"245\" class=\"label\">백청 1.6% / 적청 없음</text><text x=\"45\" y=\"310\" class=\"label\">N007 · F1</text><rect x=\"220\" y=\"285\" width=\"500\" height=\"36\" rx=\"4\" fill=\"#e4edf2\"/><rect x=\"220\" y=\"285\" width=\"210.00000000000003\" height=\"36\" rx=\"4\" fill=\"#528d7c\"/><text x=\"746\" y=\"310\" class=\"label\">백청 2.1% / 적청 없음</text><text x=\"45\" y=\"375\" class=\"label\">N007 · F2</text><rect x=\"220\" y=\"350\" width=\"500\" height=\"36\" rx=\"4\" fill=\"#e4edf2\"/><rect x=\"220\" y=\"350\" width=\"180.0\" height=\"36\" rx=\"4\" fill=\"#528d7c\"/><text x=\"746\" y=\"375\" class=\"label\">백청 1.8% / 적청 없음</text><text x=\"45\" y=\"440\" class=\"label\">N008 · F1</text><rect x=\"220\" y=\"415\" width=\"500\" height=\"36\" rx=\"4\" fill=\"#e4edf2\"/><rect x=\"220\" y=\"415\" width=\"240.0\" height=\"36\" rx=\"4\" fill=\"#528d7c\"/><text x=\"746\" y=\"440\" class=\"label\">백청 2.4% / 적청 없음</text><text x=\"45\" y=\"505\" class=\"label\">N008 · F2</text><rect x=\"220\" y=\"480\" width=\"500\" height=\"36\" rx=\"4\" fill=\"#e4edf2\"/><rect x=\"220\" y=\"480\" width=\"200.0\" height=\"36\" rx=\"4\" fill=\"#528d7c\"/><text x=\"746\" y=\"505\" class=\"label\">백청 2.0% / 적청 없음</text><text x=\"220\" y=\"570\" class=\"small\">0%</text><text x=\"680\" y=\"570\" class=\"small\">5% 한계</text><text x=\"34\" y=\"615\" class=\"sub\">막대는 관측값의 비교 표시이며 부식 모양이나 촬영영상을 재현하지 않는다.</text><text x=\"34\" y=\"653\" class=\"label\">개별면 관측기준 적합. 요구된 전후 사진 원문 미첨부 / 전체 증거완비 미확인.</text></svg>"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-NSS-RETURN",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-NSS-RETURN.md",
+      "sha256": "8c1516a6c3f80db97fd0e53e375b7bb4784b9bebd24fee6d10b1ec3c5cfd3951",
+      "source_sha256": "8c1516a6c3f80db97fd0e53e375b7bb4784b9bebd24fee6d10b1ec3c5cfd3951",
+      "title": "시험사용품 반환·격리 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-L1-REPORT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-L1-REPORT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-L1-REPORT](H08-L1-REPORT.md)보고서와시험사용품3개를16:30수령했다. QA17:00∼17:10에N006/N007/N008라벨·손상/사용표시·보고와같은시편임을대조했다.6/30주이후7/7주BG는7/4 16:00release를당일확인했다.3개모두사용시험품보관함TEST-C210-0710에비납품격리,새합격품/고객재고로반환하지않는다. 추가QA10분6,000원. 사진원문미첨부항목은유지하며이대조가사진요구완료나새치수합격을증명하지않는다.",
+          "target_location": "L1: # L1 NSS96 노출·개별면 관측 보고"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-TEST-HANDLING-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-TEST-HANDLING-CLOSE.md",
+      "sha256": "4fce2aeedf0ffdf37f440086a452520191c719629e78d7b9f50533b0a5051070",
+      "source_sha256": "4fce2aeedf0ffdf37f440086a452520191c719629e78d7b9f50533b0a5051070",
+      "title": "시험 취급 실행비 마감 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-QA-TEST-DISPATCH",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-QA-TEST-DISPATCH.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-QA-TEST-DISPATCH](H08-QA-TEST-DISPATCH.md)의17,500원과 [H08-NSS-RETURN](H08-NSS-RETURN.md)의6,000원을대조해23,500원실행비를A부담으로수락한다. 6/27추가QA20분은처리후방법/시료식별·기능면도식·관측표·사진누락확인이고사진촬영/사진검토완료가아니다. 기존승인예산의사진식별항목과실제기록범위차이를명시한다. L1시험240,000/왕복30,000과T1치구550,000을이금액에재계상하지않는다.",
+          "target_location": "L1: # 정상로트 분리포장·시험인계 내부기록"
+        },
+        {
+          "doc_id": "H08-NSS-RETURN",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-NSS-RETURN.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-QA-TEST-DISPATCH](H08-QA-TEST-DISPATCH.md)의17,500원과 [H08-NSS-RETURN](H08-NSS-RETURN.md)의6,000원을대조해23,500원실행비를A부담으로수락한다. 6/27추가QA20분은처리후방법/시료식별·기능면도식·관측표·사진누락확인이고사진촬영/사진검토완료가아니다. 기존승인예산의사진식별항목과실제기록범위차이를명시한다. L1시험240,000/왕복30,000과T1치구550,000을이금액에재계상하지않는다.",
+          "target_location": "L1: # 시험사용품 반환·격리 대조"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-P0-ACCEPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-P0-ACCEPT.md",
+      "sha256": "1f481d4d7d0a9e9b41ae72d8fe2a48219504ea70d44b7ed6ef467c9c0e4fe6bc",
+      "source_sha256": "1f481d4d7d0a9e9b41ae72d8fe2a48219504ea70d44b7ed6ef467c9c0e4fe6bc",
+      "title": "C P0 시제품·보고범위 수락 회신",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-ARRIVAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-ARRIVAL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ARRIVAL](H08-ARRIVAL.md)의P0시제품100개와 [H08-L1-REPORT](H08-L1-REPORT.md)의동일로트N006∼008 운전로그/개별면관측수치·위치도식 범위를P0개발검토자료로수락한다. 적용은이P0시제품/해당S1로트에한정하며금형의양산출하승인·다른수량·S2외주변경승인은없다.",
+          "target_location": "L1: # C P0 시제품 도착확인"
+        },
+        {
+          "doc_id": "H08-L1-REPORT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-L1-REPORT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-ARRIVAL](H08-ARRIVAL.md)의P0시제품100개와 [H08-L1-REPORT](H08-L1-REPORT.md)의동일로트N006∼008 운전로그/개별면관측수치·위치도식 범위를P0개발검토자료로수락한다. 적용은이P0시제품/해당S1로트에한정하며금형의양산출하승인·다른수량·S2외주변경승인은없다.",
+          "target_location": "L1: # L1 NSS96 노출·개별면 관측 보고"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-CLOSE.md",
+      "sha256": "41ea64d18f07a8d82414d5b599691a13651072ae4c1c5c1b6fa873c1a4e1ae54",
+      "source_sha256": "41ea64d18f07a8d82414d5b599691a13651072ae4c1c5c1b6fa873c1a4e1ae54",
+      "title": "P0 개발 종료범위·원천·비용 대조",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "업무식별·권한·시각·근거·해당 사건의 수량/관측/비용·미확인 경계",
+      "synthetic_choices": "채택 기준을 연결하는 문구·분단위 시각·개별 관측값·식별/계수 기록은 합성 선택. 실제 회사/실측/교정/공학 인증이 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H08-P0-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-P0-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H08-P0-ACCEPT](H08-P0-ACCEPT.md)의P0한정수락을기록한다. 정상115→111→110→108=납품100/보관5/사용NSS3. 추가시운전40=조정격리10/검증30(보관5·평가25),T1현지200은A수량외. 양산출하승인0/S2승인0. 사진원문요구의증빙완비미확인과P0사건범위를구분한다.",
+          "target_location": "L1: # C P0 시제품·보고범위 수락 회신"
+        },
+        {
+          "doc_id": "H08-TEST-HANDLING-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H08/H08-TEST-HANDLING-CLOSE.md",
+          "relation": "derived_from",
+          "source_location": "L24: [H08-TEST-HANDLING-CLOSE](H08-TEST-HANDLING-CLOSE.md)의원천/가공/QA/운송/시험회수전951,812.490133333…원과T1일회성15,050,000원을구분한다. 고객금형16,200,000·시제품950,000·NSS240,000·시험운송30,000의판매/50:50조건은보존하며수납/지급실적을만들지않는다. 총액은확인범위집계이지전사회계기말완료가아니다.",
+          "target_location": "L1: # 시험 취급 실행비 마감 대조"
+        }
+      ]
+    },
+    {
+      "doc_id": "H08-NSS-MAP-SVG",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-NSS-MAP.svg",
+      "sha256": "931ad6adf24611b2d07a5b92b2d12f81c957ba1ba1a2a382504384913cfdde9e",
+      "source_sha256": "931ad6adf24611b2d07a5b92b2d12f81c957ba1ba1a2a382504384913cfdde9e",
+      "title": "H08-NSS-MAP-SVG",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "코드 기반 위치/관측 설명도식. 실물사진·사진분석·실물표면 재현이 아님.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H08-NSS-OBS-SVG",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H08/H08-NSS-OBS.svg",
+      "sha256": "86e6ec1714729d13703251b3d9786698622182a6a75cf52428f9b863b422fcdb",
+      "source_sha256": "86e6ec1714729d13703251b3d9786698622182a6a75cf52428f9b863b422fcdb",
+      "title": "H08-NSS-OBS-SVG",
+      "authored_real_at": "2026-11-04T18:32:24+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "코드 기반 위치/관측 설명도식. 실물사진·사진분석·실물표면 재현이 아님.",
+      "sections": [],
+      "business_references": []
+    }
+  ]
+}
