@@ -1,0 +1,510 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r2",
+  "case_id": "H17",
+  "synthetic": true,
+  "review_scope": "수요 전망 감소에 따른 금형비 회수 대안을 독립 재견적 요청으로 구성했다. 새 회수대안은 미합의이며 기존 주문·기존 회수조건을 자동 대체하지 않는다. 신규 발주·추가 수납을 만들어 넣지 않았다.",
+  "documents": [
+    {
+      "doc_id": "H17-REQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H17/H17-REQ.md",
+      "sha256": "a60c0c266526ad5d6ae34aaab557ed57fb9daf6df9bee43d9dffdc6012586aa3",
+      "source_sha256": "e8888f9c3ebd85c4762370f8b7640fb62aead0a5e7e4c77b01ad000fcbe1ae3e",
+      "title": "B 견적요청서",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-02",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요청 구분·대상"
+        },
+        {
+          "line": 23,
+          "heading": "수량·제출조건"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A.md",
+          "relation": "derived_from",
+          "source_location": "L19: 신규 독립 거래 요청. 선행 REQ-B-2025-0014 회수합의·조건부PO2,000;H03금형대금. L01 · PRG-B-E2 · B-EM210/A, A-PLANT 제조·B-RECV 인도. [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md) 적용.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H17-REQ-MAIL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H17/H17-REQ-MAIL.md",
+      "sha256": "fef5b73c87657ceeeb1f20d72f0684b6bc4f248e694af7de1dee7a6885314a4b",
+      "source_sha256": "afa1dd364d5bb9941563f453d9c3d9be51280c6d38be97a1aa43c2cbe224774d",
+      "title": "B RFQ 송부메일",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-01",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H17/H17-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-REQ/1.0](H17-REQ.md) 및 [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md)를 송부합니다. 07-14 17:00까지 지정 견적표와 질의·변경 목록을 회신 바랍니다. 요청행 L01, 수량조건 향후구매전망4,000개로축소검토 요청·새확정PO아님. 첨부누락·상충은 즉시 알려주시기 바랍니다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        },
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-REQ/1.0](H17-REQ.md) 및 [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md)를 송부합니다. 07-14 17:00까지 지정 견적표와 질의·변경 목록을 회신 바랍니다. 요청행 L01, 수량조건 향후구매전망4,000개로축소검토 요청·새확정PO아님. 첨부누락·상충은 즉시 알려주시기 바랍니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-01-request-mail.md"
+    },
+    {
+      "doc_id": "H17-INTAKE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-INTAKE.md",
+      "sha256": "761674ee768516a5e0c000f33fc678499efaeb7b67c757043290a77f8a4314ee",
+      "source_sha256": "6e18f6430d0fd2bc7ebc25d723ba1ba84775eb04959d6b26ba9cede38d1d2858",
+      "title": "접수 및 담당배정",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-01",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-REQ-MAIL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H17/H17-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-REQ-MAIL/1.0](../../rfqs/H17/H17-REQ-MAIL.md)의 RFQ/도면판·첨부·L01을 대조했다. 향후구매전망4,000개로축소검토 요청·새확정PO아님. 선행 REQ-B-2025-0014 회수합의·조건부PO2,000;H03금형대금를 새 주문이나 승인으로 전용하지 않는다.",
+          "target_location": "L1: # B RFQ 송부메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H17-RECOVERY-LEDGER",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-RECOVERY-LEDGER.md",
+      "sha256": "e68b6de5de27d040be6643ea974c75a05103193a36fbf5453e588d28eb670cec",
+      "source_sha256": "e68b6de5de27d040be6643ea974c75a05103193a36fbf5453e588d28eb670cec",
+      "title": "금형 잔액·출하·청구 대조",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-TOOL-COMM",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-COMM.md",
+          "relation": "derived_from",
+          "source_location": "L18: 동일대장키 REC-B210. [H03-TOOL-COMM/1.0](../H03/H03-TOOL-COMM.md)·[H03-TOOL-CUSTOMER-RECEIPT/1.0](../H03/H03-TOOL-CUSTOMER-RECEIPT.md)·[H14-RECOVERY-AGREEMENT/1.0](../H14/H14-RECOVERY-AGREEMENT.md)·[H14-PO-ACK/1.0](../H14/H14-PO-ACK.md) 대조.",
+          "target_location": "L1: # 금형 고객대금·권리 합의"
+        },
+        {
+          "doc_id": "H03-TOOL-CUSTOMER-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-CUSTOMER-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: 동일대장키 REC-B210. [H03-TOOL-COMM/1.0](../H03/H03-TOOL-COMM.md)·[H03-TOOL-CUSTOMER-RECEIPT/1.0](../H03/H03-TOOL-CUSTOMER-RECEIPT.md)·[H14-RECOVERY-AGREEMENT/1.0](../H14/H14-RECOVERY-AGREEMENT.md)·[H14-PO-ACK/1.0](../H14/H14-PO-ACK.md) 대조.",
+          "target_location": "L1: # 금형 착수금 수납기록"
+        },
+        {
+          "doc_id": "H14-RECOVERY-AGREEMENT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-RECOVERY-AGREEMENT.md",
+          "relation": "derived_from",
+          "source_location": "L18: 동일대장키 REC-B210. [H03-TOOL-COMM/1.0](../H03/H03-TOOL-COMM.md)·[H03-TOOL-CUSTOMER-RECEIPT/1.0](../H03/H03-TOOL-CUSTOMER-RECEIPT.md)·[H14-RECOVERY-AGREEMENT/1.0](../H14/H14-RECOVERY-AGREEMENT.md)·[H14-PO-ACK/1.0](../H14/H14-PO-ACK.md) 대조.",
+          "target_location": "L1: # 반복가격·금형회수 전환 합의"
+        },
+        {
+          "doc_id": "H14-PO-ACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-PO-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: 동일대장키 REC-B210. [H03-TOOL-COMM/1.0](../H03/H03-TOOL-COMM.md)·[H03-TOOL-CUSTOMER-RECEIPT/1.0](../H03/H03-TOOL-CUSTOMER-RECEIPT.md)·[H14-RECOVERY-AGREEMENT/1.0](../H14/H14-RECOVERY-AGREEMENT.md)·[H14-PO-ACK/1.0](../H14/H14-PO-ACK.md) 대조.",
+          "target_location": "L1: # 양산 PO 대조·조건부 이행 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H17-ASK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-ASK.md",
+      "sha256": "6265913a0c781852ec9868f16c5eabe8186b85aa2b0c8eefc6c6d92b0bfb5d50",
+      "source_sha256": "fea2951c168d60481a8a3c3a573b65650ccace0e813059c553cd30fd5baec7f2",
+      "title": "전망·확정주문·잔액처리 질의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-11",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H17/H17-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-REQ/1.0](../../rfqs/H17/H17-REQ.md)에따른향후전망4,000이H14확정조건부PO2,000을포함하는지와기존PO변경여부를확인바랍니다. 회수잔액5,700,000/기수납3,800,000은구분되며,기존10,000분모570원/개와미달잔액정산조항은별도합의없이는유지됩니다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H17-FORECAST-REPLY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-FORECAST-REPLY.md",
+      "sha256": "3fe33fcd1eae550c5648a57900542d125ae85c8627c5f35b91e646434c6c735e",
+      "source_sha256": "3fe33fcd1eae550c5648a57900542d125ae85c8627c5f35b91e646434c6c735e",
+      "title": "B 구매전망 회신",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-12",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-ASK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-ASK/1.0](H17-ASK.md)에대해B-PUR는향후구매전망을총4,000개로확인한다. 이수량은전망이며새PO가아니다. H14조건부2,000개PO의취소·수량/단가개정은요청하지않는다.",
+          "target_location": "L1: # 전망·확정주문·잔액처리 질의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H17-APPLICABILITY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-APPLICABILITY.md",
+      "sha256": "1ec8448318a2210f6231a16ab99ff0628206bea6ad81841819de80d0f9be8f85",
+      "source_sha256": "6aab3fa0ee9584171fc1ca24b041343a5dfa85ff65717925375224e69d83ab05",
+      "title": "사양·조달·승인 적용성 확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-04",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-FORECAST-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-FORECAST-REPLY.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-ENG/QA/BUY는 [H17-FORECAST-REPLY/1.0](H17-FORECAST-REPLY.md)와B210/A·R1/I1를대조했다. 형상·소재·표면·기존검사판변경없으며현재는회수조건대안만검토한다. H14문서재제출은양산출하승인아님,추가양산검증요구량/비용미확인유지.",
+          "target_location": "L1: # B 구매전망 회신"
+        },
+        {
+          "doc_id": "A-BUY-M1-Q3-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q3-B210.md",
+          "relation": "derived_from",
+          "source_location": "L20: M1 Q2는6/30수락유효종료,  [M1 Q3](../../company-a/records/commercial/A-BUY-M1-Q3-B210.md) 및 [S1 H2](../../company-a/records/commercial/A-BUY-S1-H2-B210.md)의7월가격조건은차기실제발주때재확인해야한다. 본대안은H14반복판매1,450원을동일범위로유지하는상업검토이며과거Q2/H1가격으로7월발주나전체새제조원가확정을하지않는다. 새소재/외주발주0.",
+          "target_location": "L1: # M1 소재 조달 기준 Q3"
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-B210.md",
+          "relation": "derived_from",
+          "source_location": "L20: M1 Q2는6/30수락유효종료,  [M1 Q3](../../company-a/records/commercial/A-BUY-M1-Q3-B210.md) 및 [S1 H2](../../company-a/records/commercial/A-BUY-S1-H2-B210.md)의7월가격조건은차기실제발주때재확인해야한다. 본대안은H14반복판매1,450원을동일범위로유지하는상업검토이며과거Q2/H1가격으로7월발주나전체새제조원가확정을하지않는다. 새소재/외주발주0.",
+          "target_location": "L1: # S1 처리 조달 기준 H2"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-04-procurement-review.md"
+    },
+    {
+      "doc_id": "H17-CAP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-CAP.md",
+      "sha256": "2f192ce25e3ea3148c69b6d167942cc1d8f1876619c2c4cf519b51f693b168e5",
+      "source_sha256": "2f192ce25e3ea3148c69b6d167942cc1d8f1876619c2c4cf519b51f693b168e5",
+      "title": "주문·예약 영향 확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-05",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-FORECAST-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-FORECAST-REPLY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-FORECAST-REPLY/1.0](H17-FORECAST-REPLY.md)4,000전망으로H14조건부2,000개주문을취소/확대하지않는다. 양산출하승인/검증미완·양산확정예약0/새예약0.현재확정일정없는범위라예약취소나설비시간추가0이다. 승인/계약변경후실제주문량·공유인력/설비·유효구매가격/외주창을다시검토한다. 납품일확약없음.",
+          "target_location": "L1: # B 구매전망 회신"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H17-COST",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-COST.md",
+      "sha256": "a2d873a55a06a66e7c45720c7cac86fc3c1e78d721a3a31f496adf46e5862c10",
+      "source_sha256": "a2d873a55a06a66e7c45720c7cac86fc3c1e78d721a3a31f496adf46e5862c10",
+      "title": "회수조건 대안 계산",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-09",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-RECOVERY-LEDGER",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-RECOVERY-LEDGER.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-RECOVERY-LEDGER/1.0](H17-RECOVERY-LEDGER.md)·[H17-FORECAST-REPLY/1.0](H17-FORECAST-REPLY.md)·[H17-APPLICABILITY/1.0](H17-APPLICABILITY.md) 적용. 이문서는제조원가신규산출이아닌금형회수조건대안산식이다. 반복판매1,450원/개는H14동일범위유지제안이며미확인양산검증비를0으로확정하지않는다.",
+          "target_location": "L1: # 금형 잔액·출하·청구 대조"
+        },
+        {
+          "doc_id": "H17-FORECAST-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-FORECAST-REPLY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-RECOVERY-LEDGER/1.0](H17-RECOVERY-LEDGER.md)·[H17-FORECAST-REPLY/1.0](H17-FORECAST-REPLY.md)·[H17-APPLICABILITY/1.0](H17-APPLICABILITY.md) 적용. 이문서는제조원가신규산출이아닌금형회수조건대안산식이다. 반복판매1,450원/개는H14동일범위유지제안이며미확인양산검증비를0으로확정하지않는다.",
+          "target_location": "L1: # B 구매전망 회신"
+        },
+        {
+          "doc_id": "H17-APPLICABILITY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-APPLICABILITY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-RECOVERY-LEDGER/1.0](H17-RECOVERY-LEDGER.md)·[H17-FORECAST-REPLY/1.0](H17-FORECAST-REPLY.md)·[H17-APPLICABILITY/1.0](H17-APPLICABILITY.md) 적용. 이문서는제조원가신규산출이아닌금형회수조건대안산식이다. 반복판매1,450원/개는H14동일범위유지제안이며미확인양산검증비를0으로확정하지않는다.",
+          "target_location": "L1: # 사양·조달·승인 적용성 확인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-0017",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-Q.md",
+      "sha256": "231e03521183029815cd54dc0c1bd89b93c15402cba54d71ebcd5bccc6c3e9f4",
+      "source_sha256": "231e03521183029815cd54dc0c1bd89b93c15402cba54d71ebcd5bccc6c3e9f4",
+      "title": "B 지정 견적표",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-03",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "견적 식별"
+        },
+        {
+          "line": 30,
+          "heading": "거래조건·첨부"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md"
+    },
+    {
+      "doc_id": "H17-CONS",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-CONS.md",
+      "sha256": "dca4e40f6641e811939856bde86e582ff84c84f52e61d570de4985038430c536",
+      "source_sha256": "dca4e40f6641e811939856bde86e582ff84c84f52e61d570de4985038430c536",
+      "title": "검토 취합·제출안",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-10",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-COST/1.0](H17-COST.md)와 [H17-CAP/1.0](H17-CAP.md)를 취합했다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L1: # 회수조건 대안 계산"
+        },
+        {
+          "doc_id": "H17-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-COST/1.0](H17-COST.md)와 [H17-CAP/1.0](H17-CAP.md)를 취합했다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L1: # 주문·예약 영향 확인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H17-APR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-APR.md",
+      "sha256": "9c8a1079c12a82ffece65828e0cad8eab6af89fcdeda08802ba9a1ab7a092b13",
+      "source_sha256": "9c8a1079c12a82ffece65828e0cad8eab6af89fcdeda08802ba9a1ab7a092b13",
+      "title": "견적 발행 승인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-13",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-CONS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-CONS.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H17-CONS/1.0](H17-CONS.md)·[H17-COST/1.0](H17-COST.md)·[H17-CAP/1.0](H17-CAP.md)를 검토하고 QTE-REQ-B-2025-0017/1.0의 발행을 승인한다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L1: # 검토 취합·제출안"
+        },
+        {
+          "doc_id": "H17-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H17-CONS/1.0](H17-CONS.md)·[H17-COST/1.0](H17-COST.md)·[H17-CAP/1.0](H17-CAP.md)를 검토하고 QTE-REQ-B-2025-0017/1.0의 발행을 승인한다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L1: # 회수조건 대안 계산"
+        },
+        {
+          "doc_id": "H17-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H17-CONS/1.0](H17-CONS.md)·[H17-COST/1.0](H17-COST.md)·[H17-CAP/1.0](H17-CAP.md)를 검토하고 QTE-REQ-B-2025-0017/1.0의 발행을 승인한다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L1: # 주문·예약 영향 확인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H17-PRE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-PRE.md",
+      "sha256": "781d2bf11eb15791d245db3f7926150990d44b401757b93d4ca643046da81720",
+      "source_sha256": "781d2bf11eb15791d245db3f7926150990d44b401757b93d4ca643046da81720",
+      "title": "제출 전 대조",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-18",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-APR/1.0](H17-APR.md)와 [QTE-REQ-B-2025-0017/1.0](H17-Q.md)의 요청번호/1.0/L01·품번판·금액·수량·세금·조건·유효기간을 대조했다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L1: # 견적 발행 승인"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0017",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-APR/1.0](H17-APR.md)와 [QTE-REQ-B-2025-0017/1.0](H17-Q.md)의 요청번호/1.0/L01·품번판·금액·수량·세금·조건·유효기간을 대조했다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H17-SUBMIT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-SUBMIT.md",
+      "sha256": "560e0bfd51bda1058dfea56e7b228034a791789684dd15c9c3eebf706e98b6da",
+      "source_sha256": "560e0bfd51bda1058dfea56e7b228034a791789684dd15c9c3eebf706e98b6da",
+      "title": "견적·조건목록 제출메일",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-17",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0017",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0017/1.0](H17-Q.md)를 제출합니다. 기존1,450+570=2,020원/개와새합의필요1,450+1,425=2,875원/개를대안으로제시한다. 1,425는570대체이며추가중복가산금지. 4,000은전망,기존PO2,000유지·새합의/예약없음.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H17-RECOVERY-OPTION-LINK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-RECOVERY-OPTION-LINK.md",
+      "sha256": "c8e2ebb96c2724660bf3373d4be30174d055f088fed98bf78c6fe7f898e620e2",
+      "source_sha256": "c8e2ebb96c2724660bf3373d4be30174d055f088fed98bf78c6fe7f898e620e2",
+      "title": "회수대안 승인·기존계약 연결",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H17-COST/1.0](H17-COST.md)·[H17-APR/1.0](H17-APR.md) 및 [QTE-REQ-B-2025-0017/1.0](H17-Q.md) 발행후대조에따라REC-B210기존잔액5,700,000을기준으로1,425대안을견적제안으로만승인한다. H03수납3,800,000·H14 6/18합의570·조건부PO2,000을덮어쓰지않는다. 1,425는7/14대안이며6/18합의나7/11상태에소급하지않는다. 현재추가회수0/잔5,700,000.새합의·PO개정·양산승인·예약권한을부여하지않는다.",
+          "target_location": "L1: # 회수조건 대안 계산"
+        },
+        {
+          "doc_id": "H17-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H17-COST/1.0](H17-COST.md)·[H17-APR/1.0](H17-APR.md) 및 [QTE-REQ-B-2025-0017/1.0](H17-Q.md) 발행후대조에따라REC-B210기존잔액5,700,000을기준으로1,425대안을견적제안으로만승인한다. H03수납3,800,000·H14 6/18합의570·조건부PO2,000을덮어쓰지않는다. 1,425는7/14대안이며6/18합의나7/11상태에소급하지않는다. 현재추가회수0/잔5,700,000.새합의·PO개정·양산승인·예약권한을부여하지않는다.",
+          "target_location": "L1: # 견적 발행 승인"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0017",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H17-COST/1.0](H17-COST.md)·[H17-APR/1.0](H17-APR.md) 및 [QTE-REQ-B-2025-0017/1.0](H17-Q.md) 발행후대조에따라REC-B210기존잔액5,700,000을기준으로1,425대안을견적제안으로만승인한다. H03수납3,800,000·H14 6/18합의570·조건부PO2,000을덮어쓰지않는다. 1,425는7/14대안이며6/18합의나7/11상태에소급하지않는다. 현재추가회수0/잔5,700,000.새합의·PO개정·양산승인·예약권한을부여하지않는다.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ]
+    },
+    {
+      "doc_id": "H17-CLOSE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H17/H17-CLOSE.md",
+      "sha256": "8b8f2fbf2f6f27cabcf7d81c09f0ef56119aaee1e0308dec5345e26bb456dd19",
+      "source_sha256": "8b8f2fbf2f6f27cabcf7d81c09f0ef56119aaee1e0308dec5345e26bb456dd19",
+      "title": "회수조건 미합의 관측 마감",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 신규독립요청7/1·7/3대조·7/7질의·7/10전망·7/14내부계산/승인/견적·7/25미합의.1,425는7/14새합의필요대안이며570대체.OPTION-LINK는원명세E/K16:30에서APR16:30/Q16:40후실제연결을위해16:45로세부조정,이전사건사실은불변.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H17-SUBMIT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-SUBMIT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H17-SUBMIT/1.0](H17-SUBMIT.md)7/14대안송부후7/25현재새회수조건서면합의·PO개정미수신. 기존1,450+570계약과조건부PO2,000/미납2,000유지. 대안1,450+1,425는제안상태로570과합산하지않는다. 4,000구매전망은새PO/기존PO취소가아니다.",
+          "target_location": "L1: # 견적·조건목록 제출메일"
+        }
+      ]
+    }
+  ]
+}
