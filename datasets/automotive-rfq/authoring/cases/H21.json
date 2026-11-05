@@ -1,0 +1,438 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r2",
+  "case_id": "H21",
+  "synthetic": true,
+  "review_scope": "고객 전망 6,000개와 첫 공급분 2,000개의 잠정 예약을 구분하고, 예약 만료와 견적 유효기간을 별개로 관리했다. H12의 수정된 실제 소재 잔량을 구매 검토에 반영했으며 확정 주문·생산으로 바꾸지 않았다.",
+  "documents": [
+    {
+      "doc_id": "H21-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H21/H21-REQ.md",
+      "sha256": "64f2e946c1dbbd4cb251cd7f3fd7d32e6bde59eb28038dbb35825be830e22241",
+      "source_sha256": "64f2e946c1dbbd4cb251cd7f3fd7d32e6bde59eb28038dbb35825be830e22241",
+      "title": "다음 구매기간 forecast 구간 단가 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "B-02",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H21-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-INTAKE.md",
+      "sha256": "5f7b1ce755702d079ca2f7ce07748a2765c3b6adf735ae93fe3d8755aaddaad6",
+      "source_sha256": "0de4078282ec76e18b1256da30793b3c8a4bf1138e28d2564e4f584eee096887",
+      "title": "예상물량 RFQ 접수·담당 배정",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-01",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H21/H21-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H21-REQ](../../rfqs/H21/H21-REQ.md)를10:00 수신했다. forecast6,000·가정2,000×3·최소보장 미합의를 별도 기입했다.9/3 ENG/QA는 기존 사양·승인과 표본/보관량, BUY는 당시 가격·재고/새조달, PLAN은2,000개1로트의 공유자원 가능안을 검토한다.9/5 원가취합 후9/8 판매견적 발행을 상신한다.",
+          "target_location": "L1: # 다음 구매기간 forecast 구간 단가 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H21-CMP-BUY",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-CMP-BUY.md",
+      "sha256": "f8abf389d7e1e288ab8de08ba9de6441d3f543d39c54a9d52f5fb716154497a5",
+      "source_sha256": "848bc3032818de185f77a2764cc7d37668500dfed031b7e6eed3e4bbbf9cb71e",
+      "title": "기존 경로·반복로트·당시 조달조건 검토",
+      "authored_real_at": "2026-11-04T16:10:49+09:00",
+      "template_id": "A-10",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님. r2허용범위: 기존5입력국소변경과사전작업지시/후대원가수락2추가 기존계획값은보존하며 원천별선단재.9891kg/11분교체/추가초품대기3분을별도실행기록 실제PR114.36분·QA51.6분·기초반환보류.5048696kg·신규잔16.6149136kg; 이후사건에만적용",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H21/H21-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H21-REQ](../../rfqs/H21/H21-REQ.md)의 기술·품질은 기존 B-MP120 A/R1/I1과 동일하다. 기존금형/승인 재사용 범위이며 새초도제출·도면질의는 불필요하다.",
+          "target_location": "L1: # 다음 구매기간 forecast 구간 단가 요청  "
+        },
+        {
+          "doc_id": "H12-CLOSE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H12/close.md",
+          "relation": "derived_from",
+          "source_location": "L18: | 현재소재 | [H12 종료·원천수불](../H12/close.md)에서 RM-H12-M1 해제잔16.6149136kg와 기초원천 반환보류 .5048696kg를 확인. A-BUY는 원천라벨·대장상 그 후 이동0을 대조했다. 기초잔은 HOLD-B120-H12-0610/A 원소재 보류구역의 짧은 원천띠1개, 재사용 미승인·자유재고0이므로 사용후보에서 제외한다. 신규잔만 현물/미배정 재확인 후 사용후보이며 불출/재예약은 아직0. |",
+          "target_location": "L15: ## 주문·이행 상태"
+        },
+        {
+          "doc_id": "RT-B120-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B120-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L24: [공정/검사](../../company-a/records/technical/B120-A-process.md) / [기존 승인](../../company-a/records/registers/open-tools-approvals.md) / [현재 Q3 가격](../../company-a/records/commercial/A-BUY-M1-Q3-existing.md) 대조. future가격을 아직 반영하지 않는다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "A-TOOL-APP-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/open-tools-approvals.md",
+          "relation": "derived_from",
+          "source_location": "L24: [공정/검사](../../company-a/records/technical/B120-A-process.md) / [기존 승인](../../company-a/records/registers/open-tools-approvals.md) / [현재 Q3 가격](../../company-a/records/commercial/A-BUY-M1-Q3-existing.md) 대조. future가격을 아직 반영하지 않는다.",
+          "target_location": "L1: # 기초 금형·측정기·승인범위 대장"
+        },
+        {
+          "doc_id": "A-BUY-M1-Q3-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q3-existing.md",
+          "relation": "derived_from",
+          "source_location": "L24: [공정/검사](../../company-a/records/technical/B120-A-process.md) / [기존 승인](../../company-a/records/registers/open-tools-approvals.md) / [현재 Q3 가격](../../company-a/records/commercial/A-BUY-M1-Q3-existing.md) 대조. future가격을 아직 반영하지 않는다.",
+          "target_location": "L1: # M1 소재 조달 기준 Q3"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H21-CAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-CAP.md",
+      "sha256": "94ecfaf48e61d4e27c1d3d4890106ef9b8e9e345e2079fda9b247f6e53bc3615",
+      "source_sha256": "8a53db4899b9de19afe2368682564bda1d062daf4351fde91dd6b9fd33739c51",
+      "title": "첫2,000개 가능구간·비예약 검토",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-05",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-CMP-BUY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-CMP-BUY.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H21-CMP-BUY](H21-CMP-BUY.md)를 기준으로 첫2,000개안만 검토했다.9/15주 배정은9/12 16:00 BG release 전 forecast이며,현재 비예약이다.",
+          "target_location": "L1: # 기존 경로·반복로트·당시 조달조건 검토  "
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "derived_from",
+          "source_location": "L24: 당시 [달력](../../company-a/records/registers/calendar.md)/[공유자원](../../company-a/records/registers/resources.md)를 반영했다.2·3번째2,000개는 날짜·자원 미배정이다. MGR 잠정예약 승인과주문 전환,소재해제·주별BG재대조가 따로 필요하다.",
+          "target_location": "L25: ## 날짜별 계획시간"
+        },
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "derived_from",
+          "source_location": "L24: 당시 [달력](../../company-a/records/registers/calendar.md)/[공유자원](../../company-a/records/registers/resources.md)를 반영했다.2·3번째2,000개는 날짜·자원 미배정이다. MGR 잠정예약 승인과주문 전환,소재해제·주별BG재대조가 따로 필요하다.",
+          "target_location": "L17: ## BG 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H21-COST",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-COST.md",
+      "sha256": "f48fdd0b0922122f28a836863c5cfe2f03971a9ab21b6bb3889887af2deba2aa",
+      "source_sha256": "f48fdd0b0922122f28a836863c5cfe2f03971a9ab21b6bb3889887af2deba2aa",
+      "title": "2,000개 반복로트 원가·가격 취합",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-09",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-CMP-BUY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-CMP-BUY.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H21-CMP-BUY](H21-CMP-BUY.md)/[H21-CAP](H21-CAP.md)를 취합했다.2,000개1로트의 같은 경로/수율을3회 적용하는 가격가정이며 수율개선·자동물량할인 없음.",
+          "target_location": "L1: # 기존 경로·반복로트·당시 조달조건 검토  "
+        },
+        {
+          "doc_id": "H21-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H21-CMP-BUY](H21-CMP-BUY.md)/[H21-CAP](H21-CAP.md)를 취합했다.2,000개1로트의 같은 경로/수율을3회 적용하는 가격가정이며 수율개선·자동물량할인 없음.",
+          "target_location": "L1: # 첫2,000개 가능구간·비예약 검토  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H21-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-APR.md",
+      "sha256": "94672b48d4e349db02bc471da7a6e6a2bf751068b6ab6e20357819c9edbc7bb7",
+      "source_sha256": "94672b48d4e349db02bc471da7a6e6a2bf751068b6ab6e20357819c9edbc7bb7",
+      "title": "forecast 구간 단가 견적 발행 승인",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-13",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-COST.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H21-COST](H21-COST.md)의2,000개 반복로트 원가와조건을 확인했다.310원/개·2,000개씩3회 가정,각1회운송 포함의 B 지정견적표 발행을 승인한다. 견적가격은9/30말까지 유효하되 forecast6,000과 최소보장 미합의·주문0을 명시한다.",
+          "target_location": "L1: # 2,000개 반복로트 원가·가격 취합  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-0021",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-Q.md",
+      "sha256": "409777cd430bc63a654fa6d00f648704f2c099af0f52fe10d242d803ca1403fc",
+      "source_sha256": "79cce02b5528758e9de0bb4166e83f12a70c2000124ab4a31edbbfc67dfee319",
+      "title": "B 지정 견적표 — 다음 구매기간 구간단가",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "B-03",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H21/H21-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L25: R01 기존A/R1/I1 유지, R02 가정물량과실주문 구분, R03 통상포장·개별납기 미확정, R04 유효·비용·예약조건은 위와 같습니다. 기초2,000개 단가와이전긴급분 가격을 자동연장하지 않습니다. [H21-REQ](../../rfqs/H21/H21-REQ.md)에 대한 이번 구매기간의 견적입니다.",
+          "target_location": "L1: # 다음 구매기간 forecast 구간 단가 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md"
+    },
+    {
+      "doc_id": "H21-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-SUBMIT.md",
+      "sha256": "bb8162860a5b0a976f904ca70433f482b48542b53cda352054f73571d066d38f",
+      "source_sha256": "bb8162860a5b0a976f904ca70433f482b48542b53cda352054f73571d066d38f",
+      "title": "B 구간단가 견적 송부",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-17",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0021",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-Q.md",
+          "relation": "derived_from",
+          "source_location": "L13: [QTE-REQ-B-2025-0021/01](H21-Q.md)를 송부합니다.2,000개1로트당310원/개,각1회운송 조건이며3회forecast6,000개는 주문보장이 아닙니다.9/30까지 가격유효,개별 공급일은 주문·소재·자원 확인 후 협의합니다. 고객의 수락/접수 시각은 아직 확인하지 못했습니다.",
+          "target_location": "L1: # B 지정 견적표 — 다음 구매기간 구간단가  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "RES-H21",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-RES.md",
+      "sha256": "4f97e9f4a814763b2e66fd58d8426f3439248f5951c8a22cb43bab8be5d26599",
+      "source_sha256": "4f97e9f4a814763b2e66fd58d8426f3439248f5951c8a22cb43bab8be5d26599",
+      "title": "첫2,000개 잠정예약 승인·구간대장",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "승인과 적용범위"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H21-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L14: A-MGR은 [H21-CAP](H21-CAP.md)의 첫2,000개안에 한해 RES-H21을 잠정예약 승인한다. 전체forecast6,000개 주문을 받은 것이 아니다. 기계·인력·금형의 아래11구간을 같은예약ID로 관리한다.",
+          "target_location": "L1: # 첫2,000개 가능구간·비예약 검토  "
+        }
+      ]
+    },
+    {
+      "doc_id": "H21-RES-NOTICE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-RES-NOTICE.md",
+      "sha256": "678dba045886c57640002abb9b99c93a3df5682831adda2ef67bad38f26d6efa",
+      "source_sha256": "678dba045886c57640002abb9b99c93a3df5682831adda2ef67bad38f26d6efa",
+      "title": "첫로트 임시 생산창 안내",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0021",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-Q.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H21-Q](H21-Q.md)와 관련하여 첫2,000개에 한한 임시생산창을9/16 17:30까지 유지합니다. 고객주문이나 납기확정은 아닙니다. 소재조달·검사/품질해제·주간계획 확인이 필요하며, 공급일은 주문수락 시 별도 합의합니다.",
+          "target_location": "L1: # B 지정 견적표 — 다음 구매기간 구간단가  "
+        }
+      ]
+    },
+    {
+      "doc_id": "H21-RES-RECHECK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-RES-RECHECK.md",
+      "sha256": "3250cd83bae5e076306741cbffe4f465376e2ee41fd045f68cda27b5e4718a55",
+      "source_sha256": "3250cd83bae5e076306741cbffe4f465376e2ee41fd045f68cda27b5e4718a55",
+      "title": "주간 확정계획과 잠정예약 재대조",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "RES-H21",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-RES.md",
+          "relation": "derived_from",
+          "source_location": "L12: 9/12 16:00 수신한9/15주 BG release와 [H21-RES](H21-RES.md)의 동일11구간·기계·F1/FIN/QA·TL-B120-v1을 재대조했다. 보호된 기존작업과충돌하지 않아 만료시각9/16 17:30까지 같은잠정예약을 유지한다. 구간/분·수량을 추가하지 않았다.",
+          "target_location": "L12: ## 승인과 적용범위"
+        }
+      ]
+    },
+    {
+      "doc_id": "H21-RES-EXPIRE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-RES-EXPIRE.md",
+      "sha256": "a863f8d3f5d80d670f3704654e06e5ff859328350f04ba8d16fac214c78f5572",
+      "source_sha256": "a863f8d3f5d80d670f3704654e06e5ff859328350f04ba8d16fac214c78f5572",
+      "title": "잠정예약 만료 확인·가용시간 복원",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "RES-H21",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-RES.md",
+          "relation": "derived_from",
+          "source_location": "L12: [H21-RES](H21-RES.md)의 효력은9/16 17:30에 끝났다.9/17 09:00 수신대장과 주문전환 기록을 확인했으나 PO·수주전환이 없어 같은 RES-H21의11구간을 만료로 표시하고 가용시간을 복원한다.",
+          "target_location": "L12: ## 승인과 적용범위"
+        },
+        {
+          "doc_id": "H21-RES-RECHECK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-RES-RECHECK.md",
+          "relation": "derived_from",
+          "source_location": "L21: [H21-RES-RECHECK](H21-RES-RECHECK.md)의9/12확인은 잠정상태를 수주로 바꾼 사건이 아니다.",
+          "target_location": "L1: # 주간 확정계획과 잠정예약 재대조  "
+        }
+      ]
+    },
+    {
+      "doc_id": "H21-Q4-CHECK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-Q4-CHECK.md",
+      "sha256": "ef4552fb0a4f75b6aedd1a87727a6eea63f9bb58f463a6ea0f4a8ede2aa6eb41",
+      "source_sha256": "0879b1d2ece7cc5fe1d0a46ef4e2e854933d6f6a5d34d09b37ef90a96df097e4",
+      "title": "차기 소재가격 수신·현재 견적과 효력 분리",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-M1-Q4-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q4-existing.md",
+          "relation": "derived_from",
+          "source_location": "L12: 9/22 09:00 [M1 Q4 조건](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)를 수신해 확인했다. B1201,350원/kg은10/1부터의 신규수락분 조건이다.9/3·5·8의검토는 당시유효 [Q3 1,340원/kg](../../company-a/records/commercial/A-BUY-M1-Q3-existing.md)를 사용했고 이번수신을 소급하지 않는다.",
+          "target_location": "L1: # M1 소재 조달 기준 Q4"
+        },
+        {
+          "doc_id": "A-BUY-M1-Q3-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q3-existing.md",
+          "relation": "derived_from",
+          "source_location": "L12: 9/22 09:00 [M1 Q4 조건](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)를 수신해 확인했다. B1201,350원/kg은10/1부터의 신규수락분 조건이다.9/3·5·8의검토는 당시유효 [Q3 1,340원/kg](../../company-a/records/commercial/A-BUY-M1-Q3-existing.md)를 사용했고 이번수신을 소급하지 않는다.",
+          "target_location": "L1: # M1 소재 조달 기준 Q3"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0021",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-Q.md",
+          "relation": "derived_from",
+          "source_location": "L14: [H21-Q](H21-Q.md)는9/30까지 유효하나 현재주문0·예약만료 상태다. Q3 유효내 소재주문 수락과수락후30근무일내 공급조건을 충족할 수 있는지 실제주문 시 확인한다.10/1이후 새수락은 Q4 및 고객견적 재검토가 필요하며,이미수락된 주문을 자동가격변경하는 규칙은 아니다. 이번건은 재견적·가격합의·발주를 아직 수행하지 않았다.",
+          "target_location": "L1: # B 지정 견적표 — 다음 구매기간 구간단가  "
+        }
+      ]
+    },
+    {
+      "doc_id": "H21-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H21/H21-CLOSE.md",
+      "sha256": "0be2eb71d610d02ce2adbd9b3e69ef7c3b386a65b6fbd64e7b3db59ebedb4d57",
+      "source_sha256": "0be2eb71d610d02ce2adbd9b3e69ef7c3b386a65b6fbd64e7b3db59ebedb4d57",
+      "title": "견적유효 종료시점 고객결정 미수신 관측",
+      "authored_real_at": "2026-11-04T16:10:49+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님. r2허용범위: 기존5입력국소변경과사전작업지시/후대원가수락2추가 기존계획값은보존하며 원천별선단재.9891kg/11분교체/추가초품대기3분을별도실행기록 실제PR114.36분·QA51.6분·기초반환보류.5048696kg·신규잔16.6149136kg; 이후사건에만적용",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H21-SUBMIT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-SUBMIT.md",
+          "relation": "derived_from",
+          "source_location": "L12: 9/30 17:30까지 [H21-SUBMIT](H21-SUBMIT.md)에 대한 고객 선정결과·가격수락·PO를 받지 못했다. forecast6,000개와최소보장 미합의 상태를 유지한다.",
+          "target_location": "L1: # B 구간단가 견적 송부  "
+        },
+        {
+          "doc_id": "H21-Q4-CHECK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-Q4-CHECK.md",
+          "relation": "derived_from",
+          "source_location": "L17: | 가격 | 9/30말까지 유효·10/1 00:00부터 만료,자동연장 없음. [H21-Q4-CHECK](H21-Q4-CHECK.md) 이후 새주문은 가격/납기 재검토. |",
+          "target_location": "L1: # 차기 소재가격 수신·현재 견적과 효력 분리  "
+        },
+        {
+          "doc_id": "H12-CLOSE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H12/close.md",
+          "relation": "derived_from",
+          "source_location": "L20: | 원천잔량 | A-BUY 9/30 17:00 대장조회: [H12 종료·원천수불](../H12/close.md) 이후 B120 소재 이동0. OPEN-RM-B120 반환보류 .5048696kg/666.427872원, HOLD-B120-H12-0610 라벨·A 원소재 보류구역, 재사용승인0·자유재고0. RM-H12-M1 해제잔16.6149136kg/22596.282496원, 신규할당0. 이는 공칭장부대조이며 새 계근이 아님. |",
+          "target_location": "L15: ## 주문·이행 상태"
+        },
+        {
+          "doc_id": "H21-RES-EXPIRE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-RES-EXPIRE.md",
+          "relation": "derived_from",
+          "source_location": "L23: [H21-RES-EXPIRE](H21-RES-EXPIRE.md)의 같은ID 만료기록을 유지한다. 전체forecast를 주문잔량 또는 매출로 추가하지 않는다.",
+          "target_location": "L1: # 잠정예약 만료 확인·가용시간 복원  "
+        }
+      ]
+    }
+  ]
+}

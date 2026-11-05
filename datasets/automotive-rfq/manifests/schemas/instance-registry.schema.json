@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FORMS-LINK-1.1 문서 고유 등록부 규격",
+  "description": "작성자용 문서·개정 등록부. 판단시점별 as_of/stage는 별도 input-allowlist.schema.json에 둔다. 실제 거래 등록부가 아니다.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "documents",
+    "links"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "schema_version": {
+      "const": "FORMS-LINK-1.1"
+    }
+  },
+  "$defs": {
+    "nullable_time": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "pattern": "\\+09:00$"
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "world_id",
+        "doc_id",
+        "doc_revision",
+        "path",
+        "sha256",
+        "authored_real_at",
+        "authored_at",
+        "sent_at",
+        "received_at",
+        "available_at",
+        "effective_from",
+        "effective_until",
+        "null_reasons",
+        "document_status",
+        "access_scope"
+      ],
+      "properties": {
+        "world_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_rev": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "requirement_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "doc_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "pattern": "^(A-(0[1-9]|1[0-8])|[BCX]-0[1-3])$"
+        },
+        "template_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authored_real_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "\\+09:00$"
+        },
+        "authored_at": {
+          "$ref": "#/$defs/nullable_time"
+        },
+        "sent_at": {
+          "$ref": "#/$defs/nullable_time"
+        },
+        "received_at": {
+          "$ref": "#/$defs/nullable_time"
+        },
+        "available_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "\\+09:00$"
+        },
+        "effective_from": {
+          "$ref": "#/$defs/nullable_time"
+        },
+        "effective_until": {
+          "$ref": "#/$defs/nullable_time"
+        },
+        "null_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "document_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "supersedes": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "world_id",
+            "doc_id",
+            "doc_revision"
+          ],
+          "properties": {
+            "world_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "doc_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "doc_revision": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "dependentRequired": {
+        "request_id": [
+          "request_rev"
+        ],
+        "request_rev": [
+          "request_id"
+        ],
+        "template_id": [
+          "template_revision"
+        ],
+        "template_revision": [
+          "template_id"
+        ],
+        "line_ids": [
+          "request_id",
+          "request_rev"
+        ],
+        "requirement_ids": [
+          "request_id",
+          "request_rev"
+        ]
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "world_id",
+        "from_doc_id",
+        "from_revision",
+        "from_locator",
+        "relation",
+        "to_doc_id",
+        "to_revision",
+        "to_locator",
+        "link_status"
+      ],
+      "properties": {
+        "world_id": {
+          "type": "string"
+        },
+        "from_doc_id": {
+          "type": "string"
+        },
+        "from_revision": {
+          "type": "string"
+        },
+        "from_locator": {
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "attached_to",
+            "answers",
+            "supersedes",
+            "derived_from",
+            "approved_scope",
+            "submitted_as",
+            "clarifies"
+          ]
+        },
+        "to_doc_id": {
+          "type": "string"
+        },
+        "to_revision": {
+          "type": "string"
+        },
+        "to_locator": {
+          "type": "string"
+        },
+        "seed_fact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link_status": {
+          "enum": [
+            "설계만 있음",
+            "파일 생성",
+            "내용 대조 완료"
+          ]
+        },
+        "to_world_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "다른 원천 세계의 문서 참조 시 필수. 생략하면 link.world_id와 같음."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

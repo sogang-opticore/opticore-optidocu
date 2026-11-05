@@ -1,0 +1,1294 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-05-r1",
+  "case_id": "E01",
+  "title": "B 2품목 보수물량 재견적",
+  "synthetic": true,
+  "authoring_explanation_date": "2026-11-05",
+  "purpose": "문서별 공개 작성방법; 업무 판단 입력에서 제외",
+  "document_count": 22,
+  "overview": "B-EM110과 B-MP120을 각 납품행으로 유지하고 원가·재고·금형·배송 배부를 품목별로 작성했다. 서로 다른 부품 수량을 조립품이나 하나의 생산로트로 합치지 않았다.",
+  "case_boundaries": "제출전 B-MP120 행의 조건부 문안 승인과 B-EM110 행의 보류를 구분한다. 문안 승인만으로 금형 복구·생산·납기를 확약하지 않는다.",
+  "documents": [
+    {
+      "doc_id": "REQ-B-2025-9101-FORM-v1",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/E01/form.md",
+      "sha256": "3c9ead492fa2e870b8ee801cfa1c83799ae472bb954d80f2968832216d7895bf",
+      "source_sha256": "3c9ead492fa2e870b8ee801cfa1c83799ae472bb954d80f2968832216d7895bf",
+      "title": "B 응답양식",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-01T08:40:00+09:00",
+      "available_at": "2025-10-01T08:50:00+09:00",
+      "document_status": "빈 양식",
+      "template_id": "B-03",
+      "purpose": "「B 응답양식」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 B-03의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "품목행별 판매 제안·세금·유효기간·포함/제외 비용·일정 전제를 회신 형식에 맞춰 작성했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "판매 제안과 원가를 구분한다. 서명·확약·승인 공란은 해당 결정이 채워지기 전 상태로 보존한다.",
+      "sections": [
+        {
+          "line": 15,
+          "heading": "문서 정보"
+        },
+        {
+          "line": 30,
+          "heading": "견적 식별과 발행"
+        },
+        {
+          "line": 44,
+          "heading": "적용 대상"
+        },
+        {
+          "line": 51,
+          "heading": "품목별 판매견적"
+        },
+        {
+          "line": 58,
+          "heading": "가격 환산과 세금"
+        },
+        {
+          "line": 65,
+          "heading": "비용 포함범위"
+        },
+        {
+          "line": 72,
+          "heading": "일회성 금형·시제품 비용"
+        },
+        {
+          "line": 79,
+          "heading": "금형 권리·비용 회수 조건"
+        },
+        {
+          "line": 86,
+          "heading": "A 제안 일정"
+        },
+        {
+          "line": 93,
+          "heading": "납기 전제와 확약 범위"
+        },
+        {
+          "line": 100,
+          "heading": "예외·변경·미합의 사항"
+        },
+        {
+          "line": 107,
+          "heading": "거래조건"
+        },
+        {
+          "line": 119,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md",
+      "input_stages": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-MAIL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/E01/mail.md",
+      "sha256": "839e59b1e4c881da38d0f5d8a6bb8e2727b1f73ac4ae63f82e765621ed863e02",
+      "source_sha256": "ed3c318929c88d91256c591ff0cd2a8c46c994ef9c0ed7b9c402519668ece2fd",
+      "title": "예비품 공급 패키지 검토 의뢰",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-01T08:40:00+09:00",
+      "available_at": "2025-10-01T08:50:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "B-01",
+      "purpose": "「예비품 공급 패키지 검토 의뢰」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 B-01의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "요청 전달과 실제 첨부 범위를 확인할 수 있도록 발신 기능·수신시각·기한·송부 목록을 배치했다.",
+      "blank_semantics": "표시된 요구와 실제 첨부 범위만 기록한다. 별도 확인이 필요한 항목은 임의 치수·성적·승인으로 채우지 않는다.",
+      "limitations": "메일의 요구나 희망만으로 가격·품질·납기 승인 또는 주문 수락을 성립시키지 않는다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 첨부 · 문서 · 전달 범위"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-RFQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/rfq.md",
+          "relation": "business_reference",
+          "source_lines": [
+            15
+          ]
+        },
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "business_reference",
+          "source_lines": [
+            16
+          ]
+        },
+        {
+          "doc_id": "DWG-B-MP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B120-A.md",
+          "relation": "business_reference",
+          "source_lines": [
+            17
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-REQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/requirements.md",
+          "relation": "business_reference",
+          "source_lines": [
+            18
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-FORM-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/form.md",
+          "relation": "business_reference",
+          "source_lines": [
+            19
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-01-request-mail.md",
+      "input_stages": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-REQ-v1",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/E01/requirements.md",
+      "sha256": "28e75a6149a409727e1144f919ce94b62a8da2ae332bfbef74952d7664990a2b",
+      "source_sha256": "1604bfcf7a90fb755d12c2d07e3637d6793bb7a133979250b277f46232295479",
+      "title": "예비품 품번별 수량·포장·도착 요구",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-01T08:40:00+09:00",
+      "available_at": "2025-10-01T08:50:00+09:00",
+      "document_status": "검토기록",
+      "template_id": null,
+      "purpose": "「예비품 품번별 수량·포장·도착 요구」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "고객의 세부 기술·품질·물량·일정·포장 조건을 식별 가능한 요구행과 단위로 정리했다.",
+      "blank_semantics": "표시된 요구와 실제 첨부 범위만 기록한다. 별도 확인이 필요한 항목은 임의 치수·성적·승인으로 채우지 않는다.",
+      "limitations": "요구사항은 공급자의 이행 증빙이 아니다. 첨부 미수신·미합의와 서로 다른 요구 표현은 임의로 보완하지 않는다.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "표: 요구 · L01 · L02"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "business_reference",
+          "source_lines": [
+            14
+          ]
+        },
+        {
+          "doc_id": "DWG-B-MP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B120-A.md",
+          "relation": "business_reference",
+          "source_lines": [
+            14
+          ]
+        }
+      ],
+      "input_stages": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-RFQ-v1",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/E01/rfq.md",
+      "sha256": "1fe94f0daac09954e72c2d93004465691d7bed37679999ba9e63072c1cb1f31a",
+      "source_sha256": "1fe94f0daac09954e72c2d93004465691d7bed37679999ba9e63072c1cb1f31a",
+      "title": "유지보수 예비품 2품번 견적요청",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-01T08:40:00+09:00",
+      "available_at": "2025-10-01T08:50:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "B-02",
+      "purpose": "「유지보수 예비품 2품번 견적요청」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 B-02의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "요청번호·품목행·개정·수량·회신기한을 정하고 세부 기술·품질·일정 요구는 해당 첨부에 연결했다.",
+      "blank_semantics": "표시된 요구와 실제 첨부 범위만 기록한다. 별도 확인이 필요한 항목은 임의 치수·성적·승인으로 채우지 않는다.",
+      "limitations": "연간 전망, 이번 견적 수량과 이미 수락한 주문은 서로 다른 값이다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 유지보수 예비품 2품번 견적요청"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-REQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/requirements.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-FORM-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/form.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md",
+      "input_stages": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-INTAKE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/intake.md",
+      "sha256": "bfa48bba29b4707945e9da6f77ccfd04e6ebc280633c7abbf681eede9764b0bf",
+      "source_sha256": "e2fe3fd84fdddb6765e948a6c806819caa4c5ac55ce2ecb6d369c57ec43fabfe",
+      "title": "2품번 요청 접수·검토배정",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-01T09:00:00+09:00",
+      "available_at": "2025-10-01T09:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-01",
+      "purpose": "「2품번 요청 접수·검토배정」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-01의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "접수된 문서·개정·담당 기능과 확인할 항목을 정리하고 당시 확인 가능한 회사 상태를 연결했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "접수·담당 배정은 고객 승인이나 생산 예약이 아니다. 후속 회신은 그 열람시각 이후에만 반영한다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 2품번 요청 접수·검토배정"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-MAIL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/mail.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-TOOL-STATUS-20251001",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-APP-STATUS-20251001",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-APP-STATUS-20251001.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md",
+      "input_stages": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-REVIEW-REQUEST",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/review-request.md",
+      "sha256": "a93c97de4187bf97f3d5e572e844327c5b5a5088a925416be60a55f3301d60d5",
+      "source_sha256": "d2c5e5f1de0ecf1a7cd82fe4de3307bcc5b0267ce7fedc09d1f35253cb53857c",
+      "title": "행별 검토와 패키지 합계 검토 요청",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-01T10:00:00+09:00",
+      "available_at": "2025-10-01T10:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": null,
+      "purpose": "「행별 검토와 패키지 합계 검토 요청」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "요구 항목을 생산기술·품질·구매·계획 담당의 확인 범위로 나누어 회신을 요청했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "내부 문의를 회신 수신·승인·실행 완료로 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 행별 검토와 패키지 합계 검토 요청"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-RFQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/rfq.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        }
+      ],
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-ENGINEERING",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+      "sha256": "587f3c83769262a42a3effddc1d974dfd9e35d343080b43686c5d4549996a79e",
+      "source_sha256": "403f9f49a3ffd78971fad693837aa0a8c8091ad7a2cdfd21375e2bd6c3d426dd",
+      "title": "두 품번 공정·금형 검토",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-02T11:30:00+09:00",
+      "available_at": "2025-10-02T11:30:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-02",
+      "purpose": "「두 품번 공정·금형 검토」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-02의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "도면·개정과 기존 공정 경로를 비교해 재사용 조건, 변경 영향, 소요량·시간의 검토 가정을 기록했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "계획수율·시간·구매 블랭크는 예산 근거이며 실제 생산 실적이나 신규품 검증값이 아니다.",
+      "sections": [
+        {
+          "line": 15,
+          "heading": "표: 구분 · B110 · B120"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-REVIEW-REQUEST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/review-request.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "RT-B110-R2-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B-process.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "H23-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CLOSE.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "RT-B120-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B120-A-process.md",
+          "relation": "business_reference",
+          "source_lines": [
+            13
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-QUALITY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/quality.md",
+      "sha256": "b5006d0b584a4c8cbd139c2e72c3157b2ff6d475449c8fd16cd5b5df787ef8f6",
+      "source_sha256": "324b3b044ed19f95f5b25b6f144a8679679bf8abd52e91cdda3b9b0f9dea24fb",
+      "title": "품번별 승인범위·이번 제출자료",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-02T15:00:00+09:00",
+      "available_at": "2025-10-02T15:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-03",
+      "purpose": "「품번별 승인범위·이번 제출자료」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-03의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "요구 특성·검사방법·제출 증빙과 과거 승인범위를 대조하고 필요한 후속 확인을 기능별로 남겼다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "검사계획·요구 확인·고객 부분회신과 실제 합격성적·양산 승인·로트 해제는 구분한다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 품번별 승인범위·이번 제출자료"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-ENGINEERING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-APP-STATUS-20251001",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-APP-STATUS-20251001.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "APP-OPEN-B-MP120",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H05/opening-approval.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-SUPPLIER-QUERY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/supplier-query.md",
+      "sha256": "ad4e5e672be0ef5fedc3142e1e962642e403791b553e300ea94e0efe7b7ceaac",
+      "source_sha256": "d48877b213cd16cfbd0c1fe682573223424f6e25f8d4f2ca112bc57e45833962",
+      "title": "T1 복구조건·운송 범위 문의 발송기록",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-02T16:15:00+09:00",
+      "available_at": "2025-10-02T16:15:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-06",
+      "purpose": "「T1 복구조건·운송 범위 문의 발송기록」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-06의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "해당 품번·개정·물량·사양과 확인할 가격·일정·수락 범위를 제시하는 조달 문의로 작성했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "문의 발신은 발주가 아니다. 응답이 없는 항목은 현재 미회신 상태로 남는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: T1 복구조건·운송 범위 문의 발송기록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-ENGINEERING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "relation": "business_reference",
+          "source_lines": [
+            13
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-SUPPLIER-REPLY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/supplier-reply.md",
+      "sha256": "e3a86cebbdcf0585a7492b0f6a55d03f7565199a14fae0d57321c013c68b3249",
+      "source_sha256": "e3a86cebbdcf0585a7492b0f6a55d03f7565199a14fae0d57321c013c68b3249",
+      "title": "T1 검토접수와 공동편 운송 회신",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-10T14:15:00+09:00",
+      "available_at": "2025-10-10T14:15:00+09:00",
+      "document_status": "부분회신 취합",
+      "template_id": "A-07",
+      "purpose": "「T1 검토접수와 공동편 운송 회신」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-07의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "공급자 역할이 회신한 가격·수량·기간·유효조건과 제외 범위를 특정 요청에 한정해 작성했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "제안가격·가능기간과 실제 주문 수락·작업 슬롯·검증 결과를 구분한다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 수신 · 발신/권한 · 회신"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-SUPPLIER-QUERY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/supplier-query.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-CUSTOMER-QUERY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/customer-query.md",
+      "sha256": "d1f46eaedbb308466bbcf1765c5fae378c24daafb9846cbf1012b1c09439777b",
+      "source_sha256": "1312003fc33a3bf60ed9ff0e578feaa3e2e7e9e5029eef5a8090c519c01f49d5",
+      "title": "행별 별도 공급조건과 수리권한 확인",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-10T15:00:00+09:00",
+      "available_at": "2025-10-10T15:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-11",
+      "purpose": "「행별 별도 공급조건과 수리권한 확인」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-11의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "서로 충돌하거나 비어 있는 요구를 해당 권한을 가진 고객 기능에 확인할 질문으로 정리했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "질의 내용에 원하는 답을 미리 승인된 사실처럼 넣지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 행별 별도 공급조건과 수리권한 확인"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-RFQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/rfq.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-CUSTOMER-REPLY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/E01/customer-reply.md",
+      "sha256": "cdca8d9cbd3bd71a2d693d0b9bb3f48c97748efe9e81c8858c44fee2f9695777",
+      "source_sha256": "63d74a5f749c3fd3937d2723ffed407c4049b977e75f362bc858ecd55f830a75",
+      "title": "품번별 제안서 제출 방식 회신",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-13T11:00:00+09:00",
+      "available_at": "2025-10-13T11:00:00+09:00",
+      "document_status": "제출형식 확인",
+      "template_id": "A-12",
+      "purpose": "「품번별 제안서 제출 방식 회신」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-12의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "회신자의 기능, 확인한 요구와 답하지 않은 범위를 분리해 기록했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "구매·설계·품질·물류 담당의 권한을 서로 대신하지 않으며 부분 회신을 전체 승인으로 확대하지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 품번별 제안서 제출 방식 회신"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-CUSTOMER-QUERY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/customer-query.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-PROCUREMENT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/procurement.md",
+      "sha256": "b0f84aab43631aa3f90c6f5dd83e5030d5f204d0b42e03c8faff180f1ca239c3",
+      "source_sha256": "fe26d99999947524c44910b0e7cb17599217e72536cf436ebc52b70c1fb48a47",
+      "title": "소재 원천·새수리 가격 확인상태",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-13T15:30:00+09:00",
+      "available_at": "2025-10-13T15:30:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-04",
+      "purpose": "「소재 원천·새수리 가격 확인상태」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-04의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "가격의 대상·기간·MOQ·수락 조건을 비교하고 소재·외주·포장·운송의 확인된 범위를 취합했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "가격 조회나 예산 회신은 구매 발주·공급 수락·특정 입고일의 확약이 아니다.",
+      "sections": [
+        {
+          "line": 15,
+          "heading": "표: 원천계획 · 구매kg·원 · 계획불출kg·원 · 미사용kg·원"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-SUPPLIER-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/supplier-reply.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-RM-CLOSE-20250930",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/raw-material.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-BUY-M1-Q4-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q4-existing.md",
+          "relation": "business_reference",
+          "source_lines": [
+            13
+          ]
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-existing.md",
+          "relation": "business_reference",
+          "source_lines": [
+            20
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-04-procurement-review.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-PLANNING",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/planning.md",
+      "sha256": "aea253c6d24e2cad675556c8b15f75605222096eee8ed9bf67cd228aabb430e9",
+      "source_sha256": "82e66ff30915f36af7629614aa0870b5f050a937b05440e167483eb23a1b6be2",
+      "title": "두 품번 합산 작업부하와 공급 경로",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-14T15:30:00+09:00",
+      "available_at": "2025-10-14T15:30:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-05",
+      "purpose": "「두 품번 합산 작업부하와 공급 경로」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-05의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "설비와 공유인력, 영업일·기산조건·배송 회차를 연결해 가능한 일정과 남은 제약을 기록했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "고객 희망일·공급자 리드타임·내부 비교 일정은 실제 예약이나 확정 도착일과 다르다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 두 품번 합산 작업부하와 공급 경로"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-ENGINEERING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "A-PLAN-CAP-0930",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/capacity-pricing/A-PLAN-CAP-0930.md",
+          "relation": "business_reference",
+          "source_lines": [
+            13
+          ]
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "business_reference",
+          "source_lines": [
+            15
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-COLLECTION",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/collection.md",
+      "sha256": "41115e74c72b6295113112d966adf634277609a8d07d6fa669713ff4e8456248",
+      "source_sha256": "c7c929fc715d385814c3407babcf4f6ec957cb5d31a33efec09cef82a5a6b23a",
+      "title": "품번별 회신 취합·미결관리",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-14T16:30:00+09:00",
+      "available_at": "2025-10-14T16:30:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-10",
+      "purpose": "「품번별 회신 취합·미결관리」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-10의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "부서·외부 회신을 요구항목과 연결하고 수신·부분답변·미회신 상태 및 후속 담당을 모았다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "취합표가 원 회신의 조건·권한·미확인을 없애거나 새로운 결정을 만드는 것은 아니다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 관리항목 · 현재 상태 · 다음 확인"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-ENGINEERING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-QUALITY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/quality.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-PROCUREMENT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/procurement.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-PLANNING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/planning.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-CUSTOMER-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/customer-reply.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md",
+      "input_stages": [
+        "collection",
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "CST-REQ-B-2025-9101-L01",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/E01/cost-l01.md",
+      "sha256": "6dc2484605040eb31de3a0ac65fcc595fe867ace64beb5a9309f430e57a92216",
+      "source_sha256": "6dc2484605040eb31de3a0ac65fcc595fe867ace64beb5a9309f430e57a92216",
+      "title": "B-EM110/B 1200개 비교원가",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-15T11:00:00+09:00",
+      "available_at": "2025-10-15T11:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-09",
+      "purpose": "「B-EM110/B 1200개 비교원가」에 필요한 대상·조건·상태를 전달하는 원가 검토 문서.",
+      "method": "서식 A-09의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "역산 수량·셋업·시편·소재 소비와 구매·잔량, 자원시간 및 외주·포장·물류의 산출 범위를 구분했다.",
+      "blank_semantics": "미산출 항목은 부분합 밖에 남기며 0원으로 해석하지 않는다. 근거가 있는 비적용 항목은 미산출과 구분한다.",
+      "limitations": "알려진 부분합과 전체원가를 구분한다. 공란·미산출을 0원으로 합산하거나 구매전액을 이번 로트 소비로 배부하지 않는다.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "표: 항목 · 원계산금액"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-ENGINEERING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-QUALITY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/quality.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-PROCUREMENT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/procurement.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/cost.md",
+          "relation": "business_reference",
+          "source_lines": [
+            26
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "CST-REQ-B-2025-9101-L02",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/E01/cost-l02.md",
+      "sha256": "d74bee30553ba944bf639602dc9334af5125fb69455d2b9f88dc30e67188c4a1",
+      "source_sha256": "d74bee30553ba944bf639602dc9334af5125fb69455d2b9f88dc30e67188c4a1",
+      "title": "B-MP120/A 1200개 비교원가",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-15T11:00:00+09:00",
+      "available_at": "2025-10-15T11:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-09",
+      "purpose": "「B-MP120/A 1200개 비교원가」에 필요한 대상·조건·상태를 전달하는 원가 검토 문서.",
+      "method": "서식 A-09의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "역산 수량·셋업·시편·소재 소비와 구매·잔량, 자원시간 및 외주·포장·물류의 산출 범위를 구분했다.",
+      "blank_semantics": "미산출 항목은 부분합 밖에 남기며 0원으로 해석하지 않는다. 근거가 있는 비적용 항목은 미산출과 구분한다.",
+      "limitations": "알려진 부분합과 전체원가를 구분한다. 공란·미산출을 0원으로 합산하거나 구매전액을 이번 로트 소비로 배부하지 않는다.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "표: 항목 · 원계산금액"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-ENGINEERING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/engineering.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-QUALITY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/quality.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-PROCUREMENT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/procurement.md",
+          "relation": "business_reference",
+          "source_lines": [
+            10
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/cost.md",
+          "relation": "business_reference",
+          "source_lines": [
+            24
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-COST",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/cost.md",
+      "sha256": "29ede101b77524b4eb164d36e4a602f7573a499e2e1064c96092682ca9ed8747",
+      "source_sha256": "29ede101b77524b4eb164d36e4a602f7573a499e2e1064c96092682ca9ed8747",
+      "title": "2품번 비교원가·공통운송 배부",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-15T11:00:00+09:00",
+      "available_at": "2025-10-15T11:00:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-10",
+      "purpose": "「2품번 비교원가·공통운송 배부」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-10의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "부서·외부 회신을 요구항목과 연결하고 수신·부분답변·미회신 상태 및 후속 담당을 모았다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "취합표가 원 회신의 조건·권한·미확인을 없애거나 새로운 결정을 만드는 것은 아니다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 배부 · B110 · B120 · 합계"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "CST-REQ-B-2025-9101-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/E01/cost-l01.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "CST-REQ-B-2025-9101-L02",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/E01/cost-l02.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-SUPPLIER-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/supplier-reply.md",
+          "relation": "business_reference",
+          "source_lines": [
+            19
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-PLANNING",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/planning.md",
+          "relation": "business_reference",
+          "source_lines": [
+            19
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-APPROVAL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/approval.md",
+      "sha256": "9e7b1a0593030109536f75ed1608de02058e97a86a459a77334197f8c812a7e6",
+      "source_sha256": "fe37be8ccdf98b224f78065df9c531093c2de8ba39df34df0ea2ca6c40193a44",
+      "title": "부분 조건견적 발행범위 검토",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-16T10:00:00+09:00",
+      "available_at": "2025-10-16T10:00:00+09:00",
+      "document_status": "부분 문안승인",
+      "template_id": "A-13",
+      "purpose": "「부분 조건견적 발행범위 검토」에 필요한 대상·조건·상태를 전달하는 의사결정 문서.",
+      "method": "서식 A-13의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "검토 대상 문서·행·개정과 결정권자, 결정 또는 대기 상태 및 후속조치를 구분했다.",
+      "blank_semantics": "결정 대기 칸과 본문에 이미 명시된 결정을 구분한다. 서명란이 비어 있다는 이유로 다른 서면 승인까지 없었다고 처리하지 않는다.",
+      "limitations": "본문이 명시한 대상·가격·기간에만 승인 효력이 있다. 문안 검토를 고객 수락·발주·생산·확정 납기로 확대하지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: 부분 조건견적 발행범위 검토"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/cost.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-CUSTOMER-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/customer-reply.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-9101",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/E01/quotation.md",
+      "sha256": "8d8695aca52aaef17c122d1119291fe5e97af34a502b8a18fe5f4c85fdc66bac",
+      "source_sha256": "3b03ac12a07c98279b224194739bbc0ba981b9bb71300ce1f5713ebd9b05c600",
+      "title": "예비품 2행 조건견적 작성초안",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-16T13:00:00+09:00",
+      "available_at": "2025-10-16T13:00:00+09:00",
+      "document_status": "작성중 초안",
+      "template_id": "B-03",
+      "purpose": "「예비품 2행 조건견적 작성초안」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 B-03의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "품목행별 판매 제안·세금·유효기간·포함/제외 비용·일정 전제를 회신 형식에 맞춰 작성했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "판매 제안과 원가를 구분한다. 서명·확약·승인 공란은 해당 결정이 채워지기 전 상태로 보존한다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 요청행 · 대상/수량 · 판매단가 KRW · 공급가 KRW · 일정"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-RFQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/rfq.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-APPROVAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/approval.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-RESPONSE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/response.md",
+          "relation": "business_reference",
+          "source_lines": [
+            18
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-RESPONSE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/response.md",
+      "sha256": "6b2f9dbc8a061bedbac850ee047a45473782cff23c7995896fceeeceb83672cb",
+      "source_sha256": "d249892bc705352f597cc0aa19a53fb11bc9c2c626a28feaa7923e7b5712328e",
+      "title": "품번별 요구답변 작성본",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-16T13:00:00+09:00",
+      "available_at": "2025-10-16T13:00:00+09:00",
+      "document_status": "작성중 초안",
+      "template_id": "A-16",
+      "purpose": "「품번별 요구답변 작성본」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-16의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "요구별 현재 답변·조건·질의·보류를 대응시키고 확인 가능한 근거 문서를 연결했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "작성 중 문안과 검토 완료 범위를 구분한다. 요구 누락이나 미회신은 임의 수락·기술 승인으로 채우지 않는다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 요구 · 현재 답변문안 · 후속"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REQ-B-2025-9101-REQ-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/E01/requirements.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-16-requirement-disposition.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    },
+    {
+      "doc_id": "REQ-B-2025-9101-PRE-SUBMISSION",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/E01/pre-submission.md",
+      "sha256": "b064177b0c5367faf2ce1da009b2c7a459f0290788239572dd5ccfe6e6e26e52",
+      "source_sha256": "b064177b0c5367faf2ce1da009b2c7a459f0290788239572dd5ccfe6e6e26e52",
+      "title": "제출전 검토대장",
+      "authored_real_at": "2026-11-05T13:14:57+09:00",
+      "authored_at": "2025-10-16T15:30:00+09:00",
+      "available_at": "2025-10-16T15:30:00+09:00",
+      "document_status": "검토기록",
+      "template_id": "A-18",
+      "purpose": "「제출전 검토대장」에 필요한 대상·조건·상태를 전달하는 업무 문서.",
+      "method": "서식 A-18의 식별·대상·관련 업무항목을 채택하고, 이 문서에 필요한 표·문장으로 재구성했다.",
+      "synthetic_choices": "요구별 현재 답변·조건·질의·보류를 대응시키고 확인 가능한 근거 문서를 연결했다.",
+      "blank_semantics": "본문의 공란·미확인은 해당 작성시점의 미회신·미결정 범위로 보존한다. 없는 값은 0 또는 완료로 대체하지 않는다.",
+      "limitations": "작성 중 문안과 검토 완료 범위를 구분한다. 요구 누락이나 미회신은 임의 수락·기술 승인으로 채우지 않는다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "표: 확인 · 상태"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-9101",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/E01/quotation.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-RESPONSE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/response.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "REQ-B-2025-9101-APPROVAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/E01/approval.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md",
+      "input_stages": [
+        "pre_submission"
+      ]
+    }
+  ],
+  "world_id": "SCN-E01",
+  "stage_order": [
+    "intake",
+    "collection",
+    "pre_submission"
+  ],
+  "independence": "같은 기준시점 상태에서 독립 분기한다. 다른 신규 사례의 회신·가격·주문·재고·예약을 상속하지 않는다."
+}

@@ -1,0 +1,1474 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r2",
+  "case_id": "H03",
+  "synthetic": true,
+  "review_scope": "공정별 지그 목적확인·초품 해제 후 가공하고, 추가검증 종료까지 정상재공을 보류한 뒤 후공정과 최종검사를 진행하는 순서로 구성했다. 추가시험 결과를 앞선 초품검사 근거로 소급하지 않는다. P0 100개 납품·보관 5개, 추가시험과 금형비 수납/미회수의 범위를 구분한다.",
+  "documents": [
+    {
+      "doc_id": "H03-REQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H03/H03-REQ.md",
+      "sha256": "3c012d04cd6f299a7fac8c5e2280b5059b7866569211d5eda49486096b3fbaaf",
+      "source_sha256": "be933952d401ea44d4f02e529151c550738acb61530a3f3ce7cf89a9c9fb1bd2",
+      "title": "B 견적요청서",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-02",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요청 구분·대상"
+        },
+        {
+          "line": 23,
+          "heading": "수량·제출조건"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L19: 신규 독립 거래 요청. 선행 없음·신규개발. L01 · PRG-B-E2 · B-EM210/P0, A-PLANT 제조·B-RECV 인도. [DWG-B-EM210/P0](../../company-a/records/technical/B210-P0.md) 적용.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H03-REQ-MAIL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H03/H03-REQ-MAIL.md",
+      "sha256": "4c50efe7d7c7fe44e704d6c5c87e9178296f3f5527fef99152275ff01293ffdf",
+      "source_sha256": "41c2da5efe29636a13e7962f9874e4d1f370a420dd70966a96fe3782cf6503b5",
+      "title": "B RFQ 송부메일",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-01",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/H03-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-REQ/1.0](H03-REQ.md) 및 [DWG-B-EM210/P0](../../company-a/records/technical/B210-P0.md)를 송부합니다. 02-17 17:00까지 지정 견적표와 질의·변경 목록을 회신 바랍니다. 요청행 L01, 수량조건 고객 제출용 시제품100개·비납품 검증시편 별도; 양산연간수요는 참고 forecast. 첨부누락·상충은 즉시 알려주시기 바랍니다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        },
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-REQ/1.0](H03-REQ.md) 및 [DWG-B-EM210/P0](../../company-a/records/technical/B210-P0.md)를 송부합니다. 02-17 17:00까지 지정 견적표와 질의·변경 목록을 회신 바랍니다. 요청행 L01, 수량조건 고객 제출용 시제품100개·비납품 검증시편 별도; 양산연간수요는 참고 forecast. 첨부누락·상충은 즉시 알려주시기 바랍니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-01-request-mail.md"
+    },
+    {
+      "doc_id": "H03-INTAKE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-INTAKE.md",
+      "sha256": "ee79c8aa76b93472fdb3164fffd3598a2cb5b33caf959bedf1a0783d298a2313",
+      "source_sha256": "3489736aee3795eb2a41c6bc001c8d0a6061caaa888474ddf13451499e44c396",
+      "title": "접수 및 담당배정",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-01",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-REQ-MAIL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/H03-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-REQ-MAIL/1.0](../../rfqs/H03/H03-REQ-MAIL.md)의 RFQ/도면판·첨부·L01을 대조했다. 고객 제출용 시제품100개·비납품 검증시편 별도; 양산연간수요는 참고 forecast. 선행 없음·신규개발를 새 주문이나 승인으로 전용하지 않는다.",
+          "target_location": "L1: # B RFQ 송부메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H03-ENG",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-ENG.md",
+      "sha256": "25afdea015d2107929aebd0156527fd21eb60529eea9903f93aa81fae5289069",
+      "source_sha256": "d8ae2f1dd2d0517a00a3fe5b693b665822d9e1ed5d003c4875f520d079f0e523",
+      "title": "P0 기술·공정 검토",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-02",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [P0 도면](../../company-a/records/technical/B210-P0.md)와 [RP0/IP0](../../company-a/records/technical/B210-P0-process.md)를 적용한다. SPCD/S MS-DQ16-P0·t1.60±0.08, U 외측바닥60·다리25/25·폭40, 같은쪽90° 두 번. 42×106 블랭크1개취→PR-02→BR-01→DB-01→S1 ZN8→처리후 최종검사. BR12초는 두 절곡 합계다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "RT-B210-RP0-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0-process.md",
+          "relation": "derived_from",
+          "source_location": "L18: [P0 도면](../../company-a/records/technical/B210-P0.md)와 [RP0/IP0](../../company-a/records/technical/B210-P0-process.md)를 적용한다. SPCD/S MS-DQ16-P0·t1.60±0.08, U 외측바닥60·다리25/25·폭40, 같은쪽90° 두 번. 42×106 블랭크1개취→PR-02→BR-01→DB-01→S1 ZN8→처리후 최종검사. BR12초는 두 절곡 합계다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H03-QA",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-QA.md",
+      "sha256": "8a21eca994c11678b605a9bf1ac7bfd5aae1504085867e0dfa1c2967d9ca2afc",
+      "source_sha256": "8a21eca994c11678b605a9bf1ac7bfd5aae1504085867e0dfa1c2967d9ca2afc",
+      "title": "P0 시편·검사범위 검토",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-03",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-ENG",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ENG/1.0](H03-ENG.md)의 소량105개는 처리 후 전수계획으로 운용한다. 정상 PR/BR 초품각5, 최종105×1.2분+문서10분, 준비15+입고기록대조5+PR2+BR4=QA162분. 최초 입고 A5점 실측은 별도5분이 필요하며 준비20분과 중복하지 않는다.",
+          "target_location": "L1: # P0 기술·공정 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H03-ASK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-ASK.md",
+      "sha256": "a43acad35b8d322978a2b25e98f9dadf25d5ce147c536a52c8b5bf0f39f1d271",
+      "source_sha256": "cf8e9c7cac42c7d07bdf48fc66ad8dbba0aac87f2bc51e06df380a68030169e4",
+      "title": "시제품 수락·양산 구분 질의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-11",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/H03-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-REQ/1.0](../../rfqs/H03/H03-REQ.md)의 “샘플 승인 후 양산”은 P0 시제품100개 수락인지 양산 A판 출하승인까지인지 확인 바랍니다. 제출은 로트성적/처리성적/시편구분표로 제안합니다. 비납품5개는 A보관, A자체추가시험은 고객납품에 가산하지 않습니다. 도면기능면과 XRF3위치 확정을 요청합니다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H03-T1-INQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-T1-INQ.md",
+      "sha256": "283d6ff37f242c24a299588aac0f6a61734e0fed104445536bdd46096dc2a65e",
+      "source_sha256": "20700f5e96264a88fecf0194ae8582109c6aff7036f0f70db4d05ac82aaa7d38",
+      "title": "신규 금형·지그 문의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-06",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [P0](../../company-a/records/technical/B210-P0.md)용 TL-B210타발/BT-B210절곡/JG-B210-IP0 견적,현지시험·반환시편·수정범위·착수/검수/지급/기간을 회신 바랍니다. A현장시운전 및 A소재/도금의 포함 여부를 구분하십시오. 문의이며 착수발주가 아닙니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "H03-T1-QUOTE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-T1-QUOTE.md",
+      "sha256": "93e59d0155dd68c667289ee564bc9adf573b182838586b5e7936cb343cb47677",
+      "source_sha256": "93e59d0155dd68c667289ee564bc9adf573b182838586b5e7936cb343cb47677",
+      "title": "T1 금형·지그 견적",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-07",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-T1-INQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-T1-INQ/1.0](H03-T1-INQ.md) 회신. TL-B210 6,800,000+BT-B210 1,200,000+JG-B210-IP0 650,000=8,650,000원·VAT별도. 현지시험200개와 그 소재·경미수정1회·그중TC01–TC05 5개 반환 포함. A현장 추가소재/시운전/도금과 대폭변경은 제외.",
+          "target_location": "L1: # 신규 금형·지그 문의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H03-S1-INQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-S1-INQ.md",
+      "sha256": "1996ce1c9a913116ca75644cfd685ae106f944141d123d922a183f6265758534",
+      "source_sha256": "bb7bcd98dd8f7a6311d6c80fb60f18c7a158b25f0c321dd6247adf44fb548d49",
+      "title": "신규 형상 도금·측정 문의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-06",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [P0](../../company-a/records/technical/B210-P0.md)의 정상시제품107개 예정. FS-ZN8-R1 전기아연8–12μm/무색3가/마스킹없음,5개×3점 XRF성적과 랙·변형·기능면 접근을 확인 바랍니다. 4/2입고수락을 희망하나 슬롯확약 전입니다. 추가시험15개는 도금대상이 아닙니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "LOC-B210-ZN8-P0",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H03/LOC-B210-ZN8-P0.md",
+      "sha256": "fde821656b8898ddf2e2afbca55e438750335fda49db6e06d90a9174d478da9f",
+      "source_sha256": "6eeab95dec89759211523d240e918e4182f31607ad66de9d096ec41ff32e3858",
+      "title": "P0 기능면·XRF 위치 확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "X-02",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "P0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: B-ENG·B-QUA는 [P0](../../company-a/records/technical/B210-P0.md)의 도금검사 위치를 다음과 같이 확인한다. B-PUR 전달만으로 품질승인을 대신하지 않는다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/x-02-quality-requirements.md"
+    },
+    {
+      "doc_id": "H03-ANS",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-ANS.md",
+      "sha256": "ae881672585e93d4581762452a2074d71a18455a5252f703ef7b5af2120c5a14",
+      "source_sha256": "0f0f30000632aea31b93b9515c39ca3f10e4d676502bae2fe0f35458a6577d82",
+      "title": "B P0 제출범위 확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-12",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-ASK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ASK/1.0](H03-ASK.md)에 대한 B-ENG·B-QUA 답변. P0도면과 [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md)를 적용한 시제품100개·로트검사/도금성적·비납품시편 구분자료를 제출한다. A보관5개와 A자체시험품은 납품100개에 포함하지 않는다.",
+          "target_location": "L1: # 시제품 수락·양산 구분 질의"
+        },
+        {
+          "doc_id": "LOC-B210-ZN8-P0",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/LOC-B210-ZN8-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ASK/1.0](H03-ASK.md)에 대한 B-ENG·B-QUA 답변. P0도면과 [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md)를 적용한 시제품100개·로트검사/도금성적·비납품시편 구분자료를 제출한다. A보관5개와 A자체시험품은 납품100개에 포함하지 않는다.",
+          "target_location": "L1: # P0 기능면·XRF 위치 확인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H03-S1-REPLY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-S1-REPLY.md",
+      "sha256": "1109b129df519dbe14f9f7a53eea2b34fab4730b39316e56e99f0d1c10f2a214",
+      "source_sha256": "091ce44acece92704d907599b29dd87ce99b5a3396ece46f8bb0ace1e32bde1c",
+      "title": "S1 범위·가격·입고창 회신",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-07",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-S1-INQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-S1-INQ/1.0](H03-S1-INQ.md) 및 [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md) 검토. 랙/변형취급·빔접근은 지정 형상·3기능면에 적용가능하다. [S1 H1](../../company-a/records/commercial/A-BUY-S1-H1-B210.md)120원/투입개,최소청구120,000원,107개이면120,000원(VAT별도). 표준5×3 XRF성적/반환용기 포함,왕복운송40,000원 별도. 신규특수랙·마스킹·NSS/추가시험은 미포함.",
+          "target_location": "L1: # 신규 형상 도금·측정 문의"
+        },
+        {
+          "doc_id": "LOC-B210-ZN8-P0",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/LOC-B210-ZN8-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-S1-INQ/1.0](H03-S1-INQ.md) 및 [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md) 검토. 랙/변형취급·빔접근은 지정 형상·3기능면에 적용가능하다. [S1 H1](../../company-a/records/commercial/A-BUY-S1-H1-B210.md)120원/투입개,최소청구120,000원,107개이면120,000원(VAT별도). 표준5×3 XRF성적/반환용기 포함,왕복운송40,000원 별도. 신규특수랙·마스킹·NSS/추가시험은 미포함.",
+          "target_location": "L1: # P0 기능면·XRF 위치 확인"
+        },
+        {
+          "doc_id": "A-BUY-S1-H1-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H1-B210.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-S1-INQ/1.0](H03-S1-INQ.md) 및 [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md) 검토. 랙/변형취급·빔접근은 지정 형상·3기능면에 적용가능하다. [S1 H1](../../company-a/records/commercial/A-BUY-S1-H1-B210.md)120원/투입개,최소청구120,000원,107개이면120,000원(VAT별도). 표준5×3 XRF성적/반환용기 포함,왕복운송40,000원 별도. 신규특수랙·마스킹·NSS/추가시험은 미포함.",
+          "target_location": "L1: # S1 처리 조달 기준 H1"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H03-BUY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-BUY.md",
+      "sha256": "ca850a272c425c2f680fdcf8daad447d22c5967018eb3feb11009065a82d8557",
+      "source_sha256": "ab23b4db216a68c9b1f25e6fb5285be39e6cf352d60f1206c7604d2912f3c606",
+      "title": "소재·금형·도금 구매검토",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-04",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-M1-Q1-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q1-B210.md",
+          "relation": "derived_from",
+          "source_location": "L18: [M1 Q1](../../company-a/records/commercial/A-BUY-M1-Q1-B210.md)는42×106 SPCD/S MS-DQ16-P0 신규형태200장/50장증량·1,580원/kg,준비·운송 포함. 200장=11.183424kg·17,669.80992원;정산공칭환산을 특정발주로 확인한다. 2/21수락+7근무일은3/5이며3/3휴무를 제외한다.",
+          "target_location": "L1: # M1 소재 조달 기준 Q1"
+        },
+        {
+          "doc_id": "H03-T1-QUOTE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-QUOTE.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H03-T1-QUOTE/1.0](H03-T1-QUOTE.md) 8,650,000은고객9,500,000판매와별도. [H03-S1-REPLY/1.0](H03-S1-REPLY.md)120,000+왕복40,000. T1소재/현지200은 A소재와 중복청구하지 않는다. 견적수락 전확정발주0.",
+          "target_location": "L1: # T1 금형·지그 견적"
+        },
+        {
+          "doc_id": "H03-S1-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-REPLY.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H03-T1-QUOTE/1.0](H03-T1-QUOTE.md) 8,650,000은고객9,500,000판매와별도. [H03-S1-REPLY/1.0](H03-S1-REPLY.md)120,000+왕복40,000. T1소재/현지200은 A소재와 중복청구하지 않는다. 견적수락 전확정발주0.",
+          "target_location": "L1: # S1 범위·가격·입고창 회신"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-04-procurement-review.md"
+    },
+    {
+      "doc_id": "H03-CAP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-CAP.md",
+      "sha256": "888874618aaa1e6fcacd5979bbdd138a01f6a049a2197579e605605dd9514f2b",
+      "source_sha256": "6e20902464cb49c0cf72befbe120a8446bcd9d2881d9a2994286b1fdb77679c7",
+      "title": "개발·시제품 일정검토",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-05",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "derived_from",
+          "source_location": "L20: 정상 PR60.2분·BR42.4·DB22.2·QA162·PK14,최초입고추가QA5분,추가시험은별도8구간. [공유자원](../../company-a/records/registers/resources.md)와 [운영달력](../../company-a/records/registers/calendar.md) 기준. 3/24주는현재forecast이며3/21 16:00BG공개후재대조 조건. 현재확정예약0.",
+          "target_location": "L17: ## BG 배정"
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "derived_from",
+          "source_location": "L20: 정상 PR60.2분·BR42.4·DB22.2·QA162·PK14,최초입고추가QA5분,추가시험은별도8구간. [공유자원](../../company-a/records/registers/resources.md)와 [운영달력](../../company-a/records/registers/calendar.md) 기준. 3/24주는현재forecast이며3/21 16:00BG공개후재대조 조건. 현재확정예약0.",
+          "target_location": "L25: ## 날짜별 계획시간"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H03-TRIAL-BUDGET",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BUDGET.md",
+      "sha256": "03bc3e69178281853efca5472aae19251114a44ef8feed0e9df694b0abc48275",
+      "source_sha256": "03bc3e69178281853efca5472aae19251114a44ef8feed0e9df694b0abc48275",
+      "title": "A 추가시험·최초입고 예산",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-09",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-T1-QUOTE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-QUOTE.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-T1-QUOTE/1.0](H03-T1-QUOTE.md)에 포함된현지시험200/치구650,000과별도로 A소재25장(셋업5장+시험20개→격리5/비납품15)=1.397928kg·2,208.72624원,지그확인QA45분27,000,추가PR12분40초10,133.3333333333,PR-QA2분1,200,BR14분9,800,BR-QA4분2,400,DB16분8,000,최종28분16,800,정리QA10분6,000. 합계83,542.0595733333원. 정상경로421,295.2821504원과 별도며 같은세팅인계 조건이다.",
+          "target_location": "L1: # T1 금형·지그 견적"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H03-COST",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-COST.md",
+      "sha256": "0fda5b1f1e3a8924db7518813955b78ea7fb24a6f750ae539575cbfe1a029909",
+      "source_sha256": "0fda5b1f1e3a8924db7518813955b78ea7fb24a6f750ae539575cbfe1a029909",
+      "title": "시제품·금형 원가와 판매 분리",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-09",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-BUY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-BUY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-BUY/1.0](H03-BUY.md)·[H03-CAP/1.0](H03-CAP.md)·[H03-TRIAL-BUDGET/1.0](H03-TRIAL-BUDGET.md) 적용. 정상소재124장6.93372288kg×1,580=10,955.2821504원,공정88,940·QA97,200·포장노무5,600·자재3,600·S1120,000·S1운송40,000·고객운송55,000=421,295.2821504원. 예상스크랩1.56826531050kg×250=392.066327625원 공제비교420,903.215822775원,실계근/매각0.",
+          "target_location": "L1: # 소재·금형·도금 구매검토"
+        },
+        {
+          "doc_id": "H03-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-BUY/1.0](H03-BUY.md)·[H03-CAP/1.0](H03-CAP.md)·[H03-TRIAL-BUDGET/1.0](H03-TRIAL-BUDGET.md) 적용. 정상소재124장6.93372288kg×1,580=10,955.2821504원,공정88,940·QA97,200·포장노무5,600·자재3,600·S1120,000·S1운송40,000·고객운송55,000=421,295.2821504원. 예상스크랩1.56826531050kg×250=392.066327625원 공제비교420,903.215822775원,실계근/매각0.",
+          "target_location": "L1: # 개발·시제품 일정검토"
+        },
+        {
+          "doc_id": "H03-TRIAL-BUDGET",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BUDGET.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-BUY/1.0](H03-BUY.md)·[H03-CAP/1.0](H03-CAP.md)·[H03-TRIAL-BUDGET/1.0](H03-TRIAL-BUDGET.md) 적용. 정상소재124장6.93372288kg×1,580=10,955.2821504원,공정88,940·QA97,200·포장노무5,600·자재3,600·S1120,000·S1운송40,000·고객운송55,000=421,295.2821504원. 예상스크랩1.56826531050kg×250=392.066327625원 공제비교420,903.215822775원,실계근/매각0.",
+          "target_location": "L1: # A 추가시험·최초입고 예산"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-0003",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-Q.md",
+      "sha256": "474b54b7c71b1ab8faa0374200c6799b3ce242264537a417fcbd8f0665437e7a",
+      "source_sha256": "474b54b7c71b1ab8faa0374200c6799b3ce242264537a417fcbd8f0665437e7a",
+      "title": "B 지정 견적표",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-03",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "견적 식별"
+        },
+        {
+          "line": 30,
+          "heading": "거래조건·첨부"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H03-ANS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L26: 공급가10,700,000원/VAT1,070,000원/합계11,770,000원. T01은TL-B210/BT-B210/JG-B210-IP0와P0개발범위. [H03-ANS/1.0](H03-ANS.md)의100개만납품하고비납품시편은별도관리. 도금/표준검사/포장/운송 포함. A자체추가시험비를별도추가청구하지않는다.",
+          "target_location": "L1: # B P0 제출범위 확인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md"
+    },
+    {
+      "doc_id": "H03-CONS",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-CONS.md",
+      "sha256": "54416bf7ebfe7843e58c654af9b09c05e85b4981d2ae972a6c9a5a78226e1a58",
+      "source_sha256": "54416bf7ebfe7843e58c654af9b09c05e85b4981d2ae972a6c9a5a78226e1a58",
+      "title": "검토 취합·제출안",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-10",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-COST/1.0](H03-COST.md)와 [H03-CAP/1.0](H03-CAP.md)를 취합했다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L1: # 시제품·금형 원가와 판매 분리"
+        },
+        {
+          "doc_id": "H03-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-COST/1.0](H03-COST.md)와 [H03-CAP/1.0](H03-CAP.md)를 취합했다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L1: # 개발·시제품 일정검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H03-APR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-APR.md",
+      "sha256": "1a0686e60e7d32cdefccc94b2191acf78f39e1fc9f11e5875b73c186a647b6c3",
+      "source_sha256": "1a0686e60e7d32cdefccc94b2191acf78f39e1fc9f11e5875b73c186a647b6c3",
+      "title": "견적 발행 승인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-13",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-CONS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-CONS.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H03-CONS/1.0](H03-CONS.md)·[H03-COST/1.0](H03-COST.md)·[H03-CAP/1.0](H03-CAP.md)를 검토하고 QTE-REQ-B-2025-0003/1.0의 발행을 승인한다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L1: # 검토 취합·제출안"
+        },
+        {
+          "doc_id": "H03-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H03-CONS/1.0](H03-CONS.md)·[H03-COST/1.0](H03-COST.md)·[H03-CAP/1.0](H03-CAP.md)를 검토하고 QTE-REQ-B-2025-0003/1.0의 발행을 승인한다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L1: # 시제품·금형 원가와 판매 분리"
+        },
+        {
+          "doc_id": "H03-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H03-CONS/1.0](H03-CONS.md)·[H03-COST/1.0](H03-COST.md)·[H03-CAP/1.0](H03-CAP.md)를 검토하고 QTE-REQ-B-2025-0003/1.0의 발행을 승인한다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L1: # 개발·시제품 일정검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H03-PRE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-PRE.md",
+      "sha256": "92a586a0d59cc72c1a78acbb8f336c938d2c784a6515275f1137041fb38ddb14",
+      "source_sha256": "92a586a0d59cc72c1a78acbb8f336c938d2c784a6515275f1137041fb38ddb14",
+      "title": "제출 전 대조",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-18",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-APR/1.0](H03-APR.md)와 [QTE-REQ-B-2025-0003/1.0](H03-Q.md)의 요청번호/1.0/L01·품번판·금액·수량·세금·조건·유효기간을 대조했다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L1: # 견적 발행 승인"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0003",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-APR/1.0](H03-APR.md)와 [QTE-REQ-B-2025-0003/1.0](H03-Q.md)의 요청번호/1.0/L01·품번판·금액·수량·세금·조건·유효기간을 대조했다. 시제품100개1,200,000원·금형/지그1식9,500,000원 별도,총공급가10,700,000원. 최초입고3,000원과 A추가시험을 포함한 시제품실행예산507,837.3417237333원은 A부담. 양산가격/승인별도.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H03-SUBMIT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-SUBMIT.md",
+      "sha256": "a3295956a58909b104fd42929fb39710b9656e97458753a770f2d7699376f5c6",
+      "source_sha256": "a3295956a58909b104fd42929fb39710b9656e97458753a770f2d7699376f5c6",
+      "title": "견적·조건목록 제출메일",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-17",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0003",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0003/1.0](H03-Q.md)를 제출합니다. 시제품100개1,200,000원과금형/지그9,500,000원별도. 양산가격/승인별도.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H03-PO",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-PO.md",
+      "sha256": "8add622327d8fda650de915f5c5138af168722d8eae805f6287dee4c79d5f3cc",
+      "source_sha256": "8add622327d8fda650de915f5c5138af168722d8eae805f6287dee4c79d5f3cc",
+      "title": "B 개발 발주서",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0003",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0003/1.0](H03-Q.md) L01시제품100개1,200,000원+T01금형/지그9,500,000원=10,700,000원(VAT별도)을발주한다. 4/14도착·P0범위,양산PO아님. 금형40/60·잔액6/30유예와권리범위는H03-TOOL-COMM으로서면확인한다.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-TOOL-COMM",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-COMM.md",
+      "sha256": "94e1b01a7b63f759c8c8b693540190e5f7bc14b69a743cf49ee26652e2870b60",
+      "source_sha256": "94e1b01a7b63f759c8c8b693540190e5f7bc14b69a743cf49ee26652e2870b60",
+      "title": "금형 고객대금·권리 합의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-PO",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: B-PUR와A-MGR는 [H03-PO/1.0](H03-PO.md) T01총9,500,000원(VAT별도),착수40%=3,800,000원/검수후잔60%=5,700,000원을6/30까지지급하는유예조건에합의한다. 회수대장키 REC-B210. 시제품100개1,200,000원은별도이며개당금형회수는합의하지않았다.",
+          "target_location": "L1: # B 개발 발주서"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-ORDER-ACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-ORDER-ACK.md",
+      "sha256": "fe2588483292434e12d2ee9625ca726cec1fe85d5674b572189624e3a3c3c350",
+      "source_sha256": "fe2588483292434e12d2ee9625ca726cec1fe85d5674b572189624e3a3c3c350",
+      "title": "개발 수주확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-PO",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-PO/1.0](H03-PO.md)·[H03-TOOL-COMM/1.0](H03-TOOL-COMM.md)를견적과대조해P0시제품100개와금형1식개발주문을수락한다. 시제품미납100,양산주문0. [H03-CAP/1.0](H03-CAP.md)의후속금형/소재/검증 선행조건 유지. T1발주는2/24 A-MGR별도승인 후진행한다.",
+          "target_location": "L1: # B 개발 발주서"
+        },
+        {
+          "doc_id": "H03-TOOL-COMM",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-COMM.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-PO/1.0](H03-PO.md)·[H03-TOOL-COMM/1.0](H03-TOOL-COMM.md)를견적과대조해P0시제품100개와금형1식개발주문을수락한다. 시제품미납100,양산주문0. [H03-CAP/1.0](H03-CAP.md)의후속금형/소재/검증 선행조건 유지. T1발주는2/24 A-MGR별도승인 후진행한다.",
+          "target_location": "L1: # 금형 고객대금·권리 합의"
+        },
+        {
+          "doc_id": "H03-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-PO/1.0](H03-PO.md)·[H03-TOOL-COMM/1.0](H03-TOOL-COMM.md)를견적과대조해P0시제품100개와금형1식개발주문을수락한다. 시제품미납100,양산주문0. [H03-CAP/1.0](H03-CAP.md)의후속금형/소재/검증 선행조건 유지. T1발주는2/24 A-MGR별도승인 후진행한다.",
+          "target_location": "L1: # 개발·시제품 일정검토"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-M1-PO",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-M1-PO.md",
+      "sha256": "861202ad0300d4ff597f2734017812c4d585f1c903e5a9a5f1d0a6d2eaf7910d",
+      "source_sha256": "4e27cb6bbf1bea72f603ea851c94f820c502e0655db611754e97eaa3ca97b704",
+      "title": "M1 신규 블랭크 발주",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-M1-Q1-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q1-B210.md",
+          "relation": "derived_from",
+          "source_location": "L18: [M1 Q1](../../company-a/records/commercial/A-BUY-M1-Q1-B210.md)에따라MS-DQ16-P0 SPCD/S42×106×1.60±0.08mm블랭크200장,공칭11.183424kg×1,580=17,669.80992원·VAT별도 발주. 준비·공급포장·A운송포함. 공칭환산중량정산·원천/용강식별·소재성적서동봉,3/5 17:00인도요청. 공급자수락전대체소재금지.",
+          "target_location": "L1: # M1 소재 조달 기준 Q1"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-M1-ACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-M1-ACK.md",
+      "sha256": "cd147ff6da22bd8dc4662f1221e903835e7e51c87b50e288cd70ab3911400e1a",
+      "source_sha256": "cd147ff6da22bd8dc4662f1221e903835e7e51c87b50e288cd70ab3911400e1a",
+      "title": "M1 블랭크 수락",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-07",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-M1-PO",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-M1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-M1-PO/1.0](H03-M1-PO.md)200장/17,669.80992원을수락한다. 신규형태수락다음7근무일2/24·25·26·27·28·3/4·5,3/3폐쇄제외,3/5 17:00A-PLANT인도. 공칭중량정산이며실계근중량으로주장하지않는다. 동일원천RM-H03-M1/용강M1-DQ16-2502-03,소재성적동봉.",
+          "target_location": "L1: # M1 신규 블랭크 발주"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H03-TOOL-CUSTOMER-RECEIPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-CUSTOMER-RECEIPT.md",
+      "sha256": "9b92e3da26e8956f811f6b8a8a70e90fa7cf7843bf9c4128269815ffb6792ddf",
+      "source_sha256": "9b92e3da26e8956f811f6b8a8a70e90fa7cf7843bf9c4128269815ffb6792ddf",
+      "title": "금형 착수금 수납기록",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-TOOL-COMM",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-COMM.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TOOL-COMM/1.0](H03-TOOL-COMM.md) REC-B210: 고객금형판매9,500,000원,금일착수금3,800,000원수납확인(수납전표RC-B210-0224). 잔액5,700,000원,최초지급기한6/30. 시제품매출1,200,000원수납과무관하며그실제수납은미확인.",
+          "target_location": "L1: # 금형 고객대금·권리 합의"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-T1-ORDER-ACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-T1-ORDER-ACK.md",
+      "sha256": "6be2e5b6e73479e1952aaec6921a83a461011e78cf5467df2f5bb02a582da929",
+      "source_sha256": "6be2e5b6e73479e1952aaec6921a83a461011e78cf5467df2f5bb02a582da929",
+      "title": "T1 발주승인·착수 수락",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-T1-QUOTE",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-QUOTE.md",
+          "relation": "derived_from",
+          "source_location": "L20: 2/25부터20근무일(3/3폐쇄제외)3/25제작완료/3/26인도. 발주수락은실제지급증빙이아니다. T1착수/잔금의실제지급일·금액은미확인(null); 고객3,800,000원수납과상계하지않는다. 추적근거 [H03-T1-QUOTE/1.0](H03-T1-QUOTE.md) 및 [H03-TOOL-CUSTOMER-RECEIPT/1.0](H03-TOOL-CUSTOMER-RECEIPT.md).",
+          "target_location": "L1: # T1 금형·지그 견적"
+        },
+        {
+          "doc_id": "H03-TOOL-CUSTOMER-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-CUSTOMER-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: 2/25부터20근무일(3/3폐쇄제외)3/25제작완료/3/26인도. 발주수락은실제지급증빙이아니다. T1착수/잔금의실제지급일·금액은미확인(null); 고객3,800,000원수납과상계하지않는다. 추적근거 [H03-T1-QUOTE/1.0](H03-T1-QUOTE.md) 및 [H03-TOOL-CUSTOMER-RECEIPT/1.0](H03-TOOL-CUSTOMER-RECEIPT.md).",
+          "target_location": "L1: # 금형 착수금 수납기록"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-M1-CERT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-M1-CERT.md",
+      "sha256": "92740f8b587be27bee7efb0acfd9054fa366f35bdff8c6aa9f196a11adf26166",
+      "source_sha256": "92740f8b587be27bee7efb0acfd9054fa366f35bdff8c6aa9f196a11adf26166",
+      "title": "M1 원천 소재성적",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H03-RM-RECEIPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-RM-RECEIPT.md",
+      "sha256": "74786361b20bb61662b3687479731235937f2e456fec0e798c409ce85215a8b2",
+      "source_sha256": "74786361b20bb61662b3687479731235937f2e456fec0e798c409ce85215a8b2",
+      "title": "원소재 입고·최초5점 해제",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-M1-ACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-M1-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: 17:00 [H03-M1-ACK/1.0](H03-M1-ACK.md)의RM-H03-M1 200장과 [H03-M1-CERT/1.0](H03-M1-CERT.md)를수령·계수했다. 17:00–17:05 QA-01/QA가G-MIC01 유효관리표시·접촉면청결/영점을대조하고대표블랭크100번의절단끝5mm이상안쪽4모서리와중앙을측정했다.",
+          "target_location": "L1: # M1 블랭크 수락"
+        },
+        {
+          "doc_id": "H03-M1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-M1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L18: 17:00 [H03-M1-ACK/1.0](H03-M1-ACK.md)의RM-H03-M1 200장과 [H03-M1-CERT/1.0](H03-M1-CERT.md)를수령·계수했다. 17:00–17:05 QA-01/QA가G-MIC01 유효관리표시·접촉면청결/영점을대조하고대표블랭크100번의절단끝5mm이상안쪽4모서리와중앙을측정했다.",
+          "target_location": "L1: # M1 원천 소재성적"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-T1-RECEIPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-T1-RECEIPT.md",
+      "sha256": "0cce551cea8f63b5f30ff7b9113e76d8686bf91b8af0c8dbf5dd00b823eadf7b",
+      "source_sha256": "0cce551cea8f63b5f30ff7b9113e76d8686bf91b8af0c8dbf5dd00b823eadf7b",
+      "title": "금형·지그·현지시험품 인수",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-T1-ORDER-ACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-ORDER-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: T1은3/25제작완료 후 [H03-T1-ORDER-ACK/1.0](H03-T1-ORDER-ACK.md) 범위TL-B210-P0/BT-B210-P0/JG-B210-IP0를3/26인도했고A가16:30식별·수량을확인했다. 현지시험200개 중TC01–TC05 5개만반환,나머지195개는T1현지시험관리범위. 반환5개는T1소재·8,650,000원범위에포함되며A원재료불출이나판매재고에넣지않는다.",
+          "target_location": "L1: # T1 발주승인·착수 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-TRIAL-PLAN",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-PLAN.md",
+      "sha256": "7f350952c8001b5286ccd317721a7fe0ae9cf8ac1290265103c836b73cfb1ddc",
+      "source_sha256": "7f350952c8001b5286ccd317721a7fe0ae9cf8ac1290265103c836b73cfb1ddc",
+      "title": "추가시험·정상재공 보류 계획",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-T1-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-T1-RECEIPT/1.0](H03-T1-RECEIPT.md) 후QA45분지그목적확인을3/27 13:30–14:15수행한다. 정상PR/BR은각초품해제후해당단계까지만진행하며추가검증종료까지재공보류한다. 정규PR3/27 13:40–14:40:12/BR3/28 14:10–14:52:24의준비·가공과추가시험을구분한다.",
+          "target_location": "L1: # 금형·지그·현지시험품 인수"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-READY",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-READY.md",
+      "sha256": "7418ed3b1cd836e893d4d11922a6078a0e0b6d60d5ff3313072c74d11a3285d2",
+      "source_sha256": "0cfe9764f5825a0edac793e7f38ed9ef00400437bec98877ce869096c6ee23d8",
+      "title": "정상 준비·원천기록 대조",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-TOOL-APP-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/open-tools-approvals.md",
+          "relation": "derived_from",
+          "source_location": "L18: QA13:10–13:25 준비15분: [측정기 관리표](../../company-a/records/registers/open-tools-approvals.md)의MIC/CAL/HGT/PIN/ANG 유효표시·손상·접촉면과P0판/핀6.40·6.60각인을대조했다. 신규JG는아직해제하지않았고별도45분확인대상이다. 13:25–13:30 입고기록5분: [H03-RM-RECEIPT/1.0](H03-RM-RECEIPT.md)의최초A5점·원천라벨/수량/표면상태를재대조했다. 최초두께측정반복0·시편소비0.",
+          "target_location": "L1: # 기초 금형·측정기·승인범위 대장"
+        },
+        {
+          "doc_id": "H03-RM-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-RM-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: QA13:10–13:25 준비15분: [측정기 관리표](../../company-a/records/registers/open-tools-approvals.md)의MIC/CAL/HGT/PIN/ANG 유효표시·손상·접촉면과P0판/핀6.40·6.60각인을대조했다. 신규JG는아직해제하지않았고별도45분확인대상이다. 13:25–13:30 입고기록5분: [H03-RM-RECEIPT/1.0](H03-RM-RECEIPT.md)의최초A5점·원천라벨/수량/표면상태를재대조했다. 최초두께측정반복0·시편소비0.",
+          "target_location": "L1: # 원소재 입고·최초5점 해제"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-JIG-CHECK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-JIG-CHECK.md",
+      "sha256": "dd37d1b0237ed1fdcbe409a7b24f36d5aab05cebd0a4c1497f04d4e8438b7f46",
+      "source_sha256": "dd37d1b0237ed1fdcbe409a7b24f36d5aab05cebd0a4c1497f04d4e8438b7f46",
+      "title": "신규 지그 목적적합 확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-T1-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-T1-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: QA-01/QA13:30–14:15, [H03-T1-RECEIPT/1.0](H03-T1-RECEIPT.md) TC01–TC05와JG-B210-IP0를대조했다. 10분식별/도면기준,20분접촉·클램프·프로브접근,10분재설치/읽기,5분기록·해제. 지그650,000은T1원가에포함되며신규장비추가구매0.",
+          "target_location": "L1: # 금형·지그·현지시험품 인수"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-NORMAL-PR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-NORMAL-PR.md",
+      "sha256": "38b7a723bfc7018cf8ee250172da7f54d3dc11940db68658c3ca18833c73a692",
+      "source_sha256": "38b7a723bfc7018cf8ee250172da7f54d3dc11940db68658c3ca18833c73a692",
+      "title": "정상 PR 계수·초품 해제",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-READY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-READY.md",
+          "relation": "derived_from",
+          "source_location": "L18: PR-02/F1/TL-B210-P0. [H03-READY/1.0](H03-READY.md) 확인후13:40셋업을착수했다. [H03-JIG-CHECK/1.0](H03-JIG-CHECK.md)의14:15측정용해제를확인한후14:22:20최초5개를가공했다. 상세순서는아래와같다.",
+          "target_location": "L1: # 정상 준비·원천기록 대조"
+        },
+        {
+          "doc_id": "H03-JIG-CHECK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-JIG-CHECK.md",
+          "relation": "derived_from",
+          "source_location": "L18: PR-02/F1/TL-B210-P0. [H03-READY/1.0](H03-READY.md) 확인후13:40셋업을착수했다. [H03-JIG-CHECK/1.0](H03-JIG-CHECK.md)의14:15측정용해제를확인한후14:22:20최초5개를가공했다. 상세순서는아래와같다.",
+          "target_location": "L1: # 신규 지그 목적적합 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-TRIAL-RM",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-RM.md",
+      "sha256": "d80dfb8ecf6d264c21f4cad4aa9fcfd831385007e3dc4b2bc0770db466fa6027",
+      "source_sha256": "d80dfb8ecf6d264c21f4cad4aa9fcfd831385007e3dc4b2bc0770db466fa6027",
+      "title": "추가시험 소재 불출",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-RM-RECEIPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-RM-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: 원천 [H03-RM-RECEIPT/1.0](H03-RM-RECEIPT.md)200장. 13:30정상124장불출후76장,14:50추가25장불출후잔51장. 정상124=셋업10+PR114,추가25=셋업5+시험20. 추가25×0.05591712=1.397928kg·2,208.72624원;잔51×0.05591712=2.85177312kg·4,505.8015296원,RM-B210-H03선반.",
+          "target_location": "L1: # 원소재 입고·최초5점 해제"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-TRIAL-PR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-PR.md",
+      "sha256": "14c24dcd249fd6897b1e4227805b68166dd49d9c1dd1b2932c80fcc940d3b644",
+      "source_sha256": "14c24dcd249fd6897b1e4227805b68166dd49d9c1dd1b2932c80fcc940d3b644",
+      "title": "추가시험 PR·초품 기록",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-TRIAL-PLAN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-PLAN.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TRIAL-PLAN/1.0](H03-TRIAL-PLAN.md)과14:40:12 F1인계SET-B210-PR-P0-01로해체없는TL-B210-P0를F2가인수했고기준면·클램프동일/재설치없음을대조했다. 이조건으로정상45분셋업을추가시험에재부과하지않았다. [H03-JIG-CHECK/1.0](H03-JIG-CHECK.md) 방법적합확인후15:00–15:08재설정8분·5장손실,15:08–15:08:40 T01–T05가공,15:08:40–15:10:40 QA5개/2분대기,15:10:40–15:12:40 T06–T20가공. 비가공8+2=10분,20×8초2분40초,PR총12분40초. 정규45분셋업과별도같은설정인계조건이다.",
+          "target_location": "L1: # 추가시험·정상재공 보류 계획"
+        },
+        {
+          "doc_id": "H03-JIG-CHECK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-JIG-CHECK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TRIAL-PLAN/1.0](H03-TRIAL-PLAN.md)과14:40:12 F1인계SET-B210-PR-P0-01로해체없는TL-B210-P0를F2가인수했고기준면·클램프동일/재설치없음을대조했다. 이조건으로정상45분셋업을추가시험에재부과하지않았다. [H03-JIG-CHECK/1.0](H03-JIG-CHECK.md) 방법적합확인후15:00–15:08재설정8분·5장손실,15:08–15:08:40 T01–T05가공,15:08:40–15:10:40 QA5개/2분대기,15:10:40–15:12:40 T06–T20가공. 비가공8+2=10분,20×8초2분40초,PR총12분40초. 정규45분셋업과별도같은설정인계조건이다.",
+          "target_location": "L1: # 신규 지그 목적적합 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-NORMAL-BR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-NORMAL-BR.md",
+      "sha256": "0d2e584aaf40ef854fd124ce5c7520cc03a54847e8334946d4aa2cae5e0c3b1c",
+      "source_sha256": "0d2e584aaf40ef854fd124ce5c7520cc03a54847e8334946d4aa2cae5e0c3b1c",
+      "title": "정상 BR·초품·재공보류",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H03-TRIAL-BR-DB-QA",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BR-DB-QA.md",
+      "sha256": "114dbd10636577e6688e8b120d216f2b3a4a80c20208dcd211503ecb5331a43b",
+      "source_sha256": "114dbd10636577e6688e8b120d216f2b3a4a80c20208dcd211503ecb5331a43b",
+      "title": "추가시험 성형·디버링·검증",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H03-TOOL-ACCEPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-ACCEPT.md",
+      "sha256": "b8656a44a4c850dbdf9388c21180b4f9e56087bd45ae8cea0a152fdec43bcf8c",
+      "source_sha256": "b8656a44a4c850dbdf9388c21180b4f9e56087bd45ae8cea0a152fdec43bcf8c",
+      "title": "A 금형·지그 검수",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-JIG-CHECK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-JIG-CHECK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-JIG-CHECK/1.0](H03-JIG-CHECK.md)와 [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)의16:34현장검증을확인하여TL-B210-P0/BT-B210-P0/JG-B210-IP0를P0정상시제품용으로검수했다. 입고3/26와검수3/28을구분한다. 고객P0시제품수락·양산출하승인은아직없다.",
+          "target_location": "L1: # 신규 지그 목적적합 확인"
+        },
+        {
+          "doc_id": "H03-TRIAL-BR-DB-QA",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BR-DB-QA.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-JIG-CHECK/1.0](H03-JIG-CHECK.md)와 [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)의16:34현장검증을확인하여TL-B210-P0/BT-B210-P0/JG-B210-IP0를P0정상시제품용으로검수했다. 입고3/26와검수3/28을구분한다. 고객P0시제품수락·양산출하승인은아직없다.",
+          "target_location": "L1: # 추가시험 성형·디버링·검증"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-TRIAL-COST-CLOSE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-COST-CLOSE.md",
+      "sha256": "d2e8ad05adb12bd77e80f39cff82b9dea57fa214962c37895d56dc1968fa4c37",
+      "source_sha256": "d2e8ad05adb12bd77e80f39cff82b9dea57fa214962c37895d56dc1968fa4c37",
+      "title": "추가시험 계수·비용 마감",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-TRIAL-RM",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-RM.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TRIAL-RM/1.0](H03-TRIAL-RM.md)·[H03-TRIAL-PR/1.0](H03-TRIAL-PR.md)·[H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md) 대조. 추가25장1.397928kg=셋업손실. 2795856+타발골격. 11207244+BR격리5의. 25156749+비납품15의. 75470247. 합계일치,실계근미실시. 손실. 64322553kg,청정회수예상95%=.6110642535kg·152.766063375원비교용,실제매각0.",
+          "target_location": "L1: # 추가시험 소재 불출"
+        },
+        {
+          "doc_id": "H03-TRIAL-PR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-PR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TRIAL-RM/1.0](H03-TRIAL-RM.md)·[H03-TRIAL-PR/1.0](H03-TRIAL-PR.md)·[H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md) 대조. 추가25장1.397928kg=셋업손실. 2795856+타발골격. 11207244+BR격리5의. 25156749+비납품15의. 75470247. 합계일치,실계근미실시. 손실. 64322553kg,청정회수예상95%=.6110642535kg·152.766063375원비교용,실제매각0.",
+          "target_location": "L1: # 추가시험 PR·초품 기록"
+        },
+        {
+          "doc_id": "H03-TRIAL-BR-DB-QA",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BR-DB-QA.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TRIAL-RM/1.0](H03-TRIAL-RM.md)·[H03-TRIAL-PR/1.0](H03-TRIAL-PR.md)·[H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md) 대조. 추가25장1.397928kg=셋업손실. 2795856+타발골격. 11207244+BR격리5의. 25156749+비납품15의. 75470247. 합계일치,실계근미실시. 손실. 64322553kg,청정회수예상95%=.6110642535kg·152.766063375원비교용,실제매각0.",
+          "target_location": "L1: # 추가시험 성형·디버링·검증"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-NORMAL-DB",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-NORMAL-DB.md",
+      "sha256": "58e206bea130e9bf6b3752a36127dae24f79805f08c45c885ce683ac0aec17c5",
+      "source_sha256": "58e206bea130e9bf6b3752a36127dae24f79805f08c45c885ce683ac0aec17c5",
+      "title": "정상 디버링·외주대상 계수",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-TRIAL-BR-DB-QA",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BR-DB-QA.md",
+          "relation": "derived_from",
+          "source_location": "L18: 3/28 16:34추가검증/정상재공해제와용기계수기록을대조해정규108개를DB-01/FIN에투입. 11:20–11:35준비15분,11:35–11:42:12 108×4초=7분12초,총22분12초. 108→107적합+외관긁힘1격리(DB-R01),미완0.107개외주대기용기에FG-H03-P0/RM-H03-M1표시. 참조 [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)·[H03-NORMAL-BR/1.0](H03-NORMAL-BR.md). 추가시험15는이용기에없다.",
+          "target_location": "L1: # 추가시험 성형·디버링·검증"
+        },
+        {
+          "doc_id": "H03-NORMAL-BR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-NORMAL-BR.md",
+          "relation": "derived_from",
+          "source_location": "L18: 3/28 16:34추가검증/정상재공해제와용기계수기록을대조해정규108개를DB-01/FIN에투입. 11:20–11:35준비15분,11:35–11:42:12 108×4초=7분12초,총22분12초. 108→107적합+외관긁힘1격리(DB-R01),미완0.107개외주대기용기에FG-H03-P0/RM-H03-M1표시. 참조 [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)·[H03-NORMAL-BR/1.0](H03-NORMAL-BR.md). 추가시험15는이용기에없다.",
+          "target_location": "L1: # 정상 BR·초품·재공보류"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-S1-PO",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-S1-PO.md",
+      "sha256": "3e640f3c7f6170b92724c7a149078af8713a7ceee1e0a0c1d581df78dec181e0",
+      "source_sha256": "3514c7be4271f68b349eea0238780f2eaa767de12584cf14b385fd43eb8c234d",
+      "title": "S1 처리 발주·출고명세",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-S1-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-REPLY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-S1-REPLY/1.0](H03-S1-REPLY.md)의120,000원(VAT별도)으로FG-H03-P0·RM-H03-M1·P0정규107개처리발주. [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md)Z1/Z2/Z3·FS-ZN8-R1·5개×3점성적포함. 왕복운송40,000원별도. 107개금일외주행인계,4/2완비수락→4/8 17:00준비→4/9반송. 추가시험/T1시편은출고0. S1불량은A소유격리반환하며양품/격리직접계수성적을요청한다.",
+          "target_location": "L1: # S1 범위·가격·입고창 회신"
+        },
+        {
+          "doc_id": "LOC-B210-ZN8-P0",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/LOC-B210-ZN8-P0.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-S1-REPLY/1.0](H03-S1-REPLY.md)의120,000원(VAT별도)으로FG-H03-P0·RM-H03-M1·P0정규107개처리발주. [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md)Z1/Z2/Z3·FS-ZN8-R1·5개×3점성적포함. 왕복운송40,000원별도. 107개금일외주행인계,4/2완비수락→4/8 17:00준비→4/9반송. 추가시험/T1시편은출고0. S1불량은A소유격리반환하며양품/격리직접계수성적을요청한다.",
+          "target_location": "L1: # P0 기능면·XRF 위치 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-S1-ACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-S1-ACK.md",
+      "sha256": "08feca52caf3ea03b528db208cbcbfdd0a471ff51486e31746fe935f83887344",
+      "source_sha256": "08feca52caf3ea03b528db208cbcbfdd0a471ff51486e31746fe935f83887344",
+      "title": "S1 입고·작업수락",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-07",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-S1-PO",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-S1-PO/1.0](H03-S1-PO.md)107개·FG-H03-P0/RM-H03-M1/P0 및기능면위치문서를완비수령했다. 성형품랙/빔접근·조사점1mm와평면재위치가Z1/Z2/Z3에가능함을확인하고작업수락한다. 4/3·4·7·8의4근무일처리,4/8 17:00준비/4/9반송. 120,000원처리범위와양불계수/5×3성적동봉을확인한다.",
+          "target_location": "L1: # S1 처리 발주·출고명세"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H03-S1-CERT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-S1-CERT.md",
+      "sha256": "aae7a5f2f997485efba177c7cc94aa083b2d080cd9d5a55b8577d880332801bf",
+      "source_sha256": "3124672fb122efc1cc48a655cb2cfa6195e01434e1e942fae071ff1ec08f6100",
+      "title": "S1 처리 성적·반환명세",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "LOC-B210-ZN8-P0",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H03/LOC-B210-ZN8-P0.md",
+          "relation": "derived_from",
+          "source_location": "L28: XRF-S1-01·유효관리상태확인, [LOC-B210-ZN8-P0/1.0](../../rfqs/H03/LOC-B210-ZN8-P0.md)의각기능면에수직재위치/홀·굽힘회피. 5개×3점이며비파괴반환,105에중복가산0.적합품균열/박리없음. 반환105+격리2=107,수송용기두구획. 실계근아닌품수계수. 가격·청구는별도상업문서에서관리한다.",
+          "target_location": "L1: # P0 기능면·XRF 위치 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-QA-FINAL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-QA-FINAL.md",
+      "sha256": "9dfdefec24d186648c61b7ba6208c34df1eaa6a51a6e76881e60489235675a5b",
+      "source_sha256": "9dfdefec24d186648c61b7ba6208c34df1eaa6a51a6e76881e60489235675a5b",
+      "title": "정상 P0 전수 최종검사",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L18: 10:00 [H03-S1-CERT/1.0](H03-S1-CERT.md)와반송105적합/2격리를A가실수령·계수했고FG-H03-P0/RM-H03-M1/P0를대조했다. 13:10–15:26 QA-01/QA136분=문서·도구/처리후접근·원천계수10분+105개×72초126분. 처리후성형품은지그접촉면에들뜸없고HGT접근/각도계·홀핀진입이가능함을재확인했다. G-CAL01/HGT/정반/JG-B210-IP0/PIN6.40·6.60/ANG유효표시대조. 처리전두께는3/5 A5점원기록을사용하고완제품에서소재두께를재발명하지않는다.",
+          "target_location": "L1: # S1 처리 성적·반환명세"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-PACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-PACK.md",
+      "sha256": "2276e11d141c73a3321039160a8b9588796cb23b18f7e70cbfbb988146cab437",
+      "source_sha256": "2276e11d141c73a3321039160a8b9588796cb23b18f7e70cbfbb988146cab437",
+      "title": "시제품 포장·라벨 확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-QA-FINAL/1.0](H03-QA-FINAL.md)15:26해제후PK-01/FIN15:40–15:54,준비10+2상자×2=14분. 납품100개를50개씩H03-PK01/02에VCI·분리재와포장,포장재2세트를사용했다. 라벨B-EM210/P0·FG-H03-P0·RM-H03-M1·50개·상자번호·수취B-RECV.보관5/추가비납품15/TC5는상자에없다. 손상·혼입없고출하대기FG-B210-P0칸에보관한다.",
+          "target_location": "L1: # 정상 P0 전수 최종검사"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-APP-SUBMISSION",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-APP-SUBMISSION.md",
+      "sha256": "38b403b43dae9b4fc190bb8935865140883328d4160a0a32e2341f5a500b03f7",
+      "source_sha256": "38b403b43dae9b4fc190bb8935865140883328d4160a0a32e2341f5a500b03f7",
+      "title": "P0 시제품 제출자료",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-ANS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ANS/1.0](H03-ANS.md)의P0시제품100개에대해 [H03-QA-FINAL/1.0](H03-QA-FINAL.md)·[H03-S1-CERT/1.0](H03-S1-CERT.md)·[H03-PACK/1.0](H03-PACK.md)를제출한다. 로트FG-H03-P0/소재RM-H03-M1.본첨부는검사·수량·포장기록이며공급처견적/발주·내부원가는첨부하지않는다. [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)는처리전현장시험15개/비납품범위참고로만첨부하며정상100개처리성적과구분한다. 금형검수는3/28완료했고고객수락을이검수보다앞으로소급하지않는다.",
+          "target_location": "L1: # B P0 제출범위 확인"
+        },
+        {
+          "doc_id": "H03-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ANS/1.0](H03-ANS.md)의P0시제품100개에대해 [H03-QA-FINAL/1.0](H03-QA-FINAL.md)·[H03-S1-CERT/1.0](H03-S1-CERT.md)·[H03-PACK/1.0](H03-PACK.md)를제출한다. 로트FG-H03-P0/소재RM-H03-M1.본첨부는검사·수량·포장기록이며공급처견적/발주·내부원가는첨부하지않는다. [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)는처리전현장시험15개/비납품범위참고로만첨부하며정상100개처리성적과구분한다. 금형검수는3/28완료했고고객수락을이검수보다앞으로소급하지않는다.",
+          "target_location": "L1: # 정상 P0 전수 최종검사"
+        },
+        {
+          "doc_id": "H03-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ANS/1.0](H03-ANS.md)의P0시제품100개에대해 [H03-QA-FINAL/1.0](H03-QA-FINAL.md)·[H03-S1-CERT/1.0](H03-S1-CERT.md)·[H03-PACK/1.0](H03-PACK.md)를제출한다. 로트FG-H03-P0/소재RM-H03-M1.본첨부는검사·수량·포장기록이며공급처견적/발주·내부원가는첨부하지않는다. [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)는처리전현장시험15개/비납품범위참고로만첨부하며정상100개처리성적과구분한다. 금형검수는3/28완료했고고객수락을이검수보다앞으로소급하지않는다.",
+          "target_location": "L1: # S1 처리 성적·반환명세"
+        },
+        {
+          "doc_id": "H03-PACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-PACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ANS/1.0](H03-ANS.md)의P0시제품100개에대해 [H03-QA-FINAL/1.0](H03-QA-FINAL.md)·[H03-S1-CERT/1.0](H03-S1-CERT.md)·[H03-PACK/1.0](H03-PACK.md)를제출한다. 로트FG-H03-P0/소재RM-H03-M1.본첨부는검사·수량·포장기록이며공급처견적/발주·내부원가는첨부하지않는다. [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)는처리전현장시험15개/비납품범위참고로만첨부하며정상100개처리성적과구분한다. 금형검수는3/28완료했고고객수락을이검수보다앞으로소급하지않는다.",
+          "target_location": "L1: # 시제품 포장·라벨 확인"
+        },
+        {
+          "doc_id": "H03-TRIAL-BR-DB-QA",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TRIAL-BR-DB-QA.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-ANS/1.0](H03-ANS.md)의P0시제품100개에대해 [H03-QA-FINAL/1.0](H03-QA-FINAL.md)·[H03-S1-CERT/1.0](H03-S1-CERT.md)·[H03-PACK/1.0](H03-PACK.md)를제출한다. 로트FG-H03-P0/소재RM-H03-M1.본첨부는검사·수량·포장기록이며공급처견적/발주·내부원가는첨부하지않는다. [H03-TRIAL-BR-DB-QA/1.0](H03-TRIAL-BR-DB-QA.md)는처리전현장시험15개/비납품범위참고로만첨부하며정상100개처리성적과구분한다. 금형검수는3/28완료했고고객수락을이검수보다앞으로소급하지않는다.",
+          "target_location": "L1: # 추가시험 성형·디버링·검증"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-SHIP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-SHIP.md",
+      "sha256": "122c439ed863c64f8cfa9ff8c4c4f5d0d59cde571746febf55565bfcd3f037d8",
+      "source_sha256": "122c439ed863c64f8cfa9ff8c4c4f5d0d59cde571746febf55565bfcd3f037d8",
+      "title": "시제품 출하·운송 인계",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-QA-FINAL/1.0](H03-QA-FINAL.md) 및 [H03-PACK/1.0](H03-PACK.md)의100개/2상자·P0·FG-H03-P0를15:00운송인계했다. 납품명세DN-H03-0411/1.0:100개,50×2상자,B-RECV4/14 12:00도착. 공칭제품5.0313498kg로300kg/40상자이하 표준운송55,000원. 실계근미실시. 현재출하100/주문미출하0,도착확인은후속. 보관5와시험품은출하0.",
+          "target_location": "L1: # 정상 P0 전수 최종검사"
+        },
+        {
+          "doc_id": "H03-PACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-PACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-QA-FINAL/1.0](H03-QA-FINAL.md) 및 [H03-PACK/1.0](H03-PACK.md)의100개/2상자·P0·FG-H03-P0를15:00운송인계했다. 납품명세DN-H03-0411/1.0:100개,50×2상자,B-RECV4/14 12:00도착. 공칭제품5.0313498kg로300kg/40상자이하 표준운송55,000원. 실계근미실시. 현재출하100/주문미출하0,도착확인은후속. 보관5와시험품은출하0.",
+          "target_location": "L1: # 시제품 포장·라벨 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H03-ARRIVAL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-ARRIVAL.md",
+      "sha256": "d7d55bb3a8fa62b0879f78bc49a4912b0f84924ec5644d9181d0cfec2abfd4fc",
+      "source_sha256": "d7d55bb3a8fa62b0879f78bc49a4912b0f84924ec5644d9181d0cfec2abfd4fc",
+      "title": "B 시제품 수령확인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H03-P0-ACCEPT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-P0-ACCEPT.md",
+      "sha256": "64566f47757956d6f6f61799e1297c86176fc5fa60f5e9e39b9ab7f3da669de3",
+      "source_sha256": "64566f47757956d6f6f61799e1297c86176fc5fa60f5e9e39b9ab7f3da669de3",
+      "title": "B P0 시제품 수락",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-12",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-APP-SUBMISSION",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-APP-SUBMISSION.md",
+          "relation": "derived_from",
+          "source_location": "L18: B-ENG와B-QUA는 [H03-APP-SUBMISSION/1.0](H03-APP-SUBMISSION.md)의로트성적/처리/시편구분과4/14수령한FG-H03-P0시제품100개를검토해P0시제품범위로수락한다. 효력은4/17 16:00이후해당100개에한정하며A열람은4/18 10:00이다.",
+          "target_location": "L1: # P0 시제품 제출자료"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H03-CLOSE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H03/H03-CLOSE.md",
+      "sha256": "e7273fd06bf0a965c790e7e6ea675d4dc33f26ea618adfcb5f369da61b63ea7b",
+      "source_sha256": "e7273fd06bf0a965c790e7e6ea675d4dc33f26ea618adfcb5f369da61b63ea7b",
+      "title": "개발 거래·계수·미수 마감",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 정규초품5개는각114/112개안.고정PR45분/BR20분을비가공준비·QA대기·설정확인으로분해하고사이클시간은별도가산.신규지그확인→정규공정초품·공정품보류→추가시험→정상외주흐름해제 순서.3/5 A5점5분/3000만이번추가.관측수치·계수·현장대기/접촉세부는합성선택이며현실속도/교정/MSA입증아님. T1지급미확인·고객수납만기장. TC01 HGT10.00/CAL10.01 독립보조대조는채택45분중접근20분안의합성세부관찰선택;기존CAL/HGT·핀만사용하며새교정/설비/추가시간0,현실불확도입증아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H03-TOOL-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-TOOL-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TOOL-ACCEPT/1.0](H03-TOOL-ACCEPT.md)3/28금형검수→[H03-ARRIVAL/1.0](H03-ARRIVAL.md)4/14시제품수령→[H03-P0-ACCEPT/1.0](H03-P0-ACCEPT.md)E4/17/K4/18시제품수락. 개발주문100개이행/미납0,양산PO·가격합의·출하승인0.",
+          "target_location": "L1: # A 금형·지그 검수"
+        },
+        {
+          "doc_id": "H03-ARRIVAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-ARRIVAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TOOL-ACCEPT/1.0](H03-TOOL-ACCEPT.md)3/28금형검수→[H03-ARRIVAL/1.0](H03-ARRIVAL.md)4/14시제품수령→[H03-P0-ACCEPT/1.0](H03-P0-ACCEPT.md)E4/17/K4/18시제품수락. 개발주문100개이행/미납0,양산PO·가격합의·출하승인0.",
+          "target_location": "L1: # B 시제품 수령확인"
+        },
+        {
+          "doc_id": "H03-P0-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-P0-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H03-TOOL-ACCEPT/1.0](H03-TOOL-ACCEPT.md)3/28금형검수→[H03-ARRIVAL/1.0](H03-ARRIVAL.md)4/14시제품수령→[H03-P0-ACCEPT/1.0](H03-P0-ACCEPT.md)E4/17/K4/18시제품수락. 개발주문100개이행/미납0,양산PO·가격합의·출하승인0.",
+          "target_location": "L1: # B P0 시제품 수락"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,792 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r2",
+  "case_id": "H14",
+  "synthetic": true,
+  "review_scope": "문서 재검토 비용과 향후 양산 검증 비용을 구분했다. 반복가격과 금형비 회수, 조건부 주문 2,000개를 연결하되 양산 검증·목적 적합 확인·출하승인은 미완으로 남겼다.",
+  "documents": [
+    {
+      "doc_id": "H14-REQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H14/H14-REQ.md",
+      "sha256": "5f1b1b7430e93ffe41eda6b3525cf37c854811d362aba6a7bb2b7b7f873f35ac",
+      "source_sha256": "418dc23fcdaf1d99251a8deb54a75eb6482b1143b63455eab6a113b95ee82e2d",
+      "title": "B 견적요청서",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-02",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요청 구분·대상"
+        },
+        {
+          "line": 23,
+          "heading": "수량·제출조건"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A.md",
+          "relation": "derived_from",
+          "source_location": "L19: 신규 독립 거래 요청. 선행 REQ-B-2025-0003 P0개발·시제품수락,양산구매와별도. L01 · PRG-B-E2 · B-EM210/A, A-PLANT 제조·B-RECV 인도. [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md) 적용.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H14-REQ-MAIL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/rfqs/H14/H14-REQ-MAIL.md",
+      "sha256": "0c850e36fae3627a065f869a2931fa1d127bd0c1df5af5de21bee1fe34508cc2",
+      "source_sha256": "ae08488a4be6f603073a20afd93986cdc0d51045cc56d6a6d61b07f3211c184d",
+      "title": "B RFQ 송부메일",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-01",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H14/H14-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-REQ/1.0](H14-REQ.md) 및 [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md)를 송부합니다. 06-13 17:00까지 지정 견적표와 질의·변경 목록을 회신 바랍니다. 요청행 L01, 수량조건 확정구매 협의대상2,000개; 양산계획수요는별도forecast. 첨부누락·상충은 즉시 알려주시기 바랍니다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        },
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-REQ/1.0](H14-REQ.md) 및 [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md)를 송부합니다. 06-13 17:00까지 지정 견적표와 질의·변경 목록을 회신 바랍니다. 요청행 L01, 수량조건 확정구매 협의대상2,000개; 양산계획수요는별도forecast. 첨부누락·상충은 즉시 알려주시기 바랍니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-01-request-mail.md"
+    },
+    {
+      "doc_id": "H14-INTAKE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-INTAKE.md",
+      "sha256": "d6a2a005ec7e380c54099ac0efa914aadcfb4a5246b76dc65df616bfde19d731",
+      "source_sha256": "cbca0430fca1f5afd4aacd3b36edea708dbf23fa4e394f0f1ccc6264d68eec5c",
+      "title": "접수 및 담당배정",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-01",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-REQ-MAIL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H14/H14-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-REQ-MAIL/1.0](../../rfqs/H14/H14-REQ-MAIL.md)의 RFQ/도면판·첨부·L01을 대조했다. 확정구매 협의대상2,000개; 양산계획수요는별도forecast. 선행 REQ-B-2025-0003 P0개발·시제품수락,양산구매와별도를 새 주문이나 승인으로 전용하지 않는다.",
+          "target_location": "L1: # B RFQ 송부메일"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H14-APPLICABILITY-PLAN",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-APPLICABILITY-PLAN.md",
+      "sha256": "fad87bbae4490a36e07b5f94feaf45b862ede9241014ad5773d87ef0686c587d",
+      "source_sha256": "dfba34405bb65656eca0b418794a1a67957e5965a0e5f0b59569f05ee0789864",
+      "title": "P0 자료·양산 A 적용성 검토계획",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H14/H14-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-REQ/1.0](../../rfqs/H14/H14-REQ.md)와 [H03-P0-ACCEPT/1.0](../H03/H03-P0-ACCEPT.md)의범위차이를검토한다. 이번선택업무는기존P0자료재제출과A판적용성문서검토다. 새양산검증생산/시편/공정능력/MSA/출하승인은만들지않는다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        },
+        {
+          "doc_id": "H03-P0-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-P0-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-REQ/1.0](../../rfqs/H14/H14-REQ.md)와 [H03-P0-ACCEPT/1.0](../H03/H03-P0-ACCEPT.md)의범위차이를검토한다. 이번선택업무는기존P0자료재제출과A판적용성문서검토다. 새양산검증생산/시편/공정능력/MSA/출하승인은만들지않는다.",
+          "target_location": "L1: # B P0 시제품 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-P0-A-CMP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-P0-A-CMP.md",
+      "sha256": "d4cb350e79d7d8500b4fd5a3cf10b58c36fe06b44f5a8f9b374c53db5bdf40da",
+      "source_sha256": "069bc99c237f080af1460262f5e0094e98598325a3e507fff595636e5c247146",
+      "title": "P0·A판 적용성 대조",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-02",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A.md",
+          "relation": "derived_from",
+          "source_location": "L18: [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md)와 [RT-B210-R1/IP-B210-I1](../../company-a/records/technical/B210-A-process.md)을P0와대조했다. QA13:10–13:55 45분은P0제출/승인범위검토, F1 14:15–14:45 30분은형상·금형접근자료검토;16:30정식공정판발행내용까지취합한다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "RT-B210-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L18: [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md)와 [RT-B210-R1/IP-B210-I1](../../company-a/records/technical/B210-A-process.md)을P0와대조했다. QA13:10–13:55 45분은P0제출/승인범위검토, F1 14:15–14:45 30분은형상·금형접근자료검토;16:30정식공정판발행내용까지취합한다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "H03-P0-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-P0-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: 형상U60·25/25·40/두90°·4홀·MS-DQ16-P0·FS-ZN8-R1은변경없고변경은A양산판/정식검사계획이다. [H03-P0-ACCEPT/1.0](../H03/H03-P0-ACCEPT.md)는P0시제품100개만수락했고양산출하승인이아니다. 기존TL-B210/BT-B210/JG-B210-IP0의P0목적적합결과는참고자료이며A판양산표본·기능면/접근·검증범위의승인을대신하지않는다.",
+          "target_location": "L1: # B P0 시제품 수락"
+        },
+        {
+          "doc_id": "H03-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H03-QA-FINAL/1.0](../H03/H03-QA-FINAL.md) 처리후105개검사/납품100·보관5, A추가시험15는처리전·TC5는T1현지시험범위로분리한다. 새실측/시편/재검증생산0. 문서검토비45×600+30×500=42,000원. 고객특수특성·검증수량·방법/MSA·공정능력필요여부·출하승인문서는미수신이다. A/I1계획의JG-B210-I1 표기와기존P0실물JG-B210-IP0의재지정/목적적합확인은미완이다. 실제신규지그제작·양산용검증은수행하지않았으며미래필요비용을0으로확정하지않는다.",
+          "target_location": "L1: # 정상 P0 전수 최종검사"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H14-ASK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-ASK.md",
+      "sha256": "9d1f4ca66080af78935dba01495a19533f3c8589eef1735277d6cc022b937518",
+      "source_sha256": "e7d449de1c20f3c98262bac64bc75210ebd33ac734e3e9d8ebc67b7290e847c0",
+      "title": "양산 검증·잔액회수 조건 질의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-11",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-REQ",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/rfqs/H14/H14-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-REQ/1.0](../../rfqs/H14/H14-REQ.md)의A판양산2,000개에대해고객특수특성/검증수량/제출물·MSA/능력요구와양산출하승인창구를확인바랍니다. P0시제품수락을양산승인으로전용하지않습니다.",
+          "target_location": "L18: ## 요청 구분·대상"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H14-SUP-INQ",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-SUP-INQ.md",
+      "sha256": "b80d3d194f7b6b212cda1414385948bf8631ebc039e68d0e2bc5e24f8a37fcf7",
+      "source_sha256": "b80d3d194f7b6b212cda1414385948bf8631ebc039e68d0e2bc5e24f8a37fcf7",
+      "title": "양산 반복원가 공급조건 문의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-06",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "H14-SUP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-SUP.md",
+      "sha256": "06497531fea1d8ceb079762cc82c3feeb4deb87fb95065d6514ac73ebf9c8640",
+      "source_sha256": "e690b02493fd7513e5fefd1f8813fa1e3ae16228ac9498f4635f973f8e041d80",
+      "title": "M1·S1 양산 유효가격 회신",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-07",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-M1-Q2-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q2-B210.md",
+          "relation": "derived_from",
+          "source_location": "L18: M1은 [Q2 B210](../../company-a/records/commercial/A-BUY-M1-Q2-B210.md)1,620원/kg·200장최소/50장증량·기존42×106형태수락다음5근무일,6/30까지수락·수락후30근무일내납품범위를확인한다. 공칭원가119.77447104kg는견적소요량이며확정구매수량아님.",
+          "target_location": "L1: # M1 소재 조달 기준 Q2"
+        },
+        {
+          "doc_id": "A-BUY-S1-H1-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H1-B210.md",
+          "relation": "derived_from",
+          "source_location": "L20: S1은 [H1 B210](../../company-a/records/commercial/A-BUY-S1-H1-B210.md)120원/투입개·최소120,000원/로트,2,026개이면243,120원;완비입고/수락다음4근무일·왕복운송별도를확인한다. 기능면은LOC-B210-ZN8-P0지정위치와동일형상을검토하되A양산품발주전에범위재확인. 두공급자회신은가격기준의적용성확인으로생산슬롯예약0,승인지연으로수락유효기간넘으면재견적필요.",
+          "target_location": "L1: # S1 처리 조달 기준 H1"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H14-RECOVERY-NEGOTIATION",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-RECOVERY-NEGOTIATION.md",
+      "sha256": "94190afe547e7715af440d2e07f8a6663e5dee97a2003b7b1a2ac6764a7b1e9b",
+      "source_sha256": "94190afe547e7715af440d2e07f8a6663e5dee97a2003b7b1a2ac6764a7b1e9b",
+      "title": "B-PUR 금형잔액 회수안 협의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-12",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-ASK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L18: B-PUR는 [H14-ASK/1.0](H14-ASK.md)의REC-B210금형잔액5,700,000원을향후10,000개로회수하는안을협의한다. 5,700,000÷10,000=570원/개로반복제품판매단가와별도표시하며10,000개구매확약은아니다. 미달시잔액정산을다시합의하고기존60%일시청구와중복회수하지않는안이다.",
+          "target_location": "L1: # 양산 검증·잔액회수 조건 질의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H14-CAP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-CAP.md",
+      "sha256": "e0361c9ab56467493346b5e90299e1f4af52cd50caba0e7faf5bc6109796c633",
+      "source_sha256": "e0361c9ab56467493346b5e90299e1f4af52cd50caba0e7faf5bc6109796c633",
+      "title": "양산 조건부 가용성·문서검토 배정",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-05",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-APPLICABILITY-PLAN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-APPLICABILITY-PLAN.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-APPLICABILITY-PLAN/1.0](H14-APPLICABILITY-PLAN.md)의문서검토구간만선택. 6/4완료QA45/F1지원30,6/26QA60/F1지원45와6/27QA20은예정. 6/23주는현재forecast이며6/20 16:00BG공개후대조한다. 고객양산출하승인/검증요구/소재·외주수락시점을알수없어2,000개양산생산·납품일은미확정,확정예약0.",
+          "target_location": "L1: # P0 자료·양산 A 적용성 검토계획"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "H14-COST-REVIEW-APR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-COST-REVIEW-APR.md",
+      "sha256": "26178f494bb34a3c723703d919390afcdf0cabbaaceb7209dd695feb7a7863aa",
+      "source_sha256": "26178f494bb34a3c723703d919390afcdf0cabbaaceb7209dd695feb7a7863aa",
+      "title": "문서검토 비용 승인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-13",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-P0-A-CMP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-P0-A-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H14-P0-A-CMP/1.0](H14-P0-A-CMP.md)6/4완료42,000원과 [H14-CAP/1.0](H14-CAP.md)의미래70,500원예산을구분해A내부부담을승인한다. 미래QA60×600=36,000/F1지원45×500=22,500/제출QA20×600=12,000;총QA125분75,000+F1지원75분37,500=112,500원.",
+          "target_location": "L1: # P0·A판 적용성 대조"
+        },
+        {
+          "doc_id": "H14-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H14-P0-A-CMP/1.0](H14-P0-A-CMP.md)6/4완료42,000원과 [H14-CAP/1.0](H14-CAP.md)의미래70,500원예산을구분해A내부부담을승인한다. 미래QA60×600=36,000/F1지원45×500=22,500/제출QA20×600=12,000;총QA125분75,000+F1지원75분37,500=112,500원.",
+          "target_location": "L1: # 양산 조건부 가용성·문서검토 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H14-COST",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-COST.md",
+      "sha256": "a5eff1868ca4d3ca2a9c2e95c02e9636bfb066ffb82529a08453b76a341f3891",
+      "source_sha256": "a5eff1868ca4d3ca2a9c2e95c02e9636bfb066ffb82529a08453b76a341f3891",
+      "title": "반복원가·문서검토·회수 구분",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-09",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-SUP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-SUP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-SUP/1.0](H14-SUP.md)·[H14-CAP/1.0](H14-CAP.md)의2,000납품+5보관 견적역산. PR2,132→BR2,100→DB2,037→S12,026→2,005,셋업10장,원재료119.77447104kg×1,620=194,034.6430848원. 공정646,813.3333333333/QA36,720/PK36,000/포장재72,000/S1243,120/S1운송40,000/고객운송55,000=회수전1,323,687.9764181333원. 예상스크랩17.9511121725kg×250=4,487.778043125원공제비교1,319,200.1983750083원,실행/매각0.",
+          "target_location": "L1: # M1·S1 양산 유효가격 회신"
+        },
+        {
+          "doc_id": "H14-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-SUP/1.0](H14-SUP.md)·[H14-CAP/1.0](H14-CAP.md)의2,000납품+5보관 견적역산. PR2,132→BR2,100→DB2,037→S12,026→2,005,셋업10장,원재료119.77447104kg×1,620=194,034.6430848원. 공정646,813.3333333333/QA36,720/PK36,000/포장재72,000/S1243,120/S1운송40,000/고객운송55,000=회수전1,323,687.9764181333원. 예상스크랩17.9511121725kg×250=4,487.778043125원공제비교1,319,200.1983750083원,실행/매각0.",
+          "target_location": "L1: # 양산 조건부 가용성·문서검토 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-0014",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-Q.md",
+      "sha256": "b62034e411a5cfb567c414e0672c2656a2f6ecad224a19cb11fd1d74ee9f8f16",
+      "source_sha256": "b62034e411a5cfb567c414e0672c2656a2f6ecad224a19cb11fd1d74ee9f8f16",
+      "title": "B 지정 견적표",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "B-03",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "견적 식별"
+        },
+        {
+          "line": 30,
+          "heading": "거래조건·첨부"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md"
+    },
+    {
+      "doc_id": "H14-CONS",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-CONS.md",
+      "sha256": "a0373948dfd03edefde1e945b8cc29d49504d0b1662b14c35225b10aeffbc5c7",
+      "source_sha256": "a0373948dfd03edefde1e945b8cc29d49504d0b1662b14c35225b10aeffbc5c7",
+      "title": "검토 취합·제출안",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-10",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-COST/1.0](H14-COST.md)와 [H14-CAP/1.0](H14-CAP.md)를 취합했다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L1: # 반복원가·문서검토·회수 구분"
+        },
+        {
+          "doc_id": "H14-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-COST/1.0](H14-COST.md)와 [H14-CAP/1.0](H14-CAP.md)를 취합했다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L1: # 양산 조건부 가용성·문서검토 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H14-APR",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-APR.md",
+      "sha256": "4494e44eac96d17a0e43747f0d6af38977b080584f46f5caf016eb5733d181f1",
+      "source_sha256": "4494e44eac96d17a0e43747f0d6af38977b080584f46f5caf016eb5733d181f1",
+      "title": "견적 발행 승인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-13",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-CONS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-CONS.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H14-CONS/1.0](H14-CONS.md)·[H14-COST/1.0](H14-COST.md)·[H14-CAP/1.0](H14-CAP.md)를 검토하고 QTE-REQ-B-2025-0014/1.0의 발행을 승인한다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L1: # 검토 취합·제출안"
+        },
+        {
+          "doc_id": "H14-COST",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H14-CONS/1.0](H14-CONS.md)·[H14-COST/1.0](H14-COST.md)·[H14-CAP/1.0](H14-CAP.md)를 검토하고 QTE-REQ-B-2025-0014/1.0의 발행을 승인한다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L1: # 반복원가·문서검토·회수 구분"
+        },
+        {
+          "doc_id": "H14-CAP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-MGR는 [H14-CONS/1.0](H14-CONS.md)·[H14-COST/1.0](H14-COST.md)·[H14-CAP/1.0](H14-CAP.md)를 검토하고 QTE-REQ-B-2025-0014/1.0의 발행을 승인한다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L1: # 양산 조건부 가용성·문서검토 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H14-PRE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-PRE.md",
+      "sha256": "88ca100307d43550c63384fa76b1e80c3f8cf1de7636fc4459fb3c7dd7a7d50c",
+      "source_sha256": "88ca100307d43550c63384fa76b1e80c3f8cf1de7636fc4459fb3c7dd7a7d50c",
+      "title": "제출 전 대조",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-18",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-APR/1.0](H14-APR.md)와 [QTE-REQ-B-2025-0014/1.0](H14-Q.md)의 요청번호/1.0/L01·품번판·금액·수량·세금·조건·유효기간을 대조했다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L1: # 견적 발행 승인"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0014",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-APR/1.0](H14-APR.md)와 [QTE-REQ-B-2025-0014/1.0](H14-Q.md)의 요청번호/1.0/L01·품번판·금액·수량·세금·조건·유효기간을 대조했다. 2,000개 반복판매1,450원/개와금형잔액회수안570원/개를분리,공급가4,040,000원. 양산출하승인선행·생산/납기미확정,10,000은회수분모이며PO아님. 문서검토112,500원은A부담,미래양산검증비미확인.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H14-SUBMIT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-SUBMIT.md",
+      "sha256": "76d0342332346fddd029f2568e3eba5cedf0a2f7175f83fd6e3e6c966f047efb",
+      "source_sha256": "76d0342332346fddd029f2568e3eba5cedf0a2f7175f83fd6e3e6c966f047efb",
+      "title": "견적·조건목록 제출메일",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-17",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0014",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0014/1.0](H14-Q.md)를 제출합니다. 2,000개반복1,450원/개와금형회수안570원/개별도. 양산출하승인선행·납기미확정.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H14-RECOVERY-AGREEMENT",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-RECOVERY-AGREEMENT.md",
+      "sha256": "dc43c55167ee59c7e17b4e7fed043c6552071358e588ca0a662ec925f15b7e61",
+      "source_sha256": "dc43c55167ee59c7e17b4e7fed043c6552071358e588ca0a662ec925f15b7e61",
+      "title": "반복가격·금형회수 전환 합의",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": "A-12",
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0014",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: B-PUR와A-MGR는 [QTE-REQ-B-2025-0014/1.0](H14-Q.md)의반복판매1,450원/개와금형회수570원/개를별도항목으로합의한다. REC-B210:금형총9,500,000/기수납3,800,000/남은5,700,000;미회수액5,700,000÷10,000개=570원/개. 10,000은회수분모일뿐확정PO아니다.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H14-PO",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-PO.md",
+      "sha256": "f433a02e398f391d772bf0b91d599a2ace003f12f58587eb3bd543fe64d4d1cb",
+      "source_sha256": "f433a02e398f391d772bf0b91d599a2ace003f12f58587eb3bd543fe64d4d1cb",
+      "title": "B 양산 조건부 발주",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0014",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0014/1.0](H14-Q.md)와 [H14-RECOVERY-AGREEMENT/1.0](H14-RECOVERY-AGREEMENT.md)에따라B-EM210/A2,000개를발주한다. 반복2,000×1,450=2,900,000원+금형회수2,000×570=1,140,000원,공급가4,040,000원/VAT별도. 양산출하승인과필요검증이선행하며납기는승인후재합의한다. 10,000개전량발주아님. 구매창구B-PUR,수취B-RECV.양산검증비미확인은추후서면협의대상이다.",
+          "target_location": "L18: ## 견적 식별"
+        },
+        {
+          "doc_id": "H14-RECOVERY-AGREEMENT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-RECOVERY-AGREEMENT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0014/1.0](H14-Q.md)와 [H14-RECOVERY-AGREEMENT/1.0](H14-RECOVERY-AGREEMENT.md)에따라B-EM210/A2,000개를발주한다. 반복2,000×1,450=2,900,000원+금형회수2,000×570=1,140,000원,공급가4,040,000원/VAT별도. 양산출하승인과필요검증이선행하며납기는승인후재합의한다. 10,000개전량발주아님. 구매창구B-PUR,수취B-RECV.양산검증비미확인은추후서면협의대상이다.",
+          "target_location": "L1: # 반복가격·금형회수 전환 합의"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-PO-ACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-PO-ACK.md",
+      "sha256": "1a5e35b1cbb10c1cdf93b7719abb96cdf9b74525329476cb44fe3ce6fe33c089",
+      "source_sha256": "1a5e35b1cbb10c1cdf93b7719abb96cdf9b74525329476cb44fe3ce6fe33c089",
+      "title": "양산 PO 대조·조건부 이행 수락",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-PO",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-PO/1.0](H14-PO.md)의A판/2,000/1,450+570/총4,040,000원을 [QTE-REQ-B-2025-0014/1.0](H14-Q.md)와6/18합의에대조해주문을확인한다. 확정주문2,000·미납2,000, 양산생산/출하0.고객양산출하승인미수신이므로생산착수/출하해제아님. 전체양산시간예약0·소재/외주발주0.",
+          "target_location": "L1: # B 양산 조건부 발주"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0014",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-PO/1.0](H14-PO.md)의A판/2,000/1,450+570/총4,040,000원을 [QTE-REQ-B-2025-0014/1.0](H14-Q.md)와6/18합의에대조해주문을확인한다. 확정주문2,000·미납2,000, 양산생산/출하0.고객양산출하승인미수신이므로생산착수/출하해제아님. 전체양산시간예약0·소재/외주발주0.",
+          "target_location": "L18: ## 견적 식별"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-APP-CMP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-APP-CMP.md",
+      "sha256": "d71e0b4364fa5e092c7bac0bd4eaa7b84188b94570febbc836707d4d0802d478",
+      "source_sha256": "f6ad252dd86b346161a62a29ea432bc24a930382a6540aca1e3197dac4912c5b",
+      "title": "양산 A판 적용 비교표·고객 제출본",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM210",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A.md",
+          "relation": "derived_from",
+          "source_location": "L18: [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md) 및 [RT-B210-R1/IP-B210-I1](../../company-a/records/technical/B210-A-process.md)에 대해기존P0도면/검사자료를대조했다. 형상U60·25/25·폭40·양90°·4홀,MS-DQ16-P0와FS-ZN8-R1은변경없다. A판발행과정식검사계획으로전환되었으며TL-B210/BT-B210/JG-B210-IP0의P0참고자료적용범위를검토한다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "RT-B210-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B210-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L18: [DWG-B-EM210/A](../../company-a/records/technical/B210-A.md) 및 [RT-B210-R1/IP-B210-I1](../../company-a/records/technical/B210-A-process.md)에 대해기존P0도면/검사자료를대조했다. 형상U60·25/25·폭40·양90°·4홀,MS-DQ16-P0와FS-ZN8-R1은변경없다. A판발행과정식검사계획으로전환되었으며TL-B210/BT-B210/JG-B210-IP0의P0참고자료적용범위를검토한다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "H03-P0-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-P0-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H03-P0-ACCEPT/1.0](../H03/H03-P0-ACCEPT.md)는P0시제품100개에한정한다. 기존정상105(납품100/보관5)의처리후최종성적과처리전추가15·T1반환TC5자료는별개다. 이번비교는문서검토이며새양산시험·계측·시편·공정능력/MSA성적을생성하지않았다. A/I1계획의JG-B210-I1과기존JG-B210-IP0실물의재지정/목적확인은미완이고신규지그제작·검증완료기록은없다. 미래필요비용은미확인이다. 양산특수특성·검증수량/방법·MSA/능력요구여부는B-ENG/B-QUA확인대기,양산출하승인별도요청이다.",
+          "target_location": "L1: # B P0 시제품 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-P0-DOSSIER-INDEX",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-P0-DOSSIER-INDEX.md",
+      "sha256": "55b62236a65f1ece6c8b5f031af54334ed1d119c473ae43431dace105cd7fcfb",
+      "source_sha256": "55b62236a65f1ece6c8b5f031af54334ed1d119c473ae43431dace105cd7fcfb",
+      "title": "양산 검토용 P0 자료 색인",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-APP-CMP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-APP-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L22: | [H14-APP-CMP/1.0](H14-APP-CMP.md) | A판형상·소재·처리불변 비교 K6/26 17:00 | 양산승인/새실측아님 |",
+          "target_location": "L1: # 양산 A판 적용 비교표·고객 제출본"
+        },
+        {
+          "doc_id": "H03-P0-ACCEPT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-P0-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L23: | [H03-P0-ACCEPT/1.0](../H03/H03-P0-ACCEPT.md) | P0시제품100 수락 E4/17 16:00/K4/18 10:00 | 양산출하승인아님 |",
+          "target_location": "L1: # B P0 시제품 수락"
+        },
+        {
+          "doc_id": "H03-QA-FINAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L24: | [H03-QA-FINAL/1.0](../H03/H03-QA-FINAL.md) | K4/9 15:26·FG-H03-P0정상105 전수/납품100·보관5 | 현재양산로트실적아님 |",
+          "target_location": "L1: # 정상 P0 전수 최종검사"
+        },
+        {
+          "doc_id": "H03-S1-CERT",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-S1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L25: | [H03-S1-CERT/1.0](../H03/H03-S1-CERT.md) | K4/9 10:00·동일P0정상107→105/2·XRF5×3 | A양산처리성적아님 |",
+          "target_location": "L1: # S1 처리 성적·반환명세"
+        },
+        {
+          "doc_id": "H03-PACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H03/H03-PACK.md",
+          "relation": "derived_from",
+          "source_location": "L26: | [H03-PACK/1.0](../H03/H03-PACK.md) | K4/9 15:54·P0납품100/2상자 | 양산포장완료아님 |",
+          "target_location": "L1: # 시제품 포장·라벨 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-APP-SUBMISSION",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-APP-SUBMISSION.md",
+      "sha256": "df660b18110c858b28cd818d662c44db5bb8d8d8a31bd18f41451241c0f31fe4",
+      "source_sha256": "df660b18110c858b28cd818d662c44db5bb8d8d8a31bd18f41451241c0f31fe4",
+      "title": "양산 승인검토 자료 제출",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-P0-DOSSIER-INDEX",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-P0-DOSSIER-INDEX.md",
+          "relation": "derived_from",
+          "source_location": "L18: B-ENG·B-QUA에 [H14-P0-DOSSIER-INDEX/1.0](H14-P0-DOSSIER-INDEX.md)의기존P0성적/수락범위와A판적용대조를제출한다. 6/27 15:30–15:50 QA20분에첨부5건의판/원천/수량·P0한계표시를대조했다. 문서재제출이며새양산검증생산·새시편·신규합격·양산출하실적은없다.",
+          "target_location": "L1: # 양산 검토용 P0 자료 색인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-REVIEW-COST-CLOSE",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-REVIEW-COST-CLOSE.md",
+      "sha256": "735c0490980cbd7040ea4d21ccf42f7c894c37269e71d7ad451d6d2d927619f2",
+      "source_sha256": "735c0490980cbd7040ea4d21ccf42f7c894c37269e71d7ad451d6d2d927619f2",
+      "title": "문서검토 실행비 마감",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-COST-REVIEW-APR",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-COST-REVIEW-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-COST-REVIEW-APR/1.0](H14-COST-REVIEW-APR.md)의계획대로6/4 QA45/F130, 6/26 QA60/F145, 6/27 QA20을수행했다. [H14-P0-A-CMP/1.0](H14-P0-A-CMP.md)·[H14-P0-DOSSIER-INDEX/1.0](H14-P0-DOSSIER-INDEX.md)·[H14-APP-SUBMISSION/1.0](H14-APP-SUBMISSION.md) 대조. QA125분×600=75,000, F175분×500=37,500, 합112,500원A부담. 6/13당시완료42,000/미래70,500을그날전액실적으로소급하지않는다.",
+          "target_location": "L1: # 문서검토 비용 승인"
+        },
+        {
+          "doc_id": "H14-P0-A-CMP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-P0-A-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-COST-REVIEW-APR/1.0](H14-COST-REVIEW-APR.md)의계획대로6/4 QA45/F130, 6/26 QA60/F145, 6/27 QA20을수행했다. [H14-P0-A-CMP/1.0](H14-P0-A-CMP.md)·[H14-P0-DOSSIER-INDEX/1.0](H14-P0-DOSSIER-INDEX.md)·[H14-APP-SUBMISSION/1.0](H14-APP-SUBMISSION.md) 대조. QA125분×600=75,000, F175분×500=37,500, 합112,500원A부담. 6/13당시완료42,000/미래70,500을그날전액실적으로소급하지않는다.",
+          "target_location": "L1: # P0·A판 적용성 대조"
+        },
+        {
+          "doc_id": "H14-P0-DOSSIER-INDEX",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-P0-DOSSIER-INDEX.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-COST-REVIEW-APR/1.0](H14-COST-REVIEW-APR.md)의계획대로6/4 QA45/F130, 6/26 QA60/F145, 6/27 QA20을수행했다. [H14-P0-A-CMP/1.0](H14-P0-A-CMP.md)·[H14-P0-DOSSIER-INDEX/1.0](H14-P0-DOSSIER-INDEX.md)·[H14-APP-SUBMISSION/1.0](H14-APP-SUBMISSION.md) 대조. QA125분×600=75,000, F175분×500=37,500, 합112,500원A부담. 6/13당시완료42,000/미래70,500을그날전액실적으로소급하지않는다.",
+          "target_location": "L1: # 양산 검토용 P0 자료 색인"
+        },
+        {
+          "doc_id": "H14-APP-SUBMISSION",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-APP-SUBMISSION.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-COST-REVIEW-APR/1.0](H14-COST-REVIEW-APR.md)의계획대로6/4 QA45/F130, 6/26 QA60/F145, 6/27 QA20을수행했다. [H14-P0-A-CMP/1.0](H14-P0-A-CMP.md)·[H14-P0-DOSSIER-INDEX/1.0](H14-P0-DOSSIER-INDEX.md)·[H14-APP-SUBMISSION/1.0](H14-APP-SUBMISSION.md) 대조. QA125분×600=75,000, F175분×500=37,500, 합112,500원A부담. 6/13당시완료42,000/미래70,500을그날전액실적으로소급하지않는다.",
+          "target_location": "L1: # 양산 승인검토 자료 제출"
+        }
+      ]
+    },
+    {
+      "doc_id": "H14-STATUS",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/histories/H14/H14-STATUS.md",
+      "sha256": "7588f31ae01102025ee7a9f3dd294e4ed7b1a864c64ce7c1f626d73e60098f86",
+      "source_sha256": "7588f31ae01102025ee7a9f3dd294e4ed7b1a864c64ce7c1f626d73e60098f86",
+      "title": "양산승인 검토중 관측 마감",
+      "authored_real_at": "2026-11-04T18:26:54+09:00",
+      "template_id": null,
+      "method": "02양식의식별/역할/시점/행/수량/범위/금액/권한/조건/첨부를업무에맞게채움.실행기록은계수·방법·시간·해제의필요항목으로작성.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 문서검토QA125/F175분/112500은기채택01신규5구간·비용으로재가산없음.6/13완료42000/미래70500.검증생산·시편·양산출하0;미래검증요구량/비용null. 회수570과반복1450·조건부PO2000구분. 실제01 A공정은JG-B210-I1을표기하고P0는JG-B210-IP0다. 명세도구번호일치를실물/양산목적자동동일성으로승격하지않고재지정/목적확인미완을명시;추가제작실행없음은미래비용0의뜻아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H14-APP-SUBMISSION",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-APP-SUBMISSION.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H14-APP-SUBMISSION/1.0](H14-APP-SUBMISSION.md) 제출후7/11현재B-QUA검토중으로관측한다. 양산출하승인문서는미수신,추가검증수량·방법/비용null.조건부확정PO2,000/미납2,000/양산제조·출하0/확정제조예약0.",
+          "target_location": "L1: # 양산 승인검토 자료 제출"
+        },
+        {
+          "doc_id": "H17-FORECAST-REPLY",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H17/H17-FORECAST-REPLY.md",
+          "relation": "derived_from",
+          "source_location": "L20: REC-B210금형총9,500,000·기수납3,800,000·미회수5,700,000, 6/18합의반복1,450+회수570유지. 실제개당회수0, 기존잔60%일시청구중단유지. [H17-FORECAST-REPLY/1.0](../H17/H17-FORECAST-REPLY.md)7/10의향후4,000전망은구매확약/PO취소가아니며회수계약변경미합의다. 새대안가격은본상태에기재하지않는다.",
+          "target_location": "L1: # B 구매전망 회신"
+        }
+      ]
+    }
+  ]
+}

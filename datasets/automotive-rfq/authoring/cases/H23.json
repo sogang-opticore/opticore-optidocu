@@ -1,0 +1,632 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H23",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H23-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H23/H23-REQ.md",
+      "sha256": "6ec7f3764d0bb7ed6512ba6f336743fa81a6414af96ce4b56285eb37e48aa2b9",
+      "source_sha256": "1f3472266aea7713724c8041784a5a066d0d1d536ad31445eb7c3bd8af5f68a3",
+      "title": "고객 B 견적요청서",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "B-02",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요청 범위"
+        },
+        {
+          "line": 28,
+          "heading": "요구사항"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L32: | R01 | [DWG-B-EM110/B](../../company-a/records/technical/B110-B.md); 소재·형상·처리 해당판 유지 | ENG/QUA 사양 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-02-rfq.md"
+    },
+    {
+      "doc_id": "H23-REQ-MAIL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H23/H23-REQ-MAIL.md",
+      "sha256": "c88e1541cfbab4bd703b45f8335b7c483d86cb4b20f1584a3e850d7b95bb6208",
+      "source_sha256": "fd3336de7d2352534feda3accb685575678aa27f904dfd0c61ee40bad0889f85",
+      "title": "견적요청 송부메일",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "B-01",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 20,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H23-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H23/H23-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L24: | [H23-REQ/01](H23-REQ.md) | L01 요청조건 | 첨부 |",
+          "target_location": "L18: ## 요청 범위"
+        },
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L25: | [DWG-B-EM110/B](../../company-a/records/technical/B110-B.md) | L01 도면 | 해당판 첨부/기존 관리본 재지정 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/b-01-request-mail.md"
+    },
+    {
+      "doc_id": "H23-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-INTAKE.md",
+      "sha256": "3f7ed613097f4c9da81bcba5ca4983a11e9a8cb2915f3f7f87d1625c19602359",
+      "source_sha256": "054a9f18d4f6676922a2190108ba97dff81a690e36355ad9247924e575568c37",
+      "title": "RFQ 접수·담당배정",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-01",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "접수 대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H23-REQ-MAIL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H23/H23-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-REQ-MAIL](../../rfqs/H23/H23-REQ-MAIL.md)의 [H23-REQ](../../rfqs/H23/H23-REQ.md)와 [DWG-B-EM110/B](../../company-a/records/technical/B110-B.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-B-2025-0019는 새 주문으로 복제하지 않는다.",
+          "target_location": "L20: ## 첨부목록"
+        },
+        {
+          "doc_id": "H23-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H23/H23-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-REQ-MAIL](../../rfqs/H23/H23-REQ-MAIL.md)의 [H23-REQ](../../rfqs/H23/H23-REQ.md)와 [DWG-B-EM110/B](../../company-a/records/technical/B110-B.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-B-2025-0019는 새 주문으로 복제하지 않는다.",
+          "target_location": "L18: ## 요청 범위"
+        },
+        {
+          "doc_id": "DWG-B-EM110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-REQ-MAIL](../../rfqs/H23/H23-REQ-MAIL.md)의 [H23-REQ](../../rfqs/H23/H23-REQ.md)와 [DWG-B-EM110/B](../../company-a/records/technical/B110-B.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-B-2025-0019는 새 주문으로 복제하지 않는다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H23-T1-INQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-T1-INQ.md",
+      "sha256": "c0eaef4e8433a2de5e4d39229ff5f98d36123a671eeceed90586afa325508839",
+      "source_sha256": "c0eaef4e8433a2de5e4d39229ff5f98d36123a671eeceed90586afa325508839",
+      "title": "TL-B110 큰수리 범위·가격 문의",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": "A-06",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "REPAIR-B110-H23",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+      "sha256": "c3892435986a5ad35dd2f668026738280d774ffb90ddb0fac9615501a2840447",
+      "source_sha256": "c3892435986a5ad35dd2f668026738280d774ffb90ddb0fac9615501a2840447",
+      "title": "T1 TL-B110 큰수리 견적",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-07",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H23-T1-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: 대상문의 [H23-T1-INQ](H23-T1-INQ.md). TL-B110-v2/B 손상펀치홀더·관련부품 큰수리/재조립·T1기능확인,기존B도면과접촉/체결관계유지. 금형원형을임의로A개정으로되돌리지않는다.",
+          "target_location": "L1: # TL-B110 큰수리 범위·가격 문의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H23-ENG-QA",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-ENG-QA.md",
+      "sha256": "3a0478e9f42c463447a9b47342c24fc3e75205f7f270e268b7dbf9ccc6a67338",
+      "source_sha256": "3a0478e9f42c463447a9b47342c24fc3e75205f7f270e268b7dbf9ccc6a67338",
+      "title": "금형보류·복구 전제 재검토",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-02",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H19-TOOL-HOLD",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H19/H19-TOOL-HOLD.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H19-TOOL-HOLD/01](../H19/H19-TOOL-HOLD.md)와 [H19-CLOSE/01](../H19/H19-CLOSE.md)의 TL-B110-v2/B 사용보류가현재도유지된다. A-ENG가9/19 보관상태표/미발주대장을확인했으며분해·수리·시험타발은하지않았다. [H23-T1-Q](H23-T1-Q.md)의갱신견적은복구증거가아니다.",
+          "target_location": "L18: ## 점검 사건"
+        },
+        {
+          "doc_id": "H19-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H19/H19-CLOSE.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H19-TOOL-HOLD/01](../H19/H19-TOOL-HOLD.md)와 [H19-CLOSE/01](../H19/H19-CLOSE.md)의 TL-B110-v2/B 사용보류가현재도유지된다. A-ENG가9/19 보관상태표/미발주대장을확인했으며분해·수리·시험타발은하지않았다. [H23-T1-Q](H23-T1-Q.md)의갱신견적은복구증거가아니다.",
+          "target_location": "L1: # 미선정 종료·금형보류 유지"
+        },
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H19-TOOL-HOLD/01](../H19/H19-TOOL-HOLD.md)와 [H19-CLOSE/01](../H19/H19-CLOSE.md)의 TL-B110-v2/B 사용보류가현재도유지된다. A-ENG가9/19 보관상태표/미발주대장을확인했으며분해·수리·시험타발은하지않았다. [H23-T1-Q](H23-T1-Q.md)의갱신견적은복구증거가아니다.",
+          "target_location": "L1: # T1 TL-B110 큰수리 견적"
+        },
+        {
+          "doc_id": "H10-B-APPROVAL",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H10/customer-quality-approval.md",
+          "relation": "derived_from",
+          "source_location": "L20: B소유자수리승인→A수리PO/T1수락→수리·T1결과→A검수/초품→필요고객확인 후재배정. [H10-B-APPROVAL/1.0](../H10/customer-quality-approval.md)의B/R2/I2·S1범위는유지되지만손상·큰수리후현재상태는재확인해야한다. 1,000개전량이금형복구에의존하여일부무조건수락범위없음. 남은조건은수리권한/작업분·시편/고객요구확인이다.",
+          "target_location": "L10: ## 검토 자료·승인범위"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H23-CAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-CAP.md",
+      "sha256": "fdf6bab4354da7f1cb78d052df5e3add7015d49c463834b44f8fac3db0887636",
+      "source_sha256": "804ecbb3109a11f43d19cb0c243deafd2ba27dc072e70a866ef205e7c949b846",
+      "title": "복구 후 재배정 조건 검토",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-05",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H23-ENG-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-ENG-QA.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-ENG-QA](H23-ENG-QA.md)와 [H23-T1-Q](H23-T1-Q.md)로수리선행조건을확인했다. 수락다음8 T1근무일+반송1+A검수/초품2일 후양산가능여부재검토. 금형보류중확정생산슬롯/잠정예약0.10/3·6·7·8·9폐쇄와주말을 [CAL-A-2025-v1](../../company-a/records/registers/calendar.md)에따라제외한다.",
+          "target_location": "L1: # 금형보류·복구 전제 재검토"
+        },
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-ENG-QA](H23-ENG-QA.md)와 [H23-T1-Q](H23-T1-Q.md)로수리선행조건을확인했다. 수락다음8 T1근무일+반송1+A검수/초품2일 후양산가능여부재검토. 금형보류중확정생산슬롯/잠정예약0.10/3·6·7·8·9폐쇄와주말을 [CAL-A-2025-v1](../../company-a/records/registers/calendar.md)에따라제외한다.",
+          "target_location": "L1: # T1 TL-B110 큰수리 견적"
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-ENG-QA](H23-ENG-QA.md)와 [H23-T1-Q](H23-T1-Q.md)로수리선행조건을확인했다. 수락다음8 T1근무일+반송1+A검수/초품2일 후양산가능여부재검토. 금형보류중확정생산슬롯/잠정예약0.10/3·6·7·8·9폐쇄와주말을 [CAL-A-2025-v1](../../company-a/records/registers/calendar.md)에따라제외한다.",
+          "target_location": "L25: ## 날짜별 계획시간"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "CST-REQ-B-2025-0023-L01",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-COST.md",
+      "sha256": "08ca0f59e3d6f58efa6e028d608b1bad7b4f0a71e6a8d09e9ef2f1f0f6c2be8e",
+      "source_sha256": "352c5fef8cb7e8804cb245748fa0bf38050e6c6d291d5e47b00ffe0bf282d221",
+      "title": "조건부 원가 산출",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-09",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "적용범위·기준"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-T1-Q](H23-T1-Q.md), [H23-CAP](H23-CAP.md), [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md)와 [S1 H2가격](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)를사용한다. 소재는 [M1 Q4](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)의1410원/kg 대체조달기준이며보유RM-H06-M1의1,450원원천재고를재평가하지않는다. Q4는9/22 09:00에처음수신했으며본표에만반영하고9/19검토로소급하지않는다. 10/1이후수락발주용가격으로계획한다.",
+          "target_location": "L1: # T1 TL-B110 큰수리 견적"
+        },
+        {
+          "doc_id": "H23-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-T1-Q](H23-T1-Q.md), [H23-CAP](H23-CAP.md), [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md)와 [S1 H2가격](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)를사용한다. 소재는 [M1 Q4](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)의1410원/kg 대체조달기준이며보유RM-H06-M1의1,450원원천재고를재평가하지않는다. Q4는9/22 09:00에처음수신했으며본표에만반영하고9/19검토로소급하지않는다. 10/1이후수락발주용가격으로계획한다.",
+          "target_location": "L1: # 복구 후 재배정 조건 검토"
+        },
+        {
+          "doc_id": "RT-B110-R2-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/B110-B-process.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-T1-Q](H23-T1-Q.md), [H23-CAP](H23-CAP.md), [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md)와 [S1 H2가격](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)를사용한다. 소재는 [M1 Q4](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)의1410원/kg 대체조달기준이며보유RM-H06-M1의1,450원원천재고를재평가하지않는다. Q4는9/22 09:00에처음수신했으며본표에만반영하고9/19검토로소급하지않는다. 10/1이후수락발주용가격으로계획한다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-existing.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-T1-Q](H23-T1-Q.md), [H23-CAP](H23-CAP.md), [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md)와 [S1 H2가격](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)를사용한다. 소재는 [M1 Q4](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)의1410원/kg 대체조달기준이며보유RM-H06-M1의1,450원원천재고를재평가하지않는다. Q4는9/22 09:00에처음수신했으며본표에만반영하고9/19검토로소급하지않는다. 10/1이후수락발주용가격으로계획한다.",
+          "target_location": "L1: # S1 처리 조달 기준 H2"
+        },
+        {
+          "doc_id": "A-BUY-M1-Q4-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q4-existing.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-T1-Q](H23-T1-Q.md), [H23-CAP](H23-CAP.md), [RT-B110-R2-IP/1.0](../../company-a/records/technical/B110-B-process.md)와 [S1 H2가격](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)를사용한다. 소재는 [M1 Q4](../../company-a/records/commercial/A-BUY-M1-Q4-existing.md)의1410원/kg 대체조달기준이며보유RM-H06-M1의1,450원원천재고를재평가하지않는다. Q4는9/22 09:00에처음수신했으며본표에만반영하고9/19검토로소급하지않는다. 10/1이후수락발주용가격으로계획한다.",
+          "target_location": "L1: # M1 소재 조달 기준 Q4"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H23-CONS",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-CONS.md",
+      "sha256": "8b413bc1afbc7c0717c44de311d12a59d5efe50cb084b7a4d12b11077276dd47",
+      "source_sha256": "8b413bc1afbc7c0717c44de311d12a59d5efe50cb084b7a4d12b11077276dd47",
+      "title": "검토·원가·일정 취합",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-10",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "회신 취합"
+        },
+        {
+          "line": 24,
+          "heading": "제출 방향"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H23-ENG-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-ENG-QA.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-ENG-QA](H23-ENG-QA.md)현재보류, [H23-T1-Q](H23-T1-Q.md)9/30까지갱신견적,9/22 09:00수신Q4조건을이번원가에반영. 정상양산승인과금형현재해제를구별했다.",
+          "target_location": "L1: # 금형보류·복구 전제 재검토"
+        },
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-ENG-QA](H23-ENG-QA.md)현재보류, [H23-T1-Q](H23-T1-Q.md)9/30까지갱신견적,9/22 09:00수신Q4조건을이번원가에반영. 정상양산승인과금형현재해제를구별했다.",
+          "target_location": "L1: # T1 TL-B110 큰수리 견적"
+        },
+        {
+          "doc_id": "CST-REQ-B-2025-0023-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-COST.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H23-COST](H23-COST.md)와 [H23-CAP](H23-CAP.md)를 기준으로 1000개×650원=650,000원, 별도 수리 2,000,000원, 공급가 합계 2,650,000원을 제안한다. 1,000개×650원 및큰수리2,000,000원별도,총2,650,000원. B소유자큰수리승인·A발주·T1수락 다음8근무일+반송1일+A검수/초품2일을선행하고필요고객확인·소재/S1/공유자원재배정후도착일확정.10/10 고정도착약속없음. 소재는10/1이후수락발주용Q4가정,가격·공급조건변경시재확인. 수리내부검증 추가범위는발주전합의.",
+          "target_location": "L18: ## 적용범위·기준"
+        },
+        {
+          "doc_id": "H23-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H23-COST](H23-COST.md)와 [H23-CAP](H23-CAP.md)를 기준으로 1000개×650원=650,000원, 별도 수리 2,000,000원, 공급가 합계 2,650,000원을 제안한다. 1,000개×650원 및큰수리2,000,000원별도,총2,650,000원. B소유자큰수리승인·A발주·T1수락 다음8근무일+반송1일+A검수/초품2일을선행하고필요고객확인·소재/S1/공유자원재배정후도착일확정.10/10 고정도착약속없음. 소재는10/1이후수락발주용Q4가정,가격·공급조건변경시재확인. 수리내부검증 추가범위는발주전합의.",
+          "target_location": "L1: # 복구 후 재배정 조건 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H23-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-APR.md",
+      "sha256": "797909032325ad6c3bf3a39a8f3435050b306c539d3733c933cb538842fc3455",
+      "source_sha256": "797909032325ad6c3bf3a39a8f3435050b306c539d3733c933cb538842fc3455",
+      "title": "견적 발행 승인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-13",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "승인 요청과 결정"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H23-CONS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CONS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-CONS](H23-CONS.md), [H23-COST](H23-COST.md), [H23-CAP](H23-CAP.md)를 검토했다. A-MGR는 QTE-REQ-B-2025-0023/01 L01+T01의 1000개×650원=650,000원, 별도 수리 2,000,000원, 합계 2,650,000원(VAT 별도) 발행을 승인한다. 유효종료 09-30까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L18: ## 회신 취합"
+        },
+        {
+          "doc_id": "CST-REQ-B-2025-0023-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-COST.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-CONS](H23-CONS.md), [H23-COST](H23-COST.md), [H23-CAP](H23-CAP.md)를 검토했다. A-MGR는 QTE-REQ-B-2025-0023/01 L01+T01의 1000개×650원=650,000원, 별도 수리 2,000,000원, 합계 2,650,000원(VAT 별도) 발행을 승인한다. 유효종료 09-30까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L18: ## 적용범위·기준"
+        },
+        {
+          "doc_id": "H23-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H23-CONS](H23-CONS.md), [H23-COST](H23-COST.md), [H23-CAP](H23-CAP.md)를 검토했다. A-MGR는 QTE-REQ-B-2025-0023/01 L01+T01의 1000개×650원=650,000원, 별도 수리 2,000,000원, 합계 2,650,000원(VAT 별도) 발행을 승인한다. 유효종료 09-30까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L1: # 복구 후 재배정 조건 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-B-2025-0023",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-Q.md",
+      "sha256": "c2fd89a2431690bb442ffd3eb8a33b507aa1cc0fc13e251102c71c8020be6a1a",
+      "source_sha256": "c2fd89a2431690bb442ffd3eb8a33b507aa1cc0fc13e251102c71c8020be6a1a",
+      "title": "B 지정 견적표",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": "B-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "견적 식별과 발행"
+        },
+        {
+          "line": 22,
+          "heading": "품목별 판매견적"
+        },
+        {
+          "line": 31,
+          "heading": "비용 포함범위·일정"
+        },
+        {
+          "line": 35,
+          "heading": "거래조건"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/b-03-designated-quotation.md"
+    },
+    {
+      "doc_id": "H23-PRE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-PRE.md",
+      "sha256": "21921878ac782a8b676d7d8967ff22bcedda430ec4e4ea0c02d0fdaffbcfaca4",
+      "source_sha256": "21921878ac782a8b676d7d8967ff22bcedda430ec4e4ea0c02d0fdaffbcfaca4",
+      "title": "제출 전 대조",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-18",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H23-APR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-APR](H23-APR.md) 승인범위와 [H23-Q](H23-Q.md)의 요청행/도면판/수량/금액/기간을 대조했다. 1,000개×650원 및큰수리2,000,000원별도,총2,650,000원. B소유자큰수리승인·A발주·T1수락 다음8근무일+반송1일+A검수/초품2일을선행하고필요고객확인·소재/S1/공유자원재배정후도착일확정.10/10 고정도착약속없음. 소재는10/1이후수락발주용Q4가정,가격·공급조건변경시재확인. 수리내부검증 추가범위는발주전합의.",
+          "target_location": "L18: ## 승인 요청과 결정"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-APR](H23-APR.md) 승인범위와 [H23-Q](H23-Q.md)의 요청행/도면판/수량/금액/기간을 대조했다. 1,000개×650원 및큰수리2,000,000원별도,총2,650,000원. B소유자큰수리승인·A발주·T1수락 다음8근무일+반송1일+A검수/초품2일을선행하고필요고객확인·소재/S1/공유자원재배정후도착일확정.10/10 고정도착약속없음. 소재는10/1이후수락발주용Q4가정,가격·공급조건변경시재확인. 수리내부검증 추가범위는발주전합의.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H23-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-SUBMIT.md",
+      "sha256": "b2c85e7a729dc94e8d7cbe237a119a0c71c32d7e75c4f48689c8fe1bfcc2ff0d",
+      "source_sha256": "b2c85e7a729dc94e8d7cbe237a119a0c71c32d7e75c4f48689c8fe1bfcc2ff0d",
+      "title": "견적 제출메일",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-17",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-B-2025-0023/01](H23-Q.md)를 송부합니다. 1,000개×650원 및큰수리2,000,000원별도,총2,650,000원. B소유자큰수리승인·A발주·T1수락 다음8근무일+반송1일+A검수/초품2일을선행하고필요고객확인·소재/S1/공유자원재배정후도착일확정.10/10 고정도착약속없음. 소재는10/1이후수락발주용Q4가정,가격·공급조건변경시재확인. 수리내부검증 추가범위는발주전합의.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "ORD-B-2025-0023",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-PO.md",
+      "sha256": "669147ab5e0783d09cd8637fc243f9ed252b4a9ddbeac85c73587d8dad895836",
+      "source_sha256": "669147ab5e0783d09cd8637fc243f9ed252b4a9ddbeac85c73587d8dad895836",
+      "title": "B 구매주문",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H23-PO-CHECK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-PO-CHECK.md",
+      "sha256": "806e6ca4255b03f16b3d65d2b3973792caec555cafbaa206a6d289fb8484c946",
+      "source_sha256": "806e6ca4255b03f16b3d65d2b3973792caec555cafbaa206a6d289fb8484c946",
+      "title": "PO 차이 대조·수주확인 보류",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-PO](H23-PO.md)는실제수신했으나 [H23-Q](H23-Q.md)와다음이불일치한다.",
+          "target_location": "L1: # B 구매주문"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-PO](H23-PO.md)는실제수신했으나 [H23-Q](H23-Q.md)와다음이불일치한다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H23-APR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-APR.md",
+          "relation": "derived_from",
+          "source_location": "L28: [H23-APR](H23-APR.md)는PO조건을승인하지않았다. 1,000개가동일금형복구에공통의존하므로일치하는품번/수량만분리수락하지않는다. 수주확인0·자원예약0·수리발주0·자재불출0·생산0. B-PUR에정정PO와권한있는복구승인을요청한다.",
+          "target_location": "L18: ## 승인 요청과 결정"
+        }
+      ]
+    },
+    {
+      "doc_id": "H23-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-ASK.md",
+      "sha256": "7a8eb55b84d222e503c7429ee41ceebd09956dd58e9355adab5b5ecad0262fed",
+      "source_sha256": "7a8eb55b84d222e503c7429ee41ceebd09956dd58e9355adab5b5ecad0262fed",
+      "title": "PO 가격·수리비·도착일 확인 요청",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-11",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-PO](H23-PO.md)와 [H23-Q](H23-Q.md)가단가650/420원,별도수리2,000,000/0원,선행조건부/10월10일고정도착에서일치하지않습니다. 견적조건에맞는정정PO와B소유자큰수리서면승인을요청합니다. 회신기한9/30 16:00.",
+          "target_location": "L1: # B 구매주문"
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-PO](H23-PO.md)와 [H23-Q](H23-Q.md)가단가650/420원,별도수리2,000,000/0원,선행조건부/10월10일고정도착에서일치하지않습니다. 견적조건에맞는정정PO와B소유자큰수리서면승인을요청합니다. 회신기한9/30 16:00.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H23-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H23/H23-CLOSE.md",
+      "sha256": "7dbf87f9c509611431e84615713c2664189c767ce8859939afdbd07519147012",
+      "source_sha256": "7dbf87f9c509611431e84615713c2664189c767ce8859939afdbd07519147012",
+      "title": "PO 검토 중·수주확인 보류 관측",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H23:과거H10단가420기입PO와650견적의차이·수리승인없음을유지. 10월공휴일제외기산은예시이며예약0. 현장2일상세는미확정·미실행.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H23-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-ASK](H23-ASK.md)에대한정정PO/가격·수리비/도착일합의·권한있는복구승인은현재미수신이다. [H23-PO](H23-PO.md)1,000개는검토중문서이며확정주문대장수량0,수주확인0·예약0·수리발주/착수0·불출0·생산/출하0. [H23-PO-CHECK](H23-PO-CHECK.md)의차이는미해소다.",
+          "target_location": "L1: # PO 가격·수리비·도착일 확인 요청"
+        },
+        {
+          "doc_id": "ORD-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-ASK](H23-ASK.md)에대한정정PO/가격·수리비/도착일합의·권한있는복구승인은현재미수신이다. [H23-PO](H23-PO.md)1,000개는검토중문서이며확정주문대장수량0,수주확인0·예약0·수리발주/착수0·불출0·생산/출하0. [H23-PO-CHECK](H23-PO-CHECK.md)의차이는미해소다.",
+          "target_location": "L1: # B 구매주문"
+        },
+        {
+          "doc_id": "H23-PO-CHECK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-PO-CHECK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H23-ASK](H23-ASK.md)에대한정정PO/가격·수리비/도착일합의·권한있는복구승인은현재미수신이다. [H23-PO](H23-PO.md)1,000개는검토중문서이며확정주문대장수량0,수주확인0·예약0·수리발주/착수0·불출0·생산/출하0. [H23-PO-CHECK](H23-PO-CHECK.md)의차이는미해소다.",
+          "target_location": "L1: # PO 차이 대조·수주확인 보류"
+        },
+        {
+          "doc_id": "H19-TOOL-HOLD",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H19/H19-TOOL-HOLD.md",
+          "relation": "derived_from",
+          "source_location": "L20: TL-B110-v2/B는 [H19-TOOL-HOLD/01](../H19/H19-TOOL-HOLD.md) 사용보류유지. PO수신/촉구·견적발행이복구나가격합의를대체하지않는다. 견적과T1가격은9/30까지이며10/1이후새조건재확인이필요하다. 오늘관측은고객명시적거절이나전체회계기말완료가아니다.",
+          "target_location": "L18: ## 점검 사건"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H16",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H16-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H16/H16-REQ.md",
+      "sha256": "c2f8738b7bb88beeb659d575c8916e00f4fed39c4c2c9a608084e6df192e340e",
+      "source_sha256": "2e94b6a350e7425cca1aebbaa879c501b8534d8424907ce36b15cb409c466b5e",
+      "title": "CQ 대체 DQ 소재 예산대안 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "C-02",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-HB110",
+          "revision": "B",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C110-B.md",
+          "relation": "derived_from",
+          "source_location": "L23: 현행 [도면 B](../../company-a/records/technical/C110-B.md)와 [CQ1.2 사양](../../company-a/records/technical/MS-CQ12-R1.md)를 전달합니다. 이번 요청 자체가 C-ENG/QUA의 변경승인이 아닙니다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "MS-CQ12-R1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/MS-CQ12-R1.md",
+          "relation": "derived_from",
+          "source_location": "L23: 현행 [도면 B](../../company-a/records/technical/C110-B.md)와 [CQ1.2 사양](../../company-a/records/technical/MS-CQ12-R1.md)를 전달합니다. 이번 요청 자체가 C-ENG/QUA의 변경승인이 아닙니다.",
+          "target_location": "L1: # 소재 구매사양 MS-CQ12-R1"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H16-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-INTAKE.md",
+      "sha256": "0b300859723dee76aa559ed98c87a327219d1a3da48e24e46c927bdbb3ce8583",
+      "source_sha256": "449723a5d88826f460281b1afa3e0449ae634f30d33329211536f0fff1aa288d",
+      "title": "소재대안 접수·분리검토 배정",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-01",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H16/H16-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-REQ](../../rfqs/H16/H16-REQ.md)의 예산대안 허용 범위를 확인하고 접수했다.6/18 ENG는 성형·공구 간극·공정 영향, QA는 물성·증빙과 정규버 검사, BUY는6/20 M2의 규격·조질·형태·가격·기산조건 문의를 맡는다.",
+          "target_location": "L1: # CQ 대체 DQ 소재 예산대안 요청  "
+        },
+        {
+          "doc_id": "H11-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+          "relation": "derived_from",
+          "source_location": "L15: H11의 [정규 버 검사 미완](../H11/H11-QA.md)과 [추가주문 보류 관측](../H11/H11-CLOSE.md)를 내부에서 대조했다. 소재만 바꿔 미완 검사나 소진된 예외를 해소하지 않는다. 단일 반복1,000개안의 계산과 미산출 검증비가 분리될 때에만 예산발행을 상신한다.",
+          "target_location": "L19: ## 예외 대조"
+        },
+        {
+          "doc_id": "H11-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-CLOSE.md",
+          "relation": "derived_from",
+          "source_location": "L15: H11의 [정규 버 검사 미완](../H11/H11-QA.md)과 [추가주문 보류 관측](../H11/H11-CLOSE.md)를 내부에서 대조했다. 소재만 바꿔 미완 검사나 소진된 예외를 해소하지 않는다. 단일 반복1,000개안의 계산과 미산출 검증비가 분리될 때에만 예산발행을 상신한다.",
+          "target_location": "L19: ## 송부·회신 확인"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H16-CMP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-CMP.md",
+      "sha256": "2b482bcd242383a273cce641a34ac86a0a53b673f22fb3e99d8028c3f1125f79",
+      "source_sha256": "cde0e606d42ce6866f995c853eb33a3ed58473dd5bc44f124cfd22f037ee7d47",
+      "title": "등급변경·검사 미완 공동검토",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-10",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H16/H16-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-REQ](../../rfqs/H16/H16-REQ.md)의 R01–R03을 구분했다.",
+          "target_location": "L1: # CQ 대체 DQ 소재 예산대안 요청  "
+        },
+        {
+          "doc_id": "H11-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H11/H11-QA.md",
+          "relation": "derived_from",
+          "source_location": "L23: [../H11/H11-QA](../H11/H11-QA.md)의 미확립 판단을 유지한다. 예산계산에 기존수율·시간을 비교 가정으로 쓸 수는 있으나 DQ 성능·양산능력 검증으로 제시할 수 없다.",
+          "target_location": "L19: ## 예외 대조"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H16-M2-INQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-M2-INQ.md",
+      "sha256": "f37204c366ec94a839b94fb83438605d9b6e26684deaf6d28a51882b2393e347",
+      "source_sha256": "f37204c366ec94a839b94fb83438605d9b6e26684deaf6d28a51882b2393e347",
+      "title": "DQ1.2 절단 블랭크 예산조건 문의",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-06",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "PB-H16-M2-EST",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-SUP-M2.md",
+      "sha256": "663741ac4e3d2552aa0fb2b19e0f6530a5395beaa8328a8b20771c47c0e43e8d",
+      "source_sha256": "663741ac4e3d2552aa0fb2b19e0f6530a5395beaa8328a8b20771c47c0e43e8d",
+      "title": "DQ12 블랭크 공급 예산 회신",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-07",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-M2-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-M2-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-M2-INQ](H16-M2-INQ.md)에 대한 예산조건 PB-H16-M2-EST입니다.",
+          "target_location": "L1: # DQ1.2 절단 블랭크 예산조건 문의  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H16-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-ASK.md",
+      "sha256": "aadb964dc455698aecb8aaeb09830c0308dc9915fd14bdad8c210c5259b7b0dc",
+      "source_sha256": "ec9a3c81e54b50867d6d11760e7a15c6fa2dc6c5a8b5930a9542a1a365e01a1e",
+      "title": "소재변경 검증·정규검사 승인 요청",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-11",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H16/H16-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-REQ](../../rfqs/H16/H16-REQ.md)의 DQ12 후보를 검토 중입니다. 공급후보 조건은SPCD/S1.20±.06,28×83mm,예산1,550원/kg,7근무일이며 변경승인은 아직 없습니다.",
+          "target_location": "L1: # CQ 대체 DQ 소재 예산대안 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H16-BUDGET-COST",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-BUDGET-COST.md",
+      "sha256": "5e10f9331e0580f5dee96845eb1adbe19926b38e632693aac5bbd4dda32aeaac",
+      "source_sha256": "372608a12bfe248d2948826022b6021bb1c301039fd7f838479da0274ffa6c19",
+      "title": "DQ 대안 산출 가능 반복분·미산출 분리",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-09",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-CMP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-CMP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-CMP](H16-CMP.md)/[H16-SUP-M2](H16-SUP-M2.md)/[H16-ASK](H16-ASK.md)를 취합했다.7/2 15:00 현재 C-ENG/QUA 변경·검증 승인 회신 없음. 아래는 기존 CQ 경로/수율/시간을 DQ 비교에 임시 적용한 예산으로, 검증된 DQ 원가가 아니다.",
+          "target_location": "L1: # 등급변경·검사 미완 공동검토  "
+        },
+        {
+          "doc_id": "PB-H16-M2-EST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-SUP-M2.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-CMP](H16-CMP.md)/[H16-SUP-M2](H16-SUP-M2.md)/[H16-ASK](H16-ASK.md)를 취합했다.7/2 15:00 현재 C-ENG/QUA 변경·검증 승인 회신 없음. 아래는 기존 CQ 경로/수율/시간을 DQ 비교에 임시 적용한 예산으로, 검증된 DQ 원가가 아니다.",
+          "target_location": "L1: # DQ12 블랭크 공급 예산 회신  "
+        },
+        {
+          "doc_id": "H16-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-CMP](H16-CMP.md)/[H16-SUP-M2](H16-SUP-M2.md)/[H16-ASK](H16-ASK.md)를 취합했다.7/2 15:00 현재 C-ENG/QUA 변경·검증 승인 회신 없음. 아래는 기존 CQ 경로/수율/시간을 DQ 비교에 임시 적용한 예산으로, 검증된 DQ 원가가 아니다.",
+          "target_location": "L1: # 소재변경 검증·정규검사 승인 요청  "
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-existing.md",
+          "relation": "derived_from",
+          "source_location": "L28: [7월 유효 S1 조건](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)과 [운송/포장](../../company-a/records/commercial/services.md)를 비교에 사용한다. 처리·검증 승인 및 소재수락 이후7근무일 조달과 공정/외주/검사 일정을 다시 산출한다. 확정총액·확정납기·배정·발주를 만들 수 없다.",
+          "target_location": "L1: # S1 처리 조달 기준 H2"
+        },
+        {
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "relation": "derived_from",
+          "source_location": "L28: [7월 유효 S1 조건](../../company-a/records/commercial/A-BUY-S1-H2-existing.md)과 [운송/포장](../../company-a/records/commercial/services.md)를 비교에 사용한다. 처리·검증 승인 및 소재수락 이후7근무일 조달과 공정/외주/검사 일정을 다시 산출한다. 확정총액·확정납기·배정·발주를 만들 수 없다.",
+          "target_location": "L1: # 포장·물류·회수·측정 조달 기준"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H16-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-APR.md",
+      "sha256": "dadb7b7a371bca5abe8ab75af579acd1a0ca99596ec4e636773a7a7392c53314",
+      "source_sha256": "dadb7b7a371bca5abe8ab75af579acd1a0ca99596ec4e636773a7a7392c53314",
+      "title": "미산출 범위를 남긴 예산답변 발행 승인",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-13",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-BUDGET-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-BUDGET-COST.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-BUDGET-COST](H16-BUDGET-COST.md)의 산출 가능 범위와미산출 검증비를 확인했다. 고객이 허용한 반복분950원×1,000=950,000원 소계의 예산대안 답변만 승인한다. 견적·요구답변에 총액 미정/납기 미정·고객 승인 미수신·정규버 검사 미완을 같은 수준으로 명시한다.",
+          "target_location": "L1: # DQ 대안 산출 가능 반복분·미산출 분리  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-C-2025-0016",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-Q.md",
+      "sha256": "d7f21277cb0fd3832403bb917d53cfe8156ea8553537d046d276c510bd4788bd",
+      "source_sha256": "d7f21277cb0fd3832403bb917d53cfe8156ea8553537d046d276c510bd4788bd",
+      "title": "회사 A 예산견적 — DQ12 대안",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-15",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "예산으로만 제시하는 범위"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H16-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L26: [H16-RESP](H16-RESP.md)의 승인·미해결 항목이 해소되기 전 구매/양산을 진행하지 않습니다. 같은 두께의 DQ 또는 다른 품번 M2 승인만으로 현재 CQ 사양과 고객 양산승인을 대체하지 않습니다.",
+          "target_location": "L1: # 소재대안 요구사항별 답변  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-15-standard-quotation.md"
+    },
+    {
+      "doc_id": "H16-RESP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-RESP.md",
+      "sha256": "6bada71d0bfba491304b9c49cde2e5e79eed6599282502557fbd8f423dfd3c1f",
+      "source_sha256": "06eefba19e71a06fe3f12674a4bb2fa3c0a29d0911486533f2e158e27c0fa4cc",
+      "title": "소재대안 요구사항별 답변",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "C-03",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H16/H16-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-REQ](../../rfqs/H16/H16-REQ.md)에 대해 [H16-Q](H16-Q.md)와 함께 답변합니다.",
+          "target_location": "L1: # CQ 대체 DQ 소재 예산대안 요청  "
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0016",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-Q.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-REQ](../../rfqs/H16/H16-REQ.md)에 대해 [H16-Q](H16-Q.md)와 함께 답변합니다.",
+          "target_location": "L13: ## 예산으로만 제시하는 범위"
+        },
+        {
+          "doc_id": "H16-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H16-ASK](H16-ASK.md) Q1–Q4의 권한 있는 답변을 기다립니다. 평가40개는 제안만 있고 실행0입니다.",
+          "target_location": "L1: # 소재변경 검증·정규검사 승인 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-03-requirement-response.md"
+    },
+    {
+      "doc_id": "H16-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-SUBMIT.md",
+      "sha256": "491424033d1324c6ff6f6f4851849f280379f25a1d6177cf768f62c09d64258c",
+      "source_sha256": "491424033d1324c6ff6f6f4851849f280379f25a1d6177cf768f62c09d64258c",
+      "title": "DQ 대안 예산견적·요구답변 송부",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": "A-17",
+      "method": "해당 거래의 식별·역할·시점·범위에 맞춰 빈 양식의 필요한 필드를 채웠다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0016",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-Q.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-Q](H16-Q.md)+[H16-RESP](H16-RESP.md)를 송부합니다. 반복분950,000원 소계/VAT별도,검증·미완검사 추가비 미산출로 총액과납기는 확정하지 않았습니다. 고객이 허용한 예산대안 답변이며 구매/시험/양산 승인을 요청하는 확정견적이 아닙니다. [H16-ASK](H16-ASK.md)에 대한 변경·검증 기준 회신을 부탁드립니다.",
+          "target_location": "L13: ## 예산으로만 제시하는 범위"
+        },
+        {
+          "doc_id": "H16-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-Q](H16-Q.md)+[H16-RESP](H16-RESP.md)를 송부합니다. 반복분950,000원 소계/VAT별도,검증·미완검사 추가비 미산출로 총액과납기는 확정하지 않았습니다. 고객이 허용한 예산대안 답변이며 구매/시험/양산 승인을 요청하는 확정견적이 아닙니다. [H16-ASK](H16-ASK.md)에 대한 변경·검증 기준 회신을 부탁드립니다.",
+          "target_location": "L1: # 소재대안 요구사항별 답변  "
+        },
+        {
+          "doc_id": "H16-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L13: [H16-Q](H16-Q.md)+[H16-RESP](H16-RESP.md)를 송부합니다. 반복분950,000원 소계/VAT별도,검증·미완검사 추가비 미산출로 총액과납기는 확정하지 않았습니다. 고객이 허용한 예산대안 답변이며 구매/시험/양산 승인을 요청하는 확정견적이 아닙니다. [H16-ASK](H16-ASK.md)에 대한 변경·검증 기준 회신을 부탁드립니다.",
+          "target_location": "L1: # 소재변경 검증·정규검사 승인 요청  "
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H16-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H16/H16-CLOSE.md",
+      "sha256": "01108d03dbebdf7409d21a937553cbaa0429e74b9558da591b9d3e60cf166729",
+      "source_sha256": "01108d03dbebdf7409d21a937553cbaa0429e74b9558da591b9d3e60cf166729",
+      "title": "DQ 대안 고객승인 미수신 관측",
+      "authored_real_at": "2026-11-04T12:25:11+09:00",
+      "template_id": null,
+      "method": "별도 원천 기록으로 작성하고 문서 식별·역할·시점·범위와 업무 참조를 연결했다.",
+      "synthetic_choices": "연락 문장·분단위 시각·문서번호·검토의 세부 표현은 고정 사실을 연결하는 작성자 합성 선택. 실제 외부 통신/측정/인증 증거가 아님.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H16-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L12: 7/18 16:30까지 [H16-ASK](H16-ASK.md)에 대한 C-ENG/QUA의 변경·검증 승인, 가격합의 및 PO를 받지 못했다. [H16-SUBMIT](H16-SUBMIT.md)의 예산반복분만 제출된 상태다.",
+          "target_location": "L1: # 소재변경 검증·정규검사 승인 요청  "
+        },
+        {
+          "doc_id": "H16-SUBMIT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H16/H16-SUBMIT.md",
+          "relation": "derived_from",
+          "source_location": "L12: 7/18 16:30까지 [H16-ASK](H16-ASK.md)에 대한 C-ENG/QUA의 변경·검증 승인, 가격합의 및 PO를 받지 못했다. [H16-SUBMIT](H16-SUBMIT.md)의 예산반복분만 제출된 상태다.",
+          "target_location": "L1: # DQ 대안 예산견적·요구답변 송부  "
+        }
+      ]
+    }
+  ]
+}

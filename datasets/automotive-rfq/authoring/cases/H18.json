@@ -1,0 +1,1330 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-04-r1",
+  "case_id": "H18",
+  "synthetic": true,
+  "documents": [
+    {
+      "doc_id": "H18-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H18/H18-REQ.md",
+      "sha256": "d46a54d175d9a791c3934018bc2164e0a1d15ddf4209854b9bd4eb95ed9c5008",
+      "source_sha256": "fcff418dbf56dee6dff5b6b788eb7952c76243fe431034bac223b67f252ca986",
+      "title": "고객 C 견적요청서",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "C-02",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요청 범위"
+        },
+        {
+          "line": 28,
+          "heading": "요구사항"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L32: | R01 | [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md); 소재·형상·처리 해당판 유지 | ENG/QUA 사양 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-02-rfq.md"
+    },
+    {
+      "doc_id": "H18-REQ-MAIL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H18/H18-REQ-MAIL.md",
+      "sha256": "90ea0848a9c4d161239184aa784751b0cd5a53432918fdcbf7b1d7ff4bf4eba7",
+      "source_sha256": "16e59e3beec4f0700a720a280142cd953a543b3204eb3d999174bc900213a3fb",
+      "title": "견적요청 송부메일",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "C-01",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 20,
+          "heading": "첨부목록"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L24: | [H18-REQ/01](H18-REQ.md) | L01 요청조건 | 첨부 |",
+          "target_location": "L18: ## 요청 범위"
+        },
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L25: | [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md) | L01 도면 | 해당판 첨부/기존 관리본 재지정 |",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-01-request-mail.md"
+    },
+    {
+      "doc_id": "H18-INTAKE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-INTAKE.md",
+      "sha256": "8c050468e91477dcd8d27076719b910c5cdd0a75056f45e87c0a2d4d0d0b61a6",
+      "source_sha256": "cf66e48c3c27d9f5151ed57cb3be9a241cb9855da663e370b6d44af2ddcd7cb3",
+      "title": "RFQ 접수·담당배정",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-01",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "접수 대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-REQ-MAIL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-REQ-MAIL.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-REQ-MAIL](../../rfqs/H18/H18-REQ-MAIL.md)의 [H18-REQ](../../rfqs/H18/H18-REQ.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-C-2025-0013는 새 주문으로 복제하지 않는다.",
+          "target_location": "L20: ## 첨부목록"
+        },
+        {
+          "doc_id": "H18-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-REQ-MAIL](../../rfqs/H18/H18-REQ-MAIL.md)의 [H18-REQ](../../rfqs/H18/H18-REQ.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-C-2025-0013는 새 주문으로 복제하지 않는다.",
+          "target_location": "L18: ## 요청 범위"
+        },
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-REQ-MAIL](../../rfqs/H18/H18-REQ-MAIL.md)의 [H18-REQ](../../rfqs/H18/H18-REQ.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 열어 요청번호·개정·수량·기간을 확인했다. RFQ 1건, 요청행 L01. 기존 요청 REQ-C-2025-0013는 새 주문으로 복제하지 않는다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-01-intake-assignment.md"
+    },
+    {
+      "doc_id": "H18-PK-REQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/rfqs/H18/H18-PK-REQ.md",
+      "sha256": "63d9522ead52f355d48325372c25be3e79aaaa96f572b28a177f8958b29c3777",
+      "source_sha256": "ff86545d634319020f13fe06124af5e3984265fb627ef6b74d3db6199dc723e3",
+      "title": "PK2 포장·물류 요구",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "X-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "FS-OIL-R1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/FS-OIL-R1.md",
+          "relation": "derived_from",
+          "source_location": "L24: 일반100개/상자를 이번 주문에 적용하지 않는다. [FS-OIL-R1](../../company-a/records/technical/FS-OIL-R1.md) 유지. 포장안은 C-QUA·C-SCM 서면 수락 후 적용한다.",
+          "target_location": "L1: # 표면·공급상태 사양 FS-OIL-R1"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/x-03-packaging-logistics.md"
+    },
+    {
+      "doc_id": "H18-ENG",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-ENG.md",
+      "sha256": "c60308b4f274e687533b3644f2dbbfcc9a29707559b785fbf1b8ce8c87ff4b4f",
+      "source_sha256": "581bcfbb93c8a4e8c9f481cc27a4dc4f9d5f688c144767f97c6d1cff3621908e",
+      "title": "동일 형상·공정 적용 검토",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-02",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "RT-C120-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L18: [RT-C120-R1-IP/1.0](../../company-a/records/technical/C120-A-process.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 대조했다. PR-02/TL-C120-v1 1개취→DB-01→방청유/VCI→QA→PK. 절곡·도금·금형개조 없음. [A-TOOL-APP-OPEN](../../company-a/records/registers/open-tools-approvals.md)의 C120/A 범위 유지. M1 CQ16 기존 규격이며 H09/H13 M2 승인을 다른 공급처·규격에 전용하지 않는다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "DWG-C-CP120",
+          "revision": "A",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A.md",
+          "relation": "derived_from",
+          "source_location": "L18: [RT-C120-R1-IP/1.0](../../company-a/records/technical/C120-A-process.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 대조했다. PR-02/TL-C120-v1 1개취→DB-01→방청유/VCI→QA→PK. 절곡·도금·금형개조 없음. [A-TOOL-APP-OPEN](../../company-a/records/registers/open-tools-approvals.md)의 C120/A 범위 유지. M1 CQ16 기존 규격이며 H09/H13 M2 승인을 다른 공급처·규격에 전용하지 않는다.",
+          "target_location": "L6: ## 1. 적용 및 소재"
+        },
+        {
+          "doc_id": "A-TOOL-APP-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/open-tools-approvals.md",
+          "relation": "derived_from",
+          "source_location": "L18: [RT-C120-R1-IP/1.0](../../company-a/records/technical/C120-A-process.md)와 [DWG-C-CP120/A](../../company-a/records/technical/C120-A.md)를 대조했다. PR-02/TL-C120-v1 1개취→DB-01→방청유/VCI→QA→PK. 절곡·도금·금형개조 없음. [A-TOOL-APP-OPEN](../../company-a/records/registers/open-tools-approvals.md)의 C120/A 범위 유지. M1 CQ16 기존 규격이며 H09/H13 M2 승인을 다른 공급처·규격에 전용하지 않는다.",
+          "target_location": "L1: # 기초 금형·측정기·승인범위 대장"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-02-engineering-review.md"
+    },
+    {
+      "doc_id": "H18-PACK-INQ",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PACK-INQ.md",
+      "sha256": "f9a70f444da8643870eadbb029b8fe083605d458702311221bc1de384eb3cf79",
+      "source_sha256": "e9f9596f479767c2c432de0b48185745ec87657489b31df9ef5f4a299a290bab",
+      "title": "PK2 포장재 가격·공급 문의",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-06",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-PK-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-PK-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-REQ](../../rfqs/H18/H18-PK-REQ.md)의 낱개간지·50개용 상자/VCI/오일·개정/로트 라벨 24세트 가격과7/29까지 공급조건을 요청한다. 포장 노무·운송 포함 여부를 구별해 회신 바람. 이 문의는 발주가 아니다.",
+          "target_location": "L1: # PK2 포장·물류 요구"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-06-supplier-inquiry.md"
+    },
+    {
+      "doc_id": "PB-H18-PK2",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/PB-H18-PK2.md",
+      "sha256": "4846f3aa949ea6a2e4428558c963584bebbb2fe023d214d0bc531208d094e7d8",
+      "source_sha256": "4846f3aa949ea6a2e4428558c963584bebbb2fe023d214d0bc531208d094e7d8",
+      "title": "PK2 포장재 견적회신",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-07",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-PACK-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PACK-INQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: 대상 문의 [H18-PACK-INQ](H18-PACK-INQ.md). 동일 C-CP120/A PK2 50개용 포장24세트 공급가능.",
+          "target_location": "L1: # PK2 포장재 가격·공급 문의"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H18-QA",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-QA.md",
+      "sha256": "4205ce035350834f94794130172c3f97c7a38f2b31c59218b07b53ef43d3e039",
+      "source_sha256": "1c7d9cc705830d4dc2a860390605b9e5d4fc3d19de9597b9a228ddab1e85698c",
+      "title": "포장·검사 적용성 검토",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "요구별 검토"
+        },
+        {
+          "line": 22,
+          "heading": "수행 전 조건"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-PK-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-PK-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-PK-REQ](../../rfqs/H18/H18-PK-REQ.md)의 PK2는 간지·라벨/수량·혼입방지를 고객 수락 받아 적용한다. [IP-C120-I1](../../company-a/records/technical/C120-A-process.md)의 형상/구멍/슬롯/평탄도·모서리 검사는 유지한다. 200개 서비스 재고도 같은 검사해제와 추적대상이며 고객납품1,000개와 별도 분리한다. 비납품4개는1,200개 밖에서 확보한다.",
+          "target_location": "L1: # PK2 포장·물류 요구"
+        },
+        {
+          "doc_id": "RT-C120-R1-IP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/technical/C120-A-process.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-PK-REQ](../../rfqs/H18/H18-PK-REQ.md)의 PK2는 간지·라벨/수량·혼입방지를 고객 수락 받아 적용한다. [IP-C120-I1](../../company-a/records/technical/C120-A-process.md)의 형상/구멍/슬롯/평탄도·모서리 검사는 유지한다. 200개 서비스 재고도 같은 검사해제와 추적대상이며 고객납품1,000개와 별도 분리한다. 비납품4개는1,200개 밖에서 확보한다.",
+          "target_location": "L6: ## 1. 경로·시간"
+        },
+        {
+          "doc_id": "H02-MQ-I1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H02/inspection-method.md",
+          "relation": "derived_from",
+          "source_location": "L24: [H02-MQ-I1/1.0](../H02/inspection-method.md)을 재사용한다. G-MIC01로 소재5점, G-CAL01/G-HGT01·정반·JG-C120-I1로 외형/좌표/평탄도, G-PINSET01 6.40 GO/6.60 NO-GO로 H1/H2를 판정한다. 슬롯 폭은 기존 JG-C120-I1-W의4.90/5.10으로 중앙 직선 양측벽을 확인한다. 전체길이14±0.20mm는 G-CAL01 내측날을 장축y에 정렬하여 양끝 원호 극점에 직접 접촉하고 폭측벽 간섭 없이 읽는다. 원형핀으로 길이를 판정하지 않는다. 홀/폭은 GO통과·NO-GO불통과, 길이는 직접 실측값으로 구별한다.",
+          "target_location": "L14: ## 기기 및 유효 상태"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-03-quality-review.md"
+    },
+    {
+      "doc_id": "H18-RISK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-RISK.md",
+      "sha256": "0c90b5200fc47987b0b5a0b0bc4721eb2b1c3ce2ec4a84c9fae20d8ca5eb9e7f",
+      "source_sha256": "3d5f13e806ee0b9e7bb1ec9a46445ae1adad3115be0178dc74129fb29712ec68",
+      "title": "자체 서비스 재고·선행구매 승인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-13",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "A-MGR 승인"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L20: 고객 요청 [H18-REQ](../../rfqs/H18/H18-REQ.md)는1,000개이며 아직 PO가 없다. M1 CQ16 블랭크1,250장 선행구매와 동일 생산기회에 납품1,000+자체서비스200+비납품4를 준비하는 위험을 A가 부담한다. 이 결정은 고객forecast·주문승인이 아니다.",
+          "target_location": "L18: ## 요청 범위"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "H18-M1-PO",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-M1-PO.md",
+      "sha256": "ffa835f7d95a333d36e185647a38d6d57767e254ec627aa759f73062cae9c4a1",
+      "source_sha256": "16b04b00212da29c3349814466736ac6e748c41590e0dac20c7b5a1981cb83e2",
+      "title": "CQ16 블랭크 선행발주",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-M1-Q3-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q3-existing.md",
+          "relation": "derived_from",
+          "source_location": "L18: A 내부 구매승인 H18-RISK/01에 따라 [A-BUY-M1-Q3-existing](../../company-a/records/commercial/A-BUY-M1-Q3-existing.md)의 C120 규격을 발주한다. MS-CQ16-R1 SPCCT/S·1.60±0.08mm·34×74mm1,250장. 공칭환산0.03160096kg/장·39.5012kg,1,480원/kg·58,461.776원·VAT별도. 장수 발주·정산은 이번 공칭환산 중량 기준으로 수락 요청한다.",
+          "target_location": "L1: # M1 소재 조달 기준 Q3"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-M1-ACCEPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-M1-ACCEPT.md",
+      "sha256": "0694059ffa6750a663dd361bf95facabf6fb53fab137109b3ab18269457bddb7",
+      "source_sha256": "0694059ffa6750a663dd361bf95facabf6fb53fab137109b3ab18269457bddb7",
+      "title": "M1 선행발주 수락",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-07",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-M1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-M1-PO](H18-M1-PO.md)를 수락한다. 1,250장, 공칭39.5012kg×1,480원/kg=58,461.776원(VAT별도), 준비·운송 포함. 사양확정/수락7/16 다음 근무일7/17·18·21·22·23의5일,7/23 17:00 A-PLANT 인도. 전량 한 공급로트 RM-H18-M1로 식별하고 해당 성적서를 동봉한다. 다른 소재/등급 대체 없음.",
+          "target_location": "L1: # CQ16 블랭크 선행발주"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H18-PK-ASK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PK-ASK.md",
+      "sha256": "7cabd3a3e5ed278d452c27f380cf3ccc738a1fec5804b6a29e8e73c6c556dfb5",
+      "source_sha256": "43dbb0789e96ab71155638b2b181b99625025e20258f5e6143f4132d3ebd90fe",
+      "title": "PK2 포장안 수락 요청",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-11",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-PK-REQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/rfqs/H18/H18-PK-REQ.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-REQ](../../rfqs/H18/H18-PK-REQ.md)에 대해 낱개간지·50개/상자·품번/개정/생산로트/소재로트/수량/상자번호 라벨을 적용한다. 고객납품1,000개는20상자, A자체위험으로 별도보유하는200개는4상자·A소유로 분리한다. 고객추가주문 확약은 요청하지 않는다. 같은 보관상태의 후속서비스 주문은 명시적 적용 합의 후 출고한다. C-QUA/SCM의 이번 주문 포장 수락을 요청한다.",
+          "target_location": "L1: # PK2 포장·물류 요구"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-11-customer-query.md"
+    },
+    {
+      "doc_id": "H18-PK-ANS",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PK-ANS.md",
+      "sha256": "bff29ba2eafbd4598c2592c09be23460546388f0c9dfd5dafd442db434f614ce",
+      "source_sha256": "bff29ba2eafbd4598c2592c09be23460546388f0c9dfd5dafd442db434f614ce",
+      "title": "C PK2 포장안 수락",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-12",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-PK-ASK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PK-ASK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-ASK](H18-PK-ASK.md)의 PK2 포장/라벨안을 C-QUA와 C-SCM이 수락한다. C-CP120/A, 이번 요청1,000개/20상자와 같은 생산로트 중 A가 소유·관리하는 별도200개/4상자에 적용할 수 있다. A의200개 구매보장이나 추가발주가 아니다. 추후 명시적 적용 주문 외 자동 전용하지 않는다.",
+          "target_location": "L1: # PK2 포장안 수락 요청"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-12-customer-reply.md"
+    },
+    {
+      "doc_id": "H18-CAP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-CAP.md",
+      "sha256": "d03c378a6740aa8360cf0aee245a4d123f91fdd1b6cd932c269ead022dffb3f9",
+      "source_sha256": "50714bb59ebf64f82887946df10c30dac0a358ea6af467cd8e585a27c0326c70",
+      "title": "생산·포장·보관 일정 검토",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-05",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-ENG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-ENG](H18-ENG.md), [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [H18-PK-ANS](H18-PK-ANS.md)를 반영했다. 7/23 소재입고,7/24 고객PO 일치·수주확인 조건으로7/28 PR146분10초,7/29 DB55분14초/최종검사,7/30 PK58분,7/31 완료확인,8/7 15:00 인계→8/8 12:00 C-RECV를 제안한다.",
+          "target_location": "L1: # 동일 형상·공정 적용 검토"
+        },
+        {
+          "doc_id": "H18-M1-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-ENG](H18-ENG.md), [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [H18-PK-ANS](H18-PK-ANS.md)를 반영했다. 7/23 소재입고,7/24 고객PO 일치·수주확인 조건으로7/28 PR146분10초,7/29 DB55분14초/최종검사,7/30 PK58분,7/31 완료확인,8/7 15:00 인계→8/8 12:00 C-RECV를 제안한다.",
+          "target_location": "L1: # M1 선행발주 수락"
+        },
+        {
+          "doc_id": "H18-PK-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PK-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-ENG](H18-ENG.md), [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [H18-PK-ANS](H18-PK-ANS.md)를 반영했다. 7/23 소재입고,7/24 고객PO 일치·수주확인 조건으로7/28 PR146분10초,7/29 DB55분14초/최종검사,7/30 PK58분,7/31 완료확인,8/7 15:00 인계→8/8 12:00 C-RECV를 제안한다.",
+          "target_location": "L1: # C PK2 포장안 수락"
+        },
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "derived_from",
+          "source_location": "L20: QA46.1분=준비15+입고5+공정13×0.7+최종10×0.7+문서10. PR/F1·DB/FIN·QA/QA·PK/FIN을 각각 점유하며 DB와PK 중첩 없음. [A-RESOURCE-OPEN](../../company-a/records/registers/resources.md)의 BG7/21주는7/18release 확인,7/28주는 아직forecast이며7/25 16:00 release 후 재대조 전제다. 현재 견적 가용검토이며 고객예약·확정배정은0.",
+          "target_location": "L17: ## BG 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-05-production-plan-review.md"
+    },
+    {
+      "doc_id": "CST-REQ-C-2025-0018-L01",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-COST.md",
+      "sha256": "cb0876ecf7ca2065198d6138607460db9dd3d3e2b7a8f908a41151fc8235852a",
+      "source_sha256": "4ac4367eb97b75e87f580561fe0b74d545d55f38f68ded025b0b3c643a998119",
+      "title": "원가 산출·고객/자체재고 배부",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-09",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 32,
+          "heading": "원가 배부"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-M1-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: 기준 [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [PB-H18-PK2](PB-H18-PK2.md), [H18-CAP](H18-CAP.md), [자원요율](../../company-a/records/registers/resources.md).",
+          "target_location": "L1: # M1 선행발주 수락"
+        },
+        {
+          "doc_id": "PB-H18-PK2",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/PB-H18-PK2.md",
+          "relation": "derived_from",
+          "source_location": "L18: 기준 [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [PB-H18-PK2](PB-H18-PK2.md), [H18-CAP](H18-CAP.md), [자원요율](../../company-a/records/registers/resources.md).",
+          "target_location": "L1: # PK2 포장재 견적회신"
+        },
+        {
+          "doc_id": "H18-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L18: 기준 [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [PB-H18-PK2](PB-H18-PK2.md), [H18-CAP](H18-CAP.md), [자원요율](../../company-a/records/registers/resources.md).",
+          "target_location": "L1: # 생산·포장·보관 일정 검토"
+        },
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "derived_from",
+          "source_location": "L18: 기준 [H18-M1-ACCEPT](H18-M1-ACCEPT.md), [PB-H18-PK2](PB-H18-PK2.md), [H18-CAP](H18-CAP.md), [자원요율](../../company-a/records/registers/resources.md).",
+          "target_location": "L17: ## BG 배정"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-09-cost-collection.md"
+    },
+    {
+      "doc_id": "H18-CONS",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-CONS.md",
+      "sha256": "1ebb55d6b3ac9570bfac1cc46586ec1642459cbcf57d29e523cd56ea130f1978",
+      "source_sha256": "1ebb55d6b3ac9570bfac1cc46586ec1642459cbcf57d29e523cd56ea130f1978",
+      "title": "검토·원가·일정 취합",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-10",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "회신 취합"
+        },
+        {
+          "line": 24,
+          "heading": "제출 방향"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-ENG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-ENG.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ENG](H18-ENG.md) 동일가공, [H18-QA](H18-QA.md) 기존검사/PK2, [H18-PK-ANS](H18-PK-ANS.md) 고객포장 수락, [H18-RISK](H18-RISK.md) A자체 위험승인을 분리 확인.",
+          "target_location": "L1: # 동일 형상·공정 적용 검토"
+        },
+        {
+          "doc_id": "H18-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ENG](H18-ENG.md) 동일가공, [H18-QA](H18-QA.md) 기존검사/PK2, [H18-PK-ANS](H18-PK-ANS.md) 고객포장 수락, [H18-RISK](H18-RISK.md) A자체 위험승인을 분리 확인.",
+          "target_location": "L18: ## 요구별 검토"
+        },
+        {
+          "doc_id": "H18-PK-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PK-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ENG](H18-ENG.md) 동일가공, [H18-QA](H18-QA.md) 기존검사/PK2, [H18-PK-ANS](H18-PK-ANS.md) 고객포장 수락, [H18-RISK](H18-RISK.md) A자체 위험승인을 분리 확인.",
+          "target_location": "L1: # C PK2 포장안 수락"
+        },
+        {
+          "doc_id": "H18-RISK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-RISK.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-ENG](H18-ENG.md) 동일가공, [H18-QA](H18-QA.md) 기존검사/PK2, [H18-PK-ANS](H18-PK-ANS.md) 고객포장 수락, [H18-RISK](H18-RISK.md) A자체 위험승인을 분리 확인.",
+          "target_location": "L18: ## A-MGR 승인"
+        },
+        {
+          "doc_id": "CST-REQ-C-2025-0018-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-COST.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H18-COST](H18-COST.md)와 [H18-CAP](H18-CAP.md)를 기준으로 1000개×520원=520,000원, 공급가 합계 520,000원을 제안한다. C-CP120/A 고객1,000개·PK2 20상자,8/7 출하→8/8 12:00 C-RECV 도착을 제안한다. 고객 주문일치·7/25 이후 주간배정 재확인·실제검사 해제 조건. 운송1회 포함, 새금형비0. A자체200개는 이번 매출/납품수량에 포함하지 않는다.",
+          "target_location": "L32: ## 원가 배부"
+        },
+        {
+          "doc_id": "H18-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L22: [H18-COST](H18-COST.md)와 [H18-CAP](H18-CAP.md)를 기준으로 1000개×520원=520,000원, 공급가 합계 520,000원을 제안한다. C-CP120/A 고객1,000개·PK2 20상자,8/7 출하→8/8 12:00 C-RECV 도착을 제안한다. 고객 주문일치·7/25 이후 주간배정 재확인·실제검사 해제 조건. 운송1회 포함, 새금형비0. A자체200개는 이번 매출/납품수량에 포함하지 않는다.",
+          "target_location": "L1: # 생산·포장·보관 일정 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-10-review-consolidation.md"
+    },
+    {
+      "doc_id": "H18-APR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-APR.md",
+      "sha256": "5073646f44ded33fae08e5ae71c38298b5539a1aa78bbcc9a2d5e85ff82b6b02",
+      "source_sha256": "5073646f44ded33fae08e5ae71c38298b5539a1aa78bbcc9a2d5e85ff82b6b02",
+      "title": "견적 발행 승인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-13",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "승인 요청과 결정"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-CONS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-CONS.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-CONS](H18-CONS.md), [H18-COST](H18-COST.md), [H18-CAP](H18-CAP.md)를 검토했다. A-MGR는 QTE-REQ-C-2025-0018/01 L01의 1000개×520원=520,000원, 합계 520,000원(VAT 별도) 발행을 승인한다. 유효종료 07-31까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L18: ## 회신 취합"
+        },
+        {
+          "doc_id": "CST-REQ-C-2025-0018-L01",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-COST.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-CONS](H18-CONS.md), [H18-COST](H18-COST.md), [H18-CAP](H18-CAP.md)를 검토했다. A-MGR는 QTE-REQ-C-2025-0018/01 L01의 1000개×520원=520,000원, 합계 520,000원(VAT 별도) 발행을 승인한다. 유효종료 07-31까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L32: ## 원가 배부"
+        },
+        {
+          "doc_id": "H18-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-CONS](H18-CONS.md), [H18-COST](H18-COST.md), [H18-CAP](H18-CAP.md)를 검토했다. A-MGR는 QTE-REQ-C-2025-0018/01 L01의 1000개×520원=520,000원, 합계 520,000원(VAT 별도) 발행을 승인한다. 유효종료 07-31까지이며 대상·수량·조건이 달라지면 재승인한다.",
+          "target_location": "L1: # 생산·포장·보관 일정 검토"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-13-internal-approval.md"
+    },
+    {
+      "doc_id": "QTE-REQ-C-2025-0018",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-Q.md",
+      "sha256": "840d1d527c9ab5b9c3b7aee2ee07146e7a5a09a2b2fcd12a3b3854f30fe01d2c",
+      "source_sha256": "840d1d527c9ab5b9c3b7aee2ee07146e7a5a09a2b2fcd12a3b3854f30fe01d2c",
+      "title": "회사 A 견적서",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": "A-15",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "견적 식별과 발행"
+        },
+        {
+          "line": 22,
+          "heading": "품목별 판매견적"
+        },
+        {
+          "line": 30,
+          "heading": "비용 포함범위·일정"
+        },
+        {
+          "line": 34,
+          "heading": "거래조건"
+        }
+      ],
+      "business_references": [],
+      "template_path": "datasets/automotive-rfq/support/templates/a-15-standard-quotation.md"
+    },
+    {
+      "doc_id": "H18-RESP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-RESP.md",
+      "sha256": "240416d6e81555359e4703708d3da63c8db21a8bf13439b426d55747a63e0987",
+      "source_sha256": "240416d6e81555359e4703708d3da63c8db21a8bf13439b426d55747a63e0987",
+      "title": "C 요구사항별 답변표",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "C-03",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-Q.md",
+          "relation": "derived_from",
+          "source_location": "L24: 견적 [QTE-REQ-C-2025-0018/01](H18-Q.md)와 함께 제출. 추가 수량·다른 로트/포장 적용은 재확인한다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/c-03-requirement-response.md"
+    },
+    {
+      "doc_id": "H18-PRE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PRE.md",
+      "sha256": "1d83d72290f48987564a0a5935aa954f28cf1ea115388adf01bb0a715066245f",
+      "source_sha256": "1d83d72290f48987564a0a5935aa954f28cf1ea115388adf01bb0a715066245f",
+      "title": "제출 전 대조",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-18",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-APR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-APR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-APR](H18-APR.md) 승인범위와 [H18-Q](H18-Q.md)의 요청행/도면판/수량/금액/기간을 대조했다. C-CP120/A 고객1,000개·PK2 20상자,8/7 출하→8/8 12:00 C-RECV 도착을 제안한다. 고객 주문일치·7/25 이후 주간배정 재확인·실제검사 해제 조건. 운송1회 포함, 새금형비0. A자체200개는 이번 매출/납품수량에 포함하지 않는다.",
+          "target_location": "L18: ## 승인 요청과 결정"
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-APR](H18-APR.md) 승인범위와 [H18-Q](H18-Q.md)의 요청행/도면판/수량/금액/기간을 대조했다. C-CP120/A 고객1,000개·PK2 20상자,8/7 출하→8/8 12:00 C-RECV 도착을 제안한다. 고객 주문일치·7/25 이후 주간배정 재확인·실제검사 해제 조건. 운송1회 포함, 새금형비0. A자체200개는 이번 매출/납품수량에 포함하지 않는다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H18-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L20: 고객 송부는 견적과 [H18-RESP](H18-RESP.md)에 한정한다. 내부 원가/승인검토/협력사 회신은 첨부하지 않는다. 수신처 C-PUR. 아직 발송 전이며 고객 접수·가격수락 없음.",
+          "target_location": "L1: # C 요구사항별 답변표"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-18-submission-check.md"
+    },
+    {
+      "doc_id": "H18-SUBMIT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-SUBMIT.md",
+      "sha256": "f0858e2dcdf9769b163d5f09eb845ed30854fd03c4c5d8b5248c2c24371ce3c9",
+      "source_sha256": "f0858e2dcdf9769b163d5f09eb845ed30854fd03c4c5d8b5248c2c24371ce3c9",
+      "title": "견적 제출메일",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-17",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0018/01](H18-Q.md) 및 [H18-RESP](H18-RESP.md)를 송부합니다. C-CP120/A 고객1,000개·PK2 20상자,8/7 출하→8/8 12:00 C-RECV 도착을 제안한다. 고객 주문일치·7/25 이후 주간배정 재확인·실제검사 해제 조건. 운송1회 포함, 새금형비0. A자체200개는 이번 매출/납품수량에 포함하지 않는다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H18-RESP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-RESP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0018/01](H18-Q.md) 및 [H18-RESP](H18-RESP.md)를 송부합니다. C-CP120/A 고객1,000개·PK2 20상자,8/7 출하→8/8 12:00 C-RECV 도착을 제안한다. 고객 주문일치·7/25 이후 주간배정 재확인·실제검사 해제 조건. 운송1회 포함, 새금형비0. A자체200개는 이번 매출/납품수량에 포함하지 않는다.",
+          "target_location": "L1: # C 요구사항별 답변표"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-17-submission-mail.md"
+    },
+    {
+      "doc_id": "H18-M1-CERT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-M1-CERT.md",
+      "sha256": "83ddb6bf2e6dfab70610c8f81ea8b2ea588e61e43bbac14ef32ee8ec17c04aff",
+      "source_sha256": "83ddb6bf2e6dfab70610c8f81ea8b2ea588e61e43bbac14ef32ee8ec17c04aff",
+      "title": "M1 CQ16 공급로트 성적",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": "A-07",
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-M1-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-ACCEPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-M1-ACCEPT](H18-M1-ACCEPT.md) 공급로트 RM-H18-M1, 용강 HT-M1-CQ16-2507, 원판 CL-M1-CQ16-0714, 블랭크1,250장·34×74mm·SPCCT/S·MS-CQ16-R1·경방청유. 지정 T보증항목 및 두께/치수의 공급사 검사항목을 아래와 같이 보고한다.",
+          "target_location": "L1: # M1 선행발주 수락"
+        }
+      ],
+      "template_path": "datasets/automotive-rfq/support/templates/a-07-supplier-reply.md"
+    },
+    {
+      "doc_id": "H18-RM-RECEIPT",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-RM-RECEIPT.md",
+      "sha256": "9a0745554bca10bda6e6535c0dcdcf4383fb533312903821f62b57782992affa",
+      "source_sha256": "9a0745554bca10bda6e6535c0dcdcf4383fb533312903821f62b57782992affa",
+      "title": "블랭크 수령·증빙 대조",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-M1-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-BUY는17:00 인수한 [H18-M1-PO](H18-M1-PO.md)와 [H18-M1-CERT](H18-M1-CERT.md)의 로트·사양·수량·포장 라벨을 대조했다. RM-H18-M1 1,250장, 장수계수1,250/오입고0/외관손상0. RM-C120-07 선반에 보관. 구매증빙·수량 수락, 원가58,461.776원. 실제계근은 별도 미실시이며 장수×공칭단중으로 정산했다.",
+          "target_location": "L1: # CQ16 블랭크 선행발주"
+        },
+        {
+          "doc_id": "H18-M1-CERT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L18: A-BUY는17:00 인수한 [H18-M1-PO](H18-M1-PO.md)와 [H18-M1-CERT](H18-M1-CERT.md)의 로트·사양·수량·포장 라벨을 대조했다. RM-H18-M1 1,250장, 장수계수1,250/오입고0/외관손상0. RM-C120-07 선반에 보관. 구매증빙·수량 수락, 원가58,461.776원. 실제계근은 별도 미실시이며 장수×공칭단중으로 정산했다.",
+          "target_location": "L1: # M1 CQ16 공급로트 성적"
+        }
+      ]
+    },
+    {
+      "doc_id": "ORD-C-2025-0018",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PO.md",
+      "sha256": "3148ae4f48b84abe8c38eb25dd268eeecc7e35d6edb3ba69edb09ea3b1a9ee2f",
+      "source_sha256": "3148ae4f48b84abe8c38eb25dd268eeecc7e35d6edb3ba69edb09ea3b1a9ee2f",
+      "title": "C 구매주문",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "QTE-REQ-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0018/01](H18-Q.md) L01을 수락해 C-CP120/A1,000개·520원/개·공급가520,000원(VAT별도)을 주문한다. PK2 50개/상자·20상자,8/8 12:00 C-RECV,운송포함. A자체200개는 구매대상이 아니다. [H18-PK-ANS](H18-PK-ANS.md) 범위의 포장/라벨을 적용하고 검사기록을 동봉한다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H18-PK-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PK-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L18: [QTE-REQ-C-2025-0018/01](H18-Q.md) L01을 수락해 C-CP120/A1,000개·520원/개·공급가520,000원(VAT별도)을 주문한다. PK2 50개/상자·20상자,8/8 12:00 C-RECV,운송포함. A자체200개는 구매대상이 아니다. [H18-PK-ANS](H18-PK-ANS.md) 범위의 포장/라벨을 적용하고 검사기록을 동봉한다.",
+          "target_location": "L1: # C PK2 포장안 수락"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-ORDER-ACK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-ORDER-ACK.md",
+      "sha256": "92ea2d6a385373ffe2381fb689fcf0dd17ca25c58728d54aea8615269e5828c3",
+      "source_sha256": "92ea2d6a385373ffe2381fb689fcf0dd17ca25c58728d54aea8615269e5828c3",
+      "title": "수주확인·자체재고 분리",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)의품번/개정/1,000개/520원/PK2/8월8일 도착을 [H18-Q](H18-Q.md)와 대조해 수주확인한다. 고객미납1,000개. A자체200개·보관4개는 고객주문에 가산하지 않는다. [H18-RISK](H18-RISK.md)로 승인한 선행소재는 A부담이다.",
+          "target_location": "L1: # C 구매주문"
+        },
+        {
+          "doc_id": "QTE-REQ-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-Q.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)의품번/개정/1,000개/520원/PK2/8월8일 도착을 [H18-Q](H18-Q.md)와 대조해 수주확인한다. 고객미납1,000개. A자체200개·보관4개는 고객주문에 가산하지 않는다. [H18-RISK](H18-RISK.md)로 승인한 선행소재는 A부담이다.",
+          "target_location": "L18: ## 견적 식별과 발행"
+        },
+        {
+          "doc_id": "H18-RISK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-RISK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)의품번/개정/1,000개/520원/PK2/8월8일 도착을 [H18-Q](H18-Q.md)와 대조해 수주확인한다. 고객미납1,000개. A자체200개·보관4개는 고객주문에 가산하지 않는다. [H18-RISK](H18-RISK.md)로 승인한 선행소재는 A부담이다.",
+          "target_location": "L18: ## A-MGR 승인"
+        },
+        {
+          "doc_id": "H18-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-CAP.md",
+          "relation": "derived_from",
+          "source_location": "L20: [H18-CAP](H18-CAP.md)의 선택배정을 주문에 지정하되7/28주 BG는7/25 16:00 공개 후 착수 전에 재대조한다. 금형·소재5점·검사·포장조건 미충족 시 중지한다.",
+          "target_location": "L1: # 생산·포장·보관 일정 검토"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-PACK-PO",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PACK-PO.md",
+      "sha256": "89bb98ab706e5b7e7844f15f6db3272961484d02e282648ce908b45f63211429",
+      "source_sha256": "89bb98ab706e5b7e7844f15f6db3272961484d02e282648ce908b45f63211429",
+      "title": "PK2 포장재 발주·수락",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "PB-H18-PK2",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/PB-H18-PK2.md",
+          "relation": "derived_from",
+          "source_location": "L18: 16:45에 [PB-H18-PK2](PB-H18-PK2.md)24상자세트×2,200원=52,800원을 발주했고 공급담당은16:55 수락했다. A-BUY가17:00 발주/수락 사본을 함께 기록한다.7/29 17:00 A-PLANT 인도조건. 노무58분은 별도 내부작업이며 일반포장재1,800원 비용을 중복 적용하지 않는다.",
+          "target_location": "L1: # PK2 포장재 견적회신"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-READY",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-READY.md",
+      "sha256": "f40df73bfe5231dc06b370ac1cf97851aa5ede546fe8441cdc72564743861afd",
+      "source_sha256": "f40df73bfe5231dc06b370ac1cf97851aa5ede546fe8441cdc72564743861afd",
+      "title": "실행 전 배정·검사준비 확인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 20,
+          "heading": "준비15분과 입고5분"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-QA",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA.md",
+          "relation": "derived_from",
+          "source_location": "L22: QA-01/QA 7/28 13:10–13:25에 [H18-QA](H18-QA.md)의 MIC/CAL/HGT·정반·JG-C120-I1 및 홀/폭 한계도구 각인·손상·녹·접촉면/방향을 확인했다. 기존 관리표시1/3–12/31 유효, MIC1.60 기준편1.600·CAL30.00 기준편30.00·HGT70.00 기준편70.01·치구 재위치3회14.99/15.00/15.00mm. JG-C120-I1-W는 중앙직선폭4.90/5.10, G-PINSET01은홀6.40/6.60의 GO진입/NO-GO불통과 동작을 확인했다. 슬롯길이는 G-CAL01 내측날이 장축y의 양끝 원호극점에 접촉하고 폭측에 걸리지 않는 접근을 대조했다. HGT는 A평면·B직선측변·C끝단 기준과 핀반경 보정/2축 재위치, 평탄도5위치 최대–최소 방법을 사용한다. 기초 유효기간만으로 목적적합 확인을 대신하지 않았다.",
+          "target_location": "L18: ## 요구별 검토"
+        },
+        {
+          "doc_id": "H18-M1-CERT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-M1-CERT.md",
+          "relation": "derived_from",
+          "source_location": "L26: 13:25–13:30 G-MIC01로 RM-H18-M1의 원천 대표 블랭크625번의 가장자리 버를 피한5점을 측정했다: P1좌하모서리안쪽1.600,P2우하안쪽1.601,P3좌상안쪽1.599,P4우상안쪽1.600,P5중앙1.602mm. 기준방법의 대각4모서리 안쪽과 중앙 패턴이며 각 위치는 절단끝에서5mm 이상 안쪽이다.1.52–1.68안, 로트표시·[H18-M1-CERT](H18-M1-CERT.md)와일치. 해당 블랭크는 비파괴이며동일로트반환, 추가소비0. 생산투입 전원천해제. 전체QA준비·입고20분 한 번 계상.",
+          "target_location": "L1: # M1 CQ16 공급로트 성적"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-RM-ISSUE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-RM-ISSUE.md",
+      "sha256": "7865b7f2ae86fc69277a69c414596e88c3ae0e48874d06c7222cb63c8e3fd00d",
+      "source_sha256": "7865b7f2ae86fc69277a69c414596e88c3ae0e48874d06c7222cb63c8e3fd00d",
+      "title": "소재 불출·원천 잔량",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-RM-RECEIPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-RM-RECEIPT.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-RECEIPT](H18-RM-RECEIPT.md)1,250장에서 [H18-READY](H18-READY.md) 확인 후1,222장 불출: 셋업8장+정규PR1,214장. 원천 RM-H18-M1,1,222×0.03160096=38.61637312kg·1,480원/kg=57,152.2322176원. 미사용28장=0.88482688kg·1,309.5437824원은 RM-C120-07 선반에 남긴다. 장수계수이며kg는공칭환산, 실제계근 미실시.",
+          "target_location": "L1: # 블랭크 수령·증빙 대조"
+        },
+        {
+          "doc_id": "H18-READY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-READY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-RECEIPT](H18-RM-RECEIPT.md)1,250장에서 [H18-READY](H18-READY.md) 확인 후1,222장 불출: 셋업8장+정규PR1,214장. 원천 RM-H18-M1,1,222×0.03160096=38.61637312kg·1,480원/kg=57,152.2322176원. 미사용28장=0.88482688kg·1,309.5437824원은 RM-C120-07 선반에 남긴다. 장수계수이며kg는공칭환산, 실제계근 미실시.",
+          "target_location": "L20: ## 준비15분과 입고5분"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-PR",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PR.md",
+      "sha256": "0baaedfc9e7a6ec3f74ac2ff4591629a243f3f6f33bc2129da9749bd0b08e0f3",
+      "source_sha256": "0baaedfc9e7a6ec3f74ac2ff4591629a243f3f6f33bc2129da9749bd0b08e0f3",
+      "title": "PR 실행·공정 표본 검사",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 20,
+          "heading": "실제 계수"
+        },
+        {
+          "line": 24,
+          "heading": "공정검사"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-READY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-READY.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-READY](H18-READY.md) 확인 및13:30 원천해제 뒤 PR-02/TL-C120-v1/F1 작업. 13:40–14:10 금형준비30분;14:10–14:21:05 셋업11분5초;14:21:05–14:21:30 정규초품5개;14:21:30–14:25 QA초품대기3분30초;14:25–14:25:25 설정확인25초;14:25:25–16:06:10 나머지1,209개. 셋업합45분,정규타발1,214×5초=101분10초,총146분10초. 초품5개는정규1,214에포함, 셋업8장과 별도다.",
+          "target_location": "L20: ## 준비15분과 입고5분"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-DB",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-DB.md",
+      "sha256": "86cbf79519627822565d037f864831bfdb1426cfbba6d6c5df71007407e74657",
+      "source_sha256": "86cbf79519627822565d037f864831bfdb1426cfbba6d6c5df71007407e74657",
+      "title": "디버링·방청유 작업 계수",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-PR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PR](H18-PR.md) 적합1,207개를 DB-01/FIN에 인계.11:20–12:00 및15:40–15:55:14,총55분14초=셋업15분+1,207×2초. 경방청유 준비 포함,도금/BR없음.",
+          "target_location": "L20: ## 실제 계수"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-QA-GATE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-QA-GATE.md",
+      "sha256": "271b0e39a735a2d3caafd399abac588a8437f1bc3a00cf540d3632d1143bd327",
+      "source_sha256": "271b0e39a735a2d3caafd399abac588a8437f1bc3a00cf540d3632d1143bd327",
+      "title": "최종검사 완료·포장단계 내부해제",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-READY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-READY.md",
+          "relation": "derived_from",
+          "source_location": "L18: QA-01/QA는15:55:14–16:12:14 최종검사17분을 수행했다. [H18-READY](H18-READY.md)에서 확인한 C120/A·IP-C120-I1 방법과 [H18-PR](H18-PR.md) 원천·계수를 적용하고, DB 종료현장계수1,207투입/3격리/1,204완료와 라벨FG-H18-01·RM-H18-M1을 대조했다. 외형/위치/평탄도·홀/슬롯·모서리의10개 비파괴 표본이 적용기준 안이며 추가격리0이다.",
+          "target_location": "L20: ## 준비15분과 입고5분"
+        },
+        {
+          "doc_id": "H18-PR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PR.md",
+          "relation": "derived_from",
+          "source_location": "L18: QA-01/QA는15:55:14–16:12:14 최종검사17분을 수행했다. [H18-READY](H18-READY.md)에서 확인한 C120/A·IP-C120-I1 방법과 [H18-PR](H18-PR.md) 원천·계수를 적용하고, DB 종료현장계수1,207투입/3격리/1,204완료와 라벨FG-H18-01·RM-H18-M1을 대조했다. 외형/위치/평탄도·홀/슬롯·모서리의10개 비파괴 표본이 적용기준 안이며 추가격리0이다.",
+          "target_location": "L20: ## 실제 계수"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-QA-FINAL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-QA-FINAL.md",
+      "sha256": "d0acd60dc51dd235361adbd02e2b77cf5883c866771b1b9199189d49842fc20a",
+      "source_sha256": "d0acd60dc51dd235361adbd02e2b77cf5883c866771b1b9199189d49842fc20a",
+      "title": "C120 로트 최종검사 원본",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 18,
+          "heading": "수행과 원천"
+        },
+        {
+          "line": 22,
+          "heading": "최종10개 결과"
+        },
+        {
+          "line": 39,
+          "heading": "해제 범위"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-PR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PR.md",
+          "relation": "derived_from",
+          "source_location": "L20: 실제검사7/29 15:55:14–16:12:14, QA-01/QA17분. DB 종료 직후1,204개 대상, 생산로트 FG-H18-01·소재 RM-H18-M1·도면A·RT-C120-R1/IP-C120-I1. [H18-PR](H18-PR.md) 및 [H18-DB](H18-DB.md) 계수와 [H18-QA-GATE](H18-QA-GATE.md)의 검사/포장단계 해제를 취합해 본 원본을7/31 15:00 발행·열람한다. 이전 날짜로 이 원본 발행을 소급하지 않는다.",
+          "target_location": "L20: ## 실제 계수"
+        },
+        {
+          "doc_id": "H18-DB",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-DB.md",
+          "relation": "derived_from",
+          "source_location": "L20: 실제검사7/29 15:55:14–16:12:14, QA-01/QA17분. DB 종료 직후1,204개 대상, 생산로트 FG-H18-01·소재 RM-H18-M1·도면A·RT-C120-R1/IP-C120-I1. [H18-PR](H18-PR.md) 및 [H18-DB](H18-DB.md) 계수와 [H18-QA-GATE](H18-QA-GATE.md)의 검사/포장단계 해제를 취합해 본 원본을7/31 15:00 발행·열람한다. 이전 날짜로 이 원본 발행을 소급하지 않는다.",
+          "target_location": "L1: # 디버링·방청유 작업 계수"
+        },
+        {
+          "doc_id": "H18-QA-GATE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-GATE.md",
+          "relation": "derived_from",
+          "source_location": "L20: 실제검사7/29 15:55:14–16:12:14, QA-01/QA17분. DB 종료 직후1,204개 대상, 생산로트 FG-H18-01·소재 RM-H18-M1·도면A·RT-C120-R1/IP-C120-I1. [H18-PR](H18-PR.md) 및 [H18-DB](H18-DB.md) 계수와 [H18-QA-GATE](H18-QA-GATE.md)의 검사/포장단계 해제를 취합해 본 원본을7/31 15:00 발행·열람한다. 이전 날짜로 이 원본 발행을 소급하지 않는다.",
+          "target_location": "L1: # 최종검사 완료·포장단계 내부해제"
+        },
+        {
+          "doc_id": "H18-READY",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-READY.md",
+          "relation": "derived_from",
+          "source_location": "L24: 표본H18-F01–F10은초/중/말의서로다른10개. G-MIC01은투입전 [H18-READY](H18-READY.md)의5점을 사용하며 완제품 두께검사를 중복발명하지 않는다. 지정한계게이지와 치구를 청소·상태대조한 뒤 수행했다.",
+          "target_location": "L20: ## 준비15분과 입고5분"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-PACK",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-PACK.md",
+      "sha256": "038aac534169e504cdd82bdcc8717874938a11558917bdceff5f86e8bff27405",
+      "source_sha256": "038aac534169e504cdd82bdcc8717874938a11558917bdceff5f86e8bff27405",
+      "title": "PK2 포장·라벨·보관 확인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-PK-ANS",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PK-ANS.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-ANS](H18-PK-ANS.md)와 [H18-QA-GATE](H18-QA-GATE.md) 포장단계 해제범위에 따라7/30 PK-01/FIN11:20–12:00·15:40–15:58,총58분에1,200개 포장했다. 포장재는 [H18-PACK-PO](H18-PACK-PO.md)24세트를7/29 17:00 인수해 전량사용했다. [H18-QA-FINAL](H18-QA-FINAL.md)원본과7/31 대조완료.",
+          "target_location": "L1: # C PK2 포장안 수락"
+        },
+        {
+          "doc_id": "H18-QA-GATE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-GATE.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-ANS](H18-PK-ANS.md)와 [H18-QA-GATE](H18-QA-GATE.md) 포장단계 해제범위에 따라7/30 PK-01/FIN11:20–12:00·15:40–15:58,총58분에1,200개 포장했다. 포장재는 [H18-PACK-PO](H18-PACK-PO.md)24세트를7/29 17:00 인수해 전량사용했다. [H18-QA-FINAL](H18-QA-FINAL.md)원본과7/31 대조완료.",
+          "target_location": "L1: # 최종검사 완료·포장단계 내부해제"
+        },
+        {
+          "doc_id": "H18-PACK-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PACK-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-ANS](H18-PK-ANS.md)와 [H18-QA-GATE](H18-QA-GATE.md) 포장단계 해제범위에 따라7/30 PK-01/FIN11:20–12:00·15:40–15:58,총58분에1,200개 포장했다. 포장재는 [H18-PACK-PO](H18-PACK-PO.md)24세트를7/29 17:00 인수해 전량사용했다. [H18-QA-FINAL](H18-QA-FINAL.md)원본과7/31 대조완료.",
+          "target_location": "L1: # PK2 포장재 발주·수락"
+        },
+        {
+          "doc_id": "H18-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PK-ANS](H18-PK-ANS.md)와 [H18-QA-GATE](H18-QA-GATE.md) 포장단계 해제범위에 따라7/30 PK-01/FIN11:20–12:00·15:40–15:58,총58분에1,200개 포장했다. 포장재는 [H18-PACK-PO](H18-PACK-PO.md)24세트를7/29 17:00 인수해 전량사용했다. [H18-QA-FINAL](H18-QA-FINAL.md)원본과7/31 대조완료.",
+          "target_location": "L18: ## 수행과 원천"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-ACTUAL-COST",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-ACTUAL-COST.md",
+      "sha256": "ea4fbca821e767ba6c03307b2a3f0dd282bcf2811f39dc424850ff17eed1b675",
+      "source_sha256": "ea4fbca821e767ba6c03307b2a3f0dd282bcf2811f39dc424850ff17eed1b675",
+      "title": "생산원가·서비스재고 원가 확정",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [
+        {
+          "line": 31,
+          "heading": "질량 대조"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "H18-RM-ISSUE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-RM-ISSUE.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-ISSUE](H18-RM-ISSUE.md) 불출38.61637312kg와 [H18-PR](H18-PR.md)/[H18-DB](H18-DB.md) 실제계수, [H18-QA-FINAL](H18-QA-FINAL.md)/[H18-PACK](H18-PACK.md) 시간·포장수량을 대조했다.",
+          "target_location": "L1: # 소재 불출·원천 잔량"
+        },
+        {
+          "doc_id": "H18-PR",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PR.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-ISSUE](H18-RM-ISSUE.md) 불출38.61637312kg와 [H18-PR](H18-PR.md)/[H18-DB](H18-DB.md) 실제계수, [H18-QA-FINAL](H18-QA-FINAL.md)/[H18-PACK](H18-PACK.md) 시간·포장수량을 대조했다.",
+          "target_location": "L20: ## 실제 계수"
+        },
+        {
+          "doc_id": "H18-DB",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-DB.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-ISSUE](H18-RM-ISSUE.md) 불출38.61637312kg와 [H18-PR](H18-PR.md)/[H18-DB](H18-DB.md) 실제계수, [H18-QA-FINAL](H18-QA-FINAL.md)/[H18-PACK](H18-PACK.md) 시간·포장수량을 대조했다.",
+          "target_location": "L1: # 디버링·방청유 작업 계수"
+        },
+        {
+          "doc_id": "H18-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-ISSUE](H18-RM-ISSUE.md) 불출38.61637312kg와 [H18-PR](H18-PR.md)/[H18-DB](H18-DB.md) 실제계수, [H18-QA-FINAL](H18-QA-FINAL.md)/[H18-PACK](H18-PACK.md) 시간·포장수량을 대조했다.",
+          "target_location": "L18: ## 수행과 원천"
+        },
+        {
+          "doc_id": "H18-PACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-RM-ISSUE](H18-RM-ISSUE.md) 불출38.61637312kg와 [H18-PR](H18-PR.md)/[H18-DB](H18-DB.md) 실제계수, [H18-QA-FINAL](H18-QA-FINAL.md)/[H18-PACK](H18-PACK.md) 시간·포장수량을 대조했다.",
+          "target_location": "L1: # PK2 포장·라벨·보관 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-SHIP",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-SHIP.md",
+      "sha256": "ee121980ee47b563841eb061ede5c2b3c1a1972189b055796d0acafba29c77f3",
+      "source_sha256": "ee121980ee47b563841eb061ede5c2b3c1a1972189b055796d0acafba29c77f3",
+      "title": "고객 출하·서비스재고 잔량",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "H18-ORDER-ACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-ORDER-ACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-ORDER-ACK](H18-ORDER-ACK.md) 고객1,000개를 [H18-QA-FINAL](H18-QA-FINAL.md)와 [H18-PACK](H18-PACK.md) 범위로출하했다.15:00 표준운송에 H18-PK01–20/20상자·1,000개 인계,8/8 12:00 C-RECV 예정. 라벨/봉인·수량손상 재대조이상없음. 운송55,000원발생.",
+          "target_location": "L1: # 수주확인·자체재고 분리"
+        },
+        {
+          "doc_id": "H18-QA-FINAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-QA-FINAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-ORDER-ACK](H18-ORDER-ACK.md) 고객1,000개를 [H18-QA-FINAL](H18-QA-FINAL.md)와 [H18-PACK](H18-PACK.md) 범위로출하했다.15:00 표준운송에 H18-PK01–20/20상자·1,000개 인계,8/8 12:00 C-RECV 예정. 라벨/봉인·수량손상 재대조이상없음. 운송55,000원발생.",
+          "target_location": "L18: ## 수행과 원천"
+        },
+        {
+          "doc_id": "H18-PACK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PACK.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-ORDER-ACK](H18-ORDER-ACK.md) 고객1,000개를 [H18-QA-FINAL](H18-QA-FINAL.md)와 [H18-PACK](H18-PACK.md) 범위로출하했다.15:00 표준운송에 H18-PK01–20/20상자·1,000개 인계,8/8 12:00 C-RECV 예정. 라벨/봉인·수량손상 재대조이상없음. 운송55,000원발생.",
+          "target_location": "L1: # PK2 포장·라벨·보관 확인"
+        }
+      ]
+    },
+    {
+      "doc_id": "H18-ARRIVAL",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-ARRIVAL.md",
+      "sha256": "8561a54f32e5aba44358d1a7adb4529701e03892beab3041048eb9c631656d5f",
+      "source_sha256": "8561a54f32e5aba44358d1a7adb4529701e03892beab3041048eb9c631656d5f",
+      "title": "C 입고 확인",
+      "authored_real_at": "2026-11-04T12:40:18+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. 대외/외부회신의 내부기록 하이퍼링크를 plainID로 바꿔 실송부 첨부와 내부근거를 구별. 업무 E/K/V·금액·내용범위 변경 없음. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": []
+    },
+    {
+      "doc_id": "H18-CLOSE",
+      "revision": "01",
+      "path": "datasets/automotive-rfq/histories/H18/H18-CLOSE.md",
+      "sha256": "76f58e0263d4383cc77c02b7315c0e57bf9a578c4d170b44648241a88b85b06a",
+      "source_sha256": "76f58e0263d4383cc77c02b7315c0e57bf9a578c4d170b44648241a88b85b06a",
+      "title": "납품 완료·자체재고 보유 확인",
+      "authored_real_at": "2026-11-04T12:26:58+09:00",
+      "template_id": null,
+      "method": "02 지정서식의 식별·요청행·요구·범위·승인/시점·첨부 구조를 필요한 필드로 채움. 실행문서는 해당 작업의 계수/상태 직접기록.",
+      "synthetic_choices": "사건 내 세부 문구·단위·문서번호·업무 순서와 당사자 확인값을 합성. 계획·실행과 권한을 구별. H18:7/23문서/수량수락과7/28투입전A5점해제 분리. 계획과일치하는실제계수·표본/측정범위·42초순서·작업시각은합성관찰선택. C120방법은H02-MQ-I1재사용. 7/16은소재선행위험만금액승인,7/21전체배부재확인.",
+      "sections": [],
+      "business_references": [
+        {
+          "doc_id": "ORD-C-2025-0018",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PO.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)수락1,000/[H18-SHIP](H18-SHIP.md)출하1,000/[H18-ARRIVAL](H18-ARRIVAL.md)도착1,000/미납0. [H18-ACTUAL-COST](H18-ACTUAL-COST.md)제조·포장305,362.2322176+운송55,000=총360,362.2322176원. 고객귀속309,468.526848원, A자체200원가50,893.7053696원으로분리. 고객매출기준520,000원이며수금완료증거는없다.",
+          "target_location": "L1: # C 구매주문"
+        },
+        {
+          "doc_id": "H18-SHIP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-SHIP.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)수락1,000/[H18-SHIP](H18-SHIP.md)출하1,000/[H18-ARRIVAL](H18-ARRIVAL.md)도착1,000/미납0. [H18-ACTUAL-COST](H18-ACTUAL-COST.md)제조·포장305,362.2322176+운송55,000=총360,362.2322176원. 고객귀속309,468.526848원, A자체200원가50,893.7053696원으로분리. 고객매출기준520,000원이며수금완료증거는없다.",
+          "target_location": "L1: # 고객 출하·서비스재고 잔량"
+        },
+        {
+          "doc_id": "H18-ARRIVAL",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-ARRIVAL.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)수락1,000/[H18-SHIP](H18-SHIP.md)출하1,000/[H18-ARRIVAL](H18-ARRIVAL.md)도착1,000/미납0. [H18-ACTUAL-COST](H18-ACTUAL-COST.md)제조·포장305,362.2322176+운송55,000=총360,362.2322176원. 고객귀속309,468.526848원, A자체200원가50,893.7053696원으로분리. 고객매출기준520,000원이며수금완료증거는없다.",
+          "target_location": "L1: # C 입고 확인"
+        },
+        {
+          "doc_id": "H18-ACTUAL-COST",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-ACTUAL-COST.md",
+          "relation": "derived_from",
+          "source_location": "L18: [H18-PO](H18-PO.md)수락1,000/[H18-SHIP](H18-SHIP.md)출하1,000/[H18-ARRIVAL](H18-ARRIVAL.md)도착1,000/미납0. [H18-ACTUAL-COST](H18-ACTUAL-COST.md)제조·포장305,362.2322176+운송55,000=총360,362.2322176원. 고객귀속309,468.526848원, A자체200원가50,893.7053696원으로분리. 고객매출기준520,000원이며수금완료증거는없다.",
+          "target_location": "L31: ## 질량 대조"
+        }
+      ]
+    }
+  ]
+}

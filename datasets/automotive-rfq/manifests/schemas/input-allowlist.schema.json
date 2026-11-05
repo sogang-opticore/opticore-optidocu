@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FORMS-LINK-1.1 판단시점별 입력 허용목록 규격",
+  "description": "작성자용 목록의 구조만 정의한다. 이 스키마와 QA 예시는 실제 실행 입력목록이 아니다. 등록부 경로는 대조용이며 업무 입력으로 적재하지 않는다.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "dataset_version",
+    "world_id",
+    "request_id",
+    "request_rev",
+    "stage",
+    "as_of",
+    "registry",
+    "documents"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "FORMS-LINK-1.1"
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_rev": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "enum": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "\\+09:00$"
+    },
+    "registry": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "world_id",
+          "doc_id",
+          "doc_revision",
+          "path",
+          "sha256",
+          "available_at",
+          "effective_from",
+          "effective_until"
+        ],
+        "properties": {
+          "world_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "doc_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "available_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "\\+09:00$"
+          },
+          "effective_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "\\+09:00$"
+          },
+          "effective_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "\\+09:00$"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
