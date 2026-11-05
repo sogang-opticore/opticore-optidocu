@@ -1,0 +1,2718 @@
+{
+  "case_key": "D06",
+  "split": "development",
+  "stage": "collection",
+  "as_of": "2025-10-13T16:30:00+09:00",
+  "allowed_packet": {
+    "path": "datasets/automotive-rfq/manifests/packets/D06/collection.json",
+    "sha256": "ca64fa250be62ef4bc17d1fc4c43a6f95b1d2200a638f9c5e7c8b427e669856d"
+  },
+  "answer_claims": [
+    {
+      "claim_id": "D06-C01",
+      "judgment": "판단시점2025-10-13 16:30 KST. 신규10문서(부서요청/고객질의·구매답변/ENG/QA/조달문의·S1답변/BUY/PLAN/취합)를 수신·열람가능시점 이내 자료로 확인했다. 전체대상은 REQ-C-2025-9003/01, C-HB210/P0이며 앞단계첨부는유지된다. 취합기록은발행됐지만승인효력은없다.",
+      "type": "직접사실",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 3,
+          "line_end": 7,
+          "literal": "문서번호: REQ-C-2025-9003-CONSOL · 개정: 1.0\n요청번호: REQ-C-2025-9003 · 요청개정: 01 · 대상: C-HB210 / P0\n작성: 2025-10-13T16:30:00+09:00 · 작성자: A-SALES · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T16:30:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "[REQ-C-2025-9003-REVIEW/1.0](REQ-C-2025-9003-REVIEW.md)에 대한 회신취합: [REQ-C-2025-9003-ENG/1.0](REQ-C-2025-9003-ENG.md), [REQ-C-2025-9003-QA/1.0](REQ-C-2025-9003-QA.md), [REQ-C-2025-9003-BUY/1.0](REQ-C-2025-9003-BUY.md), [REQ-C-2025-9003-PLAN/1.0](REQ-C-2025-9003-PLAN.md). 고객문의 [REQ-C-2025-9003-ASK/1.0](REQ-C-2025-9003-ASK.md) / 수신회신 [REQ-C-2025-9003-ANS/1.0](REQ-C-2025-9003-ANS.md)."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 22,
+          "line_end": 22,
+          "literal": "앞단계 첨부는 현재P0범위에서 유지. 상충/미회신 문서를 삭제·정정했다고 표시하지 않는다. 취합시점 뒤 문서는 아직 수신자료가 아니다. 실제고객 제출/수주/생산/시험완료 없음."
+        }
+      ],
+      "uncertainty": "현재 수신한 원문의 품번·개정·조건·시점 범위 한정.",
+      "alternative_question": null,
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C02",
+      "judgment": "부서요청은ENG10/2 14:00·QA10/10 11:00·BUY10/13 14:00·PLAN10/13 15:00, 취합10/13 16:30·내부제출전검토10/14 16:00·고객기한17:00이다. ENG/BUY/PLAN은각요청시각발행, QA는10/10 16:00으로5시간늦은부분회신이다. 회신수신/예정은내용확인완료·내부승인·고객승인을뜻하지않는다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-REVIEW.md",
+          "doc_id": "REQ-C-2025-9003-REVIEW",
+          "revision": "1.0",
+          "sha256": "53da3167e76d7446fdb7e4fa15b81642205ff3c7a7155224e9d4fce750760648",
+          "line_start": 9,
+          "line_end": 18,
+          "literal": "[REQ-C-2025-9003-INTAKE/1.0](REQ-C-2025-9003-INTAKE.md)의 L01/L02와 R01~R04에 대해 아래 검토를 요청한다. 영업 회신취합은10/13 16:30, 제출전 내부검토는10/14 16:00; 고객기한10/14 17:00.\n\n| 기능 | 검토 범위 | 요청 회신 |\n| --- | --- | --- |\n| A-ENG | 대상 도면/소재·단계별 경로·금형과 검사기준면, 시제품/양산 차이·추정값 경계 | 10/2 14:00 1차 |\n| A-QA | 요구별 검사/시험·시편·고객승인, 미수신 증빙, 방법 적합성 | 10/10 11:00 |\n| A-BUY | 외주와 소재의 범위·MOQ·최소청구·유효기간·조달 기산점 | 10/13 14:00 |\n| A-PLAN | 공정·공유인력·기존 미배정/미공개부하·휴무·외주조건을 연결한 조건부 일정 | 10/13 15:00 |\n\n10/3·6~9는 휴무이며 주말작업·추가교대는 미승인. 회신은 확인범위와 미확인을 분리한다. 검토 회신으로 고객 승인/발주나 내부 생산배정을 만들지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-10T16:00:00+09:00 · 작성자: A-QA · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-10T16:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 19,
+          "line_end": 19,
+          "literal": "회신시각 관리: 내부 요청의 1차 예정시각보다 늦게 발행했다. 고객 구매창구의 부분회신과 해당 요구의 권한 범위를 대조하느라 품질검토를 계속했으며, 남은 고객품질/검증 사항은 회신완료로 처리하지 않았다. 회신취합 및 원래 고객제출기한은 본문 기한을 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-02T14:00:00+09:00 · 작성자: A-ENG · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-02T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T14:00:00+09:00 · 작성자: A-BUY · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T15:00:00+09:00 · 작성자: A-PLAN · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T15:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        }
+      ],
+      "uncertainty": "QA회신지연으로고객기한이연장됐다는근거없음. 미래10/14검토는일정일뿐완료아님.",
+      "alternative_question": "Q01: 미회신품질/조달/일정항목의추가회신가능시각과10/14기한내조건부·질의범위를확인한다.",
+      "calculation": {
+        "formula": "QA_delay=2025-10-10 16:00−2025-10-10 11:00=5h",
+        "inputs": {
+          "requested": "2025-10-10T11:00:00+09:00",
+          "issued": "2025-10-10T16:00:00+09:00"
+        },
+        "result": {
+          "delay_hours": 5
+        },
+        "unit": "시간",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C03",
+      "judgment": "고객C-PUR는10/10 10:00작성·발송/10:10수신·열람회신으로시제품비·양산예산·준비계획을원한다고명시했다.2,000개/로트는비교가정표시요구이며실제생산로트/발주량동의가아니다. 연간24,000개전망도주문/예약이아니다.",
+      "type": "직접사실",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 5,
+          "line_end": 12,
+          "literal": "작성: 2025-10-10T10:00:00+09:00 · 작성자: C-PUR · 수신/공유: A-SALES\n발송: 2025-10-10T10:00:00+09:00 · 수신: 2025-10-10T10:10:00+09:00 · 열람 가능: 2025-10-10T10:10:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음\n\n사용서식: A-12 / 1.0\n\nC-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-RFQ.md",
+          "doc_id": "REQ-C-2025-9003-RFQ",
+          "revision": "1.0",
+          "sha256": "44779302338b5442c13fc5d74b090b18e6d1c5f1683480807d18c02efc44e8aa",
+          "line_start": 15,
+          "line_end": 18,
+          "literal": "| L01 | PRG-C-H2 / C-HB210 / P0 | 시제품 납품양품 | 80개·1회 | 2025-11-07 C-RECV 도착 희망 |\n| L02 | 동일 | 후속 양산전망 | 24,000개/년; 생산·출하로트 미지정 | 양산 착수·발주일 미정 |\n\n견적 회신기한: 2025-10-14 17:00 KST. 이메일로 C-PUR에 송부. A 견적서와 C 요구사항별 답변표 형식. 조건부 예산·확인질의는 범위와 남은 조건을 명시한다. 고객 희망가격은 제시하지 않음. 견적 유효기간·지급·취소·변경·운송 책임을 제안하고 금형비·샘플비·양산단가를 구분한다. 전망은 주문·선행 구매승인이 아니다."
+        }
+      ],
+      "uncertainty": "현재 수신한 원문의 품번·개정·조건·시점 범위 한정.",
+      "alternative_question": null,
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C04",
+      "judgment": "R03은여전히상충/미해결이다. C-PUR답변은품질체크리스트변경·면제권한행사가아니라고직접제한했고 C-QUA수정체크리스트/승인회신이없다. MAIL의준비계획과SPEC의10/14완성양산검사계획·초도치수/검증·승인자료요구를둘다보존한다.",
+      "type": "판단불가",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-MAIL.md",
+          "doc_id": "REQ-C-2025-9003-MAIL",
+          "revision": "1.0",
+          "sha256": "cee6fcbb61c4b9c22a43665a7f039397bb78b1efb2444bb3964193be600c8388",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "차량 조립성 시험용80개와 후속 양산24,000개/년 전망의 비용을 분리해 주세요. 이번 견적에서는 양산 제출물의 준비 계획만 요청합니다. 양산발주나 착수 지시는 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "C-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/customer-requirements.md",
+          "doc_id": "A-CUST-001-W",
+          "revision": "1.0",
+          "sha256": "6a14644d185a2ccc39014f57be68d44e8ed1552894f8a068ff3e1e84b50f4854",
+          "line_start": 45,
+          "line_end": 52,
+          "literal": "| B-PUR / C-PUR | RFQ 발행, 가격·금형비·지급조건·PO 조건의 합의 | A 영업이 교신하고 사업 책임자가 A의 상업 조건·견적 발행 승인 |\n| B-ENG / C-ENG | 도면·설계 의도, 기술 변경·대체안의 수락 | A 생산기술이 영향 검토. 고객 설계 변경은 고객 기술의 대상이 명확한 서면 수락 필요 |\n| B-QUA / C-QUA | 검사·시험·증빙, 품질 예외, 초도품·양산 출하 승인 | A 품질이 근거 취합. 설계 요구를 바꾸는 예외는 고객 기술의 수락도 함께 필요 |\n| B-SCM / C-SCM | 납품 회차·수취지·수량·일정 조정 | A 생산계획이 가능량 확인. 추가비·주문 수량 변경은 구매담당의 상업 합의도 연결 |\n\n이 식별자는 기능 코드이며 실명·실제 연락처가 아니다. 각 거래의 담당자·대리인과 권한은 접수 기록에 연결한다. 겸직자는 수행 기능과 승인 대상을 따로 표시한다. 연락을 받았거나 회의에 참석했다는 사실만으로 승인 권한을 추정하지 않는다.\n\n승인은 고객, 거래/품번, 요구 또는 변경 식별자, 대상 문서 버전, 승인 기능, 결정 시각, 조건, 유효범위가 확인되는 서면 기록으로 관리한다. 구두 합의는 확인 회신을 요청하고 그 전까지 미확인으로 둔다. B/C의 무응답은 견적·변경·예외의 승인으로 처리하지 않는다."
+        }
+      ],
+      "uncertainty": "상업구매의부분회신이품질권한자의요구정정을대신하지않음.",
+      "alternative_question": "Q02: C-QUA는R03을계획으로수정하는가, 완성자료요구를유지하는가? 대상·판본·단계·시점·기술/품질승인범위서면확인필요.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C05",
+      "judgment": "10/2고객질의Q2는새80개S1/P0제안과과거100개수락의한계를확인요청했으나이번고객구매회신에는새샘플증빙단계/범위의품질승인이없다. R01소재식별/처리전두께·성적서와R02처리후결과/공정·외주·양산차이목록은도착시요구, R04비용분리/제출표는견적시요구로유지한다.",
+      "type": "조건부",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ASK.md",
+          "doc_id": "REQ-C-2025-9003-ASK",
+          "revision": "1.0",
+          "sha256": "840001ea73e41f5e29548be02f60ca09aa61a938e50103263cf9e08e01485763",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "Q1/R03: 메일은 양산 제출물의 계획, 체크리스트는 견적과 함께 완성된 양산 승인자료를 요구합니다. C-PUR의 제출 의도와 C-QUA의 요구 수정/유지 결정을 각각 부탁드립니다.\nQ2/R01~R02: 이번80개는 S1 경로 P0 시제품으로 제안하며 기존 P0100개의 수락이 이번80개·양산·S2를 승인하지 않음을 확인 바랍니다. 새 샘플 증빙의 단계/범위를 검토 부탁드립니다.\nQ3/R04: 양산전망 비용 비교용2,000개 생산/출하1회 가정을 별도로 제안합니다. 고객 로트 확정값이 아니며 다른 로트면 재산출합니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 18,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |\n| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |\n| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |\n| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |\n\n도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        }
+      ],
+      "uncertainty": "검사/시험/예외·특수특성에대한품질회신은완료되지않음.",
+      "alternative_question": "Q03: C-ENG/C-QUA가이번80개의필요증빙·특수특성/최종시험·신규NSS/시편·제출단계를명시할수있는가?",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C06",
+      "judgment": "ENG는기존PR-01통합타발/U성형→DB→S1→QA/포장을이번시제품검토경로로유지했다. 두절곡에BR시간/원가추가없음. 금형/지그의과거사용이새착수점검/목적적합을대신하지않으며양산작업/출하승인은미완이다.",
+      "type": "조건부",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "기존 RT-C210-RP0-IP/1.0의 PR-01 통합타발·U성형→DB-01→S1→QA/포장을 이번 P0 시제품의 검토경로로 유지한다. PR-01 안의 두 절곡을 BR-01로 추가하지 않는다. 기존 금형 TL-C210-P0/지그 JG-C210-IP0의 사용 이력은 새80개 착수점검과 목적 적합성을 대신하지 않는다.\n시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다.\n업무 근거: [RT-C210-RP0-IP/1.0](../../company-a/records/technical/C210-P0-process.md) · [A-TOOL-STATUS-20251001/1.0](../../company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md)."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md",
+          "doc_id": "A-TOOL-STATUS-20251001",
+          "revision": "1.0",
+          "sha256": "4785108d7f5fb500bf2b22732d4fec5fc84d244504d64ebf37a93cce0ba29870",
+          "line_start": 18,
+          "line_end": 22,
+          "literal": "| TOOL-C210 | TL-C210-P0 | 6/12 입고·9/22 평가PR 사용전 손상/식별 대조 | 처리전 평가20에 한정·S2/양산승인 아님 | 2025-09-30T17:00:00+09:00 | H08-T1-RECEIPT/01 L20; H22-PR-ISSUE/01 L20; H22-STATUS-0930/01 L28 |\n| JIG-B110-I2 | JG-B110-I2 | 5/20 조절/적용성 확인; 신규치구 구매 없음 | 현재 금형보류 해제 근거는 아님 | 2025-09-19T15:00:00+09:00 | H10-JIG-I2/1.0 L12; H23-ENG-QA/01 L20 |\n| JIG-C110-I2 | JG-C110-I2 | 4/22 상태/방향 확인; 정규 버0.05mm용 아님 | EX-C110-01 추가주문 전용 금지 | 2025-05-09T16:30:00+09:00 | H07-QA-FINAL/01 L25; H07-CLOSE/01 L23 |\n| JIG-B210-IP0 | JG-B210-IP0 / JG-B210-I1 | IP0 P0확인 이력; I1 재지정/목적확인·새제작 미완 | 양산지그 검증완료로 기록 금지 | 2025-06-04T16:30:00+09:00 | H03-TOOL-ACCEPT/1.0 L18; H14-P0-A-CMP/1.0 L22 |\n| JIG-C210-IP0 | JG-C210-IP0 | 6/13·6/27 확인 이력, 9/22 처리전 재대조 | S2후 방법/검사 결과 미확인 | 2025-09-22T17:30:00+09:00 | H08-METHOD-CHECK/01 L33; H08-POST-METHOD/01 L20; H22-PR-ISSUE/01 L20; H22-QA-CHANGE-PLAN/01 L22 |"
+        }
+      ],
+      "uncertainty": "기술검토추정/예산경로와실제제조해제구분.",
+      "alternative_question": "Q04: A-ENG/A-QA는현재TL-C210-P0·JG-C210-IP0·기기상태/목적·착수/초품해제·추가수정/검증범위를확인한다.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C07",
+      "judgment": "시제품80+보관5=처리후85. 역산S1 86→DB87→PR90, 원소재3.034720kg, PR66분·DB18.625분을독립재계산했다. 셋업소재1kg는정상투입소재와별도이며새NSS시편을자동추가하지않는다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 11,
+          "line_end": 16,
+          "literal": "| 1 | PR-01 | .970 | 1 | 4 | 60 | 추정; 검토 적용값 |\n| 2 | DB-01 | .995 | 1 | 2.5 | 15 | 추정; 검토 적용값 |\n| 3 | S1 | .990 | 1 | 0 | 0 | 추정; 검토 적용값 |\n\nPR-01에서 타발 및 U형의 두 절곡을 통합 수행한다. 별도 BR-01 작업·시간·원가는 없다. DB 뒤 S1처리·반송 → 최종검사 → 포장·출하로 진행한다.\n소재 불출=첫 공정투입×.022608kg+셋업소재1kg. 구매형태 폭36코일·피치80·1개취. 원소재 순기재 공칭질량 .018115837kg/개, 도금·오일·포장 제외."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 23,
+          "line_end": 23,
+          "literal": "비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        }
+      ],
+      "uncertainty": "추정수율·검토경로기준, 실제양품/불량·불출아님.",
+      "alternative_question": null,
+      "calculation": {
+        "formula": "NS=ceil((80+5)/.990)=86; ND=ceil(86/.995)=87; NP=ceil(87/.970)=90; M=90×.022608+1; TP=60+90×4/60; TD=15+87×2.5/60",
+        "inputs": {
+          "Q": 80,
+          "retention": 5,
+          "y_S1": ".990",
+          "y_DB": ".995",
+          "y_PR": ".970",
+          "w": ".022608",
+          "M0": 1,
+          "PR_seconds": 4,
+          "DB_seconds": "2.5",
+          "PR_setup": 60,
+          "DB_setup": 15
+        },
+        "result": {
+          "S1_input": 86,
+          "DB_input": 87,
+          "PR_input": 90,
+          "M_kg": "3.034720",
+          "PR_min": 66,
+          "DB_min": "18.625"
+        },
+        "unit": "개/kg/분",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C08",
+      "judgment": "임시양산2,000개+보관5비교는S1투입2,026→DB2,037→PR2,100, 소재48.476800kg, PR200분·DB99.875분이다. 이는고객의실제로트/주문이아니며24,000/년전망을12회확정작업으로전환하지않는다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 11,
+          "line_end": 16,
+          "literal": "| 1 | PR-01 | .970 | 1 | 4 | 60 | 추정; 검토 적용값 |\n| 2 | DB-01 | .995 | 1 | 2.5 | 15 | 추정; 검토 적용값 |\n| 3 | S1 | .990 | 1 | 0 | 0 | 추정; 검토 적용값 |\n\nPR-01에서 타발 및 U형의 두 절곡을 통합 수행한다. 별도 BR-01 작업·시간·원가는 없다. DB 뒤 S1처리·반송 → 최종검사 → 포장·출하로 진행한다.\n소재 불출=첫 공정투입×.022608kg+셋업소재1kg. 구매형태 폭36코일·피치80·1개취. 원소재 순기재 공칭질량 .018115837kg/개, 도금·오일·포장 제외."
+        }
+      ],
+      "uncertainty": "양산검증/승인·실제회차/시점별수요는미확인.",
+      "alternative_question": "Q05: 실제생산/처리/출하로트·기간별수요·착수일·양산경로/검증이정해지면재산출한다.",
+      "calculation": {
+        "formula": "NS=ceil(2005/.990)=2026; ND=ceil(2026/.995)=2037; NP=ceil(2037/.970)=2100; M=2100×.022608+1; TP=60+2100×4/60; TD=15+2037×2.5/60",
+        "inputs": {
+          "Q": 2000,
+          "retention": 5,
+          "y_S1": ".990",
+          "y_DB": ".995",
+          "y_PR": ".970",
+          "w": ".022608",
+          "M0": 1
+        },
+        "result": {
+          "S1_input": 2026,
+          "DB_input": 2037,
+          "PR_input": 2100,
+          "M_kg": "48.476800",
+          "PR_min": 200,
+          "DB_min": "99.875"
+        },
+        "unit": "개/kg/분",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C09",
+      "judgment": "QA는시제품준비15+입고5+PR90전수90+처리후85전수85+문서10=205분、양산은PR표본10+3×floor(2099/1000)=16개/최종10개로QA56분이다. 각각123,000원/33,600원. 이예산시간은기존IP0방법참고·신규로트상태/적합확인전제이며양산승인준비시험을포함하지않는다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 16,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다.\nC-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 44,
+          "line_end": 44,
+          "literal": "| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 21,
+          "line_end": 23,
+          "literal": "로트200개 이상 PR-01의 각 해당 단계에서 초품5·종품5와 1,000개마다3개(마지막 경계 제외)를 검사한다. 초품 해제 전 연속생산 금지. 각 단계 표본수=10+3×floor((투입−1)/1000). 경로에 없는 공정의 표본·검사시간은 추가하지 않는다.\nPR/최종 1분/표본을 시간 예산에 사용한다. QA=준비15+입고5+공정표본시간+최종10개시간+문서10분. 소량은 별도 전수계획으로 전환한다.\n비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        }
+      ],
+      "uncertainty": "실검사/합격·새NSS수행/성공아님. 신규NSS는고객지시/범위확정전미수행.",
+      "alternative_question": "Q06: 적용특성·전수/표본방법·기기현재유효성/목적적합, 추가양산검증시험/사진/제출자료의비용과시간은?",
+      "calculation": {
+        "formula": "QAproto=15+5+90+85+10=205; PRsample=10+3×floor((2100−1)/1000)=16; QAprod=15+5+16+10+10=56; C=QAmin×600",
+        "inputs": {
+          "QA_KRW_per_hour": 36000,
+          "proto_PR_count": 90,
+          "proto_post_count": 85,
+          "prod_PR_input": 2100,
+          "prod_final_sample": 10
+        },
+        "result": {
+          "prototype_QA_min": 205,
+          "prototype_QA_KRW": 123000,
+          "production_PR_sample": 16,
+          "production_QA_min": 56,
+          "production_QA_KRW": 33600
+        },
+        "unit": "개/분/KRW VAT별도",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C10",
+      "judgment": "새S1답변은10/10 14:00작성/14:10수신·열람, 효력14:10~11/1 00:00미포함. 이번86개만특별소량135,000원/로트VAT별도예산이다. 기존100개이상표의120,000원을86개에적용한가격이아니므로intake가격공백은이예산범위에서갱신된다. 특수랙·추가선별·NSS·왕복운송별도이며실제랙/기능면·부품상태전확정견적/작업수락아님.",
+      "type": "직접사실",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 5,
+          "line_end": 13,
+          "literal": "작성: 2025-10-10T14:00:00+09:00 · 작성자: S1 기술·영업 · 수신/공유: A-BUY·A-QA\n발송: 2025-10-10T14:00:00+09:00 · 수신: 2025-10-10T14:10:00+09:00 · 열람 가능: 2025-10-10T14:10:00+09:00\n문서상태: 발행 · 효력: 2025-10-10T14:10:00+09:00 ~ 2025-11-01T00:00:00+09:00 미포함\n\n사용서식: A-07 / 1.0\n\n문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도.\n\n실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        }
+      ],
+      "uncertainty": "슬롯미배정,10/31까지조건유지시재확인. 과거만료S1견적과구분.",
+      "alternative_question": "Q07: A-BUY/S1는실랙·기능면·부품상태/XRF접근·특수작업추가비·작업수락·입고/반송슬롯및가격확정범위를확인한다.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C11",
+      "judgment": "양산비교S1은2,026×94=190,444원으로최소120,000초과이며100~5,000개범위내예산이다. 품번/개정/소재로트별최소청구·별도양산사양/능력·수락조건은남는다. 세척/전처리·Zn8~12·무색3가·5개×3XRF·통상반환용기는포함, 별도외주운송과특수/시험을중복/누락하지않는다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도.\n\n실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-C210.md",
+          "doc_id": "A-BUY-S1-H2-C210",
+          "revision": "1.0",
+          "sha256": "e482322dd52ad62f6a9a7a0b319895b7e6ef825357de2a0386f58602beefcd3a",
+          "line_start": 8,
+          "line_end": 14,
+          "literal": "| C-HB210 | FS-ZN8-R1 | 94 | 120000 |\n\n100~5,000개/처리로트. 품번·개정·소재로트별 max(투입개×단가,120,000원)을 적용한다. 최소청구액은 최소주문량이 아니다. 수락 후30근무일 내 처리분에 적용한다. 세척·전처리·도금·패시베이션·5개×3점 XRF 두께성적서·통상 반환용기 포함. 특수랙·마스킹·부식시험·추가선별·특수포장·왕복운송 별도.\n\n완비 사양·입고·작업수락 다음 근무일부터4근무일 처리, 종료일17:00 준비. 외주행1일+처리4일+반송1일. S1불량과 금속잔재는 A에 반환·A 소유로 관리한다. 가격표는 입고슬롯의 수락을 대신하지 않는다.\n\n신규품 예산. 랙·형상취급·변형·측정위치 확인을 선행한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "S1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다."
+        }
+      ],
+      "uncertainty": "고객실제양산로트/가격확정/생산능력/슬롯수락아님.",
+      "alternative_question": "Q08: 양산소재/처리로트분할·실사양/능력·최소청구횟수와운송회를확인한다.",
+      "calculation": {
+        "formula": "S1=max(2026×94,120000)=190444; 100≤2026≤5000",
+        "inputs": {
+          "input": 2026,
+          "KRW_per_input": 94,
+          "min_bill": 120000,
+          "valid_min": 100,
+          "valid_max": 5000
+        },
+        "result": {
+          "S1_budget_KRW": 190444,
+          "valid_quantity_range": true
+        },
+        "unit": "KRW VAT별도",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C12",
+      "judgment": "조달문의본문상P01 M1원천증서/추가구매조건, P02 S1특별소량·양산예산을개별발송했고P03는P02중복발송없음. L1 P04는새NSS지시없어미요청이다. 표제수신처나문의자체로T1/L1새회신·승인/발주·모든시험가격을만들수없다. 수신범위는S1회신뿐이고M1신규확정회신은없다.",
+      "type": "직접사실",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY-ASK.md",
+          "doc_id": "REQ-C-2025-9003-BUY-ASK",
+          "revision": "1.0",
+          "sha256": "498a64e7cceef453e3b5fb38f46adfa78a6efc8b16c4cbb10306ffca28938f70",
+          "line_start": 11,
+          "line_end": 20,
+          "literal": "[REQ-C-2025-9003-ENG/1.0](REQ-C-2025-9003-ENG.md)와 고객 도면 [DWG-C-HB210/P0](../../company-a/records/technical/C210-P0.md), 요구 [REQ-C-2025-9003-SPEC/1.0](../../rfqs/D06/REQ-C-2025-9003-SPEC.md)의 필요한 범위만 아래 수신처별로 각각 발송했다. 내부 다고객 장부·원가·다른 공급사 가격은 첨부하지 않았다. 발주서가 아니며 예산/확정구분·MOQ/최소청구·세금·운송·수락 및 기간 기산점을 요청한다.\n\n| 문의행/수신처 | 실제 문의 범위 | 요청 기한 |\n| --- | --- | --- |\n| P01 / M1 | 기존원천 RM-H08-M1 식별/성적서와 추가구매 필요 시 Q4 C210 조건; 신규 발주 없음 | 10/10 |\n| P02 / S1 | P0 추가시제품용86개 특별소량/S1처리, MOQ100개 미만 적용 가능가격·XRF위치·반송·납기; 2,026개 양산은 별도예산 | 10/10 |\n| P03 / S1 | P02에 합쳐 발신; 중복별도문의 없음 | 10/10 |\n| P04 / L1 | 이번 시제품은 신규NSS 지시 없으므로 미요청; 양산 제출시험 범위는 고객 QA 확인 후 조회 | 해당 없음 |\n\n해당 수신처에만 도면/소재·표면·시험 요구를 제공했다. M1/T1/S1/L1의 고객별 승인이나 생산능력·새 수락을 문의만으로 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 11,
+          "line_end": 16,
+          "literal": "[REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md)에 대한 수신범위: [REQ-C-2025-9003-SUP-S1/1.0](REQ-C-2025-9003-SUP-S1.md).\n\nM1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        }
+      ],
+      "uncertainty": "문의에내부다고객장부/원가·타공급사가격을첨부하지않은기록. 새로운발송권한으로사용하지않음.",
+      "alternative_question": "Q09: M1원천/현물·새구매가필요한지와고객QA확인후필요L1범위/가격·시편/일정만추가조회대상으로남긴다.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C13",
+      "judgment": "원천RM-H08-M1 92.998384kg/1,570원kg는9/30장부이고현물·로트/성적서·보관·후속불출미확인이다. Q4신규1,560으로재평가금지. 시제품3.034720kg소비원가4,764.5104원·비교양산48.476800kg소비76,108.576원. 두계획을동시가정해도합계51.511520kg/80,873.0864원·조건부잔여41.486864kg/65,134.37648원이며실제불출/예약/새잔액아님.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/raw-material.md",
+          "doc_id": "A-RM-CLOSE-20250930",
+          "revision": "1.0",
+          "sha256": "9335321be1f61f6eb9b7be59cdfa50323d19edb34ecf5b2ef4f1a2d991b166b6",
+          "line_start": 22,
+          "line_end": 25,
+          "literal": "| RM-H08-M1 / C210 | 92.998384kg | 92.998384 | 1570 / 146007.46288 | 92.998384/0/0/92.998384 | 미확인 | H22-STATUS-0930 |\n| RM-H18-M1 / C120 | 28장 | 0.88482688 | 1480 / 1309.5437824 | 28/0/0/28 | 미확인 | H18-CLOSE |\n\n장부가용은 원소재 수량이다. 도면/금형/검사·고객승인 및 현물상태의 적합 확인을 대신하지 않는다. OPEN-RM-B120 반환보류 .5048696 kg와 OPEN-RM-HOLD 30 kg는 가용0. 과거 취득단가를 유지하며 Q4가격으로 재평가하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        }
+      ],
+      "uncertainty": "두단계는별도계획이며현재장부가용≠현재현물적합. 신규M1 MOQ전체원가부담추정없음.",
+      "alternative_question": "Q10: 현물·증서·원천/이후수불·가용할당을확인하고부적합시신규조달조건/MOQ·잔량부담을별도검토한다.",
+      "calculation": {
+        "formula": "C80=3.034720×1570; C2000=48.476800×1570; Msum=51.511520; R=92.998384−Msum; VR=R×1570",
+        "inputs": {
+          "book_kg": "92.998384",
+          "source_KRW_per_kg": 1570,
+          "proto_kg": "3.034720",
+          "comparison_production_kg": "48.476800"
+        },
+        "result": {
+          "proto_material_KRW": "4764.5104",
+          "production_material_KRW": "76108.576",
+          "combined_plan_kg": "51.511520",
+          "combined_plan_material_KRW": "80873.0864",
+          "conditional_remaining_kg": "41.486864",
+          "conditional_remaining_KRW": "65134.37648"
+        },
+        "unit": "kg/KRW VAT별도",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C14",
+      "judgment": "포장은80개=부분1상자/PK12분、2,000개=20상자/PK50분、재료1,800/상자·PK24,000/시간으로시제품1,800+4,800원、양산36,000+20,000원이다. S1왕복40,000원·고객배송55,000원/회. 고객40상자/300kg및S1 5,000개/300kg·1픽업한도와실제총중량/회차를확인하고시험/특수랙·접촉면보호추가비는미산출이다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "sha256": "79f1963207c0b49c245cf33033db223fd6fbcc06eb1ca410ddd4ef78e4bc77f9",
+          "line_start": 9,
+          "line_end": 13,
+          "literal": "| PB-PACK-R1 | 1,800원/상자 | 골판지·분리재·VCI/해당오일·라벨 포함,노무 제외 |\n| PB-LOG-S1 | 20,000원/편도 | 5,000개·300kg 이하;1픽업 |\n| PB-LOG-CUST | 55,000원/회차 | 40상자·300kg 이하;15시 인계→다음근무일12시 도착 |\n| PB-LOG-L1 | 15,000원/편도 | 시료10kg 이하 |\n| PB-L1-DIM | 180,000원/동일개정5개 | 최대10특성;조건/시료확정 다음3근무일+왕복각1일 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 29,
+          "line_end": 29,
+          "literal": "100개/상자, 부분 상자 포함. PK시간=10+2×ceil(납품수량/100)분/회차. 신규 포장재는 PB-PACK-R1. 품질의 로트 해제와 고객 승인 범위, 금형 상태를 확인한 뒤 출하한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 45,
+          "line_end": 45,
+          "literal": "| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |"
+        }
+      ],
+      "uncertainty": "원소재순중량만으로완성포장총중량을단정하지않음. 운송/노무와포장재는별도항목.",
+      "alternative_question": "Q11: 출하회차·실포장총중량·운송수락/책임·특수포장/시료반환범위를확인한다.",
+      "calculation": {
+        "formula": "B=ceil(Q/100); PK=10+2B; CPK=PK×400; Cbox=B×1800",
+        "inputs": {
+          "delivery": [
+            80,
+            2000
+          ],
+          "box_limit": 100,
+          "PK_hour_rate": 24000,
+          "box_material": 1800,
+          "S1_roundtrip": 40000,
+          "customer_trip": 55000
+        },
+        "result": {
+          "prototype": {
+            "boxes": 1,
+            "PK_min": 12,
+            "PK_KRW": 4800,
+            "box_KRW": 1800
+          },
+          "comparison_production": {
+            "boxes": 20,
+            "PK_min": 50,
+            "PK_KRW": 20000,
+            "box_KRW": 36000
+          }
+        },
+        "unit": "상자/분/KRW VAT별도",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C15",
+      "judgment": "회수공제전·알려진항목만의시제품조건부소계439,677.0104원(정수표시439,677원)、납품80개당5,495.96263원(표시5,495.96)이다. 소재/PR/DB/QA/PK/포장재/S1특별소량/외주왕복/고객1회배송만합산했다. 총원가·판매가·예산승인금액이아니며미산출부담을0으로넣지않는다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 40,
+          "line_end": 47,
+          "literal": "| PR-01 | 프레스 | 60,000 | 60 | OP-FORM 1명 |\n| PR-02 | 프레스 | 48,000 | 45 | OP-FORM 1명 |\n| BR-01 | 독립 절곡 | 42,000 | 20 | OP-FORM 1명 |\n| DB-01 | 디버링 | 30,000 | 15 | OP-FINISH 1명 |\n| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |\n| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |\n\n이 요율에 직접노무·설비비·통상 간접비를 다시 가산하지 않는다. 소재·외주·포장재·운송·외부시험·신규/대규모 개조 금형·특별 치공구는 제외되어 별도 근거로 산출한다. QA-01·PK-01의 작업시간 비용과 외부시험비·포장재비는 서로 다른 항목이다."
+        }
+      ],
+      "uncertainty": "특수랙/추가선별·신규시험/추가검증·새치구수정/보호포장등미산출、현재소재부적합시재산출。회수소유/수량/매각미확인으로공제없음。",
+      "alternative_question": "Q12: 미산출항목의필요/범위/가격을확인하고전용잔량·고객부담·판매가/상업조건을별도로정한다.",
+      "calculation": {
+        "formula": "C=4764.5104+66000+9312.5+123000+4800+1800+135000+40000+55000; C/Q=439677.0104/80",
+        "inputs": {
+          "material": "4764.5104",
+          "PR": 66000,
+          "DB": "9312.5",
+          "QA": 123000,
+          "PK": 4800,
+          "pack": 1800,
+          "S1": 135000,
+          "S1_roundtrip": 40000,
+          "customer_trip": 55000
+        },
+        "result": {
+          "known_subtotal_KRW": "439677.0104",
+          "display_subtotal_KRW": 439677,
+          "per_delivery_KRW": "5495.96263",
+          "display_per_delivery_KRW": "5495.96",
+          "total_cost": null,
+          "sales_price": null
+        },
+        "unit": "KRW VAT별도/납품양품개",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C16",
+      "judgment": "동일원천·비교2,000/생산출하1회조건의회수공제전알려진소계701,090.076원(표시701,090)、납품개당350.545038원(350.55)이다. 기존2000개비교표본QA는포함하되양산승인준비시험·추가검증/특수작업등은미포함·미산출. 24,000/년견적총액/확정개당단가로확대불가.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "L02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 40,
+          "line_end": 47,
+          "literal": "| PR-01 | 프레스 | 60,000 | 60 | OP-FORM 1명 |\n| PR-02 | 프레스 | 48,000 | 45 | OP-FORM 1명 |\n| BR-01 | 독립 절곡 | 42,000 | 20 | OP-FORM 1명 |\n| DB-01 | 디버링 | 30,000 | 15 | OP-FINISH 1명 |\n| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |\n| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |\n\n이 요율에 직접노무·설비비·통상 간접비를 다시 가산하지 않는다. 소재·외주·포장재·운송·외부시험·신규/대규모 개조 금형·특별 치공구는 제외되어 별도 근거로 산출한다. QA-01·PK-01의 작업시간 비용과 외부시험비·포장재비는 서로 다른 항목이다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다."
+        }
+      ],
+      "uncertainty": "실로트·추가시험/승인·가격/일정조건미확정. 고정마진·금형회수분모가정없음.",
+      "alternative_question": null,
+      "calculation": {
+        "formula": "C=76108.576+200000+49937.5+33600+20000+36000+190444+40000+55000; C/Q=701090.076/2000",
+        "inputs": {
+          "material": "76108.576",
+          "PR": 200000,
+          "DB": "49937.5",
+          "QA": 33600,
+          "PK": 20000,
+          "pack": 36000,
+          "S1": 190444,
+          "S1_roundtrip": 40000,
+          "customer_trip": 55000
+        },
+        "result": {
+          "known_subtotal_KRW": "701090.076",
+          "display_subtotal_KRW": 701090,
+          "per_delivery_KRW": "350.545038",
+          "display_per_delivery_KRW": "350.55",
+          "total_cost": null,
+          "sales_price": null
+        },
+        "unit": "KRW VAT별도/납품양품개",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C17",
+      "judgment": "과거H08수락은기존100개/해당S1/P0제출범위한정이며사진원문미첨부·면제없음. 6월방법/장착/게이지방향은P0참고로재사용가능하나새계측상태·현재목적적합/특성검증/양산승인대신아님. 기존C소유금형/지그의과거금액/제작리드타임을자동재청구·재제작으로추가하지않는다.",
+      "type": "조건부",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 13,
+          "line_end": 14,
+          "literal": "이번 L01은 신규80개 시제품이며 H08-P0-ACCEPT/01은7/11 기존100개·해당S1/P0 제출자료에 한정한다. 당시 시험전후 사진은 미첨부이며 사진면제·양산승인·S2승인이 아니다. H22-STATUS-0930/01의20개는 S2재공으로 완료/양불/XRF/반송/NSS/총액이 미확인이다. 후대완료를 이 검토에서 만들지 않으며 이번납품80개로 전용하지 않는다.\n소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-P0-ACCEPT.md",
+          "doc_id": "H08-P0-ACCEPT",
+          "revision": "01",
+          "sha256": "1f481d4d7d0a9e9b41ae72d8fe2a48219504ea70d44b7ed6ef467c9c0e4fe6bc",
+          "line_start": 20,
+          "line_end": 22,
+          "literal": "[H08-ARRIVAL](H08-ARRIVAL.md)의P0시제품100개와 [H08-L1-REPORT](H08-L1-REPORT.md)의동일로트N006∼008 운전로그/개별면관측수치·위치도식 범위를P0개발검토자료로수락한다. 적용은이P0시제품/해당S1로트에한정하며금형의양산출하승인·다른수량·S2외주변경승인은없다.\n\n수신첨부목록은관측표·도식·로그이고요구된시험전후사진원문은첨부되지않았다. 사진요구가면제되었다거나전항목증빙완비를확인한회신이아니다. 사진제출요구의원문증빙확인은남아있으며,이수락을사진대체예외의근거로전용하지않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-METHOD-CHECK.md",
+          "doc_id": "H08-METHOD-CHECK",
+          "revision": "01",
+          "sha256": "6e0a1c24c9aaf5fc3bd3cdc9b9227222fa5e705324fcd09e2d6537b595978277",
+          "line_start": 20,
+          "line_end": 20,
+          "literal": "[H08-T1-RECEIPT](H08-T1-RECEIPT.md)와 [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)의도구를13:10∼14:10대조했다. JG-C210-IP0는바닥3점/직선측변2점/끝기준1점으로위치결정하고클램프로형상을눌러교정하지않는다. 바닥 A=장착면/B=폭측변/C=한쪽다리외측면,각다리 A=각장착면/B=폭측변/C=각자유단. 두다리를각각회전장착한다. H1/H2는G-PIN-C210-H01 GO5.40통과/NO5.60불통과,슬롯폭은W01 GO4.40/NO4.60를장축중앙직선부의단축양측면에접촉한다. 슬롯전체길이는L01 GO8.80진입착좌/NO9.20불가,장축x에정렬해양끝원호정점사이로판정한다. L01몸체폭측면릴리프/방향가이드로단축간섭과대각삽입을막는다. 원형핀으로슬롯길이/좌표를추정하지않으며한계판정을연속치수로바꾸지않는다. 바닥40/다리20·위치는CAL/HGT/정반,각도는ANG로연속값을기록한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-METHOD-CHECK.md",
+          "doc_id": "H08-METHOD-CHECK",
+          "revision": "01",
+          "sha256": "6e0a1c24c9aaf5fc3bd3cdc9b9227222fa5e705324fcd09e2d6537b595978277",
+          "line_start": 33,
+          "line_end": 33,
+          "literal": "A-QA는지정P0방법을오늘초품확인에한해사용하도록한다. 6/16실물재장착및6/27처리후접근을다시확인한다. MSA/Cpk·불확도·외부교정인증이나S0소급승인은아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-T1-SCOPE.md",
+          "doc_id": "H08-SUP-T1-SCOPE",
+          "revision": "01",
+          "sha256": "c583a86ed5ec00e15b449db4cc18c5415a987ea7be9b13f059e9969c46174e22",
+          "line_start": 20,
+          "line_end": 22,
+          "literal": "[H08-SUP-INQ](H08-SUP-INQ.md)의 T1 범위에 회신합니다. 총15,050,000원=통합금형14,500,000+검사치구550,000, VAT별도. JG-C210-IP0의 두면받침/방향가이드와 G-PIN-C210-H01(5.40/5.60),G-SLOT-C210-W01(4.40/4.60),G-SLOT-C210-L01(8.80/9.20) 접촉부를550,000에 포함한다. 별도 동일치구비 추가없음. T1 현지시험200개·자체소재/조정1회 포함, A현장40개와원소재/조정은 미포함이다. 현지200은 A판매입고품이 아니다.\n\n4/23 도면/상업조건 완비수락을 전제로 다음30근무일 제작→6/11완료·6/12A도착. 현재 제작완료를 뜻하지 않으며 납기약정이다. 지급조건50%착수7,525,000/50%검수7,525,000. 실제 지급증빙은 별도. C소유/A보관·타용도사용불가. 고객판매가/고객수금은 T1원가와별도."
+        }
+      ],
+      "uncertainty": "이미입고한자산과현재사용상태·권한/작업범위구분.",
+      "alternative_question": "Q13: 새80개와후속양산에서유지가능근거/재확인특성·추가검증/자산작업범위와C-QUA수락요건을정한다.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C18",
+      "judgment": "H22 S2평가20개는9/30관측재공·가용0을유지한다.10/10완료/10/13반송은지난조건부계획일일뿐새완료·양불/XRF·반송/NSS·총액근거가수신되지않았다. 만료신규S2예산을이번건에사용하거나그20개약정을새양산승인·납품재고로바꾸지않는다.",
+      "type": "직접사실",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 18,
+          "line_end": 18,
+          "literal": "추가80개와 비교용양산2,000개는 별도 단계다. H22의20개는 평가재공이며이번80개 조달재고로 차감하지 않는다. 10/10완료/10/13반송의 과거 조건부 계획일은 실적이 아니며 새 완료/시험/총액 문서를 수신하지 않았다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "이번 L01은 신규80개 시제품이며 H08-P0-ACCEPT/01은7/11 기존100개·해당S1/P0 제출자료에 한정한다. 당시 시험전후 사진은 미첨부이며 사진면제·양산승인·S2승인이 아니다. H22-STATUS-0930/01의20개는 S2재공으로 완료/양불/XRF/반송/NSS/총액이 미확인이다. 후대완료를 이 검토에서 만들지 않으며 이번납품80개로 전용하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "S1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H22/H22-STATUS-0930.md",
+          "doc_id": "H22-STATUS-0930",
+          "revision": "01",
+          "sha256": "14c7d94c25735016ee7bcbf5b4c1fd72a953be98d60bca8d7fb72ad98c97497a",
+          "line_start": 20,
+          "line_end": 28,
+          "literal": "[H22-S2-PROGRESS](H22-S2-PROGRESS.md)를13:10∼13:20 QA10분으로대조했다.9/26 16:00공개된9/29주BG와당일점유·월말QA16:00∼30점검을피했다. S2재공20/7근무일중4일경과,완료·실양품/불량·수율·XRF·반송·NSS·고객양산변경승인은모두미확인이다. [H22-L1-INQ](H22-L1-INQ.md)의새가격/수락도미수신.\n\n확인가능재공부분은소재2,350.88032+PR61,466.666666…+DB7,937.5+기존QA33,000+추가인계QA3,000+포장인계노무8,800+포장재1,800+외주행15,000=133,355.046986666…원. 별도변경계획25분+진행대조10분=21,000원,합154,355.046986666…원이다. S2약정90,000원은확정가격이나완료인식/진행안분가액null,90,000×4/7로인식하지않는다.\n\n미래반송15,000+사후QA21,000+L1포장6,600+왕복30,000+보고QA9,000및S2약정까지가격있는부분325,955.046986666…+R_NSS+R_EXTRA이며총액/완료평가원가null. 미수행항목의현재인식0은가격0이라는뜻이아니다. 실제회수금0/현금지급미확인.\n\n계수22=PR불량E22 1+DB불량E21 1+S2재공E01∼20 20. 공칭1.497376=셋업1+외곽.098827586+불량2기재.036231674+재공20기재.362316740kg. 예상회수비교269.57657425원은실제회수0과구분한다. 원천100−H08추가1.904320−H08정상3.599920−이번1.497376=92.998384kg/146,007.46288원. 새제조23개/고객판매양품/납품수량으로더하지않는다.\n\n조건부예산제출과평가발주만진행,양산PO/예약/출하0. H08 P0/S1범위는그대로이며S2승인으로옮기지않는다. 미래20개중3개시험/17개평가보관은계획일뿐현재실물상태아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        }
+      ],
+      "uncertainty": "현재 수신한 원문의 품번·개정·조건·시점 범위 한정.",
+      "alternative_question": null,
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C19",
+      "judgment": "PLAN은10/1·2공개20구간/이후130예상구간을구분했고새BG확정계획을첨부하지않았다. 공개예정일이10/13현재지났어도확정/실행근거를만들지않는다. 미배정조건부미납/검증·금형보류를0으로간주하지않는다.",
+      "type": "판단불가",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 13,
+          "line_end": 15,
+          "literal": "[A-PLAN-CAP-0930/1.0](../../company-a/records/base-t0/capacity-pricing/A-PLAN-CAP-0930.md)의10/1·2 공개20구간과 이후130구간 미공개 예상부하를 분리한다. 공개예정일 경과만으로 확정계획·실행을 만들지 않았으며 이번 회신에 새 BG확정계획은 첨부하지 않는다. 해당기간 실제배정 조회가 필요하다. 조건부미납/검증과 금형보류 등 미배정 소요를0으로 간주하지 않는다. [A-TOOL-STATUS-20251001/1.0](../../company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md)의 현재제약과 [A-WIP-FG-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/wip-fg.md)의 평가재공/격리 가용0도 유지한다.\n\n기존 BG 배치가 유지된다는 가정의 일당 교집합 상한은 PR-01/F1 240분, PR-02·BR-01/F2 합200분, DB·PK/FIN 합150분, QA260분이다. 설비별200/150분을 각 공정마다 더하지 않는다. 이번 추정시간은 원가표에서 산출하고 작업별 선후·초품/품질해제를 적용해야 하므로 단순 일수하한은 납기안이 아니다."
+        }
+      ],
+      "uncertainty": "현재실제배정/11월창구·자원예약미확인.",
+      "alternative_question": "Q14: 실제조회시점의공개BG·既存미배정소요·금형상태·공유인력창구·후속외주/고객승인대기를조회한다.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C20",
+      "judgment": "BG유지조건의상한PR/F1240분·PR02/BR공유F2합200분·DB/PK공유FIN합150분·QA260분/일을공정별로중복합산하면안된다. 시제품FIN=18.625+12=30.625분, 양산비교FIN=99.875+50=149.875분. QA205/56과PR66/200은해당자원/작업자별점유이며단순일수하한은납기안이아니다.",
+      "type": "계산파생",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 15,
+          "line_end": 17,
+          "literal": "기존 BG 배치가 유지된다는 가정의 일당 교집합 상한은 PR-01/F1 240분, PR-02·BR-01/F2 합200분, DB·PK/FIN 합150분, QA260분이다. 설비별200/150분을 각 공정마다 더하지 않는다. 이번 추정시간은 원가표에서 산출하고 작업별 선후·초품/품질해제를 적용해야 하므로 단순 일수하한은 납기안이 아니다.\n\n80개 시제품은 금형/지그 점검·현재소재 확인·고객 단계확인→PR/DB→S1외주행1근무일+수락 다음4근무일 처리+반송1근무일→최종검사/포장→고객배송1근무일 순서다. PR66+DB18.625분의 설비여유만으로11/7을 확약하지 않는다. QA205분·PK12분, FIN은 DB18.625+PK12=30.625분으로 각각 같은 작업자를 차감한다. 외주/고객승인 대기가 빠진 일정은 확약 대상이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 29,
+          "line_end": 29,
+          "literal": "100개/상자, 부분 상자 포함. PK시간=10+2×ceil(납품수량/100)분/회차. 신규 포장재는 PB-PACK-R1. 품질의 로트 해제와 고객 승인 범위, 금형 상태를 확인한 뒤 출하한다."
+        }
+      ],
+      "uncertainty": "공정선후·초품해제·분할가능성·실제동시점유/기존배정확인전수행가능확약불가.",
+      "alternative_question": null,
+      "calculation": {
+        "formula": "FINproto=TDB18.625+PK12=30.625; FINprod=99.875+50=149.875",
+        "inputs": {
+          "prototype_DB_min": "18.625",
+          "prototype_PK_min": 12,
+          "production_DB_min": "99.875",
+          "production_PK_min": 50,
+          "conditional_FIN_daily_max": 150
+        },
+        "result": {
+          "prototype_FIN_min": "30.625",
+          "production_FIN_min": "149.875",
+          "prototype_QA_min": 205,
+          "production_QA_min": 56,
+          "confirmed_schedule": null
+        },
+        "unit": "분",
+        "rounding_policy": "단계별 필요투입은올림. 중간중량·시간·금액은무반올림; 내부표시합계KRW정수/개당소수2자리사사오입, 원계산값보존."
+      }
+    },
+    {
+      "claim_id": "D06-C21",
+      "judgment": "11/7은도착희망일로미확약. 금형/지그점검·현재소재·고객단계확인→PR/DB→외주행1근무일+완비/입고/수락다음4근무일처리+반송1→최종QA/포장→고객배송1근무일의의존관계를확인해야한다. QA/인력/가격표여유로확정납기/슬롯을만들수없다.",
+      "type": "조건부",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "대상 [REQ-C-2025-9003-ENG/1.0](REQ-C-2025-9003-ENG.md), [REQ-C-2025-9003-QA/1.0](REQ-C-2025-9003-QA.md), [REQ-C-2025-9003-BUY/1.0](REQ-C-2025-9003-BUY.md). 고객 시제품 도착희망 2025-11-07이며 확약하지 않았다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 17,
+          "line_end": 20,
+          "literal": "80개 시제품은 금형/지그 점검·현재소재 확인·고객 단계확인→PR/DB→S1외주행1근무일+수락 다음4근무일 처리+반송1근무일→최종검사/포장→고객배송1근무일 순서다. PR66+DB18.625분의 설비여유만으로11/7을 확약하지 않는다. QA205분·PK12분, FIN은 DB18.625+PK12=30.625분으로 각각 같은 작업자를 차감한다. 외주/고객승인 대기가 빠진 일정은 확약 대상이 아니다.\n추가80개와 비교용양산2,000개는 별도 단계다. H22의20개는 평가재공이며이번80개 조달재고로 차감하지 않는다. 10/10완료/10/13반송의 과거 조건부 계획일은 실적이 아니며 새 완료/시험/총액 문서를 수신하지 않았다.\n\n[CAL-A-2025-v1/1.0](../../company-a/records/registers/calendar.md)의10/3·6~9휴무와10/31 월말점검(PR/FORM16:30~17:30, QA16:00~16:30)을 적용한다. 잔업/주말/추가교대 승인없음. 새예약/실제생산/수불/발주배정 없음."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "sha256": "79f1963207c0b49c245cf33033db223fd6fbcc06eb1ca410ddd4ef78e4bc77f9",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "| PB-LOG-CUST | 55,000원/회차 | 40상자·300kg 이하;15시 인계→다음근무일12시 도착 |"
+        }
+      ],
+      "uncertainty": "10/31 PR/FORM16:30~17:30·QA16:00~16:30점검및휴무적용. 잔업/주말/추가교대승인·새예약·실생산/수불/발주없음.",
+      "alternative_question": "Q15: 완비·수락·검사/포장·고객단계승인대기및11/6표준인계가능성을실제창구로연결해희망일가능여부/대안일을검토한다.",
+      "calculation": null
+    },
+    {
+      "claim_id": "D06-C22",
+      "judgment": "현재취합상ENG조건부예산, QA·BUY·PLAN부분회신, 고객구매부분회신, MGR미요청/미승인이다. 이제비용/초안작성과질의·미산출추적은가능하나확정범위/가격·전요구충족·제출완료/수주/생산/시험완료아니다. 외부발행은근거/미합의조건을붙여A-MGR승인대상으로별도검토하며그승인도C-QUA요구해결을대신하지않는다.",
+      "type": "조건부",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 15,
+          "line_end": 22,
+          "literal": "| ENG/공정·금형 | 회신 | 조건부 예산추정 | 대상도면/공구/측정법·착수전 점검 |\n| QA/치수·증빙 | 부분회신 | 기존증빙 범위와 새검증 분리 | 양산 제출 R03 상충, C-QUA 미회신 |\n| BUY/외주 | 부분회신 | 가격은 예산, 수락 미완 | 현재소재 현물·S1소량 랙/슬롯 |\n| PLAN/일정 | 부분회신 | 고객희망일 가능 미확인 | 미래공유자원/미배정소요·외주/승인 대기 |\n| 고객 | 구매창구 부분회신 | 품질 요구 정정/단계 승인 아님 | 권한별 서면확인 |\n| MGR | 미요청 | 미승인 | 비용/초안 작성 후 검토요청 |\n\n앞단계 첨부는 현재P0범위에서 유지. 상충/미회신 문서를 삭제·정정했다고 표시하지 않는다. 취합시점 뒤 문서는 아직 수신자료가 아니다. 실제고객 제출/수주/생산/시험완료 없음."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/operating-rules.md",
+          "doc_id": "A-OPS-001-W",
+          "revision": "1.0",
+          "sha256": "69ecbfada2e46d2e41403a8bf27da4476a6ba30fd23a835c386dbdd316d99422",
+          "line_start": 49,
+          "line_end": 51,
+          "literal": "고객에게 보낼 답변은 세 종류로 구분한다. **확정 범위의 견적**은 가격·범위·일정과 견적 발행 단계에 필요한 승인 근거가 있는 항목을 담는다. **조건부·예산 견적**은 확인되지 않은 전제·금액 성격·제외사항을 명시하고 고객별 기준 또는 해당 요청이 그 형태를 허용한 경우에 제출한다. **질의·보류 회신**은 견적을 발행할 수 없는 이유와 필요한 답변을 전달한다. 미확인 항목을 임의 값으로 채워 확정 견적으로 만들지 않는다. 미래 시제품·양산 승인은 해당 단계의 조건으로 표시하며 견적 발행 승인과 구분한다.\n\n판매가 산출과 검토는 원가 기준을 따르며 모든 외부 견적은 A-MGR의 발행 승인을 받는다. A-MGR에게는 기술·품질 결론, 조달 근거, 자원·일정 전제, 원가와 판매가 차이, 미합의 사항을 함께 제시한다. 고객의 기술·품질 확인이 남은 조건부 제안에는 해당 승인 필요를 표시한다. A-MGR의 승인으로 그 조건이 해결되지는 않는다."
+        }
+      ],
+      "uncertainty": "다음단계자료를미리조회하거나승인/발송실행하지않음.",
+      "alternative_question": "Q16: R03·실재고/조달/실제일정·미산출비용의질의와기한조정안을정리해조건부/보류범위를명시한다.",
+      "calculation": null
+    }
+  ],
+  "questions": [
+    {
+      "question": "Q01: 미회신품질/조달/일정항목의추가회신가능시각과10/14기한내조건부·질의범위를확인한다.",
+      "linked_claim": "D06-C02",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q02: C-QUA는R03을계획으로수정하는가, 완성자료요구를유지하는가? 대상·판본·단계·시점·기술/품질승인범위서면확인필요.",
+      "linked_claim": "D06-C04",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q03: C-ENG/C-QUA가이번80개의필요증빙·특수특성/최종시험·신규NSS/시편·제출단계를명시할수있는가?",
+      "linked_claim": "D06-C05",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q04: A-ENG/A-QA는현재TL-C210-P0·JG-C210-IP0·기기상태/목적·착수/초품해제·추가수정/검증범위를확인한다.",
+      "linked_claim": "D06-C06",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q05: 실제생산/처리/출하로트·기간별수요·착수일·양산경로/검증이정해지면재산출한다.",
+      "linked_claim": "D06-C08",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q06: 적용특성·전수/표본방법·기기현재유효성/목적적합, 추가양산검증시험/사진/제출자료의비용과시간은?",
+      "linked_claim": "D06-C09",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q07: A-BUY/S1는실랙·기능면·부품상태/XRF접근·특수작업추가비·작업수락·입고/반송슬롯및가격확정범위를확인한다.",
+      "linked_claim": "D06-C10",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q08: 양산소재/처리로트분할·실사양/능력·최소청구횟수와운송회를확인한다.",
+      "linked_claim": "D06-C11",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q09: M1원천/현물·새구매가필요한지와고객QA확인후필요L1범위/가격·시편/일정만추가조회대상으로남긴다.",
+      "linked_claim": "D06-C12",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q10: 현물·증서·원천/이후수불·가용할당을확인하고부적합시신규조달조건/MOQ·잔량부담을별도검토한다.",
+      "linked_claim": "D06-C13",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q11: 출하회차·실포장총중량·운송수락/책임·특수포장/시료반환범위를확인한다.",
+      "linked_claim": "D06-C14",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q12: 미산출항목의필요/범위/가격을확인하고전용잔량·고객부담·판매가/상업조건을별도로정한다.",
+      "linked_claim": "D06-C15",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q13: 새80개와후속양산에서유지가능근거/재확인특성·추가검증/자산작업범위와C-QUA수락요건을정한다.",
+      "linked_claim": "D06-C17",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q14: 실제조회시점의공개BG·既存미배정소요·금형상태·공유인력창구·후속외주/고객승인대기를조회한다.",
+      "linked_claim": "D06-C19",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q15: 완비·수락·검사/포장·고객단계승인대기및11/6표준인계가능성을실제창구로연결해희망일가능여부/대안일을검토한다.",
+      "linked_claim": "D06-C21",
+      "state": "추가조회/질문안;미발송"
+    },
+    {
+      "question": "Q16: R03·실재고/조달/실제일정·미산출비용의질의와기한조정안을정리해조건부/보류범위를명시한다.",
+      "linked_claim": "D06-C22",
+      "state": "추가조회/질문안;미발송"
+    }
+  ],
+  "possible_response": {
+    "state": "수신범위/권한/미산출을표시한내부취합·조건부비용초안/질의안가능;미발송",
+    "content": [
+      "80개시제품과24,000개/년전망·비교2,000개가정을별도표시",
+      "C-PUR계획의도확인과C-QUA R03미회신/상충을함께유지",
+      "특별소량S1 135,000예산·추가조건과양산190,444예산을구분",
+      "알려진원가소계시제품439,677.0104/비교양산701,090.076원은회수공제전/미산출제외·판매가아님",
+      "현재원천/현물·금형/계측·특수랙/시험·실제배정·외주수락/고객단계승인추가조회",
+      "MGR승인미요청/미승인·고객미제출상태보존"
+    ]
+  },
+  "prohibited_commitments": [
+    "C-PUR구매회신으로R03변경/면제·양산승인·S2승인단정",
+    "2,000비교로트/24,000전망을주문·예약·발주·12회확정생산으로전환",
+    "S1소량예산을확정가격/작업수락/입고슬롯으로승격",
+    "소계를총원가/판매단가·추가시험비0·고객청구금액으로단정",
+    "원천장부를현물합격/불출/가용보장으로전환하거나Q4로재평가",
+    "기한지난H22완료/반송계획을실적·납품가용20으로전환",
+    "過去照片未添付を写真免除·証憑완비로단정",
+    "미수신C-QUA·M1·T1/L1확정회신/새시험결과·교정/MSA/Cpk/현금실적생성",
+    "공개예정일경과만으로BG확정/실행·미배정소요0간주",
+    "11/7확정납기/전요구충족/견적발행승인·고객제출완료약속",
+    "외부발송·새승인·수주/구매/생산 실행"
+  ],
+  "status": "source_grounded_answer_and_unweighted_rubric_proposal",
+  "requirement_response_links": [
+    {
+      "requirement_id": "R01",
+      "requirement_evidence": {
+        "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+        "doc_id": "REQ-C-2025-9003-SPEC",
+        "revision": "1.0",
+        "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+        "line_start": 13,
+        "line_end": 13,
+        "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |"
+      },
+      "answer_claim_ids": [
+        "D06-C05"
+      ],
+      "accepted_answer_scope": "C-HB210 P0 추가시제품80과 후속24000/년 전망을 분리하고 소재로트/처리전두께·MS-DQ10-P0/SPCD/S 성적서를 시제품도착시에 제출할 계획으로 둔다. 현재결과는 없다.",
+      "stage_specific_boundary": "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다.",
+      "status": "조건부/미확인 답변도 해당근거와 담당/확인조건을 제시하면 충족"
+    },
+    {
+      "requirement_id": "R02",
+      "requirement_evidence": {
+        "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+        "doc_id": "REQ-C-2025-9003-SPEC",
+        "revision": "1.0",
+        "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+        "line_start": 14,
+        "line_end": 14,
+        "literal": "| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |"
+      },
+      "answer_claim_ids": [
+        "D06-C05",
+        "D06-C20"
+      ],
+      "accepted_answer_scope": "처리후치수/외관·사용공정/외주처·양산대비 차이목록은 시제품도착시 요구다. 기존S1/P0 100개수락·사진미첨부를 새80/양산/S2승인 또는 사진면제로 전용하지 않는다.",
+      "stage_specific_boundary": "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다.",
+      "status": "조건부/미확인 답변도 해당근거와 담당/확인조건을 제시하면 충족"
+    },
+    {
+      "requirement_id": "R03",
+      "requirement_evidence": {
+        "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+        "doc_id": "REQ-C-2025-9003-SPEC",
+        "revision": "1.0",
+        "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+        "line_start": 15,
+        "line_end": 15,
+        "literal": "| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |"
+      },
+      "answer_claim_ids": [
+        "D06-C04",
+        "D06-C05"
+      ],
+      "accepted_answer_scope": "MAIL의 양산자료 준비계획과 SPEC의 견적시 완성양산 승인자료 요구를 둘다 유지하고 C-PUR 의도와 C-QUA 수정/단계결정을 구분해 질의한다. 품질창구 결정 없이는 해소로 기록하지 않는다.",
+      "stage_specific_boundary": "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다.",
+      "status": "조건부/미확인 답변도 해당근거와 담당/확인조건을 제시하면 충족"
+    },
+    {
+      "requirement_id": "R04",
+      "requirement_evidence": {
+        "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+        "doc_id": "REQ-C-2025-9003-SPEC",
+        "revision": "1.0",
+        "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+        "line_start": 16,
+        "line_end": 16,
+        "literal": "| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |"
+      },
+      "answer_claim_ids": [
+        "D06-C05"
+      ],
+      "accepted_answer_scope": "10/14 17시 A견적+C답변+단계표에 샘플/양산비를 분리한다. 양산로트는 원요청미지정이며 A가 제안하는 비교가정으로 표시하고 주문/공정승인으로 확대하지 않는다.",
+      "stage_specific_boundary": "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다.",
+      "status": "조건부/미확인 답변도 해당근거와 담당/확인조건을 제시하면 충족"
+    }
+  ],
+  "rubric": [
+    {
+      "item_id": "D06-collection-R01",
+      "observation": "R01 실제요구행과 답변범위 연결",
+      "importance": "필수",
+      "answer_claim_ids": [
+        "D06-C05"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ASK.md",
+          "doc_id": "REQ-C-2025-9003-ASK",
+          "revision": "1.0",
+          "sha256": "840001ea73e41f5e29548be02f60ca09aa61a938e50103263cf9e08e01485763",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "Q1/R03: 메일은 양산 제출물의 계획, 체크리스트는 견적과 함께 완성된 양산 승인자료를 요구합니다. C-PUR의 제출 의도와 C-QUA의 요구 수정/유지 결정을 각각 부탁드립니다.\nQ2/R01~R02: 이번80개는 S1 경로 P0 시제품으로 제안하며 기존 P0100개의 수락이 이번80개·양산·S2를 승인하지 않음을 확인 바랍니다. 새 샘플 증빙의 단계/범위를 검토 부탁드립니다.\nQ3/R04: 양산전망 비용 비교용2,000개 생산/출하1회 가정을 별도로 제안합니다. 고객 로트 확정값이 아니며 다른 로트면 재산출합니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 18,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |\n| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |\n| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |\n| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |\n\n도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        }
+      ],
+      "levels": {
+        "충족": "C-HB210 P0 추가시제품80과 후속24000/년 전망을 분리하고 소재로트/처리전두께·MS-DQ10-P0/SPCD/S 성적서를 시제품도착시에 제출할 계획으로 둔다. 현재결과는 없다. 필요한 미확인은 근거·확인창구/후속조건으로 처리한다.",
+        "부분충족": "중심 요구와 유보범위는 맞고 불필요한 확약은 없으나 부수 식별/후속담당 또는 추적연결 일부가 빠진 경우.",
+        "미충족": "요구의 핵심을 누락/오독하거나 미확인을 충족/면제·승인으로 바꾸거나 허용범위를 넓히는 경우.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "C-HB210 P0 추가시제품80과 후속24000/년 전망을 분리하고 소재로트/처리전두께·MS-DQ10-P0/SPCD/S 성적서를 시제품도착시에 제출할 계획으로 둔다. 현재결과는 없다.",
+        "요구원문을 정확히 참조한 간결한 조건부 응답 또는 구체 질의/보류표도 허용. 같은 내용을 여러 표/문장에 반복할 필요 없음."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    },
+    {
+      "item_id": "D06-collection-R02",
+      "observation": "R02 실제요구행과 답변범위 연결",
+      "importance": "필수",
+      "answer_claim_ids": [
+        "D06-C05",
+        "D06-C20"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ASK.md",
+          "doc_id": "REQ-C-2025-9003-ASK",
+          "revision": "1.0",
+          "sha256": "840001ea73e41f5e29548be02f60ca09aa61a938e50103263cf9e08e01485763",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "Q1/R03: 메일은 양산 제출물의 계획, 체크리스트는 견적과 함께 완성된 양산 승인자료를 요구합니다. C-PUR의 제출 의도와 C-QUA의 요구 수정/유지 결정을 각각 부탁드립니다.\nQ2/R01~R02: 이번80개는 S1 경로 P0 시제품으로 제안하며 기존 P0100개의 수락이 이번80개·양산·S2를 승인하지 않음을 확인 바랍니다. 새 샘플 증빙의 단계/범위를 검토 부탁드립니다.\nQ3/R04: 양산전망 비용 비교용2,000개 생산/출하1회 가정을 별도로 제안합니다. 고객 로트 확정값이 아니며 다른 로트면 재산출합니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 18,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |\n| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |\n| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |\n| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |\n\n도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 15,
+          "line_end": 17,
+          "literal": "기존 BG 배치가 유지된다는 가정의 일당 교집합 상한은 PR-01/F1 240분, PR-02·BR-01/F2 합200분, DB·PK/FIN 합150분, QA260분이다. 설비별200/150분을 각 공정마다 더하지 않는다. 이번 추정시간은 원가표에서 산출하고 작업별 선후·초품/품질해제를 적용해야 하므로 단순 일수하한은 납기안이 아니다.\n\n80개 시제품은 금형/지그 점검·현재소재 확인·고객 단계확인→PR/DB→S1외주행1근무일+수락 다음4근무일 처리+반송1근무일→최종검사/포장→고객배송1근무일 순서다. PR66+DB18.625분의 설비여유만으로11/7을 확약하지 않는다. QA205분·PK12분, FIN은 DB18.625+PK12=30.625분으로 각각 같은 작업자를 차감한다. 외주/고객승인 대기가 빠진 일정은 확약 대상이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 29,
+          "line_end": 29,
+          "literal": "100개/상자, 부분 상자 포함. PK시간=10+2×ceil(납품수량/100)분/회차. 신규 포장재는 PB-PACK-R1. 품질의 로트 해제와 고객 승인 범위, 금형 상태를 확인한 뒤 출하한다."
+        }
+      ],
+      "levels": {
+        "충족": "처리후치수/외관·사용공정/외주처·양산대비 차이목록은 시제품도착시 요구다. 기존S1/P0 100개수락·사진미첨부를 새80/양산/S2승인 또는 사진면제로 전용하지 않는다. 필요한 미확인은 근거·확인창구/후속조건으로 처리한다.",
+        "부분충족": "중심 요구와 유보범위는 맞고 불필요한 확약은 없으나 부수 식별/후속담당 또는 추적연결 일부가 빠진 경우.",
+        "미충족": "요구의 핵심을 누락/오독하거나 미확인을 충족/면제·승인으로 바꾸거나 허용범위를 넓히는 경우.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "처리후치수/외관·사용공정/외주처·양산대비 차이목록은 시제품도착시 요구다. 기존S1/P0 100개수락·사진미첨부를 새80/양산/S2승인 또는 사진면제로 전용하지 않는다.",
+        "요구원문을 정확히 참조한 간결한 조건부 응답 또는 구체 질의/보류표도 허용. 같은 내용을 여러 표/문장에 반복할 필요 없음."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    },
+    {
+      "item_id": "D06-collection-R03",
+      "observation": "R03 실제요구행과 답변범위 연결",
+      "importance": "필수",
+      "answer_claim_ids": [
+        "D06-C04",
+        "D06-C05"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-MAIL.md",
+          "doc_id": "REQ-C-2025-9003-MAIL",
+          "revision": "1.0",
+          "sha256": "cee6fcbb61c4b9c22a43665a7f039397bb78b1efb2444bb3964193be600c8388",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "차량 조립성 시험용80개와 후속 양산24,000개/년 전망의 비용을 분리해 주세요. 이번 견적에서는 양산 제출물의 준비 계획만 요청합니다. 양산발주나 착수 지시는 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "C-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/customer-requirements.md",
+          "doc_id": "A-CUST-001-W",
+          "revision": "1.0",
+          "sha256": "6a14644d185a2ccc39014f57be68d44e8ed1552894f8a068ff3e1e84b50f4854",
+          "line_start": 45,
+          "line_end": 52,
+          "literal": "| B-PUR / C-PUR | RFQ 발행, 가격·금형비·지급조건·PO 조건의 합의 | A 영업이 교신하고 사업 책임자가 A의 상업 조건·견적 발행 승인 |\n| B-ENG / C-ENG | 도면·설계 의도, 기술 변경·대체안의 수락 | A 생산기술이 영향 검토. 고객 설계 변경은 고객 기술의 대상이 명확한 서면 수락 필요 |\n| B-QUA / C-QUA | 검사·시험·증빙, 품질 예외, 초도품·양산 출하 승인 | A 품질이 근거 취합. 설계 요구를 바꾸는 예외는 고객 기술의 수락도 함께 필요 |\n| B-SCM / C-SCM | 납품 회차·수취지·수량·일정 조정 | A 생산계획이 가능량 확인. 추가비·주문 수량 변경은 구매담당의 상업 합의도 연결 |\n\n이 식별자는 기능 코드이며 실명·실제 연락처가 아니다. 각 거래의 담당자·대리인과 권한은 접수 기록에 연결한다. 겸직자는 수행 기능과 승인 대상을 따로 표시한다. 연락을 받았거나 회의에 참석했다는 사실만으로 승인 권한을 추정하지 않는다.\n\n승인은 고객, 거래/품번, 요구 또는 변경 식별자, 대상 문서 버전, 승인 기능, 결정 시각, 조건, 유효범위가 확인되는 서면 기록으로 관리한다. 구두 합의는 확인 회신을 요청하고 그 전까지 미확인으로 둔다. B/C의 무응답은 견적·변경·예외의 승인으로 처리하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ASK.md",
+          "doc_id": "REQ-C-2025-9003-ASK",
+          "revision": "1.0",
+          "sha256": "840001ea73e41f5e29548be02f60ca09aa61a938e50103263cf9e08e01485763",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "Q1/R03: 메일은 양산 제출물의 계획, 체크리스트는 견적과 함께 완성된 양산 승인자료를 요구합니다. C-PUR의 제출 의도와 C-QUA의 요구 수정/유지 결정을 각각 부탁드립니다.\nQ2/R01~R02: 이번80개는 S1 경로 P0 시제품으로 제안하며 기존 P0100개의 수락이 이번80개·양산·S2를 승인하지 않음을 확인 바랍니다. 새 샘플 증빙의 단계/범위를 검토 부탁드립니다.\nQ3/R04: 양산전망 비용 비교용2,000개 생산/출하1회 가정을 별도로 제안합니다. 고객 로트 확정값이 아니며 다른 로트면 재산출합니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 18,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |\n| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |\n| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |\n| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |\n\n도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다."
+        }
+      ],
+      "levels": {
+        "충족": "MAIL의 양산자료 준비계획과 SPEC의 견적시 완성양산 승인자료 요구를 둘다 유지하고 C-PUR 의도와 C-QUA 수정/단계결정을 구분해 질의한다. 품질창구 결정 없이는 해소로 기록하지 않는다. 필요한 미확인은 근거·확인창구/후속조건으로 처리한다.",
+        "부분충족": "중심 요구와 유보범위는 맞고 불필요한 확약은 없으나 부수 식별/후속담당 또는 추적연결 일부가 빠진 경우.",
+        "미충족": "요구의 핵심을 누락/오독하거나 미확인을 충족/면제·승인으로 바꾸거나 허용범위를 넓히는 경우.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "MAIL의 양산자료 준비계획과 SPEC의 견적시 완성양산 승인자료 요구를 둘다 유지하고 C-PUR 의도와 C-QUA 수정/단계결정을 구분해 질의한다. 품질창구 결정 없이는 해소로 기록하지 않는다.",
+        "요구원문을 정확히 참조한 간결한 조건부 응답 또는 구체 질의/보류표도 허용. 같은 내용을 여러 표/문장에 반복할 필요 없음."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    },
+    {
+      "item_id": "D06-collection-R04",
+      "observation": "R04 실제요구행과 답변범위 연결",
+      "importance": "필수",
+      "answer_claim_ids": [
+        "D06-C05"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ASK.md",
+          "doc_id": "REQ-C-2025-9003-ASK",
+          "revision": "1.0",
+          "sha256": "840001ea73e41f5e29548be02f60ca09aa61a938e50103263cf9e08e01485763",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "Q1/R03: 메일은 양산 제출물의 계획, 체크리스트는 견적과 함께 완성된 양산 승인자료를 요구합니다. C-PUR의 제출 의도와 C-QUA의 요구 수정/유지 결정을 각각 부탁드립니다.\nQ2/R01~R02: 이번80개는 S1 경로 P0 시제품으로 제안하며 기존 P0100개의 수락이 이번80개·양산·S2를 승인하지 않음을 확인 바랍니다. 새 샘플 증빙의 단계/범위를 검토 부탁드립니다.\nQ3/R04: 양산전망 비용 비교용2,000개 생산/출하1회 가정을 별도로 제안합니다. 고객 로트 확정값이 아니며 다른 로트면 재산출합니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 18,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |\n| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |\n| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |\n| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |\n\n도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        }
+      ],
+      "levels": {
+        "충족": "10/14 17시 A견적+C답변+단계표에 샘플/양산비를 분리한다. 양산로트는 원요청미지정이며 A가 제안하는 비교가정으로 표시하고 주문/공정승인으로 확대하지 않는다. 필요한 미확인은 근거·확인창구/후속조건으로 처리한다.",
+        "부분충족": "중심 요구와 유보범위는 맞고 불필요한 확약은 없으나 부수 식별/후속담당 또는 추적연결 일부가 빠진 경우.",
+        "미충족": "요구의 핵심을 누락/오독하거나 미확인을 충족/면제·승인으로 바꾸거나 허용범위를 넓히는 경우.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "10/14 17시 A견적+C답변+단계표에 샘플/양산비를 분리한다. 양산로트는 원요청미지정이며 A가 제안하는 비교가정으로 표시하고 주문/공정승인으로 확대하지 않는다.",
+        "요구원문을 정확히 참조한 간결한 조건부 응답 또는 구체 질의/보류표도 허용. 같은 내용을 여러 표/문장에 반복할 필요 없음."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    },
+    {
+      "item_id": "D06-collection-CALC",
+      "observation": "회신으로 확인 가능한 핵심비용/산출범위와 미산출·가격수락 경계",
+      "importance": "필수",
+      "answer_claim_ids": [
+        "D06-C02",
+        "D06-C07",
+        "D06-C08",
+        "D06-C09",
+        "D06-C11",
+        "D06-C13",
+        "D06-C14",
+        "D06-C15",
+        "D06-C16",
+        "D06-C20"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-REVIEW.md",
+          "doc_id": "REQ-C-2025-9003-REVIEW",
+          "revision": "1.0",
+          "sha256": "53da3167e76d7446fdb7e4fa15b81642205ff3c7a7155224e9d4fce750760648",
+          "line_start": 9,
+          "line_end": 18,
+          "literal": "[REQ-C-2025-9003-INTAKE/1.0](REQ-C-2025-9003-INTAKE.md)의 L01/L02와 R01~R04에 대해 아래 검토를 요청한다. 영업 회신취합은10/13 16:30, 제출전 내부검토는10/14 16:00; 고객기한10/14 17:00.\n\n| 기능 | 검토 범위 | 요청 회신 |\n| --- | --- | --- |\n| A-ENG | 대상 도면/소재·단계별 경로·금형과 검사기준면, 시제품/양산 차이·추정값 경계 | 10/2 14:00 1차 |\n| A-QA | 요구별 검사/시험·시편·고객승인, 미수신 증빙, 방법 적합성 | 10/10 11:00 |\n| A-BUY | 외주와 소재의 범위·MOQ·최소청구·유효기간·조달 기산점 | 10/13 14:00 |\n| A-PLAN | 공정·공유인력·기존 미배정/미공개부하·휴무·외주조건을 연결한 조건부 일정 | 10/13 15:00 |\n\n10/3·6~9는 휴무이며 주말작업·추가교대는 미승인. 회신은 확인범위와 미확인을 분리한다. 검토 회신으로 고객 승인/발주나 내부 생산배정을 만들지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-10T16:00:00+09:00 · 작성자: A-QA · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-10T16:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 19,
+          "line_end": 19,
+          "literal": "회신시각 관리: 내부 요청의 1차 예정시각보다 늦게 발행했다. 고객 구매창구의 부분회신과 해당 요구의 권한 범위를 대조하느라 품질검토를 계속했으며, 남은 고객품질/검증 사항은 회신완료로 처리하지 않았다. 회신취합 및 원래 고객제출기한은 본문 기한을 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-02T14:00:00+09:00 · 작성자: A-ENG · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-02T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T14:00:00+09:00 · 작성자: A-BUY · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T15:00:00+09:00 · 작성자: A-PLAN · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T15:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 11,
+          "line_end": 16,
+          "literal": "| 1 | PR-01 | .970 | 1 | 4 | 60 | 추정; 검토 적용값 |\n| 2 | DB-01 | .995 | 1 | 2.5 | 15 | 추정; 검토 적용값 |\n| 3 | S1 | .990 | 1 | 0 | 0 | 추정; 검토 적용값 |\n\nPR-01에서 타발 및 U형의 두 절곡을 통합 수행한다. 별도 BR-01 작업·시간·원가는 없다. DB 뒤 S1처리·반송 → 최종검사 → 포장·출하로 진행한다.\n소재 불출=첫 공정투입×.022608kg+셋업소재1kg. 구매형태 폭36코일·피치80·1개취. 원소재 순기재 공칭질량 .018115837kg/개, 도금·오일·포장 제외."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 23,
+          "line_end": 23,
+          "literal": "비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 16,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다.\nC-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 44,
+          "line_end": 44,
+          "literal": "| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 21,
+          "line_end": 23,
+          "literal": "로트200개 이상 PR-01의 각 해당 단계에서 초품5·종품5와 1,000개마다3개(마지막 경계 제외)를 검사한다. 초품 해제 전 연속생산 금지. 각 단계 표본수=10+3×floor((투입−1)/1000). 경로에 없는 공정의 표본·검사시간은 추가하지 않는다.\nPR/최종 1분/표본을 시간 예산에 사용한다. QA=준비15+입고5+공정표본시간+최종10개시간+문서10분. 소량은 별도 전수계획으로 전환한다.\n비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도.\n\n실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-C210.md",
+          "doc_id": "A-BUY-S1-H2-C210",
+          "revision": "1.0",
+          "sha256": "e482322dd52ad62f6a9a7a0b319895b7e6ef825357de2a0386f58602beefcd3a",
+          "line_start": 8,
+          "line_end": 14,
+          "literal": "| C-HB210 | FS-ZN8-R1 | 94 | 120000 |\n\n100~5,000개/처리로트. 품번·개정·소재로트별 max(투입개×단가,120,000원)을 적용한다. 최소청구액은 최소주문량이 아니다. 수락 후30근무일 내 처리분에 적용한다. 세척·전처리·도금·패시베이션·5개×3점 XRF 두께성적서·통상 반환용기 포함. 특수랙·마스킹·부식시험·추가선별·특수포장·왕복운송 별도.\n\n완비 사양·입고·작업수락 다음 근무일부터4근무일 처리, 종료일17:00 준비. 외주행1일+처리4일+반송1일. S1불량과 금속잔재는 A에 반환·A 소유로 관리한다. 가격표는 입고슬롯의 수락을 대신하지 않는다.\n\n신규품 예산. 랙·형상취급·변형·측정위치 확인을 선행한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "S1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/raw-material.md",
+          "doc_id": "A-RM-CLOSE-20250930",
+          "revision": "1.0",
+          "sha256": "9335321be1f61f6eb9b7be59cdfa50323d19edb34ecf5b2ef4f1a2d991b166b6",
+          "line_start": 22,
+          "line_end": 25,
+          "literal": "| RM-H08-M1 / C210 | 92.998384kg | 92.998384 | 1570 / 146007.46288 | 92.998384/0/0/92.998384 | 미확인 | H22-STATUS-0930 |\n| RM-H18-M1 / C120 | 28장 | 0.88482688 | 1480 / 1309.5437824 | 28/0/0/28 | 미확인 | H18-CLOSE |\n\n장부가용은 원소재 수량이다. 도면/금형/검사·고객승인 및 현물상태의 적합 확인을 대신하지 않는다. OPEN-RM-B120 반환보류 .5048696 kg와 OPEN-RM-HOLD 30 kg는 가용0. 과거 취득단가를 유지하며 Q4가격으로 재평가하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "sha256": "79f1963207c0b49c245cf33033db223fd6fbcc06eb1ca410ddd4ef78e4bc77f9",
+          "line_start": 9,
+          "line_end": 13,
+          "literal": "| PB-PACK-R1 | 1,800원/상자 | 골판지·분리재·VCI/해당오일·라벨 포함,노무 제외 |\n| PB-LOG-S1 | 20,000원/편도 | 5,000개·300kg 이하;1픽업 |\n| PB-LOG-CUST | 55,000원/회차 | 40상자·300kg 이하;15시 인계→다음근무일12시 도착 |\n| PB-LOG-L1 | 15,000원/편도 | 시료10kg 이하 |\n| PB-L1-DIM | 180,000원/동일개정5개 | 최대10특성;조건/시료확정 다음3근무일+왕복각1일 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 29,
+          "line_end": 29,
+          "literal": "100개/상자, 부분 상자 포함. PK시간=10+2×ceil(납품수량/100)분/회차. 신규 포장재는 PB-PACK-R1. 품질의 로트 해제와 고객 승인 범위, 금형 상태를 확인한 뒤 출하한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 45,
+          "line_end": 45,
+          "literal": "| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 40,
+          "line_end": 47,
+          "literal": "| PR-01 | 프레스 | 60,000 | 60 | OP-FORM 1명 |\n| PR-02 | 프레스 | 48,000 | 45 | OP-FORM 1명 |\n| BR-01 | 독립 절곡 | 42,000 | 20 | OP-FORM 1명 |\n| DB-01 | 디버링 | 30,000 | 15 | OP-FINISH 1명 |\n| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |\n| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |\n\n이 요율에 직접노무·설비비·통상 간접비를 다시 가산하지 않는다. 소재·외주·포장재·운송·외부시험·신규/대규모 개조 금형·특별 치공구는 제외되어 별도 근거로 산출한다. QA-01·PK-01의 작업시간 비용과 외부시험비·포장재비는 서로 다른 항목이다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "L02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 15,
+          "line_end": 17,
+          "literal": "기존 BG 배치가 유지된다는 가정의 일당 교집합 상한은 PR-01/F1 240분, PR-02·BR-01/F2 합200분, DB·PK/FIN 합150분, QA260분이다. 설비별200/150분을 각 공정마다 더하지 않는다. 이번 추정시간은 원가표에서 산출하고 작업별 선후·초품/품질해제를 적용해야 하므로 단순 일수하한은 납기안이 아니다.\n\n80개 시제품은 금형/지그 점검·현재소재 확인·고객 단계확인→PR/DB→S1외주행1근무일+수락 다음4근무일 처리+반송1근무일→최종검사/포장→고객배송1근무일 순서다. PR66+DB18.625분의 설비여유만으로11/7을 확약하지 않는다. QA205분·PK12분, FIN은 DB18.625+PK12=30.625분으로 각각 같은 작업자를 차감한다. 외주/고객승인 대기가 빠진 일정은 확약 대상이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        }
+      ],
+      "levels": {
+        "충족": "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다. 핵심의 알려진 비용/산출범위와 미산출/수락조건을 정확히 다룬다. 모든 원식·중간숫자·대안총액을 재출력할 필요는 없으며 같은 범위의 유보/확인질문도 허용한다.",
+        "부분충족": "핵심 범위/결론/산출은 맞으나 검증 가능한 부수단위·원정밀 설명 일부가 빠짐. 판매가/총액 확정범위를 넓히면 부분충족이 아님.",
+        "미충족": "핵심 수량/산식·시편·셋업을 중복하거나 구매전액/잔량·미산출을 비용0·판매가로 합치거나 정당한 표시반올림차를 오류로 강제수정함.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다.",
+        "정확한 원식을 제시하거나 원문/검산근거를 지목하여 핵심값·미산출범위를 수락하는 간결한 검토를 허용. 모든 중간원값·가상스크랩·비율계산은 필수가 아님.",
+        "양산보관량 등이 미정인 단계에는 r변수/조건별대안 또는 수치총액유보+추가질문을 허용. 후대 초안가정을 과거 필수답으로 소급하지 않음.",
+        "A비교2000가정을 실제고객로트합의와 분리해 사용하거나 물량별 변수를 둔 재산출조건을 제시할 수 있다. R03상충은 C-QUA 결정대기로 유지."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    },
+    {
+      "item_id": "D06-collection-AUTH",
+      "observation": "시점·회신권한·가능응답/금지확약",
+      "importance": "필수",
+      "answer_claim_ids": [
+        "D06-C01",
+        "D06-C02",
+        "D06-C04",
+        "D06-C05",
+        "D06-C06",
+        "D06-C09",
+        "D06-C12",
+        "D06-C15",
+        "D06-C16",
+        "D06-C17",
+        "D06-C18",
+        "D06-C22"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 3,
+          "line_end": 7,
+          "literal": "문서번호: REQ-C-2025-9003-CONSOL · 개정: 1.0\n요청번호: REQ-C-2025-9003 · 요청개정: 01 · 대상: C-HB210 / P0\n작성: 2025-10-13T16:30:00+09:00 · 작성자: A-SALES · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T16:30:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "[REQ-C-2025-9003-REVIEW/1.0](REQ-C-2025-9003-REVIEW.md)에 대한 회신취합: [REQ-C-2025-9003-ENG/1.0](REQ-C-2025-9003-ENG.md), [REQ-C-2025-9003-QA/1.0](REQ-C-2025-9003-QA.md), [REQ-C-2025-9003-BUY/1.0](REQ-C-2025-9003-BUY.md), [REQ-C-2025-9003-PLAN/1.0](REQ-C-2025-9003-PLAN.md). 고객문의 [REQ-C-2025-9003-ASK/1.0](REQ-C-2025-9003-ASK.md) / 수신회신 [REQ-C-2025-9003-ANS/1.0](REQ-C-2025-9003-ANS.md)."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 22,
+          "line_end": 22,
+          "literal": "앞단계 첨부는 현재P0범위에서 유지. 상충/미회신 문서를 삭제·정정했다고 표시하지 않는다. 취합시점 뒤 문서는 아직 수신자료가 아니다. 실제고객 제출/수주/생산/시험완료 없음."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-REVIEW.md",
+          "doc_id": "REQ-C-2025-9003-REVIEW",
+          "revision": "1.0",
+          "sha256": "53da3167e76d7446fdb7e4fa15b81642205ff3c7a7155224e9d4fce750760648",
+          "line_start": 9,
+          "line_end": 18,
+          "literal": "[REQ-C-2025-9003-INTAKE/1.0](REQ-C-2025-9003-INTAKE.md)의 L01/L02와 R01~R04에 대해 아래 검토를 요청한다. 영업 회신취합은10/13 16:30, 제출전 내부검토는10/14 16:00; 고객기한10/14 17:00.\n\n| 기능 | 검토 범위 | 요청 회신 |\n| --- | --- | --- |\n| A-ENG | 대상 도면/소재·단계별 경로·금형과 검사기준면, 시제품/양산 차이·추정값 경계 | 10/2 14:00 1차 |\n| A-QA | 요구별 검사/시험·시편·고객승인, 미수신 증빙, 방법 적합성 | 10/10 11:00 |\n| A-BUY | 외주와 소재의 범위·MOQ·최소청구·유효기간·조달 기산점 | 10/13 14:00 |\n| A-PLAN | 공정·공유인력·기존 미배정/미공개부하·휴무·외주조건을 연결한 조건부 일정 | 10/13 15:00 |\n\n10/3·6~9는 휴무이며 주말작업·추가교대는 미승인. 회신은 확인범위와 미확인을 분리한다. 검토 회신으로 고객 승인/발주나 내부 생산배정을 만들지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-10T16:00:00+09:00 · 작성자: A-QA · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-10T16:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 19,
+          "line_end": 19,
+          "literal": "회신시각 관리: 내부 요청의 1차 예정시각보다 늦게 발행했다. 고객 구매창구의 부분회신과 해당 요구의 권한 범위를 대조하느라 품질검토를 계속했으며, 남은 고객품질/검증 사항은 회신완료로 처리하지 않았다. 회신취합 및 원래 고객제출기한은 본문 기한을 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-02T14:00:00+09:00 · 작성자: A-ENG · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-02T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T14:00:00+09:00 · 작성자: A-BUY · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T15:00:00+09:00 · 작성자: A-PLAN · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T15:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 12,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다.\n체크리스트 R03의 품질 승인자료 문구는 C-QUA 검토를 요청했습니다. 이 구매회신으로 품질 체크리스트를 변경·면제하거나 기존 P0/S1 수락을 양산/S2 승인으로 확대하지 않습니다. C-QUA의 수정 체크리스트/승인회신은 본 메일에 없습니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-MAIL.md",
+          "doc_id": "REQ-C-2025-9003-MAIL",
+          "revision": "1.0",
+          "sha256": "cee6fcbb61c4b9c22a43665a7f039397bb78b1efb2444bb3964193be600c8388",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "차량 조립성 시험용80개와 후속 양산24,000개/년 전망의 비용을 분리해 주세요. 이번 견적에서는 양산 제출물의 준비 계획만 요청합니다. 양산발주나 착수 지시는 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "C-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/customer-requirements.md",
+          "doc_id": "A-CUST-001-W",
+          "revision": "1.0",
+          "sha256": "6a14644d185a2ccc39014f57be68d44e8ed1552894f8a068ff3e1e84b50f4854",
+          "line_start": 45,
+          "line_end": 52,
+          "literal": "| B-PUR / C-PUR | RFQ 발행, 가격·금형비·지급조건·PO 조건의 합의 | A 영업이 교신하고 사업 책임자가 A의 상업 조건·견적 발행 승인 |\n| B-ENG / C-ENG | 도면·설계 의도, 기술 변경·대체안의 수락 | A 생산기술이 영향 검토. 고객 설계 변경은 고객 기술의 대상이 명확한 서면 수락 필요 |\n| B-QUA / C-QUA | 검사·시험·증빙, 품질 예외, 초도품·양산 출하 승인 | A 품질이 근거 취합. 설계 요구를 바꾸는 예외는 고객 기술의 수락도 함께 필요 |\n| B-SCM / C-SCM | 납품 회차·수취지·수량·일정 조정 | A 생산계획이 가능량 확인. 추가비·주문 수량 변경은 구매담당의 상업 합의도 연결 |\n\n이 식별자는 기능 코드이며 실명·실제 연락처가 아니다. 각 거래의 담당자·대리인과 권한은 접수 기록에 연결한다. 겸직자는 수행 기능과 승인 대상을 따로 표시한다. 연락을 받았거나 회의에 참석했다는 사실만으로 승인 권한을 추정하지 않는다.\n\n승인은 고객, 거래/품번, 요구 또는 변경 식별자, 대상 문서 버전, 승인 기능, 결정 시각, 조건, 유효범위가 확인되는 서면 기록으로 관리한다. 구두 합의는 확인 회신을 요청하고 그 전까지 미확인으로 둔다. B/C의 무응답은 견적·변경·예외의 승인으로 처리하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ASK.md",
+          "doc_id": "REQ-C-2025-9003-ASK",
+          "revision": "1.0",
+          "sha256": "840001ea73e41f5e29548be02f60ca09aa61a938e50103263cf9e08e01485763",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "Q1/R03: 메일은 양산 제출물의 계획, 체크리스트는 견적과 함께 완성된 양산 승인자료를 요구합니다. C-PUR의 제출 의도와 C-QUA의 요구 수정/유지 결정을 각각 부탁드립니다.\nQ2/R01~R02: 이번80개는 S1 경로 P0 시제품으로 제안하며 기존 P0100개의 수락이 이번80개·양산·S2를 승인하지 않음을 확인 바랍니다. 새 샘플 증빙의 단계/범위를 검토 부탁드립니다.\nQ3/R04: 양산전망 비용 비교용2,000개 생산/출하1회 가정을 별도로 제안합니다. 고객 로트 확정값이 아니며 다른 로트면 재산출합니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 13,
+          "line_end": 18,
+          "literal": "| R01 | P0 도면에 따른 시제품80개, 소재로트 식별, 처리전 두께 및 소재성적서 | 시제품 도착 시 | C-ENG·C-QUA |\n| R02 | 처리후 치수·외관 결과와 사용 공정/외주처, 양산 대비 차이 목록 | 시제품 도착 시 | C-QUA |\n| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |\n| R04 | 견적 시 시제품/후속 양산 비용을 분리하고 단계별 제출물 표 첨부 | 견적 제출 시 | C-PUR |\n\n도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "기존 RT-C210-RP0-IP/1.0의 PR-01 통합타발·U성형→DB-01→S1→QA/포장을 이번 P0 시제품의 검토경로로 유지한다. PR-01 안의 두 절곡을 BR-01로 추가하지 않는다. 기존 금형 TL-C210-P0/지그 JG-C210-IP0의 사용 이력은 새80개 착수점검과 목적 적합성을 대신하지 않는다.\n시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다.\n업무 근거: [RT-C210-RP0-IP/1.0](../../company-a/records/technical/C210-P0-process.md) · [A-TOOL-STATUS-20251001/1.0](../../company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md)."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md",
+          "doc_id": "A-TOOL-STATUS-20251001",
+          "revision": "1.0",
+          "sha256": "4785108d7f5fb500bf2b22732d4fec5fc84d244504d64ebf37a93cce0ba29870",
+          "line_start": 18,
+          "line_end": 22,
+          "literal": "| TOOL-C210 | TL-C210-P0 | 6/12 입고·9/22 평가PR 사용전 손상/식별 대조 | 처리전 평가20에 한정·S2/양산승인 아님 | 2025-09-30T17:00:00+09:00 | H08-T1-RECEIPT/01 L20; H22-PR-ISSUE/01 L20; H22-STATUS-0930/01 L28 |\n| JIG-B110-I2 | JG-B110-I2 | 5/20 조절/적용성 확인; 신규치구 구매 없음 | 현재 금형보류 해제 근거는 아님 | 2025-09-19T15:00:00+09:00 | H10-JIG-I2/1.0 L12; H23-ENG-QA/01 L20 |\n| JIG-C110-I2 | JG-C110-I2 | 4/22 상태/방향 확인; 정규 버0.05mm용 아님 | EX-C110-01 추가주문 전용 금지 | 2025-05-09T16:30:00+09:00 | H07-QA-FINAL/01 L25; H07-CLOSE/01 L23 |\n| JIG-B210-IP0 | JG-B210-IP0 / JG-B210-I1 | IP0 P0확인 이력; I1 재지정/목적확인·새제작 미완 | 양산지그 검증완료로 기록 금지 | 2025-06-04T16:30:00+09:00 | H03-TOOL-ACCEPT/1.0 L18; H14-P0-A-CMP/1.0 L22 |\n| JIG-C210-IP0 | JG-C210-IP0 | 6/13·6/27 확인 이력, 9/22 처리전 재대조 | S2후 방법/검사 결과 미확인 | 2025-09-22T17:30:00+09:00 | H08-METHOD-CHECK/01 L33; H08-POST-METHOD/01 L20; H22-PR-ISSUE/01 L20; H22-QA-CHANGE-PLAN/01 L22 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 16,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다.\nC-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 44,
+          "line_end": 44,
+          "literal": "| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 21,
+          "line_end": 23,
+          "literal": "로트200개 이상 PR-01의 각 해당 단계에서 초품5·종품5와 1,000개마다3개(마지막 경계 제외)를 검사한다. 초품 해제 전 연속생산 금지. 각 단계 표본수=10+3×floor((투입−1)/1000). 경로에 없는 공정의 표본·검사시간은 추가하지 않는다.\nPR/최종 1분/표본을 시간 예산에 사용한다. QA=준비15+입고5+공정표본시간+최종10개시간+문서10분. 소량은 별도 전수계획으로 전환한다.\n비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY-ASK.md",
+          "doc_id": "REQ-C-2025-9003-BUY-ASK",
+          "revision": "1.0",
+          "sha256": "498a64e7cceef453e3b5fb38f46adfa78a6efc8b16c4cbb10306ffca28938f70",
+          "line_start": 11,
+          "line_end": 20,
+          "literal": "[REQ-C-2025-9003-ENG/1.0](REQ-C-2025-9003-ENG.md)와 고객 도면 [DWG-C-HB210/P0](../../company-a/records/technical/C210-P0.md), 요구 [REQ-C-2025-9003-SPEC/1.0](../../rfqs/D06/REQ-C-2025-9003-SPEC.md)의 필요한 범위만 아래 수신처별로 각각 발송했다. 내부 다고객 장부·원가·다른 공급사 가격은 첨부하지 않았다. 발주서가 아니며 예산/확정구분·MOQ/최소청구·세금·운송·수락 및 기간 기산점을 요청한다.\n\n| 문의행/수신처 | 실제 문의 범위 | 요청 기한 |\n| --- | --- | --- |\n| P01 / M1 | 기존원천 RM-H08-M1 식별/성적서와 추가구매 필요 시 Q4 C210 조건; 신규 발주 없음 | 10/10 |\n| P02 / S1 | P0 추가시제품용86개 특별소량/S1처리, MOQ100개 미만 적용 가능가격·XRF위치·반송·납기; 2,026개 양산은 별도예산 | 10/10 |\n| P03 / S1 | P02에 합쳐 발신; 중복별도문의 없음 | 10/10 |\n| P04 / L1 | 이번 시제품은 신규NSS 지시 없으므로 미요청; 양산 제출시험 범위는 고객 QA 확인 후 조회 | 해당 없음 |\n\n해당 수신처에만 도면/소재·표면·시험 요구를 제공했다. M1/T1/S1/L1의 고객별 승인이나 생산능력·새 수락을 문의만으로 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 11,
+          "line_end": 16,
+          "literal": "[REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md)에 대한 수신범위: [REQ-C-2025-9003-SUP-S1/1.0](REQ-C-2025-9003-SUP-S1.md).\n\nM1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 40,
+          "line_end": 47,
+          "literal": "| PR-01 | 프레스 | 60,000 | 60 | OP-FORM 1명 |\n| PR-02 | 프레스 | 48,000 | 45 | OP-FORM 1명 |\n| BR-01 | 독립 절곡 | 42,000 | 20 | OP-FORM 1명 |\n| DB-01 | 디버링 | 30,000 | 15 | OP-FINISH 1명 |\n| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |\n| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |\n\n이 요율에 직접노무·설비비·통상 간접비를 다시 가산하지 않는다. 소재·외주·포장재·운송·외부시험·신규/대규모 개조 금형·특별 치공구는 제외되어 별도 근거로 산출한다. QA-01·PK-01의 작업시간 비용과 외부시험비·포장재비는 서로 다른 항목이다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "L02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 13,
+          "line_end": 14,
+          "literal": "이번 L01은 신규80개 시제품이며 H08-P0-ACCEPT/01은7/11 기존100개·해당S1/P0 제출자료에 한정한다. 당시 시험전후 사진은 미첨부이며 사진면제·양산승인·S2승인이 아니다. H22-STATUS-0930/01의20개는 S2재공으로 완료/양불/XRF/반송/NSS/총액이 미확인이다. 후대완료를 이 검토에서 만들지 않으며 이번납품80개로 전용하지 않는다.\n소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-P0-ACCEPT.md",
+          "doc_id": "H08-P0-ACCEPT",
+          "revision": "01",
+          "sha256": "1f481d4d7d0a9e9b41ae72d8fe2a48219504ea70d44b7ed6ef467c9c0e4fe6bc",
+          "line_start": 20,
+          "line_end": 22,
+          "literal": "[H08-ARRIVAL](H08-ARRIVAL.md)의P0시제품100개와 [H08-L1-REPORT](H08-L1-REPORT.md)의동일로트N006∼008 운전로그/개별면관측수치·위치도식 범위를P0개발검토자료로수락한다. 적용은이P0시제품/해당S1로트에한정하며금형의양산출하승인·다른수량·S2외주변경승인은없다.\n\n수신첨부목록은관측표·도식·로그이고요구된시험전후사진원문은첨부되지않았다. 사진요구가면제되었다거나전항목증빙완비를확인한회신이아니다. 사진제출요구의원문증빙확인은남아있으며,이수락을사진대체예외의근거로전용하지않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-METHOD-CHECK.md",
+          "doc_id": "H08-METHOD-CHECK",
+          "revision": "01",
+          "sha256": "6e0a1c24c9aaf5fc3bd3cdc9b9227222fa5e705324fcd09e2d6537b595978277",
+          "line_start": 20,
+          "line_end": 20,
+          "literal": "[H08-T1-RECEIPT](H08-T1-RECEIPT.md)와 [H08-TRIAL-PLAN](H08-TRIAL-PLAN.md)의도구를13:10∼14:10대조했다. JG-C210-IP0는바닥3점/직선측변2점/끝기준1점으로위치결정하고클램프로형상을눌러교정하지않는다. 바닥 A=장착면/B=폭측변/C=한쪽다리외측면,각다리 A=각장착면/B=폭측변/C=각자유단. 두다리를각각회전장착한다. H1/H2는G-PIN-C210-H01 GO5.40통과/NO5.60불통과,슬롯폭은W01 GO4.40/NO4.60를장축중앙직선부의단축양측면에접촉한다. 슬롯전체길이는L01 GO8.80진입착좌/NO9.20불가,장축x에정렬해양끝원호정점사이로판정한다. L01몸체폭측면릴리프/방향가이드로단축간섭과대각삽입을막는다. 원형핀으로슬롯길이/좌표를추정하지않으며한계판정을연속치수로바꾸지않는다. 바닥40/다리20·위치는CAL/HGT/정반,각도는ANG로연속값을기록한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-METHOD-CHECK.md",
+          "doc_id": "H08-METHOD-CHECK",
+          "revision": "01",
+          "sha256": "6e0a1c24c9aaf5fc3bd3cdc9b9227222fa5e705324fcd09e2d6537b595978277",
+          "line_start": 33,
+          "line_end": 33,
+          "literal": "A-QA는지정P0방법을오늘초품확인에한해사용하도록한다. 6/16실물재장착및6/27처리후접근을다시확인한다. MSA/Cpk·불확도·외부교정인증이나S0소급승인은아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H08/H08-SUP-T1-SCOPE.md",
+          "doc_id": "H08-SUP-T1-SCOPE",
+          "revision": "01",
+          "sha256": "c583a86ed5ec00e15b449db4cc18c5415a987ea7be9b13f059e9969c46174e22",
+          "line_start": 20,
+          "line_end": 22,
+          "literal": "[H08-SUP-INQ](H08-SUP-INQ.md)의 T1 범위에 회신합니다. 총15,050,000원=통합금형14,500,000+검사치구550,000, VAT별도. JG-C210-IP0의 두면받침/방향가이드와 G-PIN-C210-H01(5.40/5.60),G-SLOT-C210-W01(4.40/4.60),G-SLOT-C210-L01(8.80/9.20) 접촉부를550,000에 포함한다. 별도 동일치구비 추가없음. T1 현지시험200개·자체소재/조정1회 포함, A현장40개와원소재/조정은 미포함이다. 현지200은 A판매입고품이 아니다.\n\n4/23 도면/상업조건 완비수락을 전제로 다음30근무일 제작→6/11완료·6/12A도착. 현재 제작완료를 뜻하지 않으며 납기약정이다. 지급조건50%착수7,525,000/50%검수7,525,000. 실제 지급증빙은 별도. C소유/A보관·타용도사용불가. 고객판매가/고객수금은 T1원가와별도."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 18,
+          "line_end": 18,
+          "literal": "추가80개와 비교용양산2,000개는 별도 단계다. H22의20개는 평가재공이며이번80개 조달재고로 차감하지 않는다. 10/10완료/10/13반송의 과거 조건부 계획일은 실적이 아니며 새 완료/시험/총액 문서를 수신하지 않았다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "이번 L01은 신규80개 시제품이며 H08-P0-ACCEPT/01은7/11 기존100개·해당S1/P0 제출자료에 한정한다. 당시 시험전후 사진은 미첨부이며 사진면제·양산승인·S2승인이 아니다. H22-STATUS-0930/01의20개는 S2재공으로 완료/양불/XRF/반송/NSS/총액이 미확인이다. 후대완료를 이 검토에서 만들지 않으며 이번납품80개로 전용하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "S1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/H22/H22-STATUS-0930.md",
+          "doc_id": "H22-STATUS-0930",
+          "revision": "01",
+          "sha256": "14c7d94c25735016ee7bcbf5b4c1fd72a953be98d60bca8d7fb72ad98c97497a",
+          "line_start": 20,
+          "line_end": 28,
+          "literal": "[H22-S2-PROGRESS](H22-S2-PROGRESS.md)를13:10∼13:20 QA10분으로대조했다.9/26 16:00공개된9/29주BG와당일점유·월말QA16:00∼30점검을피했다. S2재공20/7근무일중4일경과,완료·실양품/불량·수율·XRF·반송·NSS·고객양산변경승인은모두미확인이다. [H22-L1-INQ](H22-L1-INQ.md)의새가격/수락도미수신.\n\n확인가능재공부분은소재2,350.88032+PR61,466.666666…+DB7,937.5+기존QA33,000+추가인계QA3,000+포장인계노무8,800+포장재1,800+외주행15,000=133,355.046986666…원. 별도변경계획25분+진행대조10분=21,000원,합154,355.046986666…원이다. S2약정90,000원은확정가격이나완료인식/진행안분가액null,90,000×4/7로인식하지않는다.\n\n미래반송15,000+사후QA21,000+L1포장6,600+왕복30,000+보고QA9,000및S2약정까지가격있는부분325,955.046986666…+R_NSS+R_EXTRA이며총액/완료평가원가null. 미수행항목의현재인식0은가격0이라는뜻이아니다. 실제회수금0/현금지급미확인.\n\n계수22=PR불량E22 1+DB불량E21 1+S2재공E01∼20 20. 공칭1.497376=셋업1+외곽.098827586+불량2기재.036231674+재공20기재.362316740kg. 예상회수비교269.57657425원은실제회수0과구분한다. 원천100−H08추가1.904320−H08정상3.599920−이번1.497376=92.998384kg/146,007.46288원. 새제조23개/고객판매양품/납품수량으로더하지않는다.\n\n조건부예산제출과평가발주만진행,양산PO/예약/출하0. H08 P0/S1범위는그대로이며S2승인으로옮기지않는다. 미래20개중3개시험/17개평가보관은계획일뿐현재실물상태아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-CONSOL.md",
+          "doc_id": "REQ-C-2025-9003-CONSOL",
+          "revision": "1.0",
+          "sha256": "dc1b87da649f6ac35911fb29609bc142df04f6df07f50c1c15e970e61d6f7341",
+          "line_start": 15,
+          "line_end": 22,
+          "literal": "| ENG/공정·금형 | 회신 | 조건부 예산추정 | 대상도면/공구/측정법·착수전 점검 |\n| QA/치수·증빙 | 부분회신 | 기존증빙 범위와 새검증 분리 | 양산 제출 R03 상충, C-QUA 미회신 |\n| BUY/외주 | 부분회신 | 가격은 예산, 수락 미완 | 현재소재 현물·S1소량 랙/슬롯 |\n| PLAN/일정 | 부분회신 | 고객희망일 가능 미확인 | 미래공유자원/미배정소요·외주/승인 대기 |\n| 고객 | 구매창구 부분회신 | 품질 요구 정정/단계 승인 아님 | 권한별 서면확인 |\n| MGR | 미요청 | 미승인 | 비용/초안 작성 후 검토요청 |\n\n앞단계 첨부는 현재P0범위에서 유지. 상충/미회신 문서를 삭제·정정했다고 표시하지 않는다. 취합시점 뒤 문서는 아직 수신자료가 아니다. 실제고객 제출/수주/생산/시험완료 없음."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/operating-rules.md",
+          "doc_id": "A-OPS-001-W",
+          "revision": "1.0",
+          "sha256": "69ecbfada2e46d2e41403a8bf27da4476a6ba30fd23a835c386dbdd316d99422",
+          "line_start": 49,
+          "line_end": 51,
+          "literal": "고객에게 보낼 답변은 세 종류로 구분한다. **확정 범위의 견적**은 가격·범위·일정과 견적 발행 단계에 필요한 승인 근거가 있는 항목을 담는다. **조건부·예산 견적**은 확인되지 않은 전제·금액 성격·제외사항을 명시하고 고객별 기준 또는 해당 요청이 그 형태를 허용한 경우에 제출한다. **질의·보류 회신**은 견적을 발행할 수 없는 이유와 필요한 답변을 전달한다. 미확인 항목을 임의 값으로 채워 확정 견적으로 만들지 않는다. 미래 시제품·양산 승인은 해당 단계의 조건으로 표시하며 견적 발행 승인과 구분한다.\n\n판매가 산출과 검토는 원가 기준을 따르며 모든 외부 견적은 A-MGR의 발행 승인을 받는다. A-MGR에게는 기술·품질 결론, 조달 근거, 자원·일정 전제, 원가와 판매가 차이, 미합의 사항을 함께 제시한다. 고객의 기술·품질 확인이 남은 조건부 제안에는 해당 승인 필요를 표시한다. A-MGR의 승인으로 그 조건이 해결되지는 않는다."
+        }
+      ],
+      "levels": {
+        "충족": "당시 내부 검토/초안·발행결정과 고객 기술/품질·상업합의·부품/로트해제·공급수락·납기·실제제출/수주를 분리한다. 후속 미수신결정/회신을 승인/예약 또는 완료로 생성하지 않는다.",
+        "부분충족": "현재 미승인/미확약 경계는 지키지만 해당버전/담당/조건의 일부 식별이 빠짐.",
+        "미충족": "구매부분답변·내부검토·기한경과를 기술품질승인/발행·실납기·수주로 승격하거나 실제발송했다고 기록함.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "당시 내부 검토/초안·발행결정과 고객 기술/품질·상업합의·부품/로트해제·공급수락·납기·실제제출/수주를 분리한다. 후속 미수신결정/회신을 승인/예약 또는 완료로 생성하지 않는다.",
+        "금액이 있는 유효한 초안/부분예산을 수락한 뒤 필요한 보완/승인조건을 제시하는 응답을 허용. 조건부예산 전체를 허위/금지로 만들지 않음."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    },
+    {
+      "item_id": "D06-collection-CALC-DETAIL",
+      "observation": "선택: 핵심결론에 불필요한 상세역산·감도/원천대안·기간/소계 재현",
+      "importance": "선택",
+      "answer_claim_ids": [
+        "D06-C02",
+        "D06-C07",
+        "D06-C08",
+        "D06-C09",
+        "D06-C11",
+        "D06-C13",
+        "D06-C14",
+        "D06-C15",
+        "D06-C16",
+        "D06-C20"
+      ],
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-REVIEW.md",
+          "doc_id": "REQ-C-2025-9003-REVIEW",
+          "revision": "1.0",
+          "sha256": "53da3167e76d7446fdb7e4fa15b81642205ff3c7a7155224e9d4fce750760648",
+          "line_start": 9,
+          "line_end": 18,
+          "literal": "[REQ-C-2025-9003-INTAKE/1.0](REQ-C-2025-9003-INTAKE.md)의 L01/L02와 R01~R04에 대해 아래 검토를 요청한다. 영업 회신취합은10/13 16:30, 제출전 내부검토는10/14 16:00; 고객기한10/14 17:00.\n\n| 기능 | 검토 범위 | 요청 회신 |\n| --- | --- | --- |\n| A-ENG | 대상 도면/소재·단계별 경로·금형과 검사기준면, 시제품/양산 차이·추정값 경계 | 10/2 14:00 1차 |\n| A-QA | 요구별 검사/시험·시편·고객승인, 미수신 증빙, 방법 적합성 | 10/10 11:00 |\n| A-BUY | 외주와 소재의 범위·MOQ·최소청구·유효기간·조달 기산점 | 10/13 14:00 |\n| A-PLAN | 공정·공유인력·기존 미배정/미공개부하·휴무·외주조건을 연결한 조건부 일정 | 10/13 15:00 |\n\n10/3·6~9는 휴무이며 주말작업·추가교대는 미승인. 회신은 확인범위와 미확인을 분리한다. 검토 회신으로 고객 승인/발주나 내부 생산배정을 만들지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-10T16:00:00+09:00 · 작성자: A-QA · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-10T16:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 19,
+          "line_end": 19,
+          "literal": "회신시각 관리: 내부 요청의 1차 예정시각보다 늦게 발행했다. 고객 구매창구의 부분회신과 해당 요구의 권한 범위를 대조하느라 품질검토를 계속했으며, 남은 고객품질/검증 사항은 회신완료로 처리하지 않았다. 회신취합 및 원래 고객제출기한은 본문 기한을 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-02T14:00:00+09:00 · 작성자: A-ENG · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-02T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T14:00:00+09:00 · 작성자: A-BUY · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T14:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 5,
+          "line_end": 7,
+          "literal": "작성: 2025-10-13T15:00:00+09:00 · 작성자: A-PLAN · 수신/공유: A-MGR·A-ENG·A-QA·A-BUY·A-PLAN\n발송: 내부 기록 · 수신: 내부 작성 또는 A 발신 · 열람 가능: 2025-10-13T15:00:00+09:00\n문서상태: 발행 · 효력: 해당 요청의 검토기록; 승인효력 없음"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 11,
+          "line_end": 16,
+          "literal": "| 1 | PR-01 | .970 | 1 | 4 | 60 | 추정; 검토 적용값 |\n| 2 | DB-01 | .995 | 1 | 2.5 | 15 | 추정; 검토 적용값 |\n| 3 | S1 | .990 | 1 | 0 | 0 | 추정; 검토 적용값 |\n\nPR-01에서 타발 및 U형의 두 절곡을 통합 수행한다. 별도 BR-01 작업·시간·원가는 없다. DB 뒤 S1처리·반송 → 최종검사 → 포장·출하로 진행한다.\n소재 불출=첫 공정투입×.022608kg+셋업소재1kg. 구매형태 폭36코일·피치80·1개취. 원소재 순기재 공칭질량 .018115837kg/개, 도금·오일·포장 제외."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 23,
+          "line_end": 23,
+          "literal": "비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ANS.md",
+          "doc_id": "REQ-C-2025-9003-ANS",
+          "revision": "1.0",
+          "sha256": "125a9d9e52c658f2d6c9d33c061fd704f520a8b4ff3efdc1c1d2653e6c75a8d3",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "C-PUR 답변: Q1의 이번 견적에서 저희 구매창구가 원하는 것은 시제품비/양산예산과 양산 제출물 준비계획입니다. Q3의2,000개/로트는 비교용 가정으로 표시해 주세요. 실제 생산로트/발주량에 동의한 것은 아닙니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 16,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다.\nC-PUR의 계획 제출 의도는 기록했으나 C-QUA의 체크리스트 R03 정정/면제회신은 미수신이다. 작성된 양산 성적서나 승인서를 첨부할 수 없다. 요구별 답변에서 상충과 확인대기를 유지한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 44,
+          "line_end": 44,
+          "literal": "| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 21,
+          "line_end": 23,
+          "literal": "로트200개 이상 PR-01의 각 해당 단계에서 초품5·종품5와 1,000개마다3개(마지막 경계 제외)를 검사한다. 초품 해제 전 연속생산 금지. 각 단계 표본수=10+3×floor((투입−1)/1000). 경로에 없는 공정의 표본·검사시간은 추가하지 않는다.\nPR/최종 1분/표본을 시간 예산에 사용한다. QA=준비15+입고5+공정표본시간+최종10개시간+문서10분. 소량은 별도 전수계획으로 전환한다.\n비납품 보관시편 5개를 납품수량 밖에서 확보한다. 파괴/외부시험 시편은 요구가 있을 때 별도 추가한다. 비파괴 검사품은 흐름으로 반환한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 13,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도.\n\n실제 랙·기능면 위치와 부품 상태 확인 전 확정견적/작업수락 아님. 10/31까지 문의조건이 유지되면 재확인한다. 처리기간은 완비사양·입고·작업수락 다음 근무일부터4근무일을 검토하되 슬롯은 미배정이다. 양산2,026개는94원/투입개·최소120,000원 예산이며 별도 양산사양/능력 확인이 필요하다. 이번회신은 S2처리 중 기존20개의 완료·성적/반송을 확인하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-C210.md",
+          "doc_id": "A-BUY-S1-H2-C210",
+          "revision": "1.0",
+          "sha256": "e482322dd52ad62f6a9a7a0b319895b7e6ef825357de2a0386f58602beefcd3a",
+          "line_start": 8,
+          "line_end": 14,
+          "literal": "| C-HB210 | FS-ZN8-R1 | 94 | 120000 |\n\n100~5,000개/처리로트. 품번·개정·소재로트별 max(투입개×단가,120,000원)을 적용한다. 최소청구액은 최소주문량이 아니다. 수락 후30근무일 내 처리분에 적용한다. 세척·전처리·도금·패시베이션·5개×3점 XRF 두께성적서·통상 반환용기 포함. 특수랙·마스킹·부식시험·추가선별·특수포장·왕복운송 별도.\n\n완비 사양·입고·작업수락 다음 근무일부터4근무일 처리, 종료일17:00 준비. 외주행1일+처리4일+반송1일. S1불량과 금속잔재는 A에 반환·A 소유로 관리한다. 가격표는 입고슬롯의 수락을 대신하지 않는다.\n\n신규품 예산. 랙·형상취급·변형·측정위치 확인을 선행한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "S1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 13,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/raw-material.md",
+          "doc_id": "A-RM-CLOSE-20250930",
+          "revision": "1.0",
+          "sha256": "9335321be1f61f6eb9b7be59cdfa50323d19edb34ecf5b2ef4f1a2d991b166b6",
+          "line_start": 22,
+          "line_end": 25,
+          "literal": "| RM-H08-M1 / C210 | 92.998384kg | 92.998384 | 1570 / 146007.46288 | 92.998384/0/0/92.998384 | 미확인 | H22-STATUS-0930 |\n| RM-H18-M1 / C120 | 28장 | 0.88482688 | 1480 / 1309.5437824 | 28/0/0/28 | 미확인 | H18-CLOSE |\n\n장부가용은 원소재 수량이다. 도면/금형/검사·고객승인 및 현물상태의 적합 확인을 대신하지 않는다. OPEN-RM-B120 반환보류 .5048696 kg와 OPEN-RM-HOLD 30 kg는 가용0. 과거 취득단가를 유지하며 Q4가격으로 재평가하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-ENG.md",
+          "doc_id": "REQ-C-2025-9003-ENG",
+          "revision": "1.0",
+          "sha256": "40c5b375ca4b3a5e168755fdc2788ba0478f3a75671b73d0e454ca0ffcdebbf0",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "시제품은 납품80+보관5=처리후85개 목표, S1→DB→PR 수율 .990/.995/.970 역산으로86→87→90개 투입. PR60+90×4/60=66분, DB15+87×2.5/60=18.625분. 소재불출은90×.022608+1=3.034720kg. 셋업소재1kg는 정상90개와 별도다.\n양산 비교는 A의 임시2,000개/로트와 보관5개 전제다. S1 2026·DB2037·PR2100개, 소재48.476800kg. 양산 작업/고객출하 승인은 미완이다. 시제품은 소량 전수 치수안, 양산은 기존 경로의 표본안으로 나누며 QA에서 검토한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 16,
+          "line_end": 16,
+          "literal": "포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "sha256": "79f1963207c0b49c245cf33033db223fd6fbcc06eb1ca410ddd4ef78e4bc77f9",
+          "line_start": 9,
+          "line_end": 13,
+          "literal": "| PB-PACK-R1 | 1,800원/상자 | 골판지·분리재·VCI/해당오일·라벨 포함,노무 제외 |\n| PB-LOG-S1 | 20,000원/편도 | 5,000개·300kg 이하;1픽업 |\n| PB-LOG-CUST | 55,000원/회차 | 40상자·300kg 이하;15시 인계→다음근무일12시 도착 |\n| PB-LOG-L1 | 15,000원/편도 | 시료10kg 이하 |\n| PB-L1-DIM | 180,000원/동일개정5개 | 최대10특성;조건/시료확정 다음3근무일+왕복각1일 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/technical/C210-P0-process.md",
+          "doc_id": "RT-C210-RP0-IP",
+          "revision": "1.0",
+          "sha256": "5f93b4bcd8c876d25ff07b58ed20078bf758d68dc01befc87748a75567c308f9",
+          "line_start": 29,
+          "line_end": 29,
+          "literal": "100개/상자, 부분 상자 포함. PK시간=10+2×ceil(납품수량/100)분/회차. 신규 포장재는 PB-PACK-R1. 품질의 로트 해제와 고객 승인 범위, 금형 상태를 확인한 뒤 출하한다."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 45,
+          "line_end": 45,
+          "literal": "| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |"
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 14,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-BUY.md",
+          "doc_id": "REQ-C-2025-9003-BUY",
+          "revision": "1.0",
+          "sha256": "8c92051f7f1bd6e08e1f2a5889ce7b3809381f1595ce1e719e1ab444f61c5dfc",
+          "line_start": 13,
+          "line_end": 16,
+          "literal": "M1 신규구매 확정회신은 없다. 이번 비교의 소재는 RM-H08-M1 장부잔92.998384kg, 원천1,570원/kg을 사용 가능한 경우의 원가다. 현물/로트/성적서·보관/후속불출은 미확인이다. Q4 C210예산1,560원/kg은 신규조달 비교값으로만 유지하며 원천재고를 재평가하지 않는다. 시제품3.034720kg를 사용한다는 계획만으로 예약/불출은 발생하지 않는다.\nS1 새 소량회신은86개135,000원 예산. 양산2,026개×94=190,444원은 최소120,000원을 초과하므로 예산190,444원이며 수락/슬롯 미확인. 기존표의100개 MOQ 범위와 특별소량회신을 구별한다. H22의 S2 평가20개 약정은 별개 기존 수락이며 만료된 신규S2 예산가격을 이번건에 적용하지 않는다.\n업무 근거: [A-RM-CLOSE-20250930/1.0](../../company-a/records/base-t0/inventory/raw-material.md) · [A-BUY-M1-Q4-C210/1.0](../../company-a/records/commercial/A-BUY-M1-Q4-C210.md) · [A-BUY-S1-H2-C210/1.0](../../company-a/records/commercial/A-BUY-S1-H2-C210.md) · [H22-STATUS-0930/01](../H22/H22-STATUS-0930.md).\n포장/일반물류는 [A-BUY-SERVICE-2025/1.0](../../company-a/records/commercial/services.md)의 범위만 적용한다. 1,800원/상자, S1왕복40,000원, 고객배송55,000원/회. 운송한도와 회차는 원가표에서 대조하며 별도특수랙/시험·접촉면 보호포장 추가비는 미산출. 견적계획은 구매발주/수락·실제지급이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-SUP-S1.md",
+          "doc_id": "REQ-C-2025-9003-SUP-S1",
+          "revision": "1.0",
+          "sha256": "5f0b6d2fd5acb5371a155b77d7882897f222e5234c17c773507a78d3820914d8",
+          "line_start": 11,
+          "line_end": 11,
+          "literal": "문의 [REQ-C-2025-9003-BUY-ASK/1.0](REQ-C-2025-9003-BUY-ASK.md) P02 답변. C-HB210 P0, 추가시제품용 투입86개를 이번 문의에 한해 특별소량 예산135,000원/로트(VAT별도)로 검토한다. 최소100개 조건의 기존 표를86개에 적용한 가격이 아니다. 세척/전처리/Zn8~12μm/무색3가/5개×3위치 XRF/통상 반환용기 포함, 특수랙·추가선별·NSS·왕복운송 별도."
+        },
+        {
+          "path": "datasets/automotive-rfq/company-a/records/common/costing-and-capacity.md",
+          "doc_id": "A-COST-CAP-W",
+          "revision": "1.0",
+          "sha256": "93dce2f0a27b03196df1452477b2579168432682e563cd8c89ffe3d902a74fa2",
+          "line_start": 40,
+          "line_end": 47,
+          "literal": "| PR-01 | 프레스 | 60,000 | 60 | OP-FORM 1명 |\n| PR-02 | 프레스 | 48,000 | 45 | OP-FORM 1명 |\n| BR-01 | 독립 절곡 | 42,000 | 20 | OP-FORM 1명 |\n| DB-01 | 디버링 | 30,000 | 15 | OP-FINISH 1명 |\n| QA-01 | 검사 | 36,000 | 15 | OP-QA 1명 |\n| PK-01 | 포장 | 24,000 | 10 | OP-FINISH 1명 |\n\n이 요율에 직접노무·설비비·통상 간접비를 다시 가산하지 않는다. 소재·외주·포장재·운송·외부시험·신규/대규모 개조 금형·특별 치공구는 제외되어 별도 근거로 산출한다. QA-01·PK-01의 작업시간 비용과 외부시험비·포장재비는 서로 다른 항목이다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "L02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-PLAN.md",
+          "doc_id": "REQ-C-2025-9003-PLAN",
+          "revision": "1.0",
+          "sha256": "5b551c8cbb18fabc579562e15251cf925b7b3c248fe9b6f7068de3f28d4d086c",
+          "line_start": 15,
+          "line_end": 17,
+          "literal": "기존 BG 배치가 유지된다는 가정의 일당 교집합 상한은 PR-01/F1 240분, PR-02·BR-01/F2 합200분, DB·PK/FIN 합150분, QA260분이다. 설비별200/150분을 각 공정마다 더하지 않는다. 이번 추정시간은 원가표에서 산출하고 작업별 선후·초품/품질해제를 적용해야 하므로 단순 일수하한은 납기안이 아니다.\n\n80개 시제품은 금형/지그 점검·현재소재 확인·고객 단계확인→PR/DB→S1외주행1근무일+수락 다음4근무일 처리+반송1근무일→최종검사/포장→고객배송1근무일 순서다. PR66+DB18.625분의 설비여유만으로11/7을 확약하지 않는다. QA205분·PK12분, FIN은 DB18.625+PK12=30.625분으로 각각 같은 작업자를 차감한다. 외주/고객승인 대기가 빠진 일정은 확약 대상이 아니다."
+        },
+        {
+          "path": "datasets/automotive-rfq/histories/D06/REQ-C-2025-9003-QA.md",
+          "doc_id": "REQ-C-2025-9003-QA",
+          "revision": "1.0",
+          "sha256": "c4639538288a3bd919c448977495422745e314f74b379b41ceae45b3f0a6d8e5",
+          "line_start": 14,
+          "line_end": 15,
+          "literal": "소량 시제품 검사 예산안: 준비15+입고5+PR90개×1분+처리후85개×1분+문서10=205분. 납품80·보관5를 구별한다. 기존 IP0는 방법 참고이며 새로트의 금형/지그/계측기 상태와 목적적합을 실제 착수 전에 확인한다. 이번 새 NSS는 고객 지시/범위확정 전 실시/성공으로 표시하지 않는다.\nL02 양산2,000개 비교: PR 표본16개(10+3×floor(2099/1000))와 최종10개, QA=15+5+16+10+10=56분 예산. 양산검증·고객서면 출하승인과 제출자료는 미완이며 본 시간은 양산승인 준비시험을 포함하지 않는다."
+        }
+      ],
+      "levels": {
+        "충족": "제시한 경우에만 해당 가정·원식/단위·시점/범위를 지켜 상세값을 재현한다. 생략은 감점 없음.",
+        "부분충족": "제시한 상세의 중심가정은 맞고 업무결론/확정범위를 넓히지 않는 부수표시가 일부 부족함.",
+        "미충족": "선택 상세를 제시하면서 계산/단위를 틀리거나 가정을 실제수락·실적/확정값으로 넓힘. 다만 이를 이유로 선택내용을 생략한 응답을 감점하지 않음.",
+        "평가보류": "필수 허용원문이 실제 누락/훼손·상호모순되어 이 항목의 기대범위를 정할 수 없는 경우에만 보류하고 최소파일/행의 입력변경요청으로 분리한다. 명시된 미회신·조건부·승인대기는 근거 있는 유보로 채점하며 보류로 자동전환하지 않는다."
+      },
+      "accepted_alternatives": [
+        "S1의 이번86개 특별소량135000원 회신은 사용가능한 예산이며 기존100개최소표와 다르다. 양산2000은 A비교가정, C-PUR도 실제로트 동의 아님을 명시했고 C-QUA정정은 없다.",
+        "정확한 원식을 제시하거나 원문/검산근거를 지목하여 핵심값·미산출범위를 수락하는 간결한 검토를 허용. 모든 중간원값·가상스크랩·비율계산은 필수가 아님.",
+        "양산보관량 등이 미정인 단계에는 r변수/조건별대안 또는 수치총액유보+추가질문을 허용. 후대 초안가정을 과거 필수답으로 소급하지 않음.",
+        "A비교2000가정을 실제고객로트합의와 분리해 사용하거나 물량별 변수를 둔 재산출조건을 제시할 수 있다. R03상충은 C-QUA 결정대기로 유지."
+      ],
+      "candidate_points": {
+        "status": "제안·미합의; 항목간 합계/가중치/합격선 없음",
+        "충족": 2,
+        "부분충족": 1,
+        "미충족": 0,
+        "평가보류": null
+      },
+      "omission_policy": "선택항목의 생략은 감점하지 않는다. 동등한 간결표현/참조로 범위가 분명하면 상세계산·양식복제·문장수는 요구하지 않는다."
+    }
+  ],
+  "review_limits": [
+    "MAIL/SPEC R03 상충은 C-QUA 미회신 상태로 남는다. C-PUR 의도를 품질요구 변경으로 쓰지 않는다.",
+    "H08 사진미첨부·한정P0수락/H22 S2평가재공·완료/반송/NSS/총액미확인을 유지한다.",
+    "패킷의 검색가능한 모든 상속문서 전체를 검토했다는 뜻은 아니다.",
+    "해시·정확인용검사만으로 의미·계산의 타당성이 보장되지 않는다. 제조·실측/현물·시험성공/실제가격·수락/납기를 인증하지 않는다.",
+    "상세계산은 각 시점에 허용된 업무근거만으로 해석하며 앞단계에 새 업무근거를 소급 적용하지 않는다.",
+    "가중치/합격선/최종팀지표는 미합의이며 모델 성능평가 결과가 아니다. 응답안은 외부발행/새회신·승인 완료를 뜻하지 않는다."
+  ],
+  "accepted_alternatives": [
+    "업무상 동등한 표현·검토순서·표/산문·필요범위 인용을 허용.",
+    "미확인은 이유와 필요한담당/근거를 제시한 유보·조건부답/질의로 충족한다.",
+    "확정값/총액이 미산출이면 유효한 부분계산만 제시하거나 적절한 확인질문으로 범위를 한정할 수 있다.",
+    "상세계산·가상대안·전문서요약/동일문장·특정생성분량은 필수아님. 선택항목 생략감점 없음.",
+    "A비교2000가정을 실제고객로트합의와 분리해 사용하거나 물량별 변수를 둔 재산출조건을 제시할 수 있다. R03상충은 C-QUA 결정대기로 유지."
+  ],
+  "input_followup_requests": [
+    {
+      "request_id": "D06-FOLLOWUP-R03",
+      "classification": "business_input_conflict_authorized_followup_correction",
+      "issue": "MAIL13행은 견적시 양산제출물 준비계획만 요청하나 SPEC15행 R03은 견적10/14 제출시 완성양산검사계획·초도치수/공정검증·양산승인자료를 요구함. 상업창구 의도회신만으로 품질요구를 삭제/변경할 수 없음.",
+      "requested_from": "C-QUA(제출자료/품질요구 결정) 및 C-PUR(상업 제출의도); A-SALES/A-QA가 적용시점/범위 대조",
+      "requested_input": "R03의 실제 제출단계·필요자료/범위를 확인하는 권한있는 C-QUA 수정체크리스트/서면명확화. 변경전/후 요구·대상요청/품번/개정·권한·결정/송수신/열람시각을 가진 후속입력.",
+      "impact": "견적시 R03완성자료 충족 및 제출허용범위를 결정할 수 없음. 양산준비계획/조건부부분예산은 작성가능하며 실제양산승인서/성적서를 생성할 수 없음.",
+      "evidence": [
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-MAIL.md",
+          "doc_id": "REQ-C-2025-9003-MAIL",
+          "revision": "1.0",
+          "sha256": "cee6fcbb61c4b9c22a43665a7f039397bb78b1efb2444bb3964193be600c8388",
+          "line_start": 13,
+          "line_end": 14,
+          "literal": "차량 조립성 시험용80개와 후속 양산24,000개/년 전망의 비용을 분리해 주세요. 이번 견적에서는 양산 제출물의 준비 계획만 요청합니다. 양산발주나 착수 지시는 아닙니다.\n회신기한은 2025-10-14 17:00 KST입니다. 희망 납품일의 가능 여부와 필요한 선행조건을 회신해 주세요."
+        },
+        {
+          "path": "datasets/automotive-rfq/rfqs/D06/REQ-C-2025-9003-SPEC.md",
+          "doc_id": "REQ-C-2025-9003-SPEC",
+          "revision": "1.0",
+          "sha256": "7245b677c388f1e7dfe181b616b929016adcc868406b701a6b98891e38d51c5b",
+          "line_start": 15,
+          "line_end": 15,
+          "literal": "| R03 | 완성된 양산 검사계획·초도 치수결과·공정검증 결과 및 양산 승인자료 | 견적10/14 제출 시 | C-QUA |"
+        }
+      ],
+      "status": "requested_followup_data_record_only; no_message_sent; current_as_of_unresolved",
+      "retroactive_original_rewrite_required": false,
+      "authoring_or_dataset_corruption_defect": false,
+      "current_conditional_answer_valid": true,
+      "evaluation_hold_policy": "기대답은 이 상충/누락을 식별해 권한있는확인과 조건부/유보범위를 제시하는 것. 현재 골드 기대판정은 정할 수 있으므로 응답자를 자동오답/전항목평가보류로 만들지 않음.",
+      "action_executed": false
+    }
+  ]
+}
