@@ -1,0 +1,1184 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-05-r1",
+  "case_id": "BASE-T0",
+  "title": "기준시점 회사상태",
+  "synthetic": true,
+  "authoring_explanation_date": "2026-11-05",
+  "purpose": "문서별 공개 작성방법; 업무 판단 입력에서 제외",
+  "document_count": 31,
+  "overview": "기초 주문 후속 기록과 과거 거래의 수불·승인·금형·상업조건을 연결해 9월 30일 17:30 마감 및 10월 1일 09:00 조회 상태를 구성했다.",
+  "case_boundaries": "기초 실행기록과 기말 조회를 구분한다. 현물 전수실사, 미첨부 사진 수령, 미합의 조건의 체결, H22 S2 평가 완료를 새로 주장하지 않는다.",
+  "documents": [
+    {
+      "doc_id": "OPEN-B02-EXEC",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-EXEC.md",
+      "sha256": "01382f1819b0b226b167001279b74764584488b1dd9005d348709366eae9d31e",
+      "source_sha256": "01382f1819b0b226b167001279b74764584488b1dd9005d348709366eae9d31e",
+      "title": "B-MP120 기초 주문 작업·검사 기록",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-06T17:30:00+09:00",
+      "available_at": "2025-01-06T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문의 제조·검사 계수 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "기초 소재 원천과 투입·양품·보관 계수를 작업 순서에 연결했다. 합성 실행기록이며 실제 제조 성능이나 모든 로트의 검증을 증명하지 않는다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "원천·계수"
+        },
+        {
+          "line": 17,
+          "heading": "실행·검사"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "OPEN-B02-PACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-PACK.md",
+      "sha256": "6dafebc653ea6c1896df9913dd97d8b649d403a1c609d53142189ccab3b7fb44",
+      "source_sha256": "6dafebc653ea6c1896df9913dd97d8b649d403a1c609d53142189ccab3b7fb44",
+      "title": "B-MP120 기초 주문 포장·인계대기 기록",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-07T17:10:00+09:00",
+      "available_at": "2025-01-07T17:10:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 포장·인계 대기 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "품목·상자·포장 작업과 차량 인계 전 상태를 구분했다. 포장 완료를 실제 출하·수령으로 처리하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 배정ID · 시작 · 종료 · 자원/담당 · 분"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-B02-EXEC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-EXEC.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-B02-SHIP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-SHIP.md",
+      "sha256": "1569818df9039482810f61a2a0fb2b0ff0718a631ca1f61021ee036bb439ac5f",
+      "source_sha256": "1569818df9039482810f61a2a0fb2b0ff0718a631ca1f61021ee036bb439ac5f",
+      "title": "B-MP120 기초 주문 출하전표",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-08T15:10:00+09:00",
+      "available_at": "2025-01-08T15:10:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 출하·운송 인계 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "출하수량·회차·인계시각을 특정 주문에 연결하고 다음 수령 기록과 분리했다. 인계만으로 고객 검수 완료를 주장하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: B-MP120 기초 주문 출하전표"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-B02-PACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-PACK.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-B01-EXEC",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B01-EXEC.md",
+      "sha256": "78857529d60c4ae149aea50d846f676102c00ec347fe35897aab64ca3f337e05",
+      "source_sha256": "78857529d60c4ae149aea50d846f676102c00ec347fe35897aab64ca3f337e05",
+      "title": "B-EM110 기초 주문 작업·검사 기록",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-08T17:30:00+09:00",
+      "available_at": "2025-01-08T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문의 제조·검사 계수 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "기초 소재 원천과 투입·양품·보관 계수를 작업 순서에 연결했다. 합성 실행기록이며 실제 제조 성능이나 모든 로트의 검증을 증명하지 않는다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "원천·계수"
+        },
+        {
+          "line": 17,
+          "heading": "실행·검사"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "OPEN-C02-EXEC",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-EXEC.md",
+      "sha256": "2351f92a97832525b2a0c7782892d011eb752295380c8a1ae0f8bd61181e5c1b",
+      "source_sha256": "2351f92a97832525b2a0c7782892d011eb752295380c8a1ae0f8bd61181e5c1b",
+      "title": "C-CP120 기초 주문 작업·검사 기록",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-09T13:27:00+09:00",
+      "available_at": "2025-01-09T13:27:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문의 제조·검사 계수 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "기초 소재 원천과 투입·양품·보관 계수를 작업 순서에 연결했다. 합성 실행기록이며 실제 제조 성능이나 모든 로트의 검증을 증명하지 않는다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "원천·계수"
+        },
+        {
+          "line": 17,
+          "heading": "실행·검사"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "OPEN-B02-DEL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-DEL.md",
+      "sha256": "b1344cfed409ff39ebc6919e7ea61ccf28991de9502f9dff0329aef422cd951e",
+      "source_sha256": "b1344cfed409ff39ebc6919e7ea61ccf28991de9502f9dff0329aef422cd951e",
+      "title": "B-MP120 기초 주문 수령·미납 종료 확인",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-09T15:00:00+09:00",
+      "available_at": "2025-01-09T16:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 수령·미납 종료 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "실제 합성 수령 사건을 출하 전표와 연결하고 해당 주문의 미납 감소·종료 범위만 반영했다. 다른 미납이나 보류품까지 종료하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 주문 · 확정 · 누적출하 · 누적수령 · 미납"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-B02-SHIP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B02-SHIP.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C02-PACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-PACK.md",
+      "sha256": "a59891b530d9fed1fa87988ff1bb3ae7ed0a52c8924df61f4bc94a0058753c50",
+      "source_sha256": "a59891b530d9fed1fa87988ff1bb3ae7ed0a52c8924df61f4bc94a0058753c50",
+      "title": "C-CP120 기초 주문 포장·인계대기 기록",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-09T16:14:00+09:00",
+      "available_at": "2025-01-09T16:14:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 포장·인계 대기 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "품목·상자·포장 작업과 차량 인계 전 상태를 구분했다. 포장 완료를 실제 출하·수령으로 처리하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 배정ID · 시작 · 종료 · 자원/담당 · 분"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C02-EXEC",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-EXEC.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C01-S1-RETURN",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-S1-RETURN.md",
+      "sha256": "62881a7da331770389d5f7810264b1ee0bea2be0b23c795961a0775c9aa01703",
+      "source_sha256": "62881a7da331770389d5f7810264b1ee0bea2be0b23c795961a0775c9aa01703",
+      "title": "C-HB110 S1 처리·반송 계수서",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-10T09:00:00+09:00",
+      "available_at": "2025-01-10T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 외주로트 처리·반송 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "처리 대상과 반송 계수·두께 확인·비용을 묶고 A의 후속검사·해제와 구분했다. 외주 반송만으로 고객 출하 승인을 대신하지 않는다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "처리·반송"
+        },
+        {
+          "line": 19,
+          "heading": "처리 두께 확인"
+        },
+        {
+          "line": 33,
+          "heading": "비용·인계 범위"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "OPEN-C01-QA",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-QA.md",
+      "sha256": "cc18cb1c0a0e76e51232dbc1079a9504bb7f0bc6ee02ea5c8ed001e0457c685b",
+      "source_sha256": "cc18cb1c0a0e76e51232dbc1079a9504bb7f0bc6ee02ea5c8ed001e0457c685b",
+      "title": "C-HB110 기초 재공 최종검사·부분 해제",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-10T13:37:00+09:00",
+      "available_at": "2025-01-10T13:37:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 재공 검사·부분 해제 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "검사 대상과 허용 범위, 해제·격리 수량을 나누어 부분 해제로 작성했다. 확인되지 않은 나머지 수량을 자동 해제하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 배정ID · 시작 · 종료 · 자원/담당 · 분"
+        },
+        {
+          "line": 18,
+          "heading": "표: 항목 · 10개 결과 범위 · 기준·판정"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C01-S1-RETURN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-S1-RETURN.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C02-SHIP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-SHIP.md",
+      "sha256": "4913798b8afd54d1c3c7ee3b42f564ec3a95f7862c732a44476ce8523da47190",
+      "source_sha256": "4913798b8afd54d1c3c7ee3b42f564ec3a95f7862c732a44476ce8523da47190",
+      "title": "C-CP120 기초 주문 출하전표",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-10T15:10:00+09:00",
+      "available_at": "2025-01-10T15:10:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 출하·운송 인계 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "출하수량·회차·인계시각을 특정 주문에 연결하고 다음 수령 기록과 분리했다. 인계만으로 고객 검수 완료를 주장하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: C-CP120 기초 주문 출하전표"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C02-PACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-PACK.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C01-PACK",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-PACK.md",
+      "sha256": "6e86b663d201fefcd6cc06a4f97454b089e708b8df304fd0da7255c812733c03",
+      "source_sha256": "6e86b663d201fefcd6cc06a4f97454b089e708b8df304fd0da7255c812733c03",
+      "title": "C-HB110 기초 주문 포장·인계대기 기록",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-10T16:10:00+09:00",
+      "available_at": "2025-01-10T16:10:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 포장·인계 대기 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "품목·상자·포장 작업과 차량 인계 전 상태를 구분했다. 포장 완료를 실제 출하·수령으로 처리하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 배정ID · 시작 · 종료 · 자원/담당 · 분"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C01-QA",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-QA.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C01-SHIP",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-SHIP.md",
+      "sha256": "646ef7a02850aeb6214586a6b0e2fcbb55b9a2b606035b32a84dfcee0ef8ebf3",
+      "source_sha256": "646ef7a02850aeb6214586a6b0e2fcbb55b9a2b606035b32a84dfcee0ef8ebf3",
+      "title": "C-HB110 기초 주문 출하전표",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-13T15:10:00+09:00",
+      "available_at": "2025-01-13T15:10:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 출하·운송 인계 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "출하수량·회차·인계시각을 특정 주문에 연결하고 다음 수령 기록과 분리했다. 인계만으로 고객 검수 완료를 주장하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 1,
+          "heading": "본문: C-HB110 기초 주문 출하전표"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C01-PACK",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-PACK.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C02-DEL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-DEL.md",
+      "sha256": "a2ec5624cbb6664a4011a10fe504736a38b93d45c5c321752b1cc635bd7547ce",
+      "source_sha256": "a2ec5624cbb6664a4011a10fe504736a38b93d45c5c321752b1cc635bd7547ce",
+      "title": "C-CP120 기초 주문 수령·미납 종료 확인",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-13T15:00:00+09:00",
+      "available_at": "2025-01-13T16:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 수령·미납 종료 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "실제 합성 수령 사건을 출하 전표와 연결하고 해당 주문의 미납 감소·종료 범위만 반영했다. 다른 미납이나 보류품까지 종료하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 주문 · 확정 · 누적출하 · 누적수령 · 미납"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C02-SHIP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C02-SHIP.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-C01-DEL",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-DEL.md",
+      "sha256": "675ef0294922f64456a758869e08020702bacaf209c4ae9a7d0a73e8e9522b9c",
+      "source_sha256": "675ef0294922f64456a758869e08020702bacaf209c4ae9a7d0a73e8e9522b9c",
+      "title": "C-HB110 기초 주문 수령·미납 종료 확인",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-14T15:00:00+09:00",
+      "available_at": "2025-01-14T16:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문 수령·미납 종료 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "실제 합성 수령 사건을 출하 전표와 연결하고 해당 주문의 미납 감소·종료 범위만 반영했다. 다른 미납이나 보류품까지 종료하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 주문 · 확정 · 누적출하 · 누적수령 · 미납"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "OPEN-C01-SHIP",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-C01-SHIP.md",
+          "relation": "business_reference",
+          "source_lines": [
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "OPEN-B01-S1-RETURN",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-B01-S1-RETURN.md",
+      "sha256": "d78933df1b3fb3b2170ea6dda024aeb8b8c1e8e06a802e50e7c4322bfd8276a6",
+      "source_sha256": "d78933df1b3fb3b2170ea6dda024aeb8b8c1e8e06a802e50e7c4322bfd8276a6",
+      "title": "B-EM110 S1 처리·반송 계수서",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-01-17T09:00:00+09:00",
+      "available_at": "2025-01-17T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 외주로트 처리·반송 기록",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "처리 대상과 반송 계수·두께 확인·비용을 묶고 A의 후속검사·해제와 구분했다. 외주 반송만으로 고객 출하 승인을 대신하지 않는다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "처리·반송"
+        },
+        {
+          "line": 19,
+          "heading": "처리 두께 확인"
+        },
+        {
+          "line": 33,
+          "heading": "비용·인계 범위"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-APP-STATUS-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-APP-STATUS-20250930.md",
+      "sha256": "67f742cb0a92f60ffaacb4e92d52a366f5ac380a6896e9ba8c5e9a658632b914",
+      "source_sha256": "67f742cb0a92f60ffaacb4e92d52a366f5ac380a6896e9ba8c5e9a658632b914",
+      "title": "검사·승인 제한사항 조회표",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "검사·고객 승인 제한의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "H08 사진 미첨부, H14 양산 승인, H22 S2 평가 등 미완을 해당 범위와 함께 남겼다. 과거 제한 승인을 현재 전면 승인으로 넓히지 않았다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-COM-STATUS-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-COM-STATUS-20250930.md",
+      "sha256": "96b3e15a23ab96c63276fcfcc77fa9882449e894e146e2caee627f8adbe7f6fc",
+      "source_sha256": "96b3e15a23ab96c63276fcfcc77fa9882449e894e146e2caee627f8adbe7f6fc",
+      "title": "상업조건·전망·회수 조회표",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "상업조건·전망·금형대금 회수의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "가격의 유효기간, 미합의 대안, 전망물량과 회수잔액을 구분했다. H17의 미합의안을 계약 조건으로 바꾸지 않았다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-COST-SCOPE-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/cost-boundaries.md",
+      "sha256": "c9ca753d3c0cab33213cd16177b68cf94d021270accf6c81d3b7c871a0e0fd7b",
+      "source_sha256": "c9ca753d3c0cab33213cd16177b68cf94d021270accf6c81d3b7c871a0e0fd7b",
+      "title": "실행원가·재고가액 범위 대조",
+      "authored_real_at": "2026-11-04T23:44:27+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "장부조회",
+      "template_id": null,
+      "purpose": "실행 비용·장부가액의 적용 범위",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "견적 예산과 실행 비용을 분리하고 원천별 소비·잔량·재공으로 확인되는 가액만 묶었다. 부분가액의 합계를 회사 전체 확정원가로 제시하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "표: 집계 식별 · 실행범위 금액 원 · 분리재공 원 · 완료흐름 배부 원 · 범위 · 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-ORD-STATUS-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-ORD-STATUS-20250930.md",
+      "sha256": "f9535139e26f745a369db94c469bdf1f58554a652601614d1453e20a9b04b3ed",
+      "source_sha256": "f9535139e26f745a369db94c469bdf1f58554a652601614d1453e20a9b04b3ed",
+      "title": "수주·미납 문서대장",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "수락 주문·미납·예약 상태의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "수락된 주문과 미수락 견적·PO를 나누고 남은 납품수량 및 예약 범위를 원기록과 연결했다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-PLAN-CAP-0930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/capacity-pricing/A-PLAN-CAP-0930.md",
+      "sha256": "5affcc8f5200e0c359428d0fdd13fde02530522072d0bd7111524f9689ab1278",
+      "source_sha256": "c4b1591f4b7ef5a3cd18c0c192089c5c1c85a05872251cab9cd730a8dc760ad5",
+      "title": "10월 작업시간·주간배정 조회",
+      "authored_real_at": "2026-11-04T23:41:34.437685+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "10월 작업창·주간 공개·예약의 기준 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "설비와 공유인력의 겹치는 가용시간, 공개된 주간계획과 미배정 소요를 나누었다. 아직 공개되지 않은 미래 주간배정을 채우지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 13,
+          "heading": "주간 상태"
+        },
+        {
+          "line": 25,
+          "heading": "기본 BG 후 설비·공유인력의 교집합"
+        },
+        {
+          "line": 40,
+          "heading": "예약·미배정 소요"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "A-RESOURCE-OPEN",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/resources.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "CAL-A-2025-v1",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/registers/calendar.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "H22-STATUS-0930",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/H22-STATUS-0930.md",
+          "relation": "business_reference",
+          "source_lines": [
+            11
+          ]
+        },
+        {
+          "doc_id": "H21-RES-EXPIRE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-RES-EXPIRE.md",
+          "relation": "business_reference",
+          "source_lines": [
+            42
+          ]
+        },
+        {
+          "doc_id": "H14-STATUS",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/histories/H14/H14-STATUS.md",
+          "relation": "business_reference",
+          "source_lines": [
+            46
+          ]
+        },
+        {
+          "doc_id": "H22-CAP",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/H22-CAP.md",
+          "relation": "business_reference",
+          "source_lines": [
+            47
+          ]
+        },
+        {
+          "doc_id": "H23-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CLOSE.md",
+          "relation": "business_reference",
+          "source_lines": [
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "A-RM-CLOSE-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/raw-material.md",
+      "sha256": "9335321be1f61f6eb9b7be59cdfa50323d19edb34ecf5b2ef4f1a2d991b166b6",
+      "source_sha256": "9335321be1f61f6eb9b7be59cdfa50323d19edb34ecf5b2ef4f1a2d991b166b6",
+      "title": "9월말 소재 원천별 장부잔액",
+      "authored_real_at": "2026-11-04T23:44:27+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "장부조회",
+      "template_id": null,
+      "purpose": "소재 원천별 잔량과 가액을 재구성한 조회표",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "원천 수불을 따라 보유·반환보류 수량과 장부가액을 분리했다. 9월 말 실제 재고실사나 새 품질 해제를 수행한 기록은 아니다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "표: 원천 / 품번 · 장부수량 · 공칭 kg · 원천 원/kg / 가액 원 · 해제 / 보류 / 할당 / 장부가용 · 현재현물 · 거래 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-SAMPLES-CLOSE-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/samples.md",
+      "sha256": "8bb0230f03f5291451fd64fc34026ca900e12d1fa023d3bc267597db68336b5c",
+      "source_sha256": "8bb0230f03f5291451fd64fc34026ca900e12d1fa023d3bc267597db68336b5c",
+      "title": "9월말 비납품 시편·기준품 장부",
+      "authored_real_at": "2026-11-04T23:44:27+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "장부조회",
+      "template_id": null,
+      "purpose": "판매 대상 밖의 시편·기준품 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "보관·시험·기준품을 납품수량과 분리하고 알려진 소진·보유 기록만 연결했다. 시편을 가용 완제품으로 포함하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "표: 원천 식별 · 구분 / 장부 개 · 가용 개 / 장부가액 원 · 범위 · 거래 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-SCRAP-CLOSE-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/scrap.md",
+      "sha256": "0c2671208a57368981fb087b247d8685138e8d6e93d90395e64011f4a4f918b7",
+      "source_sha256": "0c2671208a57368981fb087b247d8685138e8d6e93d90395e64011f4a4f918b7",
+      "title": "9월말 금속잔재 계산대조·회수 미실현",
+      "authored_real_at": "2026-11-04T23:44:27+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "장부조회",
+      "template_id": null,
+      "purpose": "금속잔재 계산량과 회수 상태의 대조",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "구매·투입·양품·손실의 계산 경계를 드러내고 예상 잔재와 실제 회수·매각을 구분했다. 미실현 회수금액을 원가에서 확정 공제하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "표: 생산/시험 원천 · 회수예상 kg · 비회수예상 kg · 예상비교액 원 · 실현인식 원 / 실계근 · 거래 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-TOOL-STATUS-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-TOOL-STATUS-20250930.md",
+      "sha256": "1d8c941baf52493dab3b218a6bb1f4eeaa3f3c9c76b6076ea529b7d284c27205",
+      "source_sha256": "1d8c941baf52493dab3b218a6bb1f4eeaa3f3c9c76b6076ea529b7d284c27205",
+      "title": "금형·치구 사용범위 조회표",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "금형·치구 보유와 사용허용 범위의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "소유·보관과 실제 사용 가능 상태를 분리했다. H19/H23의 사용보류·복구 미완을 유지했다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-WIP-FG-CLOSE-20250930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/inventory/wip-fg.md",
+      "sha256": "c119ff20d06e290a086bb102f3514a7764e9904f2a24c6edc3694f89104e28e3",
+      "source_sha256": "c119ff20d06e290a086bb102f3514a7764e9904f2a24c6edc3694f89104e28e3",
+      "title": "9월말 재공·완제품·격리 장부",
+      "authored_real_at": "2026-11-04T23:44:27+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "장부조회",
+      "template_id": null,
+      "purpose": "재공·완제품·격리 수량의 기말 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "납품 가능 재고, 외주 진행품, 격리·보류분을 구분했다. H22 평가재공의 미확정 원가를 완성품 전체가액으로 바꾸지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 9,
+          "heading": "표: 로트 · 구분 / 수량 개 · 가액 원 · 가용 개 · 상태·제한 · 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "OPEN-RECORD-CLOSE-0930",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/open/OPEN-RECORD-CLOSE-0930.md",
+      "sha256": "f07027f93278cfd2de1d01a3f9df770f496eba01d12fbb2085e2a2f66262a360",
+      "source_sha256": "f07027f93278cfd2de1d01a3f9df770f496eba01d12fbb2085e2a2f66262a360",
+      "title": "기초 주문·격리 및 보관분 문서잔량 조회",
+      "authored_real_at": "2026-11-05T00:05:16+09:00",
+      "authored_at": "2025-09-30T17:30:00+09:00",
+      "available_at": "2025-09-30T17:30:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "기초 주문의 종료·격리·보관 상태 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "기초 주문 후속 기록을 납품·미납·격리·보관 상태에 연결했다. 문서상 종료와 현물 실사·전면 해제를 구분했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "기록에 없는 회신·실행·검증·승인을 새로 만들어 해석하지 않는다.",
+      "sections": [
+        {
+          "line": 11,
+          "heading": "표: 대상 · 문서 잔량 · 품질/가용 · 조회 결과"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-APP-STATUS-20251001",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-APP-STATUS-20251001.md",
+      "sha256": "88cff506b15a0169450401f8d5b5c5883e898f1d737cdab6f924bc14dd707591",
+      "source_sha256": "88cff506b15a0169450401f8d5b5c5883e898f1d737cdab6f924bc14dd707591",
+      "title": "검사·승인 제한사항 조회표",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-10-01T09:00:00+09:00",
+      "available_at": "2025-10-01T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "검사·고객 승인 제한의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "H08 사진 미첨부, H14 양산 승인, H22 S2 평가 등 미완을 해당 범위와 함께 남겼다. 과거 제한 승인을 현재 전면 승인으로 넓히지 않았다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-BUY-PRICE-1001",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/capacity-pricing/A-BUY-PRICE-1001.md",
+      "sha256": "6d5bd8040ee9d06ccd442f69748fb1a58897e98e46479701a6563ebaeb262435",
+      "source_sha256": "c4fda9dd4fcf822255cf52df03e02d0f8aace21c7fe2c614fde587fbf548fb3a",
+      "title": "10월1일 조달가격·견적효력 적용대장",
+      "authored_real_at": "2026-11-04T23:41:34.437685+09:00",
+      "authored_at": "2025-10-01T09:00:00+09:00",
+      "available_at": "2025-10-01T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "10월 1일 가격·견적의 적용기간 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "M1 Q3/Q4 적용과 9월 말 만료 조건, 이미 수락한 거래를 구분했다. 장부 잔량을 새 가격으로 재평가하거나 만료 견적을 현재 가격으로 연장하지 않았다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "M1 Q3에서 Q4로의 적용"
+        },
+        {
+          "line": 27,
+          "heading": "9월말 종료 조건과 기존 수락분"
+        },
+        {
+          "line": 41,
+          "heading": "계속 유효한 기준과 별도 미회신"
+        }
+      ],
+      "business_references": [
+        {
+          "doc_id": "A-BUY-M1-Q4-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q4-existing.md",
+          "relation": "business_reference",
+          "source_lines": [
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        {
+          "doc_id": "A-BUY-M1-Q4-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q4-B210.md",
+          "relation": "business_reference",
+          "source_lines": [
+            20
+          ]
+        },
+        {
+          "doc_id": "A-BUY-M1-Q4-C210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-M1-Q4-C210.md",
+          "relation": "business_reference",
+          "source_lines": [
+            21
+          ]
+        },
+        {
+          "doc_id": "H21-Q4-CHECK",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-Q4-CHECK.md",
+          "relation": "business_reference",
+          "source_lines": [
+            23
+          ]
+        },
+        {
+          "doc_id": "PB-H18-PK2",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/PB-H18-PK2.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "H18-PACK-PO",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H18/H18-PACK-PO.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "REPAIR-B110-H23",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-T1-Q.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0023",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-Q.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "H23-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H23/H23-CLOSE.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "SUP-H22-S2",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/SUP-H22-S2.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "SUP-H22-LOG",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/SUP-H22-LOG.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "H22-S2-ACCEPT",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/H22-S2-ACCEPT.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "QTE-REQ-B-2025-0021",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-Q.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "H21-CLOSE",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H21/H21-CLOSE.md",
+          "relation": "business_reference",
+          "source_lines": [
+            37
+          ]
+        },
+        {
+          "doc_id": "H22-STATUS-0930",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/H22-STATUS-0930.md",
+          "relation": "business_reference",
+          "source_lines": [
+            39
+          ]
+        },
+        {
+          "doc_id": "A-BUY-SERVICE-2025",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/services.md",
+          "relation": "business_reference",
+          "source_lines": [
+            46
+          ]
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-existing",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-existing.md",
+          "relation": "business_reference",
+          "source_lines": [
+            49
+          ]
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-B210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-B210.md",
+          "relation": "business_reference",
+          "source_lines": [
+            49
+          ]
+        },
+        {
+          "doc_id": "A-BUY-S1-H2-C210",
+          "revision": "1.0",
+          "path": "datasets/automotive-rfq/company-a/records/commercial/A-BUY-S1-H2-C210.md",
+          "relation": "business_reference",
+          "source_lines": [
+            49
+          ]
+        },
+        {
+          "doc_id": "H22-L1-INQ",
+          "revision": "01",
+          "path": "datasets/automotive-rfq/histories/H22/H22-L1-INQ.md",
+          "relation": "business_reference",
+          "source_lines": [
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "doc_id": "A-COM-STATUS-20251001",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-COM-STATUS-20251001.md",
+      "sha256": "808cdecb9bbfb266ac6cfa4e49739c06c328079a6502cfd3360b47c7d2692ce8",
+      "source_sha256": "808cdecb9bbfb266ac6cfa4e49739c06c328079a6502cfd3360b47c7d2692ce8",
+      "title": "상업조건·전망·회수 조회표",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-10-01T09:00:00+09:00",
+      "available_at": "2025-10-01T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "상업조건·전망·금형대금 회수의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "가격의 유효기간, 미합의 대안, 전망물량과 회수잔액을 구분했다. H17의 미합의안을 계약 조건으로 바꾸지 않았다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-ORD-STATUS-20251001",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-ORD-STATUS-20251001.md",
+      "sha256": "4cb5dcd59c97e72e2f0babbd22aee9d4908770886896918af9e1e72e923448f7",
+      "source_sha256": "4cb5dcd59c97e72e2f0babbd22aee9d4908770886896918af9e1e72e923448f7",
+      "title": "수주·미납 문서대장",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-10-01T09:00:00+09:00",
+      "available_at": "2025-10-01T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "수락 주문·미납·예약 상태의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "수락된 주문과 미수락 견적·PO를 나누고 남은 납품수량 및 예약 범위를 원기록과 연결했다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 12,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    },
+    {
+      "doc_id": "A-TOOL-STATUS-20251001",
+      "revision": "1.0",
+      "path": "datasets/automotive-rfq/company-a/records/base-t0/status/A-TOOL-STATUS-20251001.md",
+      "sha256": "4785108d7f5fb500bf2b22732d4fec5fc84d244504d64ebf37a93cce0ba29870",
+      "source_sha256": "4785108d7f5fb500bf2b22732d4fec5fc84d244504d64ebf37a93cce0ba29870",
+      "title": "금형·치구 사용범위 조회표",
+      "authored_real_at": "2026-11-04T23:30:29.419055+09:00",
+      "authored_at": "2025-10-01T09:00:00+09:00",
+      "available_at": "2025-10-01T09:00:00+09:00",
+      "document_status": "기록발행",
+      "template_id": null,
+      "purpose": "금형·치구 보유와 사용허용 범위의 시점별 조회",
+      "method": "업무 목적에 맞춰 개별 기록을 구성했다. 특정 빈 양식의 완성본으로 등록하지 않았다.",
+      "synthetic_choices": "소유·보관과 실제 사용 가능 상태를 분리했다. H19/H23의 사용보류·복구 미완을 유지했다. 9월 30일 17:30 조회와 10월 1일 09:00의 효력 재대조를 별도 문서로 구성했다.",
+      "blank_semantics": "확인되지 않은 실사·미수신 증빙·미산출 금액은 그대로 남긴다. 장부에서 계산되는 잔량 0과 정보가 없는 공란은 구분한다.",
+      "limitations": "장부 조회는 본문 기준시점에 한정한다. 미확인·보류·부분가액을 새로운 실사·승인·전체원가로 바꾸지 않는다.",
+      "sections": [
+        {
+          "line": 10,
+          "heading": "표: 행ID · 대상 · 조회값·상태 · 적용 제한 · 최종 근거 열람 · 업무 참조"
+        }
+      ],
+      "business_references": []
+    }
+  ]
+}
