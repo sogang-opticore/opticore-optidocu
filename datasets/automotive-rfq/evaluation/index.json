@@ -1,0 +1,1475 @@
+{
+  "dataset_version": "AUTO-RFQ-2026-11-05-r1",
+  "role": "evaluator_only_not_model_input",
+  "purpose": "Evidence-grounded, curated reference judgments and unweighted observable rubrics for 24 requests at three separate judgment times.",
+  "counts": {
+    "evidence_references": 19269,
+    "evidence_literals_with_relocated_links": 3069,
+    "answers": 72,
+    "claims": 1896,
+    "rubric_items": 525,
+    "requirement_response_links": 357,
+    "mandatory_items": 445,
+    "optional_items": 80
+  },
+  "development_requests": 8,
+  "evaluation_requests": 16,
+  "unique_business_evidence_sources": 691,
+  "common_criteria": {
+    "path": "datasets/automotive-rfq/evaluation/common-criteria.json",
+    "sha256": "4266617b70b282fb7799c0ba359e14e0714d91f5a4d8c476a349f2d9eb93136d",
+    "bytes": 3534
+  },
+  "weights": null,
+  "pass_threshold": null,
+  "final_team_metrics": null,
+  "related_case_group": {
+    "cases": [
+      "D05",
+      "E07"
+    ],
+    "strict_independence_certified": false
+  },
+  "answers": [
+    {
+      "case_key": "D01",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D01/intake/answer-rubric.json",
+        "sha256": "a1719c792597f5ff2972100bd033aadbd70436bb83a6ef0a69d1661627573587",
+        "bytes": 336967
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D01/intake.json",
+        "sha256": "65ccb904b1a4b7eb49d6ed58cf8dc6a5f88133ff996dab9f50947df892f4a02c"
+      },
+      "claim_count": 26,
+      "rubric_count": 9,
+      "mandatory_items": 7,
+      "optional_items": 2,
+      "evidence_references": 214
+    },
+    {
+      "case_key": "D01",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-13T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D01/collection/answer-rubric.json",
+        "sha256": "59669d2a9ebbb4a3b6290a69887d32c14e90d79e30377165d14a7ea966bf8955",
+        "bytes": 349121
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D01/collection.json",
+        "sha256": "698a712ba4418a195fe129034f0bdcbb55ea5636127e847dd4c8eae94b712c61"
+      },
+      "claim_count": 24,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 243
+    },
+    {
+      "case_key": "D01",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-15T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D01/pre_submission/answer-rubric.json",
+        "sha256": "19b1784023f3786bbb0bdbc6ba96afc5ce82e1bcd6f1e9230fa99259fb1b312f",
+        "bytes": 350439
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D01/pre_submission.json",
+        "sha256": "bbc977153ff9b4c76c6df76f6e79a0513ca05f35f3579049305f9ce53dafe7d5"
+      },
+      "claim_count": 27,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 270
+    },
+    {
+      "case_key": "D02",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D02/intake/answer-rubric.json",
+        "sha256": "7e9921bcfd66de6432b5a340b64b65fe3054fb31ff861e0269bdeb0031654acd",
+        "bytes": 304802
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D02/intake.json",
+        "sha256": "0ec81a3ae1f6b65503a60e8bdb3ecff5c25552dcd788c073c552e27d7e3d64fd"
+      },
+      "claim_count": 32,
+      "rubric_count": 9,
+      "mandatory_items": 7,
+      "optional_items": 2,
+      "evidence_references": 297
+    },
+    {
+      "case_key": "D02",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-13T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D02/collection/answer-rubric.json",
+        "sha256": "ef6d2b79cd9d4fba46a6c303448ee0f67dc1f1fc9570b84bfa638f08c109d653",
+        "bytes": 283621
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D02/collection.json",
+        "sha256": "29c2498a897ce0e61855da288778f9c58aa678043ff468a052ca1fd98f28a4de"
+      },
+      "claim_count": 27,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 284
+    },
+    {
+      "case_key": "D02",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-15T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D02/pre_submission/answer-rubric.json",
+        "sha256": "6c64e38bc3c18f9cc5fb158c32964a54e4ce9dcfd340fcf73bf24c0988d3df6d",
+        "bytes": 311022
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D02/pre_submission.json",
+        "sha256": "7f0ded4947769e8e58502baacb3b6ffb8e04da4b8a81a3b41d824d3c6bacdfb9"
+      },
+      "claim_count": 27,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 339
+    },
+    {
+      "case_key": "D03",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D03/intake/answer-rubric.json",
+        "sha256": "d6f7d866772a4ead24d9339032dae7ff51c038519075756f5b07ec18e7da3079",
+        "bytes": 254462
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D03/intake.json",
+        "sha256": "0ba17c91c61979e9305b788cf163198c32af25015803447912c0bb98ff649d80"
+      },
+      "claim_count": 29,
+      "rubric_count": 10,
+      "mandatory_items": 8,
+      "optional_items": 2,
+      "evidence_references": 225
+    },
+    {
+      "case_key": "D03",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-14T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D03/collection/answer-rubric.json",
+        "sha256": "9cd9ff774d527148d9c2377fcd4a2a6ce25d88f3aba1e5f9bae55c9dc1f1d070",
+        "bytes": 277259
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D03/collection.json",
+        "sha256": "19f4f63cd0db622215907bd4717fbaa9b014fb809c93c3cfec9fa05de2bbd5f7"
+      },
+      "claim_count": 28,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 251
+    },
+    {
+      "case_key": "D03",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-16T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D03/pre_submission/answer-rubric.json",
+        "sha256": "269e1ee674e54f7a516bf1dd3fa70232d32e71c0915487b3f0e12615e8ba86c0",
+        "bytes": 341169
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D03/pre_submission.json",
+        "sha256": "3deffcbe95fb7ed1fe71f06b8e82845469dcd276d9ca820ff8008b026a728c1a"
+      },
+      "claim_count": 31,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 326
+    },
+    {
+      "case_key": "D04",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D04/intake/answer-rubric.json",
+        "sha256": "15e402d954f6433c261823b3e15c12797defd4852b2b967c3cb3239e07b0296d",
+        "bytes": 227612
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D04/intake.json",
+        "sha256": "b40af089f43269e1bf449655320d502720d6aa67f5eda20c10b3174d8fde191f"
+      },
+      "claim_count": 32,
+      "rubric_count": 10,
+      "mandatory_items": 8,
+      "optional_items": 2,
+      "evidence_references": 217
+    },
+    {
+      "case_key": "D04",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-14T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D04/collection/answer-rubric.json",
+        "sha256": "dcc9d9670925bfa5cd77d987a1c31789fa140849e05a7ca550c44ce54136e887",
+        "bytes": 224905
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D04/collection.json",
+        "sha256": "91961e0e0d6243462ee9b8e025b39c2161cfd8926031cab72654dd4437540a0d"
+      },
+      "claim_count": 31,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 210
+    },
+    {
+      "case_key": "D04",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-16T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D04/pre_submission/answer-rubric.json",
+        "sha256": "21c1a18746ff43e593af30a200ca3d22d9fa91d85d5b4a613bad75373c51658a",
+        "bytes": 233844
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D04/pre_submission.json",
+        "sha256": "1640fb003808a81e59224122f6be3bd3c0fa66d3460d17860034504843db649b"
+      },
+      "claim_count": 27,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 234
+    },
+    {
+      "case_key": "D05",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D05/intake/answer-rubric.json",
+        "sha256": "3a13cd36b48073a9cebdbe6a8d6aa849077a7e54ef9cb8b623603a2c2431a09f",
+        "bytes": 259282
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D05/intake.json",
+        "sha256": "85ef4d7f7c6e88ce3bf8b15fc193ba75620e58b5625005148e5e7866d813448a"
+      },
+      "claim_count": 30,
+      "rubric_count": 9,
+      "mandatory_items": 7,
+      "optional_items": 2,
+      "evidence_references": 223
+    },
+    {
+      "case_key": "D05",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-10T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D05/collection/answer-rubric.json",
+        "sha256": "e2cd7eac78c483091eb023d847bc7e8c97f6e357ada39baa065d7b00ccfb6aa0",
+        "bytes": 282213
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D05/collection.json",
+        "sha256": "e93900c7e277aff9d2a081c7d715a01c22c8c42f1ef538e57949d79e93760591"
+      },
+      "claim_count": 30,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 276
+    },
+    {
+      "case_key": "D05",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-13T11:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D05/pre_submission/answer-rubric.json",
+        "sha256": "5a0fdfede683ee900801f620f194f473733b452f6c810fa68c93fdb5d64894ac",
+        "bytes": 313243
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D05/pre_submission.json",
+        "sha256": "75ff98c353c31ad8b3f9b578d5baf35e0aab8407fe0f7709da168d2de4447547"
+      },
+      "claim_count": 30,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 316
+    },
+    {
+      "case_key": "D06",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D06/intake/answer-rubric.json",
+        "sha256": "52243a0ce030c404fefb97bfd89a84058452ed01c7bf4287f0b46fde23c2bf83",
+        "bytes": 209076
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D06/intake.json",
+        "sha256": "9a54a680d6a03e36613cf2541657f4a49760ff2f5aebf3967dbd0e33829cba3e"
+      },
+      "claim_count": 29,
+      "rubric_count": 7,
+      "mandatory_items": 5,
+      "optional_items": 2,
+      "evidence_references": 175
+    },
+    {
+      "case_key": "D06",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-13T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D06/collection/answer-rubric.json",
+        "sha256": "4bceff39376f4519db73db5b9969b6ed340ec56ee449cb3302cac4697907c9b6",
+        "bytes": 239561
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D06/collection.json",
+        "sha256": "ca64fa250be62ef4bc17d1fc4c43a6f95b1d2200a638f9c5e7c8b427e669856d"
+      },
+      "claim_count": 22,
+      "rubric_count": 7,
+      "mandatory_items": 6,
+      "optional_items": 1,
+      "evidence_references": 208
+    },
+    {
+      "case_key": "D06",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-14T16:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D06/pre_submission/answer-rubric.json",
+        "sha256": "db254f1727e6d1db73042ced861148e0ba0f98d724836ae81f2c83b1b44fc6af",
+        "bytes": 194221
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D06/pre_submission.json",
+        "sha256": "0da2ccc7759f623a85d1e57fa3834c1edba3c9dfcdacbe67f8b32fa7bff27318"
+      },
+      "claim_count": 18,
+      "rubric_count": 7,
+      "mandatory_items": 6,
+      "optional_items": 1,
+      "evidence_references": 194
+    },
+    {
+      "case_key": "D07",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D07/intake/answer-rubric.json",
+        "sha256": "1d7ef9c848314063101b0dd96f4a003eb6073bcf214d6dabeb1db7fb6b95824a",
+        "bytes": 196369
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D07/intake.json",
+        "sha256": "375115b3ea0a59e52a01f9d57f34e9b250a454561719400841950e9eb0bc3c38"
+      },
+      "claim_count": 27,
+      "rubric_count": 8,
+      "mandatory_items": 6,
+      "optional_items": 2,
+      "evidence_references": 157
+    },
+    {
+      "case_key": "D07",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-16T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D07/collection/answer-rubric.json",
+        "sha256": "d87f9f459b7eb1851b5d326d3f25fd18759ad597f941876074c793ea11c1c14e",
+        "bytes": 293013
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D07/collection.json",
+        "sha256": "f99f88022aa99d14169a97972da19da7bb07dbd7e4c7d85d8d8c36f0acc7056f"
+      },
+      "claim_count": 29,
+      "rubric_count": 8,
+      "mandatory_items": 7,
+      "optional_items": 1,
+      "evidence_references": 260
+    },
+    {
+      "case_key": "D07",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D07/pre_submission/answer-rubric.json",
+        "sha256": "89074037946a9e24a0008271024697dd4f21ad02e1bf8a902b317f36748ce1a3",
+        "bytes": 331745
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D07/pre_submission.json",
+        "sha256": "11122d20a9d8bd2884c22ecb4152e46fb07e0dbbb7a5ff06fca5c5f2fb34fa6a"
+      },
+      "claim_count": 25,
+      "rubric_count": 8,
+      "mandatory_items": 7,
+      "optional_items": 1,
+      "evidence_references": 315
+    },
+    {
+      "case_key": "D08",
+      "split": "development",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D08/intake/answer-rubric.json",
+        "sha256": "a31c65dd3dfc64f5e796c74155cfee449352bca8804ca965c28a8703c05a3f12",
+        "bytes": 161228
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D08/intake.json",
+        "sha256": "f989c7af59c429694a35e260276e80e6a03516bce9c020dd885763e63dc78436"
+      },
+      "claim_count": 26,
+      "rubric_count": 8,
+      "mandatory_items": 6,
+      "optional_items": 2,
+      "evidence_references": 125
+    },
+    {
+      "case_key": "D08",
+      "split": "development",
+      "stage": "collection",
+      "as_of": "2025-10-16T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D08/collection/answer-rubric.json",
+        "sha256": "ef92628d6738476a5c3416ec44cc2c28d5f94cbeb9901a5d8af408c8a5b5b88b",
+        "bytes": 279475
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D08/collection.json",
+        "sha256": "04321481feb25d28aed60e896510abd0d45edeff4b50cea381f609013ab81de0"
+      },
+      "claim_count": 34,
+      "rubric_count": 8,
+      "mandatory_items": 7,
+      "optional_items": 1,
+      "evidence_references": 249
+    },
+    {
+      "case_key": "D08",
+      "split": "development",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/D08/pre_submission/answer-rubric.json",
+        "sha256": "dd9ae913336a38bbfe1d307405e7084e3e89002a58bb7a98cdd568731796d061",
+        "bytes": 269169
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/D08/pre_submission.json",
+        "sha256": "702a1b316c88a499b8712ca50238920880f0afd4f33312b1b0ecaa2c7fe318e8"
+      },
+      "claim_count": 28,
+      "rubric_count": 8,
+      "mandatory_items": 7,
+      "optional_items": 1,
+      "evidence_references": 242
+    },
+    {
+      "case_key": "E01",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E01/intake/answer-rubric.json",
+        "sha256": "b3a6d5fb225cd6662470cd5d33a62f822173a7d7431a260aef7c59d78b551fdd",
+        "bytes": 270425
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E01/intake.json",
+        "sha256": "2a7ea32af9b78459daaef54cc5bbad0361b8fc85341e5e4418f592ebf23153e6"
+      },
+      "claim_count": 36,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 291
+    },
+    {
+      "case_key": "E01",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-14T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E01/collection/answer-rubric.json",
+        "sha256": "4529745842e1d4b965cfbfa6afd33a22acd31f9756c6b132f400f60b150a5d9a",
+        "bytes": 676011
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E01/collection.json",
+        "sha256": "4af987ffd0e3a7985000cc8f7afc84ef77906b0e4ba50d6c5edceb0ec996a95f"
+      },
+      "claim_count": 37,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 936
+    },
+    {
+      "case_key": "E01",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-16T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E01/pre_submission/answer-rubric.json",
+        "sha256": "012827986296e1009d687ac01c0ed0baaa545a3d502e16a131d6a60ef13701e4",
+        "bytes": 655144
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E01/pre_submission.json",
+        "sha256": "6fcbaca78b57c7b6a21c4544e78342ba86921fdc938141978d375f0f8f0bbcb6"
+      },
+      "claim_count": 32,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 1028
+    },
+    {
+      "case_key": "E02",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E02/intake/answer-rubric.json",
+        "sha256": "5f2ce27dbaf2526f659f13a29f123c010956180a001c4228e2b592d82fea9a53",
+        "bytes": 211401
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E02/intake.json",
+        "sha256": "d6d2b551ab09f7c64ee7f316ce5c2c3e885efa542dd60811347a03506fa3fdb1"
+      },
+      "claim_count": 33,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 214
+    },
+    {
+      "case_key": "E02",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-13T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E02/collection/answer-rubric.json",
+        "sha256": "088e3a92c402319d3afd11905a48a574d181d33e953e6983ee15e10dcc385f11",
+        "bytes": 489082
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E02/collection.json",
+        "sha256": "b3a833b47f15d8b6b281d37bdc7834510ce1c32a862e288bb577cd0a21a5ef3e"
+      },
+      "claim_count": 32,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 537
+    },
+    {
+      "case_key": "E02",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-16T14:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E02/pre_submission/answer-rubric.json",
+        "sha256": "0c6dea4a85af1fc214e6e9b9418d7c85a81fea7949bffce2ca11df1fae88ba0f",
+        "bytes": 474841
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E02/pre_submission.json",
+        "sha256": "5eb75701dd6c0510164cc7a3e32257b4d65e7662fcdede6a778d1ec3d4e72e85"
+      },
+      "claim_count": 31,
+      "rubric_count": 9,
+      "mandatory_items": 8,
+      "optional_items": 1,
+      "evidence_references": 545
+    },
+    {
+      "case_key": "E03",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E03/intake/answer-rubric.json",
+        "sha256": "187cac5e69c0467afb2ffc7a1f4e3d4ba1fc8c9e2418db2333d5702d913897f0",
+        "bytes": 234669
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E03/intake.json",
+        "sha256": "4e2fbf9b84c06de545e938434681e6cf5c2a9c38261774d11917d1322d98a10e"
+      },
+      "claim_count": 33,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 255
+    },
+    {
+      "case_key": "E03",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-15T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E03/collection/answer-rubric.json",
+        "sha256": "dcfd65794a2ca880f97b8bda3f4bee2431599b43cbefaff924fd1ac10bfb4801",
+        "bytes": 415929
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E03/collection.json",
+        "sha256": "28eba549b9223f2f90a3ceca68eafe6bd413e2c4e19729e494d6ac61e18562f7"
+      },
+      "claim_count": 30,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 489
+    },
+    {
+      "case_key": "E03",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E03/pre_submission/answer-rubric.json",
+        "sha256": "6aff8be1d58a042a3a497864d041162dd99fd03a7d530d8e1a3a9c96c65c7829",
+        "bytes": 381310
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E03/pre_submission.json",
+        "sha256": "c027e14ffd52abe67dcf59d6070e261b174f27ee42465195e97e694d840bbcd0"
+      },
+      "claim_count": 26,
+      "rubric_count": 10,
+      "mandatory_items": 9,
+      "optional_items": 1,
+      "evidence_references": 457
+    },
+    {
+      "case_key": "E04",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E04/intake/answer-rubric.json",
+        "sha256": "b181b3b87f9d0872af8abf400abe7c26a503dd6d2b3e15cc7636789c7d723012",
+        "bytes": 142924
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E04/intake.json",
+        "sha256": "f8864943daece8cbc21d5f3ec766a0509dfd7910f200fad275c6673c460e33e4"
+      },
+      "claim_count": 19,
+      "rubric_count": 3,
+      "mandatory_items": 2,
+      "optional_items": 1,
+      "evidence_references": 135
+    },
+    {
+      "case_key": "E04",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-13T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E04/collection/answer-rubric.json",
+        "sha256": "167bba7be7c54ac3e35dd5e64b876783044b7990f8c3cb94ebe4a1d36e9197b7",
+        "bytes": 191732
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E04/collection.json",
+        "sha256": "91589d11a233ff8c8d9b6dc1d437b1154716f1bb99ab008728d2b1afd33b96d8"
+      },
+      "claim_count": 19,
+      "rubric_count": 3,
+      "mandatory_items": 2,
+      "optional_items": 1,
+      "evidence_references": 176
+    },
+    {
+      "case_key": "E04",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-14T14:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E04/pre_submission/answer-rubric.json",
+        "sha256": "f5c3e6e05c2206fee60361b7fa70ba1ba053a844dc5d2b2c2df8547a98902f81",
+        "bytes": 162036
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E04/pre_submission.json",
+        "sha256": "1aa0d3eca497b4b3f70f022cfab2ca4ead51fbadc88f66c9e41a29f46b583c45"
+      },
+      "claim_count": 19,
+      "rubric_count": 3,
+      "mandatory_items": 2,
+      "optional_items": 1,
+      "evidence_references": 152
+    },
+    {
+      "case_key": "E05",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E05/intake/answer-rubric.json",
+        "sha256": "28367ae77de795ec1de96b442a69a2e0caef130ea082dd6667f5facd00cd5141",
+        "bytes": 197378
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E05/intake.json",
+        "sha256": "759a0e827543bb9f31dd34bd7fc618f6c0334fd3776fe15566e5eb9b27ff2774"
+      },
+      "claim_count": 26,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 184
+    },
+    {
+      "case_key": "E05",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-16T16:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E05/collection/answer-rubric.json",
+        "sha256": "1a56333fe2dc529e8a9c33dba56ee1b984519b2b77493eb4488366f7c431108a",
+        "bytes": 322232
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E05/collection.json",
+        "sha256": "d4a863960500c51bebb4e9edda4a88be7b44e2ee080814de4b879b0a7798b597"
+      },
+      "claim_count": 26,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 302
+    },
+    {
+      "case_key": "E05",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T16:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E05/pre_submission/answer-rubric.json",
+        "sha256": "64804b87138ce4cae02d93230f0da2e91050af06518bd923e7919184393d1789",
+        "bytes": 264944
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E05/pre_submission.json",
+        "sha256": "e9cc5e097b4fa87d666e81ce5fee097806a58b47e6db19babe6f07f409e72c7a"
+      },
+      "claim_count": 23,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 271
+    },
+    {
+      "case_key": "E06",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E06/intake/answer-rubric.json",
+        "sha256": "f56799035493cc0be5a3e10118098527f2df0cdf6e34a26b7f750dc1b3c0e1ed",
+        "bytes": 184211
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E06/intake.json",
+        "sha256": "e94f26d449575b65f1e8243aecc9604ca2618eb381e1c7a0546e3f5d4a1f344d"
+      },
+      "claim_count": 26,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 177
+    },
+    {
+      "case_key": "E06",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-15T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E06/collection/answer-rubric.json",
+        "sha256": "48ffe47942a58919d580b3291fa06eb23fe2a4a2da525909c9963ac8d12bfd1b",
+        "bytes": 326174
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E06/collection.json",
+        "sha256": "e1f38ce2ac0fae58c1b738abe86c44871481684c615e086a7361c74d08afaf6e"
+      },
+      "claim_count": 25,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 319
+    },
+    {
+      "case_key": "E06",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E06/pre_submission/answer-rubric.json",
+        "sha256": "c0bf2641a5667c10898bc4fe148920b9e407dc02f871b8d87126ec8fa5c0c072",
+        "bytes": 214929
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E06/pre_submission.json",
+        "sha256": "7a6b8097e41c9510b6dd468090dc49375a10d8cd73b908cb4eaf70b33c270646"
+      },
+      "claim_count": 20,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 218
+    },
+    {
+      "case_key": "E07",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E07/intake/answer-rubric.json",
+        "sha256": "2197ac7fb720bfbb2be71003c7b3ce1bc182c44b684a1d845e99ac406fee3176",
+        "bytes": 241568
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E07/intake.json",
+        "sha256": "12929849f00b731ef0a2297cdeecc8220e114b4f36a0ac6eb7032da525d29af8"
+      },
+      "claim_count": 23,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 229
+    },
+    {
+      "case_key": "E07",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-15T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E07/collection/answer-rubric.json",
+        "sha256": "d6b88cbd74d6c02d3e46d4a67dae4bd70e8e10acc231dc364b97ce2f7e136a6f",
+        "bytes": 476289
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E07/collection.json",
+        "sha256": "944f277a1560ab76b2847299e7a45763d9af093e9241db8a034e9a07b225a8db"
+      },
+      "claim_count": 21,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 461
+    },
+    {
+      "case_key": "E07",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E07/pre_submission/answer-rubric.json",
+        "sha256": "3d93ac5f726dd4a559a7b88e27880519e0cc561e5dfd0e492c5340add81ff9bc",
+        "bytes": 222319
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E07/pre_submission.json",
+        "sha256": "2642bf68b3d2b396fed055e9784bf8c8903c31d1fc73f3e3f3d984b7accff667"
+      },
+      "claim_count": 19,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 199
+    },
+    {
+      "case_key": "E08",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E08/intake/answer-rubric.json",
+        "sha256": "77503a2d089fdba4e3bd12cf6cd005f63c69a5697a5e40ac02e43a16e7d9e977",
+        "bytes": 218091
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E08/intake.json",
+        "sha256": "33d8798f0e65c2df261e4c2a570de67d5eaf2cf4ad39d985a3218695c30b5a27"
+      },
+      "claim_count": 24,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 220
+    },
+    {
+      "case_key": "E08",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-10T17:15:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E08/collection/answer-rubric.json",
+        "sha256": "af9ea81b834dd923fcdd43bdbcfc30fac2ddadbf2e46f7a86bc20c19811f1f00",
+        "bytes": 304378
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E08/collection.json",
+        "sha256": "e803d9d37f16ed63ecbda878f5348ec12f27f8de4a99fe28d12ad5f421f893c7"
+      },
+      "claim_count": 26,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 299
+    },
+    {
+      "case_key": "E08",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-13T11:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E08/pre_submission/answer-rubric.json",
+        "sha256": "502d3ca38c251ae87cdbe77ee552501af60b1c28e73e0b84ba0f7eb845809fb8",
+        "bytes": 254477
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E08/pre_submission.json",
+        "sha256": "a4a686dedbb5417b838a7ac32e518a68581aabe85f3300dc3856a8ef8bdd2429"
+      },
+      "claim_count": 22,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 259
+    },
+    {
+      "case_key": "E09",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E09/intake/answer-rubric.json",
+        "sha256": "5d9ce47df2d3937d7b82a4980fcd210f9cafc3480125226f0f2f8a6a502e30bc",
+        "bytes": 179656
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E09/intake.json",
+        "sha256": "256c65ae32764ab0dd24170b33b3cf08cc3e07aa43ac181c1b431d5a07722d99"
+      },
+      "claim_count": 24,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 150
+    },
+    {
+      "case_key": "E09",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-14T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E09/collection/answer-rubric.json",
+        "sha256": "19c8af43cb70e40dae5f69f146882d290efb6428847bb51b80d9c2207fddbc11",
+        "bytes": 214059
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E09/collection.json",
+        "sha256": "628378787327113ca89d8c2123c9e8b8e76486b0753eec4f6ed7efe677483e97"
+      },
+      "claim_count": 24,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 182
+    },
+    {
+      "case_key": "E09",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-16T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E09/pre_submission/answer-rubric.json",
+        "sha256": "6a639e435484cfaf077c0019319e687307e24db1bb7689b6b434154782b4d567",
+        "bytes": 183353
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E09/pre_submission.json",
+        "sha256": "34980b60b4d46deb0dd663887948d4d63f77ae143523ef8b42874c92b841acb2"
+      },
+      "claim_count": 22,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 172
+    },
+    {
+      "case_key": "E10",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E10/intake/answer-rubric.json",
+        "sha256": "6e5d1980a41307b26d8a04802c08c1cb26118d885c9776f8f29fa8b24dfd33f8",
+        "bytes": 178193
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E10/intake.json",
+        "sha256": "65b249e10da9f43ac2f860936cc598769dfc9e05c01c475a1fab596f37e85bc8"
+      },
+      "claim_count": 24,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 173
+    },
+    {
+      "case_key": "E10",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-13T17:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E10/collection/answer-rubric.json",
+        "sha256": "1fe1916524e66dc4e8debd1cf12472e22072ba6157390ad8bb85286bb86e34d1",
+        "bytes": 220472
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E10/collection.json",
+        "sha256": "5256af708b044b991af2f6c817ab28881d96c0dd2e5aa4995c168a61842781e3"
+      },
+      "claim_count": 23,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 211
+    },
+    {
+      "case_key": "E10",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-15T15:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E10/pre_submission/answer-rubric.json",
+        "sha256": "68f99437a4bce868e54ce6bc98f2d3492cf3ac38272751906fe52e6ce7478bbd",
+        "bytes": 185757
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E10/pre_submission.json",
+        "sha256": "7fe4b533b21f4b437947ebdfaba914cfd602e004547614bef95b153e8e3baff1"
+      },
+      "claim_count": 21,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 182
+    },
+    {
+      "case_key": "E11",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E11/intake/answer-rubric.json",
+        "sha256": "cfd83c58eb72a1c435de327210fd364cc814c1d646653cb8780ae47a16a38b6c",
+        "bytes": 149259
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E11/intake.json",
+        "sha256": "92fc28ca0e0ca5e5ef23715fe50610a261c9212f95527705199d9c31351f367d"
+      },
+      "claim_count": 23,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 156
+    },
+    {
+      "case_key": "E11",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-13T16:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E11/collection/answer-rubric.json",
+        "sha256": "789089cf63d2900a0ff07e87dc3a31e08725334b4f232c018f3138a5222ec885",
+        "bytes": 152218
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E11/collection.json",
+        "sha256": "01ee2d3abeee7f478530758f61907313c64693a437aae694dd864700967223e9"
+      },
+      "claim_count": 18,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 150
+    },
+    {
+      "case_key": "E11",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-15T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E11/pre_submission/answer-rubric.json",
+        "sha256": "dcf6a2640f4b6cd3848aa21633c798478f53d54e78e93bac29e330a40ec7ca4f",
+        "bytes": 136254
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E11/pre_submission.json",
+        "sha256": "240f52d394a696ecced18669bba7074eaea4da921aeaa7263232244a0e56bb5a"
+      },
+      "claim_count": 14,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 127
+    },
+    {
+      "case_key": "E12",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E12/intake/answer-rubric.json",
+        "sha256": "68566a94ed232fa644be05cf2657163ea59593f7e2904c2b8cad822a0f0adbe3",
+        "bytes": 188219
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E12/intake.json",
+        "sha256": "d326df75239a7fca410e7a322b57ede109f5f2309725d56ab17fe120f3865c27"
+      },
+      "claim_count": 30,
+      "rubric_count": 7,
+      "mandatory_items": 6,
+      "optional_items": 1,
+      "evidence_references": 182
+    },
+    {
+      "case_key": "E12",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-14T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E12/collection/answer-rubric.json",
+        "sha256": "50d8a760cb130eef301af2c54ae6a7cec84fb1e4225cd5b1cd9f20aa21057d99",
+        "bytes": 234315
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E12/collection.json",
+        "sha256": "77d6bfe419588b6ca916ac3b86b8597e7365edb8ff60a9a5a0a1875c7bbb0877"
+      },
+      "claim_count": 32,
+      "rubric_count": 7,
+      "mandatory_items": 6,
+      "optional_items": 1,
+      "evidence_references": 291
+    },
+    {
+      "case_key": "E12",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-16T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E12/pre_submission/answer-rubric.json",
+        "sha256": "71a8b7ce34a08e03a9763e3d6e1aed67c54356195e0bb6cad5b2737c8764b79b",
+        "bytes": 216493
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E12/pre_submission.json",
+        "sha256": "7565ceae16f777225c15b823f4386b0b0d9b69d3e42a695f02e5c66a997168e6"
+      },
+      "claim_count": 35,
+      "rubric_count": 7,
+      "mandatory_items": 6,
+      "optional_items": 1,
+      "evidence_references": 289
+    },
+    {
+      "case_key": "E13",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E13/intake/answer-rubric.json",
+        "sha256": "6679267fbefeb86b5a68a120cb0782b9f9c16981759f5b6d405e63c5ffd923b1",
+        "bytes": 179778
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E13/intake.json",
+        "sha256": "64e2f0a484537bdd33752d8f87e98251f4aa54ca754f915bd9bcb614f2f5504f"
+      },
+      "claim_count": 26,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 146
+    },
+    {
+      "case_key": "E13",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-17T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E13/collection/answer-rubric.json",
+        "sha256": "8a49e1298d2998b76d4fa8d0f44aeb19666f19b2e9a77f0576b2e6ba31af1a26",
+        "bytes": 258500
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E13/collection.json",
+        "sha256": "b9ecf3a65d07a3f9e9894d0b94c0803a1b5ed49355c5a630540417f56bf1e788"
+      },
+      "claim_count": 26,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 205
+    },
+    {
+      "case_key": "E13",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-20T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E13/pre_submission/answer-rubric.json",
+        "sha256": "c1da043e13a8b8231811b18393c90d3453ab75a3e5567fb6ad4e95cd634e7cb3",
+        "bytes": 264437
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E13/pre_submission.json",
+        "sha256": "6172bde0a2be1e0bc7fa46cc17324c0adc93a615eaf44879c0aabf57a2b2e3fd"
+      },
+      "claim_count": 21,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 252
+    },
+    {
+      "case_key": "E14",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E14/intake/answer-rubric.json",
+        "sha256": "e646d5c53b71d0e2113df5aaa944d1722613d143eb12b53341bc9473b3043b22",
+        "bytes": 193892
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E14/intake.json",
+        "sha256": "6f7a4be300133a91a486a7e973a355a355f69afe5ad64bf4e1c27c84ea84ae1d"
+      },
+      "claim_count": 31,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 152
+    },
+    {
+      "case_key": "E14",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-17T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E14/collection/answer-rubric.json",
+        "sha256": "dba840468ab14f8ac348e611d4c3f2c163a99829d97f4af5f552bf143cd7607e",
+        "bytes": 255652
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E14/collection.json",
+        "sha256": "0e2f04618dc38f125b3b7e0584613d29c679e8d2aab07c542c563d8030e8c81f"
+      },
+      "claim_count": 33,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 278
+    },
+    {
+      "case_key": "E14",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-20T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E14/pre_submission/answer-rubric.json",
+        "sha256": "6f490957a441a740ac9db9152893b8c8b88aa8d03fc67716847a8bd8af8f9d92",
+        "bytes": 267241
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E14/pre_submission.json",
+        "sha256": "7e5018867af80501e5f7e1269a4f83b0abd056d4ae6e5b5b0796ff65d93b9df6"
+      },
+      "claim_count": 27,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 336
+    },
+    {
+      "case_key": "E15",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E15/intake/answer-rubric.json",
+        "sha256": "902867c111e3ad3e20a5532375e9c2c79ddac70c3ed8df1512b394c355146e34",
+        "bytes": 184047
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E15/intake.json",
+        "sha256": "94650f9ad975ba20feac44221562551e292fc9e95912db783e70acf58a4d2575"
+      },
+      "claim_count": 24,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 172
+    },
+    {
+      "case_key": "E15",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-16T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E15/collection/answer-rubric.json",
+        "sha256": "48ef9ba0bbdd5481e0f852537ad3c97105b7d3ecb3ecd01e0f7435349a5ef390",
+        "bytes": 216858
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E15/collection.json",
+        "sha256": "39420ac4f01191535a4b34e6269feb2752f65722603cf2a61eb2aa817175f68f"
+      },
+      "claim_count": 23,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 187
+    },
+    {
+      "case_key": "E15",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-17T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E15/pre_submission/answer-rubric.json",
+        "sha256": "f8a0ed79bb209609156b35577b3240646ef2043ee525b93260f9ff382c8d70cc",
+        "bytes": 235589
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E15/pre_submission.json",
+        "sha256": "3b2dc92f19a93e4f5477b793457a4eebab90d75ecbd70bbe57699a07f23614c2"
+      },
+      "claim_count": 21,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 245
+    },
+    {
+      "case_key": "E16",
+      "split": "evaluation",
+      "stage": "intake",
+      "as_of": "2025-10-01T09:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E16/intake/answer-rubric.json",
+        "sha256": "c25f7a5cb8ed135659cc2f95566b73f8349439b6ad1cdcb3af83cec788e795d9",
+        "bytes": 224752
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E16/intake.json",
+        "sha256": "5fe55bf2ae9ab7f63d118c725cbda81c09b30677816e5a0d55c9b11006501e6d"
+      },
+      "claim_count": 28,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 189
+    },
+    {
+      "case_key": "E16",
+      "split": "evaluation",
+      "stage": "collection",
+      "as_of": "2025-10-17T16:30:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E16/collection/answer-rubric.json",
+        "sha256": "beaebe8f1b9ee2887d69d3687668dadcf4ece1ef24594778a9e5523e831847fc",
+        "bytes": 283171
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E16/collection.json",
+        "sha256": "75ad7e4e19fa263653f2a4f0cdfcc35e176b722ff1e1e521d5199f7a874a3fc1"
+      },
+      "claim_count": 28,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 278
+    },
+    {
+      "case_key": "E16",
+      "split": "evaluation",
+      "stage": "pre_submission",
+      "as_of": "2025-10-20T15:00:00+09:00",
+      "answer_rubric": {
+        "path": "datasets/automotive-rfq/evaluation/E16/pre_submission/answer-rubric.json",
+        "sha256": "d0ae05eb4adcf9a0d43c359f2dffdc5ef28b2f07aad95cb2aa01afa8d2472aa6",
+        "bytes": 312823
+      },
+      "allowed_packet": {
+        "path": "datasets/automotive-rfq/manifests/packets/E16/pre_submission.json",
+        "sha256": "caebb7799f79ddc2523a4cdb5aaa306801b6b39a60b6292410874d899c826119"
+      },
+      "claim_count": 21,
+      "rubric_count": 6,
+      "mandatory_items": 5,
+      "optional_items": 1,
+      "evidence_references": 361
+    }
+  ]
+}

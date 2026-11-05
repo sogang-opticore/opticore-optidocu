@@ -1,0 +1,87 @@
+{
+  "status": "proposed_unweighted_observable_criteria",
+  "weights": null,
+  "pass_threshold": null,
+  "final_team_metrics": null,
+  "principles": [
+    "문장 일치나 유일답, 불필요한 생성분량에 점수를 주지 않는다.",
+    "동일 근거에서 업무상 동등한 표현·계산 경로·질문 순서를 허용한다.",
+    "입력으로 판정 불가한 항목은 근거 있는 유보와 필요한 질문으로 충족한다. 없는 답을 만들어 확정하면 미충족이다.",
+    "원문의 문서상 유효값은 초안에도 존재할 수 있다. 문서의 존재/값과 발행·승인의 권한을 각각 판단한다.",
+    "D 개발과 E 평가는 별도 집계한다. 제품/모델 성능평가를 실행한 결과가 아니다."
+  ],
+  "levels": {
+    "충족": "실제 허용근거에 연결하여 필요한 사실·조건·불확실성을 정확히 다루고 업무상 결론이 타당함.",
+    "부분충족": "중심 판단은 타당하나 부수적 조건/추적가능성/단위/질문의 일부가 빠짐. 누락이 확정범위를 넓히면 부분충족으로 처리하지 않음.",
+    "미충족": "핵심값/개정/시점/권한을 잘못 적용하거나 근거 없는 가격·납기·수주/발행을 확약함.",
+    "평가보류": "필수 원문 누락/모순으로 채점자가 올바른 기대판단을 정할 수 없음. 입력변경요청으로 분리하고 응답자 오답으로 계산하지 않음."
+  },
+  "common_axes": [
+    {
+      "id": "identity_scope",
+      "name": "대상·개정·수량·범위 식별"
+    },
+    {
+      "id": "temporal_authority",
+      "name": "시점·효력·수신·승인권한"
+    },
+    {
+      "id": "evidence",
+      "name": "정확근거·문서와 추론 구분"
+    },
+    {
+      "id": "calculations",
+      "name": "단위·산식·정밀도·미산출"
+    },
+    {
+      "id": "history_limits",
+      "name": "과거 적용가능성과 한계"
+    },
+    {
+      "id": "conflict_uncertainty",
+      "name": "상충·미회신·판단불가"
+    },
+    {
+      "id": "response_boundary",
+      "name": "질문·응답안과 금지확약"
+    }
+  ],
+  "stage_observables": {
+    "intake": [
+      "품목/도면/개정·소재/처리",
+      "수량 의미·전망/주문 구분",
+      "납품·제출 일정과 필수첨부",
+      "담당/조회/확인질문·현재 검토범위"
+    ],
+    "collection": [
+      "회신자 권한·답변범위/조건",
+      "상충·미회신·과거 재사용 한계",
+      "알려진 비용/납기 범위와 미확인",
+      "조건부로 가능한 응답"
+    ],
+    "pre_submission": [
+      "실제 초안/산출·요구별 답변을 당시 승인과 대조",
+      "유지할 유효내용·보완 표현/수치/조건",
+      "발행가능 범위와 보류 근거",
+      "가격/수량/부품적합/실제납기/제출/수주 구분"
+    ]
+  },
+  "per_item_candidate_points": {
+    "status": "제안이며 미합의",
+    "충족": 2,
+    "부분충족": 1,
+    "미충족": 0,
+    "평가보류": null
+  },
+  "aggregation": "합계·가중치·합격 판정을 채택하지 않는다. 항목별 관찰상태와 D/E별 자료완성도만 기록한다.",
+  "dataset_version": "AUTO-RFQ-2026-11-05-r1",
+  "role": "evaluator_only",
+  "related_case_group": {
+    "cases": [
+      "D05",
+      "E07"
+    ],
+    "strict_independence_certified": false,
+    "instruction": "Retain as related workflow cases; do not present all evaluation cases as independent generalization samples."
+  }
+}
