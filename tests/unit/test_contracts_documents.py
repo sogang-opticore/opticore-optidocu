@@ -102,7 +102,7 @@ def test_effective_until_not_before_from():
 
 def test_chunk_set_links_and_json_round_trip():
     s = chunk_set()
-    assert s.contract_version == CONTRACT_VERSION == "0.1"
+    assert s.contract_version == CONTRACT_VERSION == "0.2" and s.contract_type == "chunk_set"
     assert ChunkSet.model_validate_json(s.model_dump_json()) == s
     with pytest.raises(ValidationError):
         chunk_set(chunks=[qty_row(21), qty_row(21)])

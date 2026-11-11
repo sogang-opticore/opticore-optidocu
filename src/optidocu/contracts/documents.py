@@ -1,50 +1,47 @@
-"""문서 처리(1.1.2)가 내보내는 문서 정보 · 조각(청크)의 공통 구조 — 0.1.
+"""문서 처리(1.1.2)가 내보내는 문서 정보 · 조각(청크)의 공통 구조 — 0.2.
 
 1.1.1 기본 개발(공통 구조 · 형식 검사)의 문서 · 조각 부분이다. 칸 이름 · 타입이 바뀌면
-1.1.2 쪽은 `optidocu.ingestion.to_contract` 한 곳만 고친다.
+1.1.2 쪽은 `optidocu.ingestion.to_contract` 한 곳만 고친다. 판 번호 · 어휘 · 시각은 `common.py` 한 곳에 있다.
 
 - 문서 키 = world_id + doc_id + doc_revision (데이터 manifests/README 의 문서 키 · 정본은 패킷)
 - 원문 위치 = 줄 범위 `L13` · `L13-L14` (1부터 · 편집기 줄 번호와 같다)
 - 조각 ID = `<world_id>/<doc_id>/<doc_revision>#<원문 위치>` — 입력이 같으면 ID 도 같다
 - 시각은 +09:00(KST)이 붙은 값만 받는다(데이터는 모두 +09:00)
 - 판 번호는 0.x — 칸을 바꾸면 판을 올리고, 이 구조를 쓰는 담당 전원이 확인한 뒤 한 번에 바꾼다
+- 0.2: 판 번호 · 어휘를 common.py 로 옮기고 묶음 맨 위에 `contract_type`("chunk_set")을 더했다(검사 명령이 파일 종류를 안다)
 """
 
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 
-CONTRACT_VERSION = "0.1"
+from optidocu.contracts.common import (
+    CONTRACT_VERSION,
+    DATA_PATH,
+    SHA256,
+    ChunkKind,
+    ContractVersion,
+    FailureReason,
+    Frozen,
+    HeaderForm,
+    KstDatetime,
+    Media,
+    SkipReason,
+    Stage,
+)
 
-Stage = Literal["intake", "collection", "pre_submission"]
-ChunkKind = Literal["paragraph", "list_item", "table_row"]
-HeaderForm = Literal["line", "table", "mixed", "none"]
-Media = Literal["markdown", "svg"]
-FailureReason = Literal["not_found", "sha_mismatch", "excluded_path", "bad_path", "decode_error", "unsupported_format"]
-SkipReason = Literal["svg_drawing"]
+__all__ = [
+    "CONTRACT_VERSION", "ChunkKind", "FailureReason", "HeaderForm", "KstDatetime", "Media", "SkipReason", "Stage",
+    "DocRef", "LineSpan", "DocumentMeta", "Chunk", "LoadFailure", "SkippedDocument", "ChunkSet",
+]
 
 _LINES = re.compile(r"^L(\d+)(?:-L(\d+))?$")
-_KST = timedelta(hours=9)
 
 
-def _kst_only(value: datetime) -> datetime:
-    if value.utcoffset() != _KST:
-        raise ValueError(f"시각은 +09:00(KST)이 붙은 값만 받는다: {value.isoformat()}")
-    return value
-
-
-KstDatetime = Annotated[AwareDatetime, AfterValidator(_kst_only)]
-
-
-class _Frozen(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class DocRef(_Frozen):
+class DocRef(Frozen):
     """문서 참조 — 어느 세계의 어느 문서 · 어느 개정인가."""
 
     world_id: str = Field(pattern=r"^[A-Z][A-Z0-9-]*$")
@@ -61,7 +58,7 @@ class DocRef(_Frozen):
         return cls(world_id=world_id, doc_id=doc_id, doc_revision=doc_revision)
 
 
-class LineSpan(_Frozen):
+class LineSpan(Frozen):
     """원문 위치 — 줄 범위. PDF 쪽 · Excel 시트/셀(1.1.3)은 kind 를 더한 갈래로 같은 자리(Chunk.locator)에 넣는다."""
 
     kind: Literal["lines"] = "lines"
@@ -86,12 +83,12 @@ class LineSpan(_Frozen):
         return cls(start=start, end=int(m.group(2) or start))
 
 
-class DocumentMeta(_Frozen):
+class DocumentMeta(Frozen):
     """문서 정보 — 패킷의 문서 한 건 + 머리말. 머리말은 조각이 아니라 여기에 남는다."""
 
     doc: DocRef
-    path: str = Field(pattern=r"^datasets/automotive-rfq/\S+$")
-    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    path: str = Field(pattern=DATA_PATH)
+    sha256: str = Field(pattern=SHA256)
     media: Media
     title: str = ""
     header_form: HeaderForm = "none"
@@ -109,7 +106,7 @@ class DocumentMeta(_Frozen):
         return self
 
 
-class Chunk(_Frozen):
+class Chunk(Frozen):
     """조각 — 검색 · RAG 와 LLM 단계가 쓰는 한 덩어리. 모든 조각이 원문 위치를 갖는다."""
 
     chunk_id: str
@@ -145,7 +142,7 @@ class Chunk(_Frozen):
         return cls(chunk_id=f"{doc.key}#{locator}", doc=doc, locator=locator, **fields)
 
 
-class LoadFailure(_Frozen):
+class LoadFailure(Frozen):
     """읽지 못했거나 읽지 않은 문서 — 조용히 빠뜨리지 않고 사유와 함께 남긴다."""
 
     path: str
@@ -154,7 +151,7 @@ class LoadFailure(_Frozen):
     detail: str = ""
 
 
-class SkippedDocument(_Frozen):
+class SkippedDocument(Frozen):
     """읽고 지문까지 확인했지만 이번 판에서 조각을 만들지 않은 문서 — 실패가 아니다."""
 
     path: str
@@ -163,13 +160,14 @@ class SkippedDocument(_Frozen):
     detail: str = ""
 
 
-class ChunkSet(_Frozen):
+class ChunkSet(Frozen):
     """한 패킷(사례 · 판단 시점)의 문서 처리 결과 — 1.1.5 색인과 1.3.4 연결에 넘기는 단위."""
 
-    contract_version: Literal["0.1"] = CONTRACT_VERSION
+    contract_version: ContractVersion = CONTRACT_VERSION
+    contract_type: Literal["chunk_set"] = "chunk_set"
     dataset_version: str = Field(min_length=1)
     packet_id: str = Field(min_length=1)
-    packet_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    packet_sha256: str = Field(pattern=SHA256)
     world_id: str
     request_id: str
     request_rev: str

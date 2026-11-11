@@ -60,7 +60,7 @@ def test_cli_writes_then_checks(packet_tree, tmp_path, capsys):
     out = tmp_path / "out"
     assert main(["T01", "intake", "--root", str(root), "--out", str(out)]) == 0
     written = json.loads((out / "T01-intake.json").read_text(encoding="utf-8"))
-    assert written["contract_version"] == "0.1" and len(written["chunks"]) == 10
+    assert written["contract_version"] == "0.2" and written["contract_type"] == "chunk_set" and len(written["chunks"]) == 10
     assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 0
     (out / "T01-intake.json").write_bytes(b"{}\n")
     assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 1
