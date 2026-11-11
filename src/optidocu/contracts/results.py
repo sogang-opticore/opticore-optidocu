@@ -30,6 +30,14 @@ from optidocu.contracts.evidence import Evidence
 from optidocu.contracts.requirements import Requirement
 
 
+def _plain(value):
+    if isinstance(value, Frozen):
+        return value.model_dump()
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    return value
+
+
 def _stray(ids, known) -> list[str]:
     return sorted(set(ids) - set(known))
 
@@ -57,6 +65,10 @@ class PacketResult(Frozen):
 
     def draft_for(self, requirement_id: str) -> Draft | None:
         return next((d for d in self.drafts if d.requirement_id == requirement_id), None)
+
+    def replace(self, **fields) -> PacketResult:
+        """칸을 바꾼 새 결과 — 다시 검증한다(pydantic 의 model_copy 는 검증하지 않아 쓰지 않는다)."""
+        return PacketResult.model_validate({**self.model_dump(), **{k: _plain(v) for k, v in fields.items()}})
 
     @model_validator(mode="after")
     def _head(self) -> PacketResult:

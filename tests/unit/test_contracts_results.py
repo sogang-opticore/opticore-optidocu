@@ -130,3 +130,11 @@ def test_version_and_type_are_fixed():
         result(contract_version="0.1")
     with pytest.raises(ValidationError):
         result(contract_type="chunk_set")
+
+
+def test_replace_revalidates_each_stage():
+    base = result(evidence=[], drafts=[], checks=[])
+    filled = base.replace(evidence=[evidence("EV-1", "R01"), evidence("EV-2", "R02")], drafts=[draft("R01", "EV-1")])
+    assert [d.requirement_id for d in filled.drafts] == ["R01"] and base.drafts == []
+    with pytest.raises(ValidationError, match="없는 근거"):
+        base.replace(drafts=[draft("R01", "EV-1")])
