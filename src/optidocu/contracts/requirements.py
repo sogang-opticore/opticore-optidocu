@@ -18,6 +18,7 @@ from optidocu.contracts.common import (
     FunctionRole,
     Frozen,
     Importance,
+    KstDatetime,
     RequirementIdForm,
     Text,
     requirement_id_form,
@@ -36,7 +37,11 @@ def id_head(literal: str) -> str:
 
 
 class Requirement(Frozen):
-    """요구 하나 — ID · 원문 위치 · 분류 · 담당 기능 · 필수 여부 · 누락 정보(요구사항 문서 REQ-02)."""
+    """요구 하나 — ID · 원문 위치 · 분류 · 담당 기능 · 필수 여부 · 누락 정보(요구사항 문서 REQ-02).
+
+    고객 응답양식의 「고객 요구」 표(요구항목번호 · 요청행·품번·도면개정 · 요구 내용 · 요구 문서·개정·위치 · 적용 단계 ·
+    답변·제출기한)의 칸이 여기에 모두 있다.
+    """
 
     requirement_id: str = Field(pattern=REQUIREMENT_ID)
     id_form: RequirementIdForm
@@ -46,6 +51,8 @@ class Requirement(Frozen):
     category: str = ""
     text: Text
     source: SourceSpan
+    application_stage: str = ""
+    answer_due: KstDatetime | None = None
     owner_function: FunctionRole | None = None
     support_functions: list[FunctionRole] = Field(default_factory=list)
     importance: Importance | None = None

@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from optidocu.contracts.checks import CheckResult, EvidenceCheck, Finding
-from optidocu.contracts.drafts import Calculation, Claim, Draft, FunctionReply, Provenance, Question
+from optidocu.contracts.drafts import Calculation, Claim, Draft, FunctionReply, OpenItem, Provenance, Question
 
 LLM = dict(method="llm", model="claude-opus-5-5", prompt_id="draft-v1", produced_at="2025-10-13T17:00:00+09:00")
 
@@ -47,7 +47,8 @@ def test_alternative_question_may_be_a_calculation():
     ("확인", {}),
     ("조건부", dict(assumptions=["금형 현물확인이 끝나면"])),
     ("조건부", dict(claims=[claim(type="조건부")])),
-    ("미확인", dict(claims=[], open_items=["11월 생산 창 미공개"])),
+    ("미확인", dict(claims=[], open_items=[OpenItem(reason="11월 생산 창 미공개", action="생산계획 회신", owner="A-PLAN",
+                                                    due="2025-10-13T17:00:00+09:00", state="미회신")])),
     ("미확인", dict(claims=[], questions=[Question(question_id="Q01", to="A-PLAN", question="11월 창은?")])),
     ("대응 불가", {}),
     ("비적용", {}),
@@ -127,3 +128,14 @@ def test_check_result_rules():
         check(evidence_checks=[EvidenceCheck(evidence_id="EV-0001")] * 2)
     with pytest.raises(ValidationError):
         Finding(finding_id="F01", kind="오류", message="x")
+
+
+def test_open_item_and_quote_lines():
+    item = OpenItem(reason="금형 현물확인 미완", action="착수 전 현물확인")
+    assert draft(review_status="미확인", claims=[], open_items=[item], quote_lines=["Q01"]).quote_lines == ["Q01"]
+    with pytest.raises(ValidationError):
+        OpenItem(reason="")
+    with pytest.raises(ValidationError):
+        OpenItem(reason="x", due="10/13")
+    with pytest.raises(ValidationError):
+        draft(quote_lines=[""])

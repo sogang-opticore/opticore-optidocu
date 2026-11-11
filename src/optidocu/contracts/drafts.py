@@ -83,6 +83,16 @@ class FunctionReply(Frozen):
         return self
 
 
+class OpenItem(Frozen):
+    """남은 것 하나 — 고객 응답양식 「미해결 항목과 후속조치」 표(사유 · 필요 조치 · 담당자·역할 · 회신·해소 기한 · 처리상태)."""
+
+    reason: Text
+    action: str = ""
+    owner: str = ""
+    due: KstDatetime | None = None
+    state: str = ""
+
+
 class Provenance(Frozen):
     """생성 정보 — 누가(모델 · 고정 응답 · 규칙 · 사람) 어떤 프롬프트 · 설정으로 언제 만들었나."""
 
@@ -101,17 +111,22 @@ class Provenance(Frozen):
 
 
 class Draft(Frozen):
-    """요구 하나의 응답 초안 — 검토 상태 · 초안 글 · 문장별 근거 · 부서 회신 · 질의 · 전제 · 제외범위 · 남은 것."""
+    """요구 하나의 응답 초안 — 검토 상태 · 초안 글 · 문장별 근거 · 부서 회신 · 질의 · 전제 · 제외범위 · 남은 것.
+
+    고객 응답양식의 「A 답변」 표(요구항목번호 · 검토결과 · 답변·조건·대안 · 관련 견적행 · 예외·질의번호 ·
+    제출 가능한 근거 문서·개정·위치)를 채울 수 있는 칸이다.
+    """
 
     requirement_id: str = Field(pattern=REQUIREMENT_ID)
     review_status: ReviewStatus
     text: Text
+    quote_lines: list[Text] = Field(default_factory=list)
     claims: list[Claim] = Field(default_factory=list)
     replies: list[FunctionReply] = Field(default_factory=list)
     questions: list[Question] = Field(default_factory=list)
     assumptions: list[Text] = Field(default_factory=list)
     exclusions: list[Text] = Field(default_factory=list)
-    open_items: list[Text] = Field(default_factory=list)
+    open_items: list[OpenItem] = Field(default_factory=list)
     generation: Provenance
 
     @model_validator(mode="after")

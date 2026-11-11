@@ -27,7 +27,8 @@ def requirement(**over):
 
 def test_numbered_requirement_passes():
     r = requirement(category="형상·소재", owner_function="A-ENG", support_functions=["A-QA", "A-BUY"],
-                    importance="필수", request_lines=["L01"])
+                    importance="필수", request_lines=["L01"], application_stage="견적",
+                    answer_due="2025-10-15T17:00:00+09:00")
     assert r.key == "REQ-B-2025-9001/01#R01"
 
 
@@ -67,6 +68,7 @@ def test_labelled_id_must_head_its_source():
 @pytest.mark.parametrize("bad", [
     dict(requirement_id=" R01"), dict(requirement_id=""), dict(text=""), dict(request_lines=["01"]),
     dict(owner_function="ENG"), dict(importance="중요"), dict(missing_info=[""]), dict(unknown="x"),
+    dict(answer_due="2025-10-15"), dict(owner_function="A-ENG", support_functions=["A-ENG"]),
 ])
 def test_bad_requirement_fields_rejected(bad):
     with pytest.raises(ValidationError):
