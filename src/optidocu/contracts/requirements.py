@@ -27,7 +27,7 @@ from optidocu.contracts.evidence import SourceSpan
 RequestLine = Annotated[str, Field(pattern=REQUEST_LINE)]
 
 
-def _head(literal: str) -> str:
+def id_head(literal: str) -> str:
     """인용 글의 머리 — 표 행이면 첫 칸, 아니면 첫 줄 그대로."""
     first = literal.split("\n", 1)[0].strip()
     if first.startswith("|"):
@@ -68,7 +68,7 @@ class Requirement(Frozen):
             if literal.startswith("|"):
                 raise ValueError("표 행의 요구는 문단 꼴 ID(REQ-P…)가 아니라 그 행의 이름 · 번호를 쓴다")
         else:
-            head = _head(self.source.literal)
+            head = id_head(self.source.literal)
             if not (head == self.requirement_id or head.startswith(self.requirement_id + ":")):
                 raise ValueError(f"요구 ID {self.requirement_id!r} 가 인용 글의 머리({head[:20]!r})에 없다")
         if self.owner_function and self.owner_function in self.support_functions:

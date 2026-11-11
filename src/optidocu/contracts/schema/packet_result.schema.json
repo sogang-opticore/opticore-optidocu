@@ -1,0 +1,1143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:optidocu:contracts:0.2:packet_result",
+  "$comment": "생성 파일 — 손으로 고치지 않는다. python -m optidocu.contracts schema 로 다시 짓는다.",
+  "$defs": {
+    "Calculation": {
+      "additionalProperties": false,
+      "description": "계산 — 근거답안 calculation 의 다섯 칸 그대로(입력 · 결과는 계산마다 모양이 달라 JSON 값으로 둔다).",
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Inputs"
+        },
+        "result": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "rounding_policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rounding Policy"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "formula",
+        "inputs",
+        "result"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "description": "요구 하나의 점검 결과.",
+      "properties": {
+        "requirement_id": {
+          "pattern": "^\\S(?:.{0,38}\\S)?$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "draft_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "확인",
+                "조건부",
+                "미확인",
+                "대응 불가",
+                "비적용"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Draft Status"
+        },
+        "supported_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "확인",
+                "조건부",
+                "미확인",
+                "대응 불가",
+                "비적용"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supported Status"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "evidence_checks": {
+          "items": {
+            "$ref": "#/$defs/EvidenceCheck"
+          },
+          "title": "Evidence Checks",
+          "type": "array"
+        },
+        "checker": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "checker"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "description": "초안의 주장(문장) 하나 — 근거답안 72세트의 주장 1,896개는 모두 근거가 하나 이상이다.",
+      "properties": {
+        "claim_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "judgment": {
+          "minLength": 1,
+          "title": "Judgment",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "직접사실",
+            "계산파생",
+            "조건부",
+            "판단불가"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "calculation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Calculation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty"
+        },
+        "alternative_question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Calculation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alternative Question"
+        }
+      },
+      "required": [
+        "claim_id",
+        "judgment",
+        "type",
+        "evidence_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "DocRef": {
+      "additionalProperties": false,
+      "description": "문서 참조 — 어느 세계의 어느 문서 · 어느 개정인가.",
+      "properties": {
+        "world_id": {
+          "pattern": "^[A-Z][A-Z0-9-]*$",
+          "title": "World Id",
+          "type": "string"
+        },
+        "doc_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "doc_revision": {
+          "pattern": "^[A-Za-z0-9.]+$",
+          "title": "Doc Revision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "world_id",
+        "doc_id",
+        "doc_revision"
+      ],
+      "title": "DocRef",
+      "type": "object"
+    },
+    "Draft": {
+      "additionalProperties": false,
+      "description": "요구 하나의 응답 초안 — 검토 상태 · 초안 글 · 문장별 근거 · 부서 회신 · 질의 · 전제 · 제외범위 · 남은 것.",
+      "properties": {
+        "requirement_id": {
+          "pattern": "^\\S(?:.{0,38}\\S)?$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "review_status": {
+          "enum": [
+            "확인",
+            "조건부",
+            "미확인",
+            "대응 불가",
+            "비적용"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "replies": {
+          "items": {
+            "$ref": "#/$defs/FunctionReply"
+          },
+          "title": "Replies",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "exclusions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Exclusions",
+          "type": "array"
+        },
+        "open_items": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Open Items",
+          "type": "array"
+        },
+        "generation": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "review_status",
+        "text",
+        "generation"
+      ],
+      "title": "Draft",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "근거 한 건 — 요구 하나에 붙은 원문 인용 + 검색 점수 · 효력. 초안의 주장은 evidence_id 로 이것을 가리킨다.",
+      "properties": {
+        "evidence_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Id"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceSpan"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rank"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "in_effect": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Effect"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "EvidenceCheck": {
+      "additionalProperties": false,
+      "description": "근거 대조 한 건 — 패킷 안인가 · 인용 글이 원문과 같은가 · 판단 시각에 효력이 있는가 · 대상이 맞는가(모르면 비운다).",
+      "properties": {
+        "evidence_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "in_packet": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Packet"
+        },
+        "literal_matches": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Literal Matches"
+        },
+        "in_effect": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Effect"
+        },
+        "target_matches": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Matches"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id"
+      ],
+      "title": "EvidenceCheck",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "지적 하나 — 무엇이 문제인가(종류 · 글) · 어느 주장 · 근거 · 담당 · 확인할 일.",
+      "properties": {
+        "finding_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "미응답",
+            "모호 응답",
+            "상충 회신",
+            "미회신 담당",
+            "미해결 질의",
+            "폐기 근거",
+            "만료 근거",
+            "다른 대상 근거",
+            "개정 불일치",
+            "승인 불일치",
+            "인용 불일치",
+            "필요한 승인",
+            "근거 없는 확약",
+            "위험 문구"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "function": {
+          "anyOf": [
+            {
+              "enum": [
+                "A-SALES",
+                "A-ENG",
+                "A-QA",
+                "A-BUY",
+                "A-PLAN",
+                "A-MGR"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Function"
+        },
+        "action": {
+          "default": "",
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "kind",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "FunctionReply": {
+      "additionalProperties": false,
+      "description": "부서 회신 하나 — 받았는가(회신 상태)와 그 회신의 판단(검토 상태)을 따로 둔다(회신 취합 표의 「회신·상태」 칸).",
+      "properties": {
+        "function": {
+          "enum": [
+            "A-SALES",
+            "A-ENG",
+            "A-QA",
+            "A-BUY",
+            "A-PLAN",
+            "A-MGR"
+          ],
+          "title": "Function",
+          "type": "string"
+        },
+        "reply_status": {
+          "enum": [
+            "회신",
+            "부분회신",
+            "미회신",
+            "미요청"
+          ],
+          "title": "Reply Status",
+          "type": "string"
+        },
+        "review_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "확인",
+                "조건부",
+                "미확인",
+                "대응 불가",
+                "비적용"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Review Status"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "function",
+        "reply_status"
+      ],
+      "title": "FunctionReply",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "LineSpan": {
+      "additionalProperties": false,
+      "description": "원문 위치 — 줄 범위. PDF 쪽 · Excel 시트/셀(1.1.3)은 kind 를 더한 갈래로 같은 자리(Chunk.locator)에 넣는다.",
+      "properties": {
+        "kind": {
+          "const": "lines",
+          "default": "lines",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 1,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "minimum": 1,
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "LineSpan",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "생성 정보 — 누가(모델 · 고정 응답 · 규칙 · 사람) 어떤 프롬프트 · 설정으로 언제 만들었나.",
+      "properties": {
+        "method": {
+          "enum": [
+            "llm",
+            "fixed",
+            "rule",
+            "human"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "prompt_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Id"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "settings": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Settings",
+          "type": "object"
+        },
+        "produced_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Produced At"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "description": "추가 질의 — 누구에게 · 무엇을 · 왜(영향) · 언제까지 · 어느 주장에서 나왔나.",
+      "properties": {
+        "question_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "to": {
+          "minLength": 1,
+          "title": "To",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "impact": {
+          "default": "",
+          "title": "Impact",
+          "type": "string"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due"
+        },
+        "claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_id",
+        "to",
+        "question"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "description": "요구 하나 — ID · 원문 위치 · 분류 · 담당 기능 · 필수 여부 · 누락 정보(요구사항 문서 REQ-02).",
+      "properties": {
+        "requirement_id": {
+          "pattern": "^\\S(?:.{0,38}\\S)?$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "id_form": {
+          "enum": [
+            "numbered",
+            "row_label",
+            "paragraph_line"
+          ],
+          "title": "Id Form",
+          "type": "string"
+        },
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "request_rev": {
+          "minLength": 1,
+          "title": "Request Rev",
+          "type": "string"
+        },
+        "request_lines": {
+          "items": {
+            "pattern": "^L\\d{2}$",
+            "type": "string"
+          },
+          "title": "Request Lines",
+          "type": "array"
+        },
+        "category": {
+          "default": "",
+          "title": "Category",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceSpan"
+        },
+        "owner_function": {
+          "anyOf": [
+            {
+              "enum": [
+                "A-SALES",
+                "A-ENG",
+                "A-QA",
+                "A-BUY",
+                "A-PLAN",
+                "A-MGR"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner Function"
+        },
+        "support_functions": {
+          "items": {
+            "enum": [
+              "A-SALES",
+              "A-ENG",
+              "A-QA",
+              "A-BUY",
+              "A-PLAN",
+              "A-MGR"
+            ],
+            "type": "string"
+          },
+          "title": "Support Functions",
+          "type": "array"
+        },
+        "importance": {
+          "anyOf": [
+            {
+              "enum": [
+                "필수",
+                "선택"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Importance"
+        },
+        "missing_info": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Missing Info",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "id_form",
+        "request_id",
+        "request_rev",
+        "text",
+        "source"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "SourceSpan": {
+      "additionalProperties": false,
+      "description": "원문 인용 — 어느 문서(세계 · 문서번호 · 개정)의 몇째 줄을 그대로 옮긴 글인가.",
+      "properties": {
+        "doc": {
+          "$ref": "#/$defs/DocRef"
+        },
+        "path": {
+          "pattern": "^datasets/automotive-rfq/\\S+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "#/$defs/LineSpan"
+        },
+        "literal": {
+          "minLength": 1,
+          "title": "Literal",
+          "type": "string"
+        },
+        "chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Chunk Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "doc",
+        "path",
+        "sha256",
+        "locator",
+        "literal"
+      ],
+      "title": "SourceSpan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "패킷(사례 · 시점) 하나의 결과.",
+  "properties": {
+    "contract_version": {
+      "const": "0.2",
+      "default": "0.2",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "contract_type": {
+      "const": "packet_result",
+      "default": "packet_result",
+      "title": "Contract Type",
+      "type": "string"
+    },
+    "dataset_version": {
+      "minLength": 1,
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "case_key": {
+      "pattern": "^[DE]\\d{2}$",
+      "title": "Case Key",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "evaluation"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "packet_id": {
+      "minLength": 1,
+      "title": "Packet Id",
+      "type": "string"
+    },
+    "packet_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Packet Sha256",
+      "type": "string"
+    },
+    "world_id": {
+      "minLength": 1,
+      "title": "World Id",
+      "type": "string"
+    },
+    "request_id": {
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "request_rev": {
+      "minLength": 1,
+      "title": "Request Rev",
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date-time",
+      "pattern": "\\+09:00$",
+      "title": "As Of",
+      "type": "string"
+    },
+    "chunk_set_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chunk Set Sha256"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "drafts": {
+      "items": {
+        "$ref": "#/$defs/Draft"
+      },
+      "title": "Drafts",
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataset_version",
+    "case_key",
+    "split",
+    "packet_id",
+    "packet_sha256",
+    "world_id",
+    "request_id",
+    "request_rev",
+    "stage",
+    "as_of"
+  ],
+  "title": "PacketResult",
+  "type": "object"
+}

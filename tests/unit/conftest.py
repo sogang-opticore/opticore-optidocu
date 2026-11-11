@@ -20,22 +20,22 @@ def _write(path: Path, data: bytes) -> None:
     path.write_bytes(data)
 
 
-def build_packet(base: Path, files, *, case="T01", stage="intake", packet_docs=None, allow_extra=None):
+def build_packet(base: Path, files, *, case="T01", stage="intake", packet_docs=None, allow_extra=None, world="SCN-T01"):
     """files = [(데이터셋 안 경로, 시험 문서 이름 또는 바이트, 패킷 칸 덮어쓰기)] → 저장소 뿌리 Path.
 
-    packet_docs 를 주면 패킷의 문서 목록만 그것으로 바꾼다(허용목록과 다르게 만들 때).
+    packet_docs 를 주면 패킷의 문서 목록만 그것으로 바꾼다(허용목록과 다르게 만들 때). world 는 요청 세계(SCN-<사례>).
     """
     root = base / "repo"
     docs = []
     for i, (rel, content, extra) in enumerate(files):
         data = content if isinstance(content, bytes) else (FIXTURES / content).read_bytes()
         _write(root / DATA / rel, data)
-        doc = {"world_id": "SCN-T01", "doc_id": f"TST-DOC-{i:02d}", "doc_revision": "1.0", "path": DATA + rel,
+        doc = {"world_id": world, "doc_id": f"TST-DOC-{i:02d}", "doc_revision": "1.0", "path": DATA + rel,
                "sha256": _sha(data), "available_at": "2025-10-01T08:00:00+09:00",
                "effective_from": None, "effective_until": None}
         doc.update(extra or {})
         docs.append(doc)
-    head = {"world_id": "SCN-T01", "request_id": "REQ-T-0001", "request_rev": "01", "stage": stage,
+    head = {"world_id": world, "request_id": "REQ-T-0001", "request_rev": "01", "stage": stage,
             "as_of": "2025-10-01T09:00:00+09:00"}
     allow = {"schema_version": "FORMS-LINK-1.1", "dataset_version": "TEST-DATA-r0", **head,
              "registry": {"path": DATA + "manifests/document-registry.json", "sha256": "0" * 64}, "documents": docs}
