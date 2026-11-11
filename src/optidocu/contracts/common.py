@@ -86,6 +86,13 @@ class Frozen(BaseModel):
 Text = Annotated[str, Field(min_length=1)]
 
 
+def ensure_unique(ids: list[str], what: str) -> None:
+    """ID 목록에 겹친 것이 있으면 ValueError — 모델 검증 안에서 부른다(어느 ID 가 겹쳤는지 앞의 셋을 보인다)."""
+    dup = sorted({x for x in ids if ids.count(x) > 1})
+    if dup:
+        raise ValueError(f"겹친 {what}: {dup[:3]}")
+
+
 def requirement_id_form(requirement_id: str) -> RequirementIdForm:
     """요구 ID 의 꼴 — R01 꼴이면 numbered, REQ-P10 꼴이면 paragraph_line, 그 밖은 row_label."""
     if NUMBERED_ID.match(requirement_id):

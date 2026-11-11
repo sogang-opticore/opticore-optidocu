@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pydantic import Field, model_validator
 
-from optidocu.contracts.common import DATA_PATH, LOCAL_ID, SHA256, Frozen, KstDatetime, Text
+from optidocu.contracts.common import DATA_PATH, LOCAL_ID, SHA256, Frozen, KstDatetime, Text, ensure_unique
 from optidocu.contracts.documents import DocRef, LineSpan
 
 
@@ -25,8 +25,7 @@ class SourceSpan(Frozen):
 
     @model_validator(mode="after")
     def _chunks(self) -> SourceSpan:
-        if len(self.chunk_ids) != len(set(self.chunk_ids)):
-            raise ValueError("조각 ID 가 겹친다")
+        ensure_unique(self.chunk_ids, "조각 ID")
         for cid in self.chunk_ids:
             key, _, loc = cid.rpartition("#")
             if key != self.doc.key:
