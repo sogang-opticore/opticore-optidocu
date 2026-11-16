@@ -1,0 +1,86 @@
+"""패킷 → 조각 묶음(ingestion/build.py · to_contract.py · __main__.py) — 시험 패킷 · 실행 명령 · 다시 실행해도 같은 바이트."""
+
+import json
+from pathlib import Path
+
+from optidocu.contracts.documents import ChunkSet
+from optidocu.ingestion.__main__ import main
+from optidocu.ingestion.build import build_chunk_set, serialize, source_lines
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = "datasets/automotive-rfq/"
+FILES = [
+    ("rfqs/T01/rfq.md", "line-header.md", {"effective_from": "2025-10-01T08:10:00+09:00"}),
+    ("rfqs/T01/form.md", "form.md", {"effective_until": "2025-12-31T00:00:00+09:00"}),
+    ("rfqs/T01/drawing.svg", "drawing.svg", None),
+]
+
+
+def test_chunk_set_from_synthetic_packet(packet_tree):
+    root = packet_tree(FILES)
+    cs, st = build_chunk_set(root, "T01", "intake")
+    assert (cs.packet_id, cs.dataset_version, cs.request_rev) == ("T01-intake", "TEST-DATA-r0", "01")
+    assert [d.media for d in cs.documents] == ["markdown", "markdown", "svg"]
+    assert [(s.path.rsplit("/", 1)[1], s.reason) for s in cs.skipped] == [("drawing.svg", "svg_drawing")]
+    assert cs.failures == []
+    assert (st.chunks, st.empty_rows, dict(st.header_forms)) == (10, 1, {"line": 2})
+    first = cs.chunks[0]
+    assert first.chunk_id == "SCN-T01/TST-DOC-00/1.0#L11"
+    assert first.target == "PRG-T / T-100 A" and first.effective_from.isoformat() == "2025-10-01T08:10:00+09:00"
+    assert cs.chunks[-1].effective_until.isoformat() == "2025-12-31T00:00:00+09:00"
+
+
+def test_bad_document_becomes_failure_not_document(packet_tree):
+    root = packet_tree(FILES)
+    (root / DATA / "rfqs/T01/form.md").write_text("# 바뀐 양식\n", encoding="utf-8")
+    cs, st = build_chunk_set(root, "T01", "intake")
+    assert [(f.reason, f.doc.doc_id) for f in cs.failures] == [("sha_mismatch", "TST-DOC-01")]
+    assert "SCN-T01/TST-DOC-01/1.0" not in {d.doc.key for d in cs.documents}
+    assert dict(st.failures) == {"sha_mismatch": 1}
+
+
+def test_serialized_chunk_set_round_trips_and_is_stable(packet_tree):
+    root = packet_tree(FILES)
+    a = serialize(build_chunk_set(root, "T01", "intake")[0])
+    b = serialize(build_chunk_set(root, "T01", "intake")[0])
+    assert a == b and a.endswith(b"\n")
+    assert ChunkSet.model_validate_json(a) == build_chunk_set(root, "T01", "intake")[0]
+
+
+def test_chunk_locator_leads_back_to_source_lines(packet_tree):
+    root = packet_tree(FILES)
+    cs, _ = build_chunk_set(root, "T01", "intake")
+    meta = {d.doc.key: d for d in cs.documents}
+    item = next(c for c in cs.chunks if c.locator.start != c.locator.end)
+    assert source_lines(root, meta[item.doc.key], item.locator) == ["- 납기는 확약이 아니다.", "  출하 일정은 별도 회신으로 정한다."]
+
+
+def test_cli_writes_then_checks(packet_tree, tmp_path, capsys):
+    root = packet_tree(FILES)
+    out = tmp_path / "out"
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out)]) == 0
+    written = json.loads((out / "T01-intake.json").read_text(encoding="utf-8"))
+    assert written["contract_version"] == "0.2" and written["contract_type"] == "chunk_set" and len(written["chunks"]) == 10
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 0
+    (out / "T01-intake.json").write_bytes(b"{}\n")
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 1
+    assert "1 / 1" not in capsys.readouterr().out.splitlines()[-1]
+
+
+def test_cli_rejects_bad_arguments_and_bad_packets(packet_tree, tmp_path):
+    root = packet_tree(FILES, packet_docs=[])
+    assert main(["--root", str(root)]) == 2
+    assert main(["T01", "--root", str(root)]) == 2
+    assert main(["T01", "intake", "--root", str(root), "--out", str(tmp_path / "o")]) == 2
+
+
+def test_cli_exit_one_when_a_document_fails(packet_tree, tmp_path):
+    root = packet_tree(FILES)
+    (root / DATA / "rfqs/T01/rfq.md").unlink()
+    assert main(["T01", "intake", "--root", str(root), "--out", str(tmp_path / "o")]) == 1
+
+
+def test_d01_intake_twice_gives_the_same_bytes():
+    a = serialize(build_chunk_set(ROOT, "D01", "intake")[0])
+    b = serialize(build_chunk_set(ROOT, "D01", "intake")[0])
+    assert a == b

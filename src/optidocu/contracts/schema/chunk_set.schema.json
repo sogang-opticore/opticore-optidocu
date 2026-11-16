@@ -1,0 +1,456 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:optidocu:contracts:0.2:chunk_set",
+  "$comment": "생성 파일 — 손으로 고치지 않는다. python -m optidocu.contracts schema 로 다시 짓는다.",
+  "$defs": {
+    "Chunk": {
+      "additionalProperties": false,
+      "description": "조각 — 검색 · RAG 와 LLM 단계가 쓰는 한 덩어리. 모든 조각이 원문 위치를 갖는다.",
+      "properties": {
+        "chunk_id": {
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "doc": {
+          "$ref": "#/$defs/DocRef"
+        },
+        "locator": {
+          "$ref": "#/$defs/LineSpan"
+        },
+        "kind": {
+          "enum": [
+            "paragraph",
+            "list_item",
+            "table_row"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "section": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Section",
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "table_header": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Table Header"
+        },
+        "refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Refs",
+          "type": "array"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        }
+      },
+      "required": [
+        "chunk_id",
+        "doc",
+        "locator",
+        "kind",
+        "text"
+      ],
+      "title": "Chunk",
+      "type": "object"
+    },
+    "DocRef": {
+      "additionalProperties": false,
+      "description": "문서 참조 — 어느 세계의 어느 문서 · 어느 개정인가.",
+      "properties": {
+        "world_id": {
+          "pattern": "^[A-Z][A-Z0-9-]*$",
+          "title": "World Id",
+          "type": "string"
+        },
+        "doc_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+          "title": "Doc Id",
+          "type": "string"
+        },
+        "doc_revision": {
+          "pattern": "^[A-Za-z0-9.]+$",
+          "title": "Doc Revision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "world_id",
+        "doc_id",
+        "doc_revision"
+      ],
+      "title": "DocRef",
+      "type": "object"
+    },
+    "DocumentMeta": {
+      "additionalProperties": false,
+      "description": "문서 정보 — 패킷의 문서 한 건 + 머리말. 머리말은 조각이 아니라 여기에 남는다.",
+      "properties": {
+        "doc": {
+          "$ref": "#/$defs/DocRef"
+        },
+        "path": {
+          "pattern": "^datasets/automotive-rfq/\\S+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "media": {
+          "enum": [
+            "markdown",
+            "svg"
+          ],
+          "title": "Media",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "header_form": {
+          "default": "none",
+          "enum": [
+            "line",
+            "table",
+            "mixed",
+            "none"
+          ],
+          "title": "Header Form",
+          "type": "string"
+        },
+        "header": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Header",
+          "type": "object"
+        },
+        "header_end_line": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Header End Line",
+          "type": "integer"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "available_at": {
+          "format": "date-time",
+          "pattern": "\\+09:00$",
+          "title": "Available At",
+          "type": "string"
+        },
+        "effective_from": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective From"
+        },
+        "effective_until": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "\\+09:00$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Until"
+        }
+      },
+      "required": [
+        "doc",
+        "path",
+        "sha256",
+        "media",
+        "available_at"
+      ],
+      "title": "DocumentMeta",
+      "type": "object"
+    },
+    "LineSpan": {
+      "additionalProperties": false,
+      "description": "원문 위치 — 줄 범위. PDF 쪽 · Excel 시트/셀(1.1.3)은 kind 를 더한 갈래로 같은 자리(Chunk.locator)에 넣는다.",
+      "properties": {
+        "kind": {
+          "const": "lines",
+          "default": "lines",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 1,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "minimum": 1,
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "LineSpan",
+      "type": "object"
+    },
+    "LoadFailure": {
+      "additionalProperties": false,
+      "description": "읽지 못했거나 읽지 않은 문서 — 조용히 빠뜨리지 않고 사유와 함께 남긴다.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "doc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DocRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "enum": [
+            "not_found",
+            "sha_mismatch",
+            "excluded_path",
+            "bad_path",
+            "decode_error",
+            "unsupported_format"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "reason"
+      ],
+      "title": "LoadFailure",
+      "type": "object"
+    },
+    "SkippedDocument": {
+      "additionalProperties": false,
+      "description": "읽고 지문까지 확인했지만 이번 판에서 조각을 만들지 않은 문서 — 실패가 아니다.",
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "doc": {
+          "$ref": "#/$defs/DocRef"
+        },
+        "reason": {
+          "const": "svg_drawing",
+          "title": "Reason",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "doc",
+        "reason"
+      ],
+      "title": "SkippedDocument",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "한 패킷(사례 · 판단 시점)의 문서 처리 결과 — 1.1.5 색인과 1.3.4 연결에 넘기는 단위.",
+  "properties": {
+    "contract_version": {
+      "const": "0.2",
+      "default": "0.2",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "contract_type": {
+      "const": "chunk_set",
+      "default": "chunk_set",
+      "title": "Contract Type",
+      "type": "string"
+    },
+    "dataset_version": {
+      "minLength": 1,
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "packet_id": {
+      "minLength": 1,
+      "title": "Packet Id",
+      "type": "string"
+    },
+    "packet_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Packet Sha256",
+      "type": "string"
+    },
+    "world_id": {
+      "title": "World Id",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "request_rev": {
+      "title": "Request Rev",
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "intake",
+        "collection",
+        "pre_submission"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "as_of": {
+      "format": "date-time",
+      "pattern": "\\+09:00$",
+      "title": "As Of",
+      "type": "string"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/DocumentMeta"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "chunks": {
+      "items": {
+        "$ref": "#/$defs/Chunk"
+      },
+      "title": "Chunks",
+      "type": "array"
+    },
+    "skipped": {
+      "items": {
+        "$ref": "#/$defs/SkippedDocument"
+      },
+      "title": "Skipped",
+      "type": "array"
+    },
+    "failures": {
+      "items": {
+        "$ref": "#/$defs/LoadFailure"
+      },
+      "title": "Failures",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataset_version",
+    "packet_id",
+    "packet_sha256",
+    "world_id",
+    "request_id",
+    "request_rev",
+    "stage",
+    "as_of",
+    "documents",
+    "chunks"
+  ],
+  "title": "ChunkSet",
+  "type": "object"
+}
