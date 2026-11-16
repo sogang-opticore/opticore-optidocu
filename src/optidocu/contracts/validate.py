@@ -103,18 +103,24 @@ def _msg(err: dict) -> str:
 
 
 def check_data(data: object) -> Report:
-    """JSON 값 하나 → 모델 검증 결과."""
+    """JSON 값 하나 → 모델 검증 결과. 어떤 JSON 이 와도 예외 대신 「칸의 자리: 까닭」으로 보고한다 — 맨 위가 객체인가 →
+    판 번호 · 파일 종류(글자인가 · 아는 값인가) → 그 모델의 칸(팀원 리뷰 2026-11-16 1.1.1 ④: 목록 · 객체가 든
+    contract_type 이 TypeError 를 냈다)."""
     rep = Report(path="")
     if not isinstance(data, dict):
-        rep.problems.append(Problem("", "맨 위가 JSON 객체가 아니다"))
+        rep.problems.append(Problem("(맨 위)", f"맨 위가 JSON 객체가 아니다 — {type(data).__name__}"))
         return rep
     version, kind = data.get("contract_version"), data.get("contract_type")
-    rep.kind = kind if kind in MODELS else None
     if version != CONTRACT_VERSION:
-        rep.problems.append(Problem("contract_version", f"판이 {version!r} 이다 — 이 코드는 {CONTRACT_VERSION!r} 만 받는다"
+        rep.problems.append(Problem("contract_version", f"판이 {version!r:.60} 이다 — 이 코드는 {CONTRACT_VERSION!r} 만 받는다"
                                     " · 판이 바뀌었으면 그 파일을 만든 단계를 다시 돌린다(README 「판 바꾸기」)"))
-    if kind not in MODELS:
-        rep.problems.append(Problem("contract_type", f"파일 종류가 {kind!r} 이다 — {' · '.join(MODELS)} 가운데 하나"))
+    if not isinstance(kind, str):
+        what = "칸이 없다" if "contract_type" not in data else f"글자(문자열)여야 한다 — 입력 {kind!r:.60}"
+        rep.problems.append(Problem("contract_type", f"{what} · {' · '.join(MODELS)} 가운데 하나"))
+    elif kind not in MODELS:
+        rep.problems.append(Problem("contract_type", f"파일 종류가 {kind!r:.60} 이다 — {' · '.join(MODELS)} 가운데 하나"))
+    else:
+        rep.kind = kind
     if rep.problems:
         return rep
     try:
@@ -199,6 +205,8 @@ def _lines(path: Path) -> tuple[str, list[str]]:
 
 
 def _check_span(root: Path, loc: str, span: SourceSpan, cache: dict) -> tuple[list[Problem], list[str] | None]:
+    if not _inside(span.path):           # 경로 꼴(datasets/automotive-rfq/…)은 맞아도 `..` 로 저장소 밖을 열지 않는다
+        return [Problem(f"{loc}.path", f"저장소 밖이거나 꼴이 틀린 경로다(`..` · `.` · 역슬래시): {span.path}")], None
     path = root / span.path
     if span.path not in cache:
         cache[span.path] = _lines(path) if path.is_file() else None
@@ -366,6 +374,8 @@ def load_json(path: Path) -> tuple[object | None, str | None]:
         return None, "파일이 없다"
     except (UnicodeDecodeError, json.JSONDecodeError) as err:
         return None, f"JSON 으로 읽을 수 없다 — {err}"
+    except RecursionError:
+        return None, "JSON 으로 읽을 수 없다 — 너무 깊게 겹쳐 있다"
     except OSError as err:
         return None, f"읽을 수 없다 — {err}"
 

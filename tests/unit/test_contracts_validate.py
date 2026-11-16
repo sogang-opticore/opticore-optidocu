@@ -282,3 +282,52 @@ def test_default_limit_is_the_splitter_limit():
     from optidocu.ingestion.splitter import MAX_CHARS
 
     assert DEFAULT_MAX_CHARS == MAX_CHARS == 800
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ④ — 이상한 JSON 은 TypeError 대신 칸의 자리와 까닭으로
+WEIRD = [[1], {"a": 1}, 1, 1.5, True, None, "", [], {}]
+
+
+@pytest.mark.parametrize("value", WEIRD)
+def test_odd_contract_type_and_version_are_located(case, value):
+    """리뷰 재현 — contract_type 에 목록을 넣으면 TypeError(unhashable type)가 났다."""
+    _, _, result = case
+    rep = check_data({**result, "contract_type": value})
+    assert [p.loc for p in rep.problems] == ["contract_type"] and rep.model is None
+    rep = check_data({**result, "contract_version": value})
+    assert [p.loc for p in rep.problems] == ["contract_version"]
+
+
+@pytest.mark.parametrize("where", ["requirements", "evidence", "drafts", "checks", "split", "as_of"])
+@pytest.mark.parametrize("value", WEIRD)
+def test_odd_field_values_never_raise(case, where, value):
+    _, _, result = case
+    rep = check_data({**result, where: value})
+    assert all(p.loc and p.msg for p in rep.problems)
+    if value not in ([], {}) or where in ("split", "as_of"):
+        assert any(p.loc.startswith(where) or p.loc == "(맨 위)" for p in rep.problems), rep.problems
+
+
+def test_odd_nested_values_are_located(case):
+    _, _, result = case
+    bad = json.loads(json.dumps(result))
+    bad["evidence"][0]["source"]["chunk_ids"] = "SCN-D99/TST-DOC-00/1.0#L12"
+    bad["requirements"][0]["source"] = [1]
+    bad["drafts"][0]["claims"][0]["evidence_ids"] = [1]
+    locs = {p.loc for p in check_data(bad).problems}
+    assert {"evidence[0].source.chunk_ids", "requirements[0].source", "drafts[0].claims[0].evidence_ids[0]"} <= locs
+
+
+def test_too_deep_json_and_top_level_shapes(tmp_path):
+    deep = write(tmp_path, "deep.json", "[" * 100000 + "]" * 100000)
+    rep = check_file(deep)
+    assert rep.unreadable and "깊게" in rep.problems[0].msg
+    assert main(["validate", str(deep)]) == 2
+    assert [str(p) for p in check_data([1]).problems] == ["(맨 위): 맨 위가 JSON 객체가 아니다 — list"]
+
+
+def test_root_check_does_not_leave_the_repository(case, tmp_path):
+    root, _, result = case
+    result["evidence"][0]["source"]["path"] = "datasets/automotive-rfq/../../../../etc/passwd"
+    rep = check_file(write(tmp_path, "r.json", result), root=root)
+    assert any(p.loc == "evidence[0].source.path" and "저장소 밖" in p.msg for p in rep.problems), rep.problems
