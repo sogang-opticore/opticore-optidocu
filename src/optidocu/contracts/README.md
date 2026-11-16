@@ -38,12 +38,13 @@ flowchart LR
 ```text
 ChunkSet(contract_type = chunk_set)               ← 1.1.2 · 패킷 하나의 문서 처리 결과
 ├─ documents[]  DocumentMeta(doc: DocRef, path, sha256, header …, available_at, effective_from/until)
-├─ chunks[]     Chunk(chunk_id = <세계>/<문서>/<개정>#L13, doc, locator: LineSpan, kind, text …)
-├─ skipped[] · failures[]
+├─ chunks[]     Chunk(chunk_id = <세계>/<문서>/<개정>#L13, doc, locator: LineSpan, kind, text(검색용 글) …)
+├─ skipped[] · failures[] · diagnostics[](확인할 자리 · 비면 쓰지 않음) · max_chars(기본 800 이면 쓰지 않음)
 PacketResult(contract_type = packet_result)       ← 1.1.1 · 패킷 하나의 요구사항 · 근거 · 초안 · 점검
 ├─ 머리: case_key · split · packet_id · packet_sha256 · world_id · request_id · request_rev · stage · as_of · chunk_set_sha256
 ├─ requirements[]  Requirement(requirement_id, id_form, text, source: SourceSpan, owner_function, importance, answer_due …)
-├─ evidence[]      Evidence(evidence_id, requirement_id, source: SourceSpan, score, rank, method, reason, 효력 · 대상, in_effect)
+├─ evidence[]      Evidence(evidence_id, requirement_id, shared_with, source: SourceSpan, score, rank, method, reason,
+│                           효력 · effective_status · 대상, in_effect)
 ├─ drafts[]        Draft(requirement_id, review_status, text, claims[]: Claim, replies[]: FunctionReply,
 │                        questions[]: Question, assumptions · exclusions · open_items[]: OpenItem, generation: Provenance)
 └─ checks[]        CheckResult(requirement_id, draft_status, supported_status, findings[]: Finding,
@@ -172,7 +173,7 @@ SourceSpan = DocRef + path + sha256 + LineSpan + literal(원문 그대로) + 겹
 | Q4 효력 · 대상 | 근거에도 싣는다 · 판단 시각의 효력 판정(`in_effect`)은 칸 하나로 · 끝은 포함하지 않는다 · **날짜가 없을 때 「기간 제한 없음」(`unbounded`)과 「미상」(`unknown`)을 `effective_status` 로 가른다** — 비면 패킷 규격대로 null = 별도 효력 기간 없음 · 미상은 언제나 밝혀 적고 「효력 있음」이 될 수 없다 · 판정을 적으면 바탕을 함께 적는다 · 검사는 근거가 아니라 문서 정보 · 패킷의 기간으로 다시 잰다(리뷰 반영 2026-11-16) | 「효력 종료(미포함)」 · 판단 시각 전에 끝난 문서가 패킷마다 남는다 · 공유판의 날짜 없는 문서 821개는 머리말이 「별도 날짜 없음」 · 「별도 기간 없음」 · 「본문 대상」 등이라 제한 없음이다(미상인 문서 0) · 날짜가 비면 모두 미상으로 보면 회사 기준 · 도면 같은 기간 없는 문서가 모두 확인 대상이 되고, `in_effect` 를 세 값으로 바꾸면 이 칸을 쓰는 모든 단계가 함께 바뀐다 |
 | Q5 시각 | `+09:00` 만(0.1 그대로) · 질의 기한 · 답변 기한 · 생성 시각 모두 | 허용목록 규격 |
 | Q6 어휘 · 요구 ID | 모든 어휘를 `common.py` 한 곳에 · 데이터 · 팀 문서 표기 그대로(한글 상태는 한글로) | 이름이 두 곳에 있으면 갈린다 |
-| Q7 판 번호 | 0.1 → **0.2**(칸을 더했고 묶음에 `contract_type` 을 더했다) · 절차는 아래 「판 바꾸기」 | 공통 구조 변경은 쓰는 담당 전원 합의(WBS 사전 제약) |
+| Q7 판 번호 | 0.1 → **0.2**(칸을 더했고 묶음에 `contract_type` 을 더했다) · 절차는 아래 「판 바꾸기」 · 팀원 리뷰 반영(2026-11-16)은 0.2 가 병합되기 전이라 판을 올리지 않고 0.2 안에서 고쳤다 — 선택 칸 넷(`ChunkSet.diagnostics` · `ChunkSet.max_chars` · `effective_status`(문서 정보 · 조각 · 근거) · `Evidence.shared_with`)을 더했고, 조각 묶음의 새 칸은 비었거나 기본값이면 JSON 에 쓰지 않아 영향 없는 패킷은 그 전과 바이트가 같다. 규칙은 셋이 엄해졌다(효력 판정의 바탕 · 근거의 주인 요구 · `chunk_ids` 는 겹치는 조각 전부) | 공통 구조 변경은 쓰는 담당 전원 합의(WBS 사전 제약) |
 | T3 요구 ID | RFQ 가 준 이름을 그대로 쓴다 — 요구번호(R01) · 표 행 이름(ALT-DQ · 품번/도면) · 둘 다 없으면 `REQ-P<문단 줄 번호>` · 꼴(`id_form`)을 함께 적고, 출처 글의 머리(표 첫 칸 · 줄 머리 `R01:`)나 줄 번호와 맞는지 잰다 · 요청 안에서 하나(`key` = `<요청>/<요청개정>#<요구 ID>`) | 근거답안 357개 실측(위 표) |
 | T3-2 외부 RFQ 의 ID(방침 — 구현은 1.1.3 이후) | ① 사례 · 패킷 ID 꼴(`case_key` = `[DE]\d{2}` · `packet_id` = `<사례>-<시점>` · `world_id` = `SCN-<사례>`)은 **공유 데이터셋 전용** 규칙이다. 업로드 등 외부 RFQ 는 접수 단계가 **내부 요청 ID** 를 따로 매기고 고객이 적은 요청번호 · 개정은 원문 값으로 따로 둔다(꼴 · 칸 이름은 1.1.3 다형식 로더 · 1.3.x 접수와 함께 판을 올려 정한다). ② 요구 ID 는 지금처럼 고객 표기(`R01`)를 그대로 쓰되 **한 요청 안에서 하나**다 — 서로 다른 첨부 · 시트 · 품목에 같은 `R01` 이 나오면 지금(0.2)은 검사가 「겹친 요구 ID」로 막는다(조용히 하나를 버리지 않는다). 다형식에서는 내부 요구 ID(문서 · 품목으로 가른 것)와 고객 표기 번호 · 품목 · 적용 범위 · 개정 · 원문 위치를 따로 둔다. ③ 번호 없는 요구의 `REQ-P<줄>` 은 (문서 키, 줄)에 묶인다 — 문서가 고쳐지면 지문이 다른 새 개정(새 문서 키)이므로, 개정 사이 요구의 대응 이력은 요구 추출(1.1.4)이 이전 결과와 이어 남긴다 | 팀원 리뷰 1.1.1 ④ · 지금 데이터(Markdown 72패킷)에는 외부 RFQ · 겹치는 `R01` 이 없어 구현하면 시험할 입력이 없다 — 방침을 먼저 계약 문서에 적고, 구현은 그 입력이 들어오는 1.1.3 이후 |
 | T11 상태 어휘 | 검토 상태 = 운영 기준 다섯 · 회신 상태 = 회신 · 부분회신 · 미회신 · 미요청 — 두 칸으로 가른다 · 문서 상태(머리말 「상태」 발행 · 초안 · 검토중 …)는 1.1.2 처럼 원문 그대로 두고 열거형으로 묶지 않는다 | 운영 기준 표 · 취합 문서 실측 · 머리말 「상태」 · 「문서상태」 값은 서로 다른 것이 32가지인 자유 글이다 |
@@ -216,11 +217,12 @@ python -m pytest -q tests/unit
 
 - `test_contracts_common.py` · `test_contracts_documents.py` · `test_contracts_requirements.py` · `test_contracts_drafts.py` · `test_contracts_results.py` — 모델마다 올바른 값이 지나가고 틀린 값이 막히는가.
 - `test_contracts_validate.py` — 검사 명령의 세 겹 · 칸 자리와 까닭 · 종료 코드 · 스키마 파일이 모델과 같은가.
-- `test_contracts_dataset.py` — 공유판 데이터: 패킷 72개의 조각 묶음 전부가 0.2 검사를 지나고, 개발용 근거답안 24세트(D01–D08 × 3시점)를 옮긴 결과가 모델 · 조각 묶음 · 원문 대조를 모두 지나고, 그 결과에 결함을 하나씩 심으면 그 칸에서 막힌다.
+- `test_contracts_dataset.py` — 공유판 데이터: 패킷 72개의 조각 묶음 전부가 0.2 검사를 지나고, 개발용 근거답안 24세트(D01–D08 × 3시점)를 옮긴 결과가 모델 · 조각 묶음 · 원문 대조를 모두 지나고, 그 결과에 결함을 하나씩 심으면 그 칸에서 막힌다. 실제 조각 묶음 셋(D01 접수 · 취합 · E16 제출 전)은 같은 판의 로더로 다시 지은 결과와 같다(오탐 0).
+- 팀원 리뷰(2026-11-16) 회귀 시험 — 1.1.1 ① H21 근거의 기간을 비운 채 「효력 있음」(D01 취합 · 리뷰 재현 — 모델은 바탕을 묻고, 바탕을 거짓으로 적으면 `--chunks` · `--root` 가 잡는다) · 미상 · 제한 없음 ② 조각 문구를 바꾸고 `L9999` 로 옮긴 조각(리뷰 재현) · 범위 안의 빈 줄로 옮김 · 빠짐 · 머리말 안 · 머리행 · 제목 경로 · 기록된 상한 · `chunk_ids=[]` 의 뜻 ③ 다른 요구의 근거 인용 · 주인 없는 근거 · 공유 근거 ④ 목록 · 객체가 든 `contract_type`(리뷰 재현 — TypeError) · 결과 각 칸의 이상한 값 · 너무 깊은 JSON · 저장소 밖 경로.
 
 ## 데이터 실측(공유판 `AUTO-RFQ-2026-11-05-r1`)
 
 | 항목 | 값 |
 | --- | --- |
-| 조각 묶음 | 72 — 모두 통과(`validate` · `--root` 원문 지문 대조 포함) |
-| 개발용 근거답안 → 패킷 단위 결과 | 24세트 — 요구 138(모두 R 꼴) · 근거 818(조각이 겹치는 것 746 · 조각이 없는 줄을 가리키는 것 72 — 머리말 줄 32 · 표 머리행 · 빈 양식 행 38 · SVG 2) · 주장 245(계산 42) · 질의 3 · 초안 상태 확인 73 · 조건부 47 · 미확인 18 · 판단 시각에 효력이 없는 근거 3 · 틀린 곳 0 |
+| 조각 묶음 | 72 — 모두 통과(`validate --root` — 원문 지문 · 조각 위치가 원문 범위 안인가 · 같은 판의 로더로 다시 지은 결과와 같은가까지 · 72개 31초) |
+| 개발용 근거답안 → 패킷 단위 결과 | 24세트 — 요구 138(모두 R 꼴) · 근거 818(조각이 겹치는 것 746 · 조각이 없는 줄을 가리키는 것 72 — 머리말 줄 32 · 표 머리행 · 빈 양식 행 38 · SVG 2) · 주장 245(계산 42) · 질의 3 · 초안 상태 확인 73 · 조건부 47 · 미확인 18 · 판단 시각에 효력이 없는 근거 3 · 틀린 곳 0(모델 · `--chunks` · `--root` 세 겹 — 리뷰 반영 뒤의 효력 판정 다시 재기 · 패킷 대조 · 조각 ID 빠짐 · 근거의 주인 요구 검사 포함) |
