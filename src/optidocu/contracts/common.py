@@ -20,7 +20,10 @@ Stage = Literal["intake", "collection", "pre_submission"]
 ChunkKind = Literal["paragraph", "list_item", "table_row"]
 HeaderForm = Literal["line", "table", "mixed", "none"]
 Media = Literal["markdown", "svg"]
-FailureReason = Literal["not_found", "sha_mismatch", "excluded_path", "bad_path", "decode_error", "unsupported_format"]
+FailureReason = Literal[
+    "not_found", "sha_mismatch", "excluded_path", "bad_path", "decode_error", "unsupported_format",
+    "read_error",               # 여는 · 읽는 중의 OSError — 그 문서 한 건의 실패(팀원 리뷰 2026-11-16 1.1.2 ④)
+]
 SkipReason = Literal["svg_drawing"]
 # 진단 — 실패는 아니지만 사람이 확인할 자리(원문은 버리지 않고 본문 · 조각에 남겼다). 팀원 리뷰(2026-11-16) 반영으로 더했다.
 DiagnosticCode = Literal[

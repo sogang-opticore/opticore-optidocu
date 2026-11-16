@@ -112,3 +112,32 @@ def test_every_dataset_packet_loads_without_problems():
         assert not any(excluded_reason(path) for path in opened)
         seen.update(opened)
     assert len(seen) == 1009
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.2 ④ — 문서를 여는 중의 OSError 는 그 문서의 실패 · 패킷을 읽지 못하면 패킷 오류
+def _raise_for(monkeypatch, target, method="read_bytes"):
+    real = getattr(Path, method)
+
+    def flaky(self, *a, **kw):
+        if self == target:
+            raise OSError(5, "Input/output error")
+        return real(self, *a, **kw)
+
+    monkeypatch.setattr(Path, method, flaky)
+
+
+@pytest.mark.parametrize("method", ["read_bytes", "is_file"])
+def test_os_error_on_a_document_is_a_problem_not_a_crash(packet_tree, monkeypatch, method):
+    root = packet_tree(FILES + [("rfqs/T01/more.md", "no-header.md", None)])
+    p = read_packet(root, "T01", "intake")
+    _raise_for(monkeypatch, root / DATA / "rfqs/T01/rfq.md", method)
+    loaded, problems, _ = load_documents(root, p)
+    assert [(x.entry.path.rsplit("/", 1)[1], x.reason) for x in problems] == [("rfq.md", "read_error")]
+    assert "OSError" in problems[0].detail and len(loaded) == 2
+
+
+def test_os_error_on_the_packet_file_is_a_packet_error(packet_tree, monkeypatch):
+    root = packet_tree(FILES)
+    _raise_for(monkeypatch, root / DATA / "manifests/packets/T01/intake.json")
+    with pytest.raises(PacketError, match="읽지 못했다"):
+        read_packet(root, "T01", "intake")

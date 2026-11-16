@@ -97,10 +97,13 @@ class Reader:
         if media is None:
             return Problem(entry, "unsupported_format", PurePosixPath(entry.path).suffix or "확장자 없음")
         full = self.root / entry.path
-        if not full.is_file():
-            return Problem(entry, "not_found")
-        self.opened.append(entry.path)
-        data = full.read_bytes()
+        try:        # 여는 · 읽는 중의 OSError(권한 · 입출력 오류 …)는 그 문서 한 건의 실패다 — 패킷 전체를 멈추지 않는다
+            if not full.is_file():          # is_file 도 권한 오류(EACCES)면 OSError 를 낸다
+                return Problem(entry, "not_found")
+            self.opened.append(entry.path)
+            data = full.read_bytes()
+        except OSError as err:
+            return Problem(entry, "read_error", f"{type(err).__name__}: {err.strerror or err}"[:200])
         digest = hashlib.sha256(data).hexdigest()
         if digest != entry.sha256:
             return Problem(entry, "sha_mismatch", f"패킷 {entry.sha256[:12]} · 파일 {digest[:12]}")
@@ -135,15 +138,21 @@ def is_safe_path(root: Path, path: str) -> bool:
     pure = PurePosixPath(path)
     if not path.startswith(DATA_ROOT) or "\\" in path or pure.is_absolute() or any(p in ("..", ".") for p in pure.parts):
         return False
-    base = Path(root).resolve()
-    return (base / path).resolve().is_relative_to(base)
+    try:
+        base = Path(root).resolve()
+        return (base / path).resolve().is_relative_to(base)
+    except (OSError, RuntimeError):     # 링크 고리(3.11 은 RuntimeError) · 권한 — 믿을 수 없는 경로다
+        return False
 
 
 def _read_json(root: Path, rel: str, what: str) -> tuple[dict, bytes]:
     full = Path(root) / rel
-    if not is_safe_path(root, rel) or not full.is_file():
-        raise PacketError(f"{what}이 없다: {rel}")
-    raw = full.read_bytes()
+    try:            # 패킷 · 허용목록을 읽지 못하면 패킷 자체를 믿을 수 없다(종료 2)
+        if not is_safe_path(root, rel) or not full.is_file():
+            raise PacketError(f"{what}이 없다: {rel}")
+        raw = full.read_bytes()
+    except OSError as err:
+        raise PacketError(f"{what}을 읽지 못했다: {rel} · {type(err).__name__}: {err.strerror or err}") from err
     try:
         return json.loads(raw.decode("utf-8")), raw
     except (UnicodeDecodeError, json.JSONDecodeError) as err:

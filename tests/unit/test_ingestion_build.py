@@ -63,7 +63,8 @@ def test_cli_writes_then_checks(packet_tree, tmp_path, capsys):
     assert written["contract_version"] == "0.2" and written["contract_type"] == "chunk_set" and len(written["chunks"]) == 10
     assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 0
     (out / "T01-intake.json").write_bytes(b"{}\n")
-    assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 1
+    # 다름은 3 — 실패 문서(1)와 가른다(팀원 리뷰 2026-11-16 1.1.2 ④ · 그 전에는 둘 다 1)
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 3
     assert "1 / 1" not in capsys.readouterr().out.splitlines()[-1]
 
 
@@ -141,3 +142,35 @@ def test_oversize_chunks_become_diagnostics_and_summary_counts(packet_tree, tmp_
     row = json.loads((out / "summary.json").read_text(encoding="utf-8"))["rows"][0]
     assert (row["oversize_lines"], row["oversize_rows"], row["oversize_items"], row["diagnostics"]) == (
         1, 0, 0, {"oversize_chunk": 1})
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.2 ④ — 처리 성공과 재현 일치를 다른 종료 코드로 · 여는 중 OSError 는 문서별 실패
+def test_check_keeps_reporting_failed_documents(packet_tree, tmp_path, capsys):
+    """리뷰 재현 — 파일 하나를 뺀 입력은 처음 1 이었고 같은 결과를 다시 잰 --check 는 0 이었다. 이제 --check 도 1."""
+    root = packet_tree(FILES)
+    (root / DATA / "rfqs/T01/rfq.md").unlink()
+    out = tmp_path / "o"
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out)]) == 1
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 1
+    assert "실패 문서 1" in capsys.readouterr().out.splitlines()[-1]
+    (out / "T01-intake.json").write_bytes(b"{}\n")
+    assert main(["T01", "intake", "--root", str(root), "--out", str(out), "--check"]) == 4     # 다르고 실패도 있다
+
+
+def test_os_error_while_reading_is_a_document_failure(packet_tree, tmp_path, monkeypatch):
+    root = packet_tree(FILES)
+    target = root / DATA / "rfqs/T01/form.md"
+    real = Path.read_bytes
+
+    def flaky(self):
+        if self == target:
+            raise PermissionError(13, "Permission denied")
+        return real(self)
+
+    monkeypatch.setattr(Path, "read_bytes", flaky)
+    cs, st = build_chunk_set(root, "T01", "intake")
+    assert [(f.reason, f.doc.doc_id) for f in cs.failures] == [("read_error", "TST-DOC-01")]
+    assert "PermissionError" in cs.failures[0].detail
+    assert [d.doc.doc_id for d in cs.documents] == ["TST-DOC-00", "TST-DOC-02"]       # 나머지 문서는 처리한다
+    assert dict(st.failures) == {"read_error": 1}
+    assert main(["T01", "intake", "--root", str(root), "--out", str(tmp_path / "o")]) == 1
