@@ -146,3 +146,10 @@ def test_h21_blank_period_claiming_effect_is_caught_against_the_document(convert
     _, ev = _h21_evidence(cs, effective_from=meta.effective_from.isoformat(), effective_until=meta.effective_until.isoformat(),
                           in_effect=False)
     assert _layers(converted, ev) == ([], [], [])
+
+
+@pytest.mark.parametrize("case,stage", [("D01", "intake"), ("D01", "collection"), ("E16", "pre_submission")])
+def test_real_chunk_sets_pass_the_rebuild_check(case, stage):
+    """팀원 리뷰 1.1.1 ② — 실제 조각 묶음은 같은 판의 로더로 다시 지은 결과와 같다(오탐 0). 72개 전부는 검사 명령으로 잰다."""
+    cs, _ = build_chunk_set(ROOT, case, stage)
+    assert check_against_root(cs, ROOT) == []

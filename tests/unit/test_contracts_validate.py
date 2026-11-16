@@ -199,3 +199,86 @@ def test_root_check_compares_with_the_repository_packet(case, tmp_path, edit, wh
     edit(result)
     rep = check_file(write(tmp_path, "r.json", result), root=root)
     assert not rep.ok and any(p.loc.startswith(where) for p in rep.problems), rep.problems
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ② — 조각 묶음 --root 는 위치가 원문 범위 안인지 재고, 같은 판의 로더로 다시 지어 견준다
+def _cs_data(chunks):
+    return json.loads((chunks / "D99-intake.json").read_text(encoding="utf-8"))
+
+
+def _row(data):
+    return next(c for c in data["chunks"] if c["kind"] == "table_row")
+
+
+def _l9999(data):
+    """리뷰 재현 — 문서 파일 · 지문은 그대로 두고 조각 문구를 바꾼 뒤 위치 · ID 를 L9999 로 맞춘다(그 전에는 지났다)."""
+    row = _row(data)
+    row["text"] = "요구번호: R01 · 분야: 수량 · 요구: 9,999개 1로트"
+    row["locator"] = {"kind": "lines", "start": 9999, "end": 9999}
+    row["chunk_id"] = f"{DOC}#L9999"
+
+
+def _move_to_blank(data):
+    row = _row(data)
+    row["locator"] = {"kind": "lines", "start": 9, "end": 9}           # L9 는 빈 줄(원문 범위 안 · 조각 없음)
+    row["chunk_id"] = f"{DOC}#L9"
+
+
+@pytest.mark.parametrize("edit,where", [
+    (_l9999, "chunks[1].locator"),
+    (lambda d: _row(d).update(text="요구번호: R01 · 분야: 수량 · 요구: 9,999개 1로트"), "chunks[1].text"),
+    (lambda d: _row(d).update(section=["바꾼 절"]), "chunks[1].section"),
+    (lambda d: _row(d).update(table_header=["a", "b", "c"]), "chunks[1].table_header"),
+    (_move_to_blank, "chunks[1]"),
+    (lambda d: d["chunks"].pop(), "chunks"),
+    (lambda d: d["chunks"][0].update(locator={"kind": "lines", "start": 3, "end": 3}, chunk_id=f"{DOC}#L3"), "chunks[0].locator"),
+    (lambda d: d["documents"][0].update(header_end_line=7), "documents[0].header_end_line"),
+    (lambda d: d.update(max_chars=5), "diagnostics"),       # 적은 상한으로 다시 지으면 넘친 조각 진단이 생긴다
+])
+def test_root_check_rebuilds_the_chunk_set(case, tmp_path, edit, where):
+    root, chunks, _ = case
+    data = _cs_data(chunks)
+    edit(data)
+    rep = check_file(write(tmp_path, "cs.json", data), root=root)
+    assert not rep.ok and any(p.loc.startswith(where) for p in rep.problems), rep.problems
+
+
+def test_root_check_reports_text_as_search_text(case, tmp_path):
+    root, chunks, _ = case
+    data = _cs_data(chunks)
+    _row(data)["text"] = "| R01 | 수량 | 1,000개 1로트 |"                   # 원문 줄 그대로 — 검색용 글(머리행 덧붙임)이 아니다
+    rep = check_file(write(tmp_path, "cs.json", data), root=root)
+    msg = next(p.msg for p in rep.problems if p.loc == "chunks[1].text")
+    assert "검색용 글" in msg and "변환" in msg
+
+
+def test_root_check_uses_the_recorded_limit(packet_tree, tmp_path):
+    root = packet_tree([("rfqs/T01/long.md", "long-paragraph.md", None)])
+    cs, _ = build_chunk_set(root, "T01", "intake", max_chars=300)
+    path = tmp_path / "T01-intake.json"
+    path.write_bytes(serialize(cs))
+    assert json.loads(path.read_text(encoding="utf-8"))["max_chars"] == 300
+    assert check_file(path, root=root).ok
+
+
+def test_empty_chunk_ids_mean_a_position_without_chunks(case, tmp_path):
+    """근거의 chunk_ids=[] 는 「조각이 없는 자리」(머리말 · 표 머리행 · 빈 행 · SVG)라는 뜻 — 조각이 있는 자리면 틀린 곳이다."""
+    _, chunks, result = case
+    result["evidence"][0]["source"]["chunk_ids"] = []
+    rep = check_file(write(tmp_path, "r.json", result), chunks=chunks)
+    assert [p.loc for p in rep.problems] == ["evidence[0].source.chunk_ids"] and "비웠다" in rep.problems[0].msg
+    header = {**result["evidence"][0]["source"], "locator": {"kind": "lines", "start": 3, "end": 3},
+              "literal": "TST-REQ-01", "chunk_ids": []}
+    result["evidence"][0]["source"] = header                               # 머리말 줄 — 조각이 없어 비우는 것이 맞다
+    assert check_file(write(tmp_path, "r.json", result), chunks=chunks).ok
+    wide = {**header, "locator": {"kind": "lines", "start": 12, "end": 13}, "literal": "R02", "chunk_ids": [f"{DOC}#L12"]}
+    result["evidence"][0]["source"] = wide
+    rep = check_file(write(tmp_path, "r.json", result), chunks=chunks)
+    assert any("빠뜨렸다" in p.msg for p in rep.problems), rep.problems
+
+
+def test_default_limit_is_the_splitter_limit():
+    from optidocu.contracts.documents import DEFAULT_MAX_CHARS
+    from optidocu.ingestion.splitter import MAX_CHARS
+
+    assert DEFAULT_MAX_CHARS == MAX_CHARS == 800

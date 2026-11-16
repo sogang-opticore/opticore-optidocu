@@ -94,7 +94,7 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
     for n in notes:
         stats.diagnostics[n.code] += 1
     failures = [to_contract.failure(p) for p in problems]
-    return to_contract.chunk_set(packet, metas, chunks, skipped, failures, notes), stats
+    return to_contract.chunk_set(packet, metas, chunks, skipped, failures, notes, max_chars), stats
 
 
 def serialize(chunk_set: ChunkSet) -> bytes:

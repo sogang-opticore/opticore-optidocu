@@ -60,10 +60,11 @@ def diagnostic(meta: DocumentMeta, code: str, start: int | None, end: int | None
 
 def chunk_set(packet: Packet, documents: list[DocumentMeta], chunks: list[Chunk],
               skipped_docs: list[SkippedDocument], failures: list[LoadFailure],
-              diagnostics: list[Diagnostic] | None = None) -> ChunkSet:
+              diagnostics: list[Diagnostic] | None = None, max_chars: int | None = None) -> ChunkSet:
+    extra = {} if max_chars is None else {"max_chars": max_chars}
     return ChunkSet(
         dataset_version=packet.dataset_version, packet_id=packet.packet_id, packet_sha256=packet.sha256,
         world_id=packet.world_id, request_id=packet.request_id, request_rev=packet.request_rev, stage=packet.stage,
         as_of=packet.as_of, documents=documents, chunks=chunks, skipped=skipped_docs, failures=failures,
-        diagnostics=diagnostics or [],
+        diagnostics=diagnostics or [], **extra,
     )

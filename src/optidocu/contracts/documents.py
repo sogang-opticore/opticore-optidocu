@@ -9,8 +9,10 @@
 - 시각은 +09:00(KST)이 붙은 값만 받는다(데이터는 모두 +09:00)
 - 판 번호는 0.x — 칸을 바꾸면 판을 올리고, 이 구조를 쓰는 담당 전원이 확인한 뒤 한 번에 바꾼다
 - 0.2: 판 번호 · 어휘를 common.py 로 옮기고 묶음 맨 위에 `contract_type`("chunk_set")을 더했다(검사 명령이 파일 종류를 안다)
-- 0.2 리뷰 반영(2026-11-16 · 병합 전): 진단(`diagnostics`) · 효력 기간의 뜻(`effective_status`)을 더했다 — 비어 있으면
-  JSON 에 쓰지 않는다(그 전 결과와 바이트가 같다)
+- 0.2 리뷰 반영(2026-11-16 · 병합 전): 진단(`diagnostics`) · 효력 기간의 뜻(`effective_status`) · 문단 상한(`max_chars`)을
+  더했다 — 비었거나 기본값이면 JSON 에 쓰지 않는다(그 전 결과와 바이트가 같다)
+- 조각의 `text` 는 **검색용 글**이다(표 머리행 덧붙임 · 링크 이름만 남기기 같은 변환이 든다). 원문 인용은 `locator` 의 원문 줄이다
+  (`optidocu.ingestion.build.source_lines`). 검사 명령 `--root` 는 같은 판의 로더로 원문에서 다시 지어 견준다.
 """
 
 from __future__ import annotations
@@ -188,6 +190,9 @@ class Diagnostic(Frozen):
     detail: str = ""
 
 
+DEFAULT_MAX_CHARS = 800      # 문단 조각 상한의 기본값 — optidocu.ingestion.splitter.MAX_CHARS 와 같다(시험이 잰다)
+
+
 class ChunkSet(Frozen):
     """한 패킷(사례 · 판단 시점)의 문서 처리 결과 — 1.1.5 색인과 1.3.4 연결에 넘기는 단위."""
 
@@ -201,6 +206,7 @@ class ChunkSet(Frozen):
     request_rev: str
     stage: Stage
     as_of: KstDatetime
+    max_chars: int = Field(default=DEFAULT_MAX_CHARS, ge=1)   # 이 묶음을 지은 문단 상한(--max-chars) — 다시 지어 견줄 때 쓴다
     documents: list[DocumentMeta]
     chunks: list[Chunk]
     skipped: list[SkippedDocument] = Field(default_factory=list)
@@ -209,7 +215,7 @@ class ChunkSet(Frozen):
 
     @model_serializer(mode="wrap")
     def _omit_new_defaults(self, handler):
-        return drop_defaults(handler(self), self, ("diagnostics",))
+        return drop_defaults(handler(self), self, ("max_chars", "diagnostics"))
 
     @model_validator(mode="after")
     def _links(self) -> ChunkSet:

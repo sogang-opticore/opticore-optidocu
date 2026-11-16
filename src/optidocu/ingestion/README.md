@@ -61,9 +61,9 @@ python -m optidocu.ingestion --all --check       # 쓰지 않고, 이미 쓴 결
 
 | 구조 | 칸 |
 | --- | --- |
-| `ChunkSet` | `contract_version` · `contract_type` · `dataset_version` · `packet_id` · `packet_sha256` · `world_id` · `request_id` · `request_rev` · `stage` · `as_of` · `documents` · `chunks` · `skipped` · `failures` · `diagnostics`(비면 JSON 에 쓰지 않는다) |
-| `DocumentMeta` | `doc`(DocRef) · `path` · `sha256` · `media`(markdown · svg) · `title` · `header_form`(line · table · mixed · none) · `header` · `header_end_line` · `target` · `available_at` · `effective_from` · `effective_until` |
-| `Chunk` | `chunk_id` · `doc` · `locator`(LineSpan) · `kind`(paragraph · list_item · table_row) · `section` · `text` · `table_header`(표 행만) · `refs` · `target` · `effective_from` · `effective_until` |
+| `ChunkSet` | `contract_version` · `contract_type` · `dataset_version` · `packet_id` · `packet_sha256` · `world_id` · `request_id` · `request_rev` · `stage` · `as_of` · `max_chars`(지은 문단 상한 · 기본 800 이면 쓰지 않는다) · `documents` · `chunks` · `skipped` · `failures` · `diagnostics`(비면 쓰지 않는다) |
+| `DocumentMeta` | `doc`(DocRef) · `path` · `sha256` · `media`(markdown · svg) · `title` · `header_form`(line · table · mixed · none) · `header` · `header_end_line` · `target` · `available_at` · `effective_from` · `effective_until` · `effective_status`(stated · unbounded · unknown — 비면 날짜로 정하고 JSON 에 쓰지 않는다 · 패킷 null = 별도 효력 기간 없음) |
+| `Chunk` | `chunk_id` · `doc` · `locator`(LineSpan) · `kind`(paragraph · list_item · table_row) · `section` · `text`(검색용 글 — 표 머리행 덧붙임 · 링크 이름만 같은 변환이 든다 · 원문 인용은 `locator` 의 원문 줄) · `table_header`(표 행만) · `refs` · `target` · `effective_from` · `effective_until` · `effective_status`(비면 쓰지 않는다) |
 | `SkippedDocument` | `path` · `doc` · `reason` · `detail` — 읽고 지문까지 맞췄지만 이번 판에서 조각을 만들지 않은 문서(실패가 아니다) |
 | `LoadFailure` | `path` · `doc` · `reason` · `detail` — 읽지 못했거나 읽지 않은 문서 |
 | `Diagnostic` | `path` · `doc` · `code` · `locator`(LineSpan · 문서 전체면 비움) · `detail` — 실패는 아니지만 사람이 확인할 자리(원문은 본문 · 조각에 남겼다) |
