@@ -3,6 +3,8 @@
 - 머리말(제목 줄 + 머리말 줄)은 조각이 아니다. 본문은 머리말 다음 줄부터다.
 - 제목(`#` · `##` …)은 조각이 아니라 그 아래 조각의 제목 경로(section)가 된다. 문서 첫 줄의 제목은 문서 정보의 title 이다.
 - 표: 행 하나 = 조각 하나 · 머리행을 행마다 붙인다(`열 이름: 값`). 머리행 · 구분 행은 조각이 아니다. 칸이 모두 빈 행은 건너뛴다.
+  칸 가름은 GFM 대로 escape 되지 않은 `|` 뿐이다(`\\|` 는 글자). 행의 칸 수가 머리행과 다르면 칸을 버리지 않고(이름 없는 값은 값만)
+  진단 table_cell_count 를 남긴다 — 열 이름 맞춤은 사람이 확인한다(팀원 리뷰 2026-11-16 1.1.2 ②).
 - 목록: 항목 하나 = 조각 하나. 들여 쓴 이어지는 줄은 그 항목에 붙는다. 표시(`-` · `1.`)는 글에서 뗀다.
 - 문단: 빈 줄 · 제목 · 표 · 목록이 나오기 전까지 이어진 줄. 상한(MAX_CHARS)을 넘으면 줄 경계에서 나눈다 —
   원문 위치가 줄 범위라 한 줄 안에서는 자르지 않는다(상한을 넘는 한 줄은 그대로 한 조각). 겹침은 두지 않는다.
@@ -44,6 +46,7 @@ class SplitStats:
     unseparated_tables: int = 0
     longest: int = 0
     kinds: dict[str, int] = field(default_factory=lambda: {"paragraph": 0, "list_item": 0, "table_row": 0})
+    notes: list[tuple[str, int, int, str]] = field(default_factory=list)   # 진단 (code, 시작 줄, 끝 줄, 까닭) — 줄은 1부터
 
 
 def _refs(doc_path: str, targets: list[str]) -> tuple[str, ...]:
@@ -99,6 +102,9 @@ class _Splitter:
             if not any(values):
                 self.stats.empty_rows += 1
                 continue
+            if len(values) != len(header):
+                self.stats.notes.append(("table_cell_count", r + 1, r + 1,
+                                         f"표 행의 칸이 {len(values)}개다(머리행 {len(header)}개) — 칸을 버리지 않고 남겼다"))
             targets = [t for _, ts in parts for t in ts]
             text = row_text(list(header), values)
             self.pieces.append(Piece("table_row", r + 1, r + 1, self.section, text, header, _refs(self.doc_path, targets)))

@@ -61,24 +61,50 @@ def _is_pair_line(line: str) -> bool:
 
 
 def _read_line_block(lines: list[str], fields: dict[str, str]) -> None:
+    """이어지는 값(` · ` 뒤의 `이름: 값` 꼴이 아닌 조각)을 먼저 그 이름의 값에 모은 뒤 칸을 넣는다 — 묶은 칸
+    (`문서번호·개정: a / b · 보충 설명`)을 둘로 푼 뒤에 이어 붙이면 풀기 전 이름이 없어 KeyError 가 났다(팀원 리뷰 1.1.2 ②)."""
     for line in lines:
-        last = None
+        pairs: list[list[str]] = []
         for part in line.split(" · "):
             m = PAIR.match(part.strip())
             if m:
-                last = m.group(1).strip()
-                _put(fields, last, m.group(2))
-            elif last is not None:
-                fields[last] = f"{fields[last]} · {part.strip()}"
+                pairs.append([m.group(1).strip(), m.group(2).strip()])
+            elif pairs:
+                pairs[-1][1] = f"{pairs[-1][1]} · {part.strip()}"
+        for key, value in pairs:
+            _put(fields, key, value)
 
 
-def _read_table_block(rows: list[str], fields: dict[str, str]) -> None:
-    for row in rows[1:]:
+def _read_table_block(rows: list[str], fields: dict[str, str], first_line: int, notes: list) -> None:
+    """두 칸(이름 | 값) 행을 읽는다. 칸 수가 둘이 아니면 칸을 버리지 않고 값 칸들을 ` | ` 로 이어 두고 진단을 남긴다.
+    이름 칸이 빈 행은 줄 꼴의 이어지는 값처럼 앞 이름의 값에 ` · ` 로 잇는다."""
+    last = None
+    for k, row in enumerate(rows[1:], start=first_line + 1):
         if is_separator(row):
             continue
         got = cells(row)
-        if len(got) == 2 and got[0]:
-            _put(fields, got[0], got[1])
+        if not any(got):
+            continue
+        if len(got) != 2:
+            notes.append(("table_cell_count", k, k, f"머리말 표 행의 칸이 {len(got)}개다(머리행 2개) — 값 칸을 ` | ` 로 이어 두었다"))
+        name, value = got[0], " | ".join(got[1:])
+        if name:
+            last = name
+            _put(fields, name, value)
+        elif last is not None and value:
+            for key in _last_keys(fields, last):
+                fields[key] = f"{fields[key]} · {value}"
+
+
+def _last_keys(fields: dict[str, str], name: str) -> list[str]:
+    """앞 행 이름이 묶은 칸이었으면 푼 뒤의 마지막 이름에 잇는다(`문서번호·개정` → `개정`)."""
+    if name in fields:
+        return [name]
+    m = _NUMBER_REV.match(name)
+    if m:
+        key = "개정" if m.group(1) == "문서" else f"{m.group(1)}개정"
+        return [key] if key in fields else []
+    return []
 
 
 def parse_header(lines: list[str]) -> Header:
@@ -102,11 +128,13 @@ def parse_header(lines: list[str]) -> Header:
     fields: dict[str, str] = {}
     _read_line_block(lines[i:j], fields)
     table: dict[str, str] = {}
-    _read_table_block(lines[t:u], table)
+    table_notes: list[tuple[str, int, int, str]] = []
+    _read_table_block(lines[t:u], table, t + 1, table_notes)
     has_line, has_table = j > i, u > t
-    notes: tuple[tuple[str, int, int, str], ...] = ()
+    notes: tuple[tuple[str, int, int, str], ...] = tuple(table_notes)
     if has_table and IDENTITY not in table and IDENTITY in fields:
-        # 줄 꼴이 이미 문서 신원을 가졌고 표에는 없다 → 그 표는 본문이다(머리말은 줄 꼴에서 끝난다)
+        # 줄 꼴이 이미 문서 신원을 가졌고 표에는 없다 → 그 표는 본문이다(머리말은 줄 꼴에서 끝난다 · 표의 진단은 본문 분할이 다시 잰다)
+        notes = ()
         mixed_in = sorted(HEADER_TABLE_KEYS & set(table))
         if mixed_in:
             notes = (("header_table_in_body", t + 1, u,
@@ -115,6 +143,6 @@ def parse_header(lines: list[str]) -> Header:
     for k, v in table.items():                  # 같은 이름이 줄 꼴에도 있으면 값을 ` · ` 로 잇는다
         fields[k] = f"{fields[k]} · {v}" if k in fields else v
     if IDENTITY not in fields or not (has_line or has_table):
-        return Header(form="none", fields={}, end_line=start, title=title)
+        return Header(form="none", fields={}, end_line=start, title=title)    # 머리말 없음 — 제목 다음 줄부터 모두 본문
     form = "mixed" if has_line and has_table else "line" if has_line else "table"
     return Header(form=form, fields=fields, end_line=u if has_table else j, title=title, notes=notes)

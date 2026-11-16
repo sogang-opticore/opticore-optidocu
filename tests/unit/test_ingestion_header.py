@@ -114,3 +114,40 @@ def test_header_table_with_identity_after_line_header_is_still_header():
     h = parse_header(lines)
     assert (h.form, h.end_line, h.fields["문서번호"], h.fields["대상"]) == ("mixed", 8, "TST-EX-01", "T-100 A")
     assert h.notes == ()
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.2 ② — 칸 안 `\|` · 묶은 칸 뒤 보충 설명 · 머리말 없음 · 이름이 다른 머리말
+@pytest.mark.parametrize("row,want", [
+    (r"| A \| B | C |", ["A | B", "C"]),
+    (r"| `a \| b` | c |", ["`a | b`", "c"]),      # GFM — 인라인 코드 안에서도 escape 만 받는다
+    (r"| x \|", ["x |"]),                          # 끝의 `\|` 는 닫는 `|` 가 아니다
+    ("| a | b |", ["a", "b"]),
+])
+def test_escaped_pipe_stays_inside_the_cell(row, want):
+    assert cells(row) == want
+
+
+def test_supplement_after_a_combined_field_does_not_raise():
+    """리뷰 재현 — `문서번호·개정: a / b · 보충 설명` 이 KeyError 를 냈다. 이어지는 값을 먼저 모은 뒤 둘로 푼다."""
+    h = parse_header(["# 제목", "", "문서번호·개정: TST-1 / 01 · 보충 설명 · 대상: T-1 A", "", "본문"])
+    assert (h.form, h.end_line) == ("line", 3)
+    assert (h.fields["문서번호"], h.fields["개정"], h.fields["대상"]) == ("TST-1", "01 · 보충 설명", "T-1 A")
+    h = parse_header(["# 제목", "", "| 항목 | 내용 |", "| --- | --- |", "| 문서번호·개정 | TST-2 / 02 |", "|  | 보충 설명 |"])
+    assert (h.fields["문서번호"], h.fields["개정"]) == ("TST-2", "02 · 보충 설명")
+
+
+def test_header_table_row_with_extra_cells_is_kept_with_a_note():
+    h = parse_header(["# 제목", "", "| 항목 | 내용 |", "| --- | --- |", "| 문서번호 | TST-3 |", "| 대상 | T-1 A | 비고 |"])
+    assert (h.form, h.fields["대상"]) == ("table", "T-1 A | 비고")
+    assert [(code, start) for code, start, _, _ in h.notes] == [("table_cell_count", 6)]
+
+
+@pytest.mark.parametrize("lines", [
+    ["비고: 제목도 머리말도 없다.", "둘째 줄."],                                       # 제목 · 머리말 없음
+    ["# 메모", "", "문서 번호: TST-4 · 개정: 01", "", "본문."],                            # 이름이 다른 머리말(`문서 번호`)
+    ["# 메모", "", "| 구분 | 값 |", "| --- | --- |", "| 문서번호 | TST-5 |", "", "본문."],   # 다른 머리행의 표
+])
+def test_documents_without_a_recognised_header_keep_their_body(lines):
+    h = parse_header(lines)
+    assert (h.form, h.fields, h.notes) == ("none", {}, ())
+    assert h.end_line == (1 if lines[0].startswith("# ") else 0)   # 제목 다음 줄부터 모두 본문

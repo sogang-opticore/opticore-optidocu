@@ -41,10 +41,19 @@ def targets(doc_path, lines):
 
 
 def cells(row):
+    """GFM 칸 가름 — escape 되지 않은 `|` 로만 나눈다(`\\|` 는 글자 `|`)."""
     b = row.strip()
     b = b[1:] if b.startswith("|") else b
-    b = b[:-1] if b.endswith("|") else b
-    return [c.strip() for c in b.split("|")]
+    b = b[:-1] if b.endswith("|") and not b.endswith("\\|") else b
+    out, cur, k = [], "", 0
+    while k < len(b):
+        if b[k] == "\\" and b[k + 1:k + 2] == "|":
+            cur, k = cur + "|", k + 2
+        elif b[k] == "|":
+            out, cur, k = out + [cur.strip()], "", k + 1
+        else:
+            cur, k = cur + b[k], k + 1
+    return out + [cur.strip()]
 
 
 def sections(lines):

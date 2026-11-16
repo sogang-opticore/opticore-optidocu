@@ -114,3 +114,17 @@ def test_empty_diagnostics_are_not_written(packet_tree):
     data = serialize(cs)
     assert cs.diagnostics == [] and b'"diagnostics"' not in data
     assert ChunkSet.model_validate_json(data) == cs
+
+
+def test_combined_field_supplement_and_odd_rows_build_without_error(packet_tree):
+    """팀원 리뷰 1.1.2 ② — 묶은 칸 뒤 보충 설명(KeyError 재현) · 칸 수가 다른 행 · 이름이 다른 머리말도 패킷이 끝까지 지어진다."""
+    supplement = "# 시험\n\n문서번호·개정: TST-1 / 01 · 보충 설명\n\n| 구분 | 값 |\n| --- | --- |\n| 조건 | A | B |\n".encode("utf-8")
+    renamed = "# 메모\n\n문서 번호: TST-4 · 개정: 01\n\n본문.\n".encode("utf-8")
+    root = packet_tree([("rfqs/T01/a.md", supplement, None), ("rfqs/T01/b.md", renamed, None)])
+    cs, st = build_chunk_set(root, "T01", "intake")
+    assert [m.header_form for m in cs.documents] == ["line", "none"]
+    assert cs.documents[0].header["개정"] == "01 · 보충 설명"
+    assert [(c.doc.doc_id, str(c.locator)) for c in cs.chunks] == [
+        ("TST-DOC-00", "L7"), ("TST-DOC-01", "L3"), ("TST-DOC-01", "L5")]
+    assert [(d.code, str(d.locator)) for d in cs.diagnostics] == [("table_cell_count", "L7")]
+    assert dict(st.diagnostics) == {"table_cell_count": 1}

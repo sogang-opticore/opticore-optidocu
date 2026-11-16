@@ -122,3 +122,27 @@ def test_links():
     assert resolve("datasets/automotive-rfq/histories/H01/a.md", "../../company-a/r.md") == "datasets/automotive-rfq/company-a/r.md"
     assert resolve("datasets/automotive-rfq/a.md", "b.md#L3") == "datasets/automotive-rfq/b.md#L3"
     assert resolve("datasets/automotive-rfq/a.md", "https://example.com/x") == "https://example.com/x"
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.2 ② — 칸 안 `\|` · 칸 수가 머리행과 다른 행 · 머리말 없는 문서의 본문
+def test_escaped_pipe_in_a_body_row_is_one_cell():
+    lines = ["# 표", "", "| 구분 | 값 |", "| --- | --- |", r"| 조건 | A \| B |"]
+    pieces, stats = split_body(lines, 1, DOC)
+    assert [p.text for p in pieces] == ["구분: 조건 · 값: A | B"] and stats.notes == []
+
+
+def test_row_with_a_different_cell_count_keeps_every_cell_and_is_noted():
+    lines = ["# 표", "", "| 구분 | 값 |", "| --- | --- |", "| 조건 | A | B |", "| 수량 |"]
+    pieces, stats = split_body(lines, 1, DOC)
+    assert [p.text for p in pieces] == ["구분: 조건 · 값: A · B", "구분: 수량 · 값:"]
+    assert [(code, start) for code, start, _, _ in stats.notes] == [("table_cell_count", 5), ("table_cell_count", 6)]
+
+
+@pytest.mark.parametrize("lines,want", [
+    (["비고: 제목도 머리말도 없다.", "둘째 줄."], [("paragraph", 1, 2)]),
+    (["# 메모", "", "문서 번호: TST-4 · 개정: 01", "", "본문."], [("paragraph", 3, 3), ("paragraph", 5, 5)]),
+    (["# 메모", "", "| 구분 | 값 |", "| --- | --- |", "| 문서번호 | TST-5 |", "", "본문."], [("table_row", 5, 5), ("paragraph", 7, 7)]),
+])
+def test_body_is_kept_when_no_header_is_recognised(lines, want):
+    pieces, _ = split_body(lines, parse_header(lines).end_line, DOC)
+    assert [(p.kind, p.start, p.end) for p in pieces] == want

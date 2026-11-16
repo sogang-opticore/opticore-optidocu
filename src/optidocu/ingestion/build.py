@@ -77,6 +77,7 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
         notes.extend(to_contract.diagnostic(meta, *n) for n in header.notes)
         pieces, split = split_body(lines, header.end_line, doc.entry.path, max_chars)
         chunks.extend(to_contract.chunk(meta, p) for p in pieces)
+        notes.extend(to_contract.diagnostic(meta, *n) for n in split.notes)
         for kind, n in split.kinds.items():
             stats.kinds[kind] += n
         stats.empty_rows += split.empty_rows

@@ -25,6 +25,7 @@ SkipReason = Literal["svg_drawing"]
 # 진단 — 실패는 아니지만 사람이 확인할 자리(원문은 버리지 않고 본문 · 조각에 남겼다). 팀원 리뷰(2026-11-16) 반영으로 더했다.
 DiagnosticCode = Literal[
     "header_table_in_body",     # 줄 꼴 머리말 뒤 「항목 | 내용」 표에 문서번호가 없는데 머리말 이름이 섞였다 — 본문으로 두었다
+    "table_cell_count",         # 표 행의 칸 수가 머리행과 다르다 — 칸을 버리지 않고 남겼다(열 이름 맞춤 확인)
 ]
 
 # ── 사례

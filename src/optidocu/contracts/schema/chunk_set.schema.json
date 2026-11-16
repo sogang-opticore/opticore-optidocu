@@ -124,7 +124,10 @@
           "$ref": "#/$defs/DocRef"
         },
         "code": {
-          "const": "header_table_in_body",
+          "enum": [
+            "header_table_in_body",
+            "table_cell_count"
+          ],
           "title": "Code",
           "type": "string"
         },
