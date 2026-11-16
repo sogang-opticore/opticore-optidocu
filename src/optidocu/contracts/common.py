@@ -26,6 +26,7 @@ SkipReason = Literal["svg_drawing"]
 DiagnosticCode = Literal[
     "header_table_in_body",     # 줄 꼴 머리말 뒤 「항목 | 내용」 표에 문서번호가 없는데 머리말 이름이 섞였다 — 본문으로 두었다
     "table_cell_count",         # 표 행의 칸 수가 머리행과 다르다 — 칸을 버리지 않고 남겼다(열 이름 맞춤 확인)
+    "oversize_chunk",           # 조각 글이 상한(max_chars)을 넘는다 — 한 줄 · 표 행 · 목록 항목은 자르지 않았다
 ]
 
 # ── 사례

@@ -128,3 +128,16 @@ def test_combined_field_supplement_and_odd_rows_build_without_error(packet_tree)
         ("TST-DOC-00", "L7"), ("TST-DOC-01", "L3"), ("TST-DOC-01", "L5")]
     assert [(d.code, str(d.locator)) for d in cs.diagnostics] == [("table_cell_count", "L7")]
     assert dict(st.diagnostics) == {"table_cell_count": 1}
+
+
+def test_oversize_chunks_become_diagnostics_and_summary_counts(packet_tree, tmp_path):
+    """팀원 리뷰 1.1.2 ③ — 넘친 조각을 세어 요약에 · 위치를 조각 묶음의 진단에 남긴다."""
+    root = packet_tree([("rfqs/T01/long.md", "long-paragraph.md", None)])
+    cs, st = build_chunk_set(root, "T01", "intake")
+    assert [(d.code, str(d.locator)) for d in cs.diagnostics] == [("oversize_chunk", "L12")]
+    assert (st.oversize_lines, st.oversize_rows, st.oversize_items) == (1, 0, 0)
+    out = tmp_path / "out"
+    main(["--all", "--root", str(root), "--out", str(out)])
+    row = json.loads((out / "summary.json").read_text(encoding="utf-8"))["rows"][0]
+    assert (row["oversize_lines"], row["oversize_rows"], row["oversize_items"], row["diagnostics"]) == (
+        1, 0, 0, {"oversize_chunk": 1})

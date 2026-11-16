@@ -143,6 +143,8 @@ def test_all_72_packets_without_failures_or_excluded_inputs(chunk_sets):
     assert len(chunk_sets) == 72
     for cs, st in chunk_sets:
         assert cs.failures == [] and st.opened_excluded == 0, cs.packet_id
+        # 공유판에는 모호한 머리말 표 · 칸 수가 다른 행 · 상한(800자)을 넘는 조각이 없다(팀원 리뷰 반영 뒤 실측)
+        assert cs.diagnostics == [] and st.longest <= 800, (cs.packet_id, cs.diagnostics[:2])
         assert not any(d.path.startswith(EXCLUDED) for d in cs.documents)
         packet = json.loads((ROOT / f"datasets/automotive-rfq/manifests/packets/{cs.packet_id.split('-', 1)[0]}/{cs.stage}.json")
                             .read_text(encoding="utf-8"))

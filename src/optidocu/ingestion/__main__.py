@@ -29,7 +29,8 @@ def _row(packet_id: str, data: bytes, cs, st: PacketStats) -> dict:
         "skipped": dict(sorted(st.skipped.items())), "failures": dict(sorted(st.failures.items())),
         "header_forms": dict(sorted(st.header_forms.items())), "header_key_mismatch": st.header_key_mismatch,
         "empty_table_rows": st.empty_rows, "split_paragraphs": st.split_paragraphs,
-        "oversize_lines": st.oversize_lines, "longest_chunk_chars": st.longest,
+        "oversize_lines": st.oversize_lines, "oversize_rows": st.oversize_rows, "oversize_items": st.oversize_items,
+        "longest_chunk_chars": st.longest,
         "opened": st.opened, "opened_excluded": st.opened_excluded,
         "diagnostics": dict(sorted(st.diagnostics.items())),
     }

@@ -35,6 +35,8 @@ class PacketStats:
     empty_rows: int = 0
     split_paragraphs: int = 0
     oversize_lines: int = 0
+    oversize_rows: int = 0
+    oversize_items: int = 0
     unseparated_tables: int = 0
     longest: int = 0
     diagnostics: Counter = field(default_factory=Counter)
@@ -83,6 +85,8 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
         stats.empty_rows += split.empty_rows
         stats.split_paragraphs += split.split_paragraphs
         stats.oversize_lines += split.oversize_lines
+        stats.oversize_rows += split.oversize_rows
+        stats.oversize_items += split.oversize_items
         stats.unseparated_tables += split.unseparated_tables
         stats.longest = max(stats.longest, split.longest)
     for p in problems:
