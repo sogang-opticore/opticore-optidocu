@@ -93,6 +93,10 @@ def _calc_claim(d):
     ("판 0.1", lambda d: d.update(contract_version="0.1"), "contract_version"),
     ("평가 분할로 속이기", lambda d: d.update(split="evaluation"), "(맨 위)"),
     ("초안 없는 요구에 점검", lambda d: d.update(drafts=d["drafts"][1:]), "(맨 위)"),
+    # 팀원 리뷰(2026-11-16) 1.1.1 ③ — 다른 요구의 근거를 인용 · 어느 요구의 것인지 밝히지 않은 근거
+    ("다른 요구의 근거 인용", lambda d: d["drafts"][0]["claims"][0]["evidence_ids"].append(
+        next(e["evidence_id"] for e in d["evidence"] if e["requirement_id"] != d["drafts"][0]["requirement_id"])), "(맨 위)"),
+    ("요구 없는 근거", lambda d: d["evidence"][0].update(requirement_id=None), "(맨 위)"),
 ])
 def test_real_results_with_planted_defects_fail(converted, name, edit, where):
     problems = _bad(converted, edit)

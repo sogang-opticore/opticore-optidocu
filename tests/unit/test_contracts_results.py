@@ -153,3 +153,40 @@ def test_evidence_check_needs_a_basis_on_the_evidence():
     blank = evidence("EV-1", "R01", effective_from=None)
     with pytest.raises(ValidationError, match="바탕"):
         result(evidence=[blank, evidence("EV-2", "R02")])        # 점검(checks)이 EV-1 을 in_effect=True 로 대조한다
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ③ — 근거는 결과 안의 요구에 연결된다 · 여러 요구가 함께 쓰면 밝힌다
+def test_evidence_must_say_which_requirement_it_is_for():
+    with pytest.raises(ValidationError, match="밝히지 않은 근거"):
+        result(evidence=[evidence("EV-1", None), evidence("EV-2", "R02")], drafts=[draft("R02", "EV-2")], checks=[])
+    # 요구가 아직 없는 중간 결과(검색만 한 결과)는 요구 없이 둘 수 있다
+    assert result(requirements=[], evidence=[evidence("EV-1", None)], drafts=[], checks=[]).evidence[0].requirement_id is None
+
+
+def test_draft_and_check_point_only_at_their_own_or_shared_evidence():
+    with pytest.raises(ValidationError, match="다른 요구"):
+        result(drafts=[draft("R01", "EV-2"), draft("R02", "EV-2")], checks=[])
+    with pytest.raises(ValidationError, match="다른 요구"):
+        result(checks=[CheckResult(requirement_id="R01", draft_status="확인", checker=RULE,
+                                   findings=[Finding(finding_id="F1", kind="모호 응답", message="x", evidence_ids=["EV-2"])])])
+    with pytest.raises(ValidationError, match="다른 요구"):
+        result(checks=[CheckResult(requirement_id="R01", draft_status="확인", checker=RULE,
+                                   evidence_checks=[EvidenceCheck(evidence_id="EV-2", in_packet=True)])])
+    shared = evidence("EV-2", "R02", shared_with=["R01"])                    # 공통 근거 — R01 도 쓴다고 밝혔다
+    r = result(evidence=[evidence("EV-1", "R01", in_effect=True), shared], drafts=[draft("R01", "EV-2"), draft("R02", "EV-2")])
+    assert r.evidence[1].serves("R01") and r.evidence[1].serves("R02") and not r.evidence[0].serves("R02")
+
+
+@pytest.mark.parametrize("over,msg", [
+    (dict(shared_with=["R09"]), "공유 요구"),
+    (dict(shared_with=["R02"]), "주인 요구"),
+    (dict(shared_with=["R01", "R01"]), "겹친"),
+])
+def test_shared_with_rules(over, msg):
+    with pytest.raises(ValidationError, match=msg):
+        result(evidence=[evidence("EV-1", "R01", in_effect=True), evidence("EV-2", "R02", **over)])
+
+
+def test_shared_evidence_needs_an_owner():
+    with pytest.raises(ValidationError, match="주인 요구"):
+        evidence("EV-1", None, shared_with=["R01"])
