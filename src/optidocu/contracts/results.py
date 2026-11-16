@@ -132,8 +132,11 @@ class PacketResult(Frozen):
         return self
 
     def _effect_agrees(self, e: Evidence, claimed: bool | None, where: str) -> None:
+        """효력 판정 ↔ 근거가 적은 효력 칸 · 판단 시각. 문서 정보(조각 묶음) · 패킷과의 대조는 검사 명령의 --chunks · --root 가 한다."""
         if claimed is None:
             return
-        want = in_effect(self.as_of, e.effective_from, e.effective_until)
+        if not e.has_effect_basis:
+            raise ValueError(f"{where} 의 효력 판정({claimed})을 잴 바탕이 근거 {e.evidence_id} 에 없다 — 효력 날짜나 effective_status")
+        want = in_effect(self.as_of, e.effective_from, e.effective_until, e.effective_status)
         if claimed != want:
             raise ValueError(f"{where} 의 효력 판정({claimed})이 효력 기간 · 판단 시각({self.as_of.isoformat()})과 다르다")

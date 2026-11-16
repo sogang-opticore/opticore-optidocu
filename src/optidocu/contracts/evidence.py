@@ -9,7 +9,17 @@ from __future__ import annotations
 
 from pydantic import Field, model_validator
 
-from optidocu.contracts.common import DATA_PATH, LOCAL_ID, SHA256, Frozen, KstDatetime, Text, ensure_unique
+from optidocu.contracts.common import (
+    DATA_PATH,
+    LOCAL_ID,
+    SHA256,
+    EffectStatus,
+    Frozen,
+    KstDatetime,
+    Text,
+    check_effect_status,
+    ensure_unique,
+)
 from optidocu.contracts.documents import DocRef, LineSpan
 
 
@@ -48,11 +58,19 @@ class Evidence(Frozen):
     reason: str = ""
     effective_from: KstDatetime | None = None
     effective_until: KstDatetime | None = None
+    effective_status: EffectStatus | None = None
     target: str | None = None
     in_effect: bool | None = None
 
+    @property
+    def has_effect_basis(self) -> bool:
+        """효력 판정의 바탕(날짜나 기간의 뜻)을 적었는가 — 날짜도 뜻도 없으면 「제한 없음」인지 「미상」인지 모른다."""
+        return self.effective_from is not None or self.effective_until is not None or self.effective_status is not None
+
     @model_validator(mode="after")
     def _effective(self) -> Evidence:
-        if self.effective_from and self.effective_until and self.effective_until < self.effective_from:
-            raise ValueError("효력 끝이 효력 시작보다 이르다")
+        check_effect_status(self.effective_from, self.effective_until, self.effective_status)
+        if self.in_effect is not None and not self.has_effect_basis:
+            raise ValueError("효력 판정(in_effect)을 적었으면 그 바탕을 적는다 — 효력 날짜, 날짜가 없으면 "
+                             "effective_status(unbounded 기간 제한 없음 · unknown 미상)")
         return self

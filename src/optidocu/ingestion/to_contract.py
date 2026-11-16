@@ -2,6 +2,8 @@
 
 공통 구조(1.1.1)의 칸 이름 · 꼴이 바뀌면 이 파일만 고친다. packet · header · splitter 는 공통 구조를 모른다.
 효력 · 대상은 문서 정보와 조각 둘 다에 싣는다 — 뒤 단계가 조각만 보고도 거를 수 있게(판정은 하지 않는다).
+효력 기간의 뜻(effective_status)은 비워 둔다 — 패킷의 효력 칸이 null 이면 「별도 효력 기간 없음」(unbounded)이고
+패킷은 「미상」을 적지 않는다. 미상(unknown)은 기간을 읽지 못하는 입력(1.1.3 이후 업로드 등)의 로더가 밝혀 적는다.
 """
 
 from __future__ import annotations
@@ -39,7 +41,7 @@ def chunk(meta: DocumentMeta, piece: Piece) -> Chunk:
         meta.doc, LineSpan(start=piece.start, end=piece.end), kind=piece.kind, section=list(piece.section),
         text=piece.text, table_header=list(piece.table_header) if piece.table_header is not None else None,
         refs=list(piece.refs), target=meta.target, effective_from=meta.effective_from,
-        effective_until=meta.effective_until,
+        effective_until=meta.effective_until, effective_status=meta.effective_status,
     )
 
 

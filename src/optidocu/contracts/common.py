@@ -122,8 +122,40 @@ def requirement_id_form(requirement_id: str) -> RequirementIdForm:
     return "row_label"
 
 
-def in_effect(as_of: datetime, effective_from: datetime | None, effective_until: datetime | None) -> bool:
-    """판단 시각에 효력이 있는가 — 시작은 포함 · 끝은 포함하지 않는다(머리말 「효력 종료(미포함)」)."""
+# ── 효력 기간의 뜻(팀원 리뷰 2026-11-16 1.1.1 ①) — 날짜가 비었을 때 「기간 제한 없음」과 「미상」을 가른다
+EffectStatus = Literal["stated", "unbounded", "unknown"]
+"""stated 기간을 적었다(시작 · 끝 가운데 하나 이상) · unbounded 기간 제한이 없다 · unknown 기간을 알 수 없다(확인 필요).
+칸이 비어 있으면(None) 날짜로 뜻을 정한다 — 날짜가 있으면 stated, 둘 다 없으면 unbounded(패킷 규격의 null 은 「별도 효력
+기간 없음」이다 · 공유판 머리말 「별도 날짜 없음」 · 「별도 기간 없음」). unknown 은 언제나 밝혀 적는다."""
+
+
+def effect_status(effective_from: datetime | None, effective_until: datetime | None,
+                  declared: EffectStatus | None = None) -> EffectStatus:
+    if declared is not None:
+        return declared
+    return "stated" if effective_from is not None or effective_until is not None else "unbounded"
+
+
+def check_effect_status(effective_from: datetime | None, effective_until: datetime | None,
+                        declared: EffectStatus | None) -> None:
+    """효력 칸 셋이 서로 맞는가 — stated 면 날짜가 하나 이상, unbounded · unknown 이면 날짜가 없다. 모델 검증 안에서 부른다."""
+    if effective_from and effective_until and effective_until < effective_from:
+        raise ValueError("효력 끝이 효력 시작보다 이르다")
+    if declared is None:
+        return
+    dated = effective_from is not None or effective_until is not None
+    if declared == "stated" and not dated:
+        raise ValueError("effective_status=stated 인데 효력 날짜가 없다")
+    if declared != "stated" and dated:
+        raise ValueError(f"effective_status={declared} 인데 효력 날짜가 있다 — 날짜가 있으면 stated 다")
+
+
+def in_effect(as_of: datetime, effective_from: datetime | None, effective_until: datetime | None,
+              status: EffectStatus | None = None) -> bool:
+    """판단 시각에 효력이 있는가 — 시작은 포함 · 끝은 포함하지 않는다(머리말 「효력 종료(미포함)」).
+    효력 기간이 미상(unknown)이면 「있음」으로 보지 않는다(False — 지금 적용 근거로 쓰지 않고 확인한다)."""
+    if status == "unknown":
+        return False
     if effective_from is not None and as_of < effective_from:
         return False
     return effective_until is None or as_of < effective_until

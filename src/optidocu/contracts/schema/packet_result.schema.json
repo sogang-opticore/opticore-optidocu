@@ -429,6 +429,23 @@
           "default": null,
           "title": "Effective Until"
         },
+        "effective_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "stated",
+                "unbounded",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Status"
+        },
         "target": {
           "anyOf": [
             {

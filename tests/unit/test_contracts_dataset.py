@@ -11,6 +11,7 @@ from collections import Counter
 import pytest
 
 from conftest import ROOT
+from optidocu.contracts.common import in_effect
 from optidocu.contracts.validate import check_against_chunks, check_against_root, check_data
 from optidocu.ingestion.build import build_chunk_set, serialize
 from optidocu.ingestion.packet import list_packets
@@ -96,3 +97,52 @@ def _calc_claim(d):
 def test_real_results_with_planted_defects_fail(converted, name, edit, where):
     problems = _bad(converted, edit)
     assert problems and any(where in p.loc for p in problems), (name, problems[:3])
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ① 재현 — H21 근거의 기간을 비운 채 「효력 있음」을 주면 세 겹을 모두 지났다
+H21 = "HIST-A-2025/QTE-REQ-B-2025-0021/01"
+
+
+def _h21_evidence(cs, **over):
+    meta = next(m for m in cs.documents if m.doc.key == H21)
+    ev = {"evidence_id": "EV-H21", "requirement_id": "R01",
+          "source": {"doc": meta.doc.model_dump(), "path": meta.path, "sha256": meta.sha256,
+                     "locator": {"kind": "lines", "start": 17, "end": 17}, "literal": "310원/개", "chunk_ids": [f"{H21}#L17"]}}
+    ev.update(over)
+    return meta, ev
+
+
+def _layers(converted, ev):
+    cs, data = converted[("D01", "collection")]
+    data = copy.deepcopy(data)
+    data["evidence"].append(ev)
+    rep = check_data(data)
+    if not rep.ok:
+        return rep.problems, None, None
+    return [], check_against_chunks(rep.model, cs), check_against_root(rep.model, ROOT)
+
+
+def test_h21_blank_period_claiming_effect_is_caught_against_the_document(converted):
+    cs, _ = converted[("D01", "collection")]
+    meta, _ = _h21_evidence(cs)
+    assert in_effect(cs.as_of, meta.effective_from, meta.effective_until) is False      # 10/1 00:00 만료 · 판단 10/13
+    # 실제 기간 + 「효력 있음」은 모델 층에서 막힌다(그 전부터)
+    _, ev = _h21_evidence(cs, effective_from=meta.effective_from.isoformat(), effective_until=meta.effective_until.isoformat(),
+                          in_effect=True)
+    model, _, _ = _layers(converted, ev)
+    assert model and "효력" in str(model[0])
+    # 기간을 비우고 「효력 있음」만 — 이제 모델 층이 바탕을 묻는다
+    _, ev = _h21_evidence(cs, in_effect=True)
+    model, _, _ = _layers(converted, ev)
+    assert model and "바탕" in str(model[0])
+    # 바탕을 「기간 제한 없음」이라 거짓으로 적으면 모델은 지나가지만 조각 묶음(문서 정보) · 원문(패킷) 대조가 잡는다
+    _, ev = _h21_evidence(cs, effective_status="unbounded", in_effect=True)
+    model, chunks, root = _layers(converted, ev)
+    assert model == []
+    assert {p.loc for p in chunks} >= {f"evidence[{len(converted[('D01', 'collection')][1]['evidence'])}].in_effect",
+                                       f"evidence[{len(converted[('D01', 'collection')][1]['evidence'])}].effective_status"}
+    assert any(p.loc.endswith(".in_effect") and "패킷" in p.msg for p in root)
+    # 문서 정보를 옮겨 적은 정직한 판정은 세 겹을 모두 지난다
+    _, ev = _h21_evidence(cs, effective_from=meta.effective_from.isoformat(), effective_until=meta.effective_until.isoformat(),
+                          in_effect=False)
+    assert _layers(converted, ev) == ([], [], [])

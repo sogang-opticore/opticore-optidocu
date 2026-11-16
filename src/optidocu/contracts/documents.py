@@ -9,7 +9,8 @@
 - 시각은 +09:00(KST)이 붙은 값만 받는다(데이터는 모두 +09:00)
 - 판 번호는 0.x — 칸을 바꾸면 판을 올리고, 이 구조를 쓰는 담당 전원이 확인한 뒤 한 번에 바꾼다
 - 0.2: 판 번호 · 어휘를 common.py 로 옮기고 묶음 맨 위에 `contract_type`("chunk_set")을 더했다(검사 명령이 파일 종류를 안다)
-- 0.2 리뷰 반영(2026-11-16 · 병합 전): 진단(`diagnostics`)을 더했다 — 비어 있으면 JSON 에 쓰지 않는다(그 전 결과와 바이트가 같다)
+- 0.2 리뷰 반영(2026-11-16 · 병합 전): 진단(`diagnostics`) · 효력 기간의 뜻(`effective_status`)을 더했다 — 비어 있으면
+  JSON 에 쓰지 않는다(그 전 결과와 바이트가 같다)
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from optidocu.contracts.common import (
     ChunkKind,
     ContractVersion,
     DiagnosticCode,
+    EffectStatus,
     FailureReason,
     Frozen,
     HeaderForm,
@@ -33,6 +35,7 @@ from optidocu.contracts.common import (
     Media,
     SkipReason,
     Stage,
+    check_effect_status,
     drop_defaults,
 )
 
@@ -101,11 +104,15 @@ class DocumentMeta(Frozen):
     available_at: KstDatetime
     effective_from: KstDatetime | None = None
     effective_until: KstDatetime | None = None
+    effective_status: EffectStatus | None = None       # 비면 날짜로 뜻을 정한다(common.EffectStatus) · JSON 에 쓰지 않는다
+
+    @model_serializer(mode="wrap")
+    def _omit_new_defaults(self, handler):
+        return drop_defaults(handler(self), self, ("effective_status",))
 
     @model_validator(mode="after")
     def _consistent(self) -> DocumentMeta:
-        if self.effective_from and self.effective_until and self.effective_until < self.effective_from:
-            raise ValueError("효력 끝이 효력 시작보다 이르다")
+        check_effect_status(self.effective_from, self.effective_until, self.effective_status)
         return self
 
 
@@ -123,6 +130,11 @@ class Chunk(Frozen):
     target: str | None = None
     effective_from: KstDatetime | None = None
     effective_until: KstDatetime | None = None
+    effective_status: EffectStatus | None = None       # 문서 정보의 사본 · 비면 JSON 에 쓰지 않는다
+
+    @model_serializer(mode="wrap")
+    def _omit_new_defaults(self, handler):
+        return drop_defaults(handler(self), self, ("effective_status",))
 
     @model_validator(mode="after")
     def _consistent(self) -> Chunk:
@@ -136,8 +148,7 @@ class Chunk(Frozen):
                 raise ValueError("표 행 조각은 한 줄이다")
         elif self.table_header is not None:
             raise ValueError("표 행이 아닌 조각에는 머리행을 두지 않는다")
-        if self.effective_from and self.effective_until and self.effective_until < self.effective_from:
-            raise ValueError("효력 끝이 효력 시작보다 이르다")
+        check_effect_status(self.effective_from, self.effective_until, self.effective_status)
         return self
 
     @classmethod

@@ -108,3 +108,15 @@ def test_evidence_passes_and_round_trips():
 def test_bad_evidence_rejected(bad):
     with pytest.raises(ValidationError):
         evidence(**bad)
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ① — 효력 판정에는 바탕(날짜나 기간의 뜻)이 있어야 한다
+def test_in_effect_needs_a_stated_basis():
+    """리뷰 재현의 모델 층 — 기간을 비운 채 「효력 있음」만 주면 그 전에는 지나갔다."""
+    with pytest.raises(ValidationError, match="바탕"):
+        evidence(effective_from=None, target=None, in_effect=True)
+    assert evidence(effective_from=None, effective_status="unbounded", in_effect=True).in_effect is True
+    assert evidence(effective_from=None, effective_status="unknown", in_effect=False).effective_status == "unknown"
+    assert evidence(effective_from=None, in_effect=None).in_effect is None          # 판정하지 않았으면 바탕도 필요 없다
+    with pytest.raises(ValidationError, match="날짜가 있으면"):
+        evidence(effective_status="unbounded")                                       # 날짜가 있는데 「제한 없음」

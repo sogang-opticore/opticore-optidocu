@@ -138,3 +138,18 @@ def test_replace_revalidates_each_stage():
     assert [d.requirement_id for d in filled.drafts] == ["R01"] and base.drafts == []
     with pytest.raises(ValidationError, match="없는 근거"):
         base.replace(drafts=[draft("R01", "EV-1")])
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ① — 미상 기간 · 바탕 없는 효력 판정
+def test_unknown_period_cannot_be_judged_in_effect():
+    unknown = dict(effective_from=None, effective_status="unknown")
+    assert result(evidence=[evidence("EV-1", "R01", in_effect=False, **unknown), evidence("EV-2", "R02")],
+                  checks=[]).evidence[0].in_effect is False
+    with pytest.raises(ValidationError, match="효력"):
+        result(evidence=[evidence("EV-1", "R01", in_effect=True, **unknown), evidence("EV-2", "R02")], checks=[])
+
+
+def test_evidence_check_needs_a_basis_on_the_evidence():
+    blank = evidence("EV-1", "R01", effective_from=None)
+    with pytest.raises(ValidationError, match="바탕"):
+        result(evidence=[blank, evidence("EV-2", "R02")])        # 점검(checks)이 EV-1 을 in_effect=True 로 대조한다

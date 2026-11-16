@@ -144,3 +144,15 @@ def test_diagnostic_must_point_at_a_document_and_is_omitted_when_empty():
         chunk_set(diagnostics=[note.model_copy(update={"doc": DWG})])
     with pytest.raises(ValidationError):
         Diagnostic(path=note.path, doc=RFQ, code="unknown_code")
+
+
+def test_effective_status_is_omitted_when_empty_and_checked():
+    """팀원 리뷰 1.1.1 ① — 문서 정보 · 조각의 효력 기간 뜻. 비면(날짜로 정한다) JSON 에 쓰지 않는다."""
+    assert "effective_status" not in rfq_meta().model_dump() and "effective_status" not in qty_row().model_dump()
+    unknown = rfq_meta(effective_status="unknown")
+    assert unknown.model_dump()["effective_status"] == "unknown"
+    assert DocumentMeta.model_validate_json(unknown.model_dump_json()) == unknown
+    with pytest.raises(ValidationError, match="날짜가 있으면"):
+        rfq_meta(effective_status="unknown", effective_from="2025-01-01T00:00:00+09:00")
+    with pytest.raises(ValidationError, match="날짜가 없다"):
+        qty_row(effective_status="stated")

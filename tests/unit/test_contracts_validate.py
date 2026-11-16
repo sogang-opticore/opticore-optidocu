@@ -55,7 +55,8 @@ def case(packet_tree, tmp_path):
             {"requirement_id": "REQ-P8", "id_form": "paragraph_line", "request_id": "REQ-T-0001", "request_rev": "01",
              "text": "구매 목적은 예비품 보충이다.", "source": span(8, "구매 목적은 예비품 보충이다.")},
         ],
-        "evidence": [{"evidence_id": "EV-1", "requirement_id": "R01", "source": span(12, "1,000개 1로트"), "in_effect": True}],
+        "evidence": [{"evidence_id": "EV-1", "requirement_id": "R01", "source": span(12, "1,000개 1로트"),
+                      "effective_status": "unbounded", "in_effect": True}],     # 문서에 효력 기간이 없다(패킷 null)
         "drafts": [{"requirement_id": "R01", "review_status": "확인", "text": "1,000개 1로트로 검토합니다.",
                     "claims": [{"claim_id": "C01", "judgment": "수량은 1,000개 1로트다.", "type": "직접사실",
                                 "evidence_ids": ["EV-1"]}],
@@ -170,3 +171,31 @@ def test_schema_shape():
     assert s["properties"]["contract_version"]["const"] == "0.2"
     assert "Requirement" in s["$defs"] and "CheckResult" in s["$defs"]
     assert json.loads(Path(schema.SCHEMA_DIR / "packet_result.schema.json").read_bytes()) == s
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ① — 효력 판정은 문서 정보(--chunks) · 저장소의 패킷(--root)과 다시 잰다
+def test_chunk_check_recomputes_effect_from_the_document_meta(case, tmp_path):
+    _, chunks, result = case
+    data = json.loads((chunks / "D99-intake.json").read_text(encoding="utf-8"))
+    data["documents"][0]["effective_status"] = "unknown"           # 문서 정보가 「미상」이라 적었다(1.1.3 이후 로더의 꼴)
+    for c in data["chunks"]:
+        c["effective_status"] = "unknown"
+    (chunks / "D99-intake.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    result["chunk_set_sha256"] = None
+    rep = check_file(write(tmp_path, "r.json", result), chunks=chunks)
+    locs = {p.loc for p in rep.problems}
+    assert {"evidence[0].in_effect", "evidence[0].effective_status"} <= locs, rep.problems
+
+
+@pytest.mark.parametrize("edit,where", [
+    (lambda r: r.update(packet_sha256="f" * 64), "packet_sha256"),
+    (lambda r: r["evidence"][0]["source"].update(
+        chunk_ids=[], doc={"world_id": "SCN-D99", "doc_id": "TST-DOC-09", "doc_revision": "1.0"}), "evidence[0].source.doc"),
+    (lambda r: r["evidence"][0].update(effective_status="unknown", in_effect=False), "evidence[0].in_effect"),
+    (lambda r: r.update(case_key="D98", packet_id="D98-intake", world_id="SCN-D98"), "packet_id"),
+])
+def test_root_check_compares_with_the_repository_packet(case, tmp_path, edit, where):
+    root, _, result = case
+    edit(result)
+    rep = check_file(write(tmp_path, "r.json", result), root=root)
+    assert not rep.ok and any(p.loc.startswith(where) for p in rep.problems), rep.problems
