@@ -81,3 +81,36 @@ def test_every_dataset_markdown_header_is_read():
         assert h.form != "none", path
         assert h.fields["문서번호"] and h.fields["개정"], path
     assert sum(forms.values()) == len(paths) == 987
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.2 ① — 본문 표를 머리말로 흡수하지 않는다
+H21_Q = ROOT / "datasets/automotive-rfq/histories/H21/H21-Q.md"
+
+
+def test_h21_quote_table_is_body_not_header():
+    """회귀 사례 고정 — 예상 범위는 파서(header_end_line)와 따로, 원문을 보고 손으로 적었다:
+    머리말 = L3–L11(줄 꼴) · L12 빈 줄 · 본문 표 = L13 머리행 · L14 구분 행 · L15–L23 행 · L25 문단."""
+    lines = H21_Q.read_text(encoding="utf-8").split("\n")[:-1]
+    assert lines[16].startswith("| 단가/로트금액 | 310원/개,")          # L17 — 리뷰가 짚은 가격 행
+    h = parse_header(lines)
+    assert (h.form, h.end_line) == ("line", 11)
+    assert h.fields["문서번호"] == "QTE-REQ-B-2025-0021" and h.fields["개정"] == "01"
+    assert not {"견적번호", "단가/로트금액", "유효"} & set(h.fields)
+    assert h.notes == ()                                                 # 머리말 이름이 섞이지 않은 본문 표 — 모호하지 않다
+
+
+def test_body_table_with_header_names_but_no_identity_is_ambiguous():
+    lines = ["# 시험 견적", "", "문서번호: TST-Q-01 · 개정: 01", "대상: T-100 A", "",
+             "| 항목 | 내용 |", "| --- | --- |", "| 효력 시작 | 2025-01-01T00:00:00+09:00 |", "| 단가 | 310원/개 |"]
+    h = parse_header(lines)
+    assert (h.form, h.end_line) == ("line", 4) and "효력 시작" not in h.fields
+    assert [(code, start, end) for code, start, end, _ in h.notes] == [("header_table_in_body", 6, 9)]
+    assert "효력 시작" in h.notes[0][3]
+
+
+def test_header_table_with_identity_after_line_header_is_still_header():
+    lines = ["# 시험", "", "서식번호: T-12 · 서식개정: 1.0", "", "| 항목 | 내용 |", "| --- | --- |",
+             "| 문서번호·개정 | TST-EX-01 / 01 |", "| 대상 | T-100 A |", "", "본문"]
+    h = parse_header(lines)
+    assert (h.form, h.end_line, h.fields["문서번호"], h.fields["대상"]) == ("mixed", 8, "TST-EX-01", "T-100 A")
+    assert h.notes == ()

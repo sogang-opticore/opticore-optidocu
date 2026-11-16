@@ -22,6 +22,10 @@ HeaderForm = Literal["line", "table", "mixed", "none"]
 Media = Literal["markdown", "svg"]
 FailureReason = Literal["not_found", "sha_mismatch", "excluded_path", "bad_path", "decode_error", "unsupported_format"]
 SkipReason = Literal["svg_drawing"]
+# 진단 — 실패는 아니지만 사람이 확인할 자리(원문은 버리지 않고 본문 · 조각에 남겼다). 팀원 리뷰(2026-11-16) 반영으로 더했다.
+DiagnosticCode = Literal[
+    "header_table_in_body",     # 줄 꼴 머리말 뒤 「항목 | 내용」 표에 문서번호가 없는데 머리말 이름이 섞였다 — 본문으로 두었다
+]
 
 # ── 사례
 Split = Literal["development", "evaluation"]                    # stage-input-index.json · 근거답안의 split
@@ -84,6 +88,17 @@ class Frozen(BaseModel):
 
 
 Text = Annotated[str, Field(min_length=1)]
+
+
+def drop_defaults(data: object, model: BaseModel, names: tuple[str, ...]) -> object:
+    """직렬화한 dict 에서 기본값(빈 목록 · None · 기본 수)인 새 칸을 뺀다 — 리뷰 반영(2026-11-16)으로 더한 칸이
+    비어 있으면 그 전 결과와 바이트가 같도록. 읽을 때는 기본값으로 돌아오므로 왕복해도 같은 모델이다."""
+    if isinstance(data, dict):
+        fields = type(model).model_fields
+        for name in names:
+            if name in data and getattr(model, name) == fields[name].get_default(call_default_factory=True):
+                del data[name]
+    return data
 
 
 def ensure_unique(ids: list[str], what: str) -> None:

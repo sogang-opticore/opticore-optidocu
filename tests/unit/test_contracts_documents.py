@@ -10,6 +10,7 @@ from optidocu.contracts.documents import (
     CONTRACT_VERSION,
     Chunk,
     ChunkSet,
+    Diagnostic,
     DocRef,
     DocumentMeta,
     LineSpan,
@@ -130,3 +131,16 @@ def test_every_document_key_in_d01_intake_packet_fits_docref():
     refs = [DocRef(world_id=d["world_id"], doc_id=d["doc_id"], doc_revision=d["doc_revision"]) for d in packet["documents"]]
     assert len(refs) == 465
     assert all(DocRef.parse(r.key) == r for r in refs)
+
+
+def test_diagnostic_must_point_at_a_document_and_is_omitted_when_empty():
+    """팀원 리뷰(2026-11-16)로 더한 진단 — 문서 정보에 있는 문서만 · 비면 JSON 에 쓰지 않는다."""
+    note = Diagnostic(path="datasets/automotive-rfq/rfqs/D01/rfq.md", doc=RFQ, code="header_table_in_body",
+                      locator=LineSpan(start=13, end=23), detail="x")
+    s = chunk_set(diagnostics=[note])
+    assert ChunkSet.model_validate_json(s.model_dump_json()) == s
+    assert "diagnostics" in s.model_dump() and "diagnostics" not in chunk_set().model_dump()
+    with pytest.raises(ValidationError, match="진단"):
+        chunk_set(diagnostics=[note.model_copy(update={"doc": DWG})])
+    with pytest.raises(ValidationError):
+        Diagnostic(path=note.path, doc=RFQ, code="unknown_code")

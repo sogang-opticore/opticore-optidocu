@@ -37,6 +37,7 @@ class PacketStats:
     oversize_lines: int = 0
     unseparated_tables: int = 0
     longest: int = 0
+    diagnostics: Counter = field(default_factory=Counter)
 
     @property
     def chunks(self) -> int:
@@ -58,6 +59,7 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
     metas: list[DocumentMeta] = []
     chunks = []
     skipped = []
+    notes = []
     for doc in loaded:
         if doc.media != "markdown":
             metas.append(to_contract.document_meta(doc, None))
@@ -72,6 +74,7 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
             stats.header_key_mismatch += 1
         meta = to_contract.document_meta(doc, header)
         metas.append(meta)
+        notes.extend(to_contract.diagnostic(meta, *n) for n in header.notes)
         pieces, split = split_body(lines, header.end_line, doc.entry.path, max_chars)
         chunks.extend(to_contract.chunk(meta, p) for p in pieces)
         for kind, n in split.kinds.items():
@@ -83,8 +86,10 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
         stats.longest = max(stats.longest, split.longest)
     for p in problems:
         stats.failures[p.reason] += 1
+    for n in notes:
+        stats.diagnostics[n.code] += 1
     failures = [to_contract.failure(p) for p in problems]
-    return to_contract.chunk_set(packet, metas, chunks, skipped, failures), stats
+    return to_contract.chunk_set(packet, metas, chunks, skipped, failures, notes), stats
 
 
 def serialize(chunk_set: ChunkSet) -> bytes:

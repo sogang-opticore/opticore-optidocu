@@ -9,6 +9,7 @@
 - 시각은 +09:00(KST)이 붙은 값만 받는다(데이터는 모두 +09:00)
 - 판 번호는 0.x — 칸을 바꾸면 판을 올리고, 이 구조를 쓰는 담당 전원이 확인한 뒤 한 번에 바꾼다
 - 0.2: 판 번호 · 어휘를 common.py 로 옮기고 묶음 맨 위에 `contract_type`("chunk_set")을 더했다(검사 명령이 파일 종류를 안다)
+- 0.2 리뷰 반영(2026-11-16 · 병합 전): 진단(`diagnostics`)을 더했다 — 비어 있으면 JSON 에 쓰지 않는다(그 전 결과와 바이트가 같다)
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, model_serializer, model_validator
 
 from optidocu.contracts.common import (
     CONTRACT_VERSION,
@@ -24,6 +25,7 @@ from optidocu.contracts.common import (
     SHA256,
     ChunkKind,
     ContractVersion,
+    DiagnosticCode,
     FailureReason,
     Frozen,
     HeaderForm,
@@ -31,11 +33,12 @@ from optidocu.contracts.common import (
     Media,
     SkipReason,
     Stage,
+    drop_defaults,
 )
 
 __all__ = [
-    "CONTRACT_VERSION", "ChunkKind", "FailureReason", "HeaderForm", "KstDatetime", "Media", "SkipReason", "Stage",
-    "DocRef", "LineSpan", "DocumentMeta", "Chunk", "LoadFailure", "SkippedDocument", "ChunkSet",
+    "CONTRACT_VERSION", "ChunkKind", "DiagnosticCode", "FailureReason", "HeaderForm", "KstDatetime", "Media", "SkipReason",
+    "Stage", "DocRef", "LineSpan", "DocumentMeta", "Chunk", "LoadFailure", "SkippedDocument", "Diagnostic", "ChunkSet",
 ]
 
 _LINES = re.compile(r"^L(\d+)(?:-L(\d+))?$")
@@ -160,6 +163,20 @@ class SkippedDocument(Frozen):
     detail: str = ""
 
 
+class Diagnostic(Frozen):
+    """진단 하나 — 실패는 아니지만 사람이 확인할 자리. 원문은 버리지 않았다(본문 · 조각에 남아 있다).
+
+    어느 문서의 어느 줄(없으면 문서 전체)에서 무엇(code)이 왜(detail) 걸렸나. 팀원 리뷰(2026-11-16)의 「모호하면 원문을
+    본문에 보존하고 진단을 남긴다」를 담는 자리다.
+    """
+
+    path: str = Field(pattern=DATA_PATH)
+    doc: DocRef
+    code: DiagnosticCode
+    locator: LineSpan | None = None
+    detail: str = ""
+
+
 class ChunkSet(Frozen):
     """한 패킷(사례 · 판단 시점)의 문서 처리 결과 — 1.1.5 색인과 1.3.4 연결에 넘기는 단위."""
 
@@ -177,6 +194,11 @@ class ChunkSet(Frozen):
     chunks: list[Chunk]
     skipped: list[SkippedDocument] = Field(default_factory=list)
     failures: list[LoadFailure] = Field(default_factory=list)
+    diagnostics: list[Diagnostic] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def _omit_new_defaults(self, handler):
+        return drop_defaults(handler(self), self, ("diagnostics",))
 
     @model_validator(mode="after")
     def _links(self) -> ChunkSet:
@@ -196,4 +218,7 @@ class ChunkSet(Frozen):
         failed = sorted({f.doc.key for f in self.failures if f.doc} & known)
         if failed:
             raise ValueError(f"실패한 문서가 문서 정보에도 있다: {failed[:3]}")
+        stray = sorted({d.doc.key for d in self.diagnostics} - known)
+        if stray:
+            raise ValueError(f"문서 정보에 없는 문서의 진단: {stray[:3]}")
         return self

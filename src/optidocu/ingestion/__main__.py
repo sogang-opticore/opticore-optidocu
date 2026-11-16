@@ -31,6 +31,7 @@ def _row(packet_id: str, data: bytes, cs, st: PacketStats) -> dict:
         "empty_table_rows": st.empty_rows, "split_paragraphs": st.split_paragraphs,
         "oversize_lines": st.oversize_lines, "longest_chunk_chars": st.longest,
         "opened": st.opened, "opened_excluded": st.opened_excluded,
+        "diagnostics": dict(sorted(st.diagnostics.items())),
     }
 
 

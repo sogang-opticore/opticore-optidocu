@@ -84,3 +84,33 @@ def test_d01_intake_twice_gives_the_same_bytes():
     a = serialize(build_chunk_set(ROOT, "D01", "intake")[0])
     b = serialize(build_chunk_set(ROOT, "D01", "intake")[0])
     assert a == b
+
+
+AMBIGUOUS = """# 시험 견적
+문서번호: TST-Q-01 · 개정: 01
+
+| 항목 | 내용 |
+| --- | --- |
+| 효력 시작 | 2025-01-01T00:00:00+09:00 |
+| 단가 | 310원/개 |
+""".encode("utf-8")
+
+
+def test_ambiguous_header_table_stays_in_body_with_a_diagnostic(packet_tree):
+    """팀원 리뷰 1.1.2 ① — 모호하면 원문 표를 본문(조각)에 두고 진단을 남긴다."""
+    root = packet_tree([("rfqs/T01/q.md", AMBIGUOUS, None)])
+    cs, st = build_chunk_set(root, "T01", "intake")
+    assert [(c.locator.start, c.text) for c in cs.chunks] == [
+        (6, "항목: 효력 시작 · 내용: 2025-01-01T00:00:00+09:00"), (7, "항목: 단가 · 내용: 310원/개")]
+    assert [(d.code, str(d.locator), d.doc.doc_id) for d in cs.diagnostics] == [("header_table_in_body", "L4-L7", "TST-DOC-00")]
+    assert dict(st.diagnostics) == {"header_table_in_body": 1}
+    assert b'"diagnostics"' in serialize(cs)
+
+
+def test_empty_diagnostics_are_not_written(packet_tree):
+    """새 칸(diagnostics)은 비면 JSON 에 쓰지 않는다 — 리뷰 반영 전 결과와 바이트가 같다."""
+    root = packet_tree(FILES)
+    cs, _ = build_chunk_set(root, "T01", "intake")
+    data = serialize(cs)
+    assert cs.diagnostics == [] and b'"diagnostics"' not in data
+    assert ChunkSet.model_validate_json(data) == cs

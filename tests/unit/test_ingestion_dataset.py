@@ -2,6 +2,7 @@
 
 - 조각마다: 원문 위치의 줄에서 다시 지은 글 · 머리행 · 제목 경로 · 참조가 조각과 같다(표 안 품번 · 문서번호도 글자 그대로).
 - 문서마다: 본문의 내용 줄(빈 줄 · 제목 · 표 머리행 · 구분 행 · 칸이 모두 빈 행을 뺀 줄)이 조각 하나에 꼭 한 번 들어간다.
+  본문이 어디서 시작하는지(머리말 끝)도 머리말 파서를 쓰지 않고 이 파일의 규칙으로 따로 잰다(팀원 리뷰 2026-11-16 1.1.2 ①).
 - 패킷마다: 입력 제외 경로의 문서 0 · 실패 0 · 효력은 패킷 값 그대로 · SVG 는 건너뜀.
 """
 
@@ -83,6 +84,33 @@ def rebuild(chunk, lines, doc_path):
     return " · ".join(p for p in pieces if p), head
 
 
+PAIR = re.compile(r"^[^:|\[\]]{1,12}?:")
+
+
+def header_end(lines):
+    """머리말 마지막 줄(1부터) — 제목 다음의 `이름: 값` 줄들, 그 뒤(빈 줄을 건너)의 「항목 | 내용」 표는 첫 칸이
+    `문서번호` 로 시작하는 행이 있을 때만 머리말이다. 어디에도 문서번호가 없으면 머리말 없음(제목 줄까지)."""
+    n, i = len(lines), 1 if lines and lines[0].startswith("# ") else 0
+    start = i
+    while i < n and not lines[i].strip():
+        i += 1
+    j = i
+    while j < n and lines[j].strip() and not lines[j].startswith(("|", "#")) and PAIR.match(lines[j].split(" · ")[0].strip()):
+        j += 1
+    t = j
+    while t < n and not lines[t].strip():
+        t += 1
+    u = t
+    if t < n and lines[t].startswith("|") and cells(lines[t]) == ["항목", "내용"]:
+        while u < n and lines[u].startswith("|"):
+            u += 1
+    line_id = any(p.strip().startswith("문서번호") for ln in lines[i:j] for p in ln.split(" · "))
+    table_id = any(cells(r)[0].startswith("문서번호") for r in lines[t + 2:u])
+    if table_id:
+        return u
+    return j if line_id else start
+
+
 def content_lines(lines, header_end):
     want = set()
     for i, line in enumerate(lines, 1):
@@ -149,6 +177,22 @@ def test_every_chunk_matches_its_source_lines_and_covers_the_body(chunk_sets):
             covered.update(range(c.locator.start, c.locator.end + 1))
             checked[c.kind] += 1
         assert all(v == 1 for v in covered.values()), f"줄이 두 조각에 들어갔다: {key}"
-        assert set(covered) == content_lines(lines, m.header_end_line), f"조각에 안 들어간 내용 줄이 있다: {key}"
-    assert sum(checked.values()) == len(seen) == 6196
+        assert m.header_end_line == header_end(lines), f"머리말 끝이 이 파일의 규칙과 다르다: {key}"
+        assert set(covered) == content_lines(lines, header_end(lines)), f"조각에 안 들어간 내용 줄이 있다: {key}"
+    # 6,196 → 6,221: 줄 꼴 머리말 뒤의 본문 「항목 | 내용」 표 넷(H21-Q 9행 · H07-BUY 4 · H07-PO 7 · H07-REQ 5)이
+    # 머리말로 흡수되던 것을 본문 표 행 조각 25개로 되살렸다(팀원 리뷰 2026-11-16 1.1.2 ①)
+    assert sum(checked.values()) == len(seen) == 6221
     assert len(metas) == 987 and set(by_doc) <= set(metas)
+
+
+def test_h21_price_row_is_a_chunk(chunk_sets):
+    """리뷰 회귀 사례 — D01 취합 패킷의 H21-Q L17(`310원/개`)이 조각이다(그 전에는 머리말에만 남아 검색에서 빠졌다)."""
+    cs = next(cs for cs, _ in chunk_sets if cs.packet_id == "D01-collection")
+    got = {c.chunk_id: c for c in cs.chunks}
+    row = got["HIST-A-2025/QTE-REQ-B-2025-0021/01#L17"]
+    assert row.kind == "table_row" and row.table_header == ["항목", "내용"]
+    assert row.text.startswith("항목: 단가/로트금액 · 내용: 310원/개,2,000개당620,000원")
+    assert [f"L{n}" for n in range(15, 24)] == [k.rsplit("#", 1)[1] for k in got if k.startswith("HIST-A-2025/QTE-REQ-B-2025-0021/01#")][:9]
+    meta = next(m for m in cs.documents if m.doc.doc_id == "QTE-REQ-B-2025-0021")
+    assert meta.header_end_line == 11 and "단가/로트금액" not in meta.header
+    assert cs.diagnostics == []

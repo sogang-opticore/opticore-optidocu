@@ -9,6 +9,7 @@ from __future__ import annotations
 from optidocu.contracts.documents import (
     Chunk,
     ChunkSet,
+    Diagnostic,
     DocRef,
     DocumentMeta,
     LineSpan,
@@ -50,10 +51,17 @@ def skipped(loaded: Loaded, reason: str, detail: str) -> SkippedDocument:
     return SkippedDocument(path=loaded.entry.path, doc=doc_ref(loaded.entry), reason=reason, detail=detail)
 
 
+def diagnostic(meta: DocumentMeta, code: str, start: int | None, end: int | None, detail: str) -> Diagnostic:
+    locator = LineSpan(start=start, end=end) if start else None
+    return Diagnostic(path=meta.path, doc=meta.doc, code=code, locator=locator, detail=detail)
+
+
 def chunk_set(packet: Packet, documents: list[DocumentMeta], chunks: list[Chunk],
-              skipped_docs: list[SkippedDocument], failures: list[LoadFailure]) -> ChunkSet:
+              skipped_docs: list[SkippedDocument], failures: list[LoadFailure],
+              diagnostics: list[Diagnostic] | None = None) -> ChunkSet:
     return ChunkSet(
         dataset_version=packet.dataset_version, packet_id=packet.packet_id, packet_sha256=packet.sha256,
         world_id=packet.world_id, request_id=packet.request_id, request_rev=packet.request_rev, stage=packet.stage,
         as_of=packet.as_of, documents=documents, chunks=chunks, skipped=skipped_docs, failures=failures,
+        diagnostics=diagnostics or [],
     )

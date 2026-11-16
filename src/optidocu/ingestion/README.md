@@ -35,6 +35,7 @@ python -m optidocu.ingestion --all --check       # 쓰지 않고, 이미 쓴 결
 2. **입력 제외 경로는 열지 않는다** — `authoring/` · `evaluation/` · `manifests/`(등록부 · 파일 목록 · 운영 목록) · `README.md`. 패킷에 있어도 실패(`excluded_path`)로 남기고 열지 않는다. 폴더를 훑지 않고, 본문 링크도 따라가지 않는다.
 3. **지문을 대조한다.** 파일로 다시 계산한 sha256 이 패킷 값과 다르면 그 문서는 실패(`sha_mismatch`)다.
 4. **머리말은 조각이 아니다.** 제목 다음의 머리말을 문서 정보(`DocumentMeta.header`)로 읽는다. 머리말로 인정하려면 `문서번호` 가 있어야 하고, 없으면 제목 다음 줄부터 본문이다. 묶은 칸 `<X>번호·개정 | a / b` 는 줄 꼴의 이름에 맞춰 둘로 푼다(`문서번호` · `개정`, `요청번호` · `요청개정`). 그 밖의 이름 · 값은 원문 그대로다.
+   - **「항목 | 내용」 표는 문서번호를 가질 때만 머리말이다.** 줄 꼴이 이미 문서번호를 가졌고 이어지는 표에는 없으면 그 표는 본문이다(표 행이 조각이 된다). 그런 표에 머리말 이름(`header.py` 의 `HEADER_TABLE_KEYS` — 공유판 머리말 표에 나온 22가지)이 섞이면 모호하므로 본문에 두고 진단 `header_table_in_body` 를 남긴다 — 팀원 리뷰(2026-11-16) 1.1.2 ①: H21-Q 의 견적 표(`310원/개` 가 든 L17)가 머리말로 흡수돼 검색에서 빠졌다.
 5. **제목은 조각이 아니라 제목 경로다.** `#` · `##` · `###` 는 그 아래 조각의 `section` 이 된다(문서 첫 줄의 제목은 `title`).
 6. **표: 행 하나 = 조각 하나.** 머리행을 행마다 `열 이름: 값` 으로 붙여 ` · ` 로 잇는다. 빈 칸은 `열 이름:` 으로 남긴다(양식의 빈칸). 머리행 · 구분 행은 조각이 아니고, 칸이 모두 빈 행은 건너뛴다. 표 안의 품번 · 문서번호는 글자 그대로 남는다.
 7. **목록: 항목 하나 = 조각 하나.** 들여 쓴 이어지는 줄은 그 항목에 붙고, 표시(`-` · `1.`)는 글에서 뗀다.
@@ -48,11 +49,12 @@ python -m optidocu.ingestion --all --check       # 쓰지 않고, 이미 쓴 결
 
 | 구조 | 칸 |
 | --- | --- |
-| `ChunkSet` | `contract_version` · `dataset_version` · `packet_id` · `packet_sha256` · `world_id` · `request_id` · `request_rev` · `stage` · `as_of` · `documents` · `chunks` · `skipped` · `failures` |
+| `ChunkSet` | `contract_version` · `contract_type` · `dataset_version` · `packet_id` · `packet_sha256` · `world_id` · `request_id` · `request_rev` · `stage` · `as_of` · `documents` · `chunks` · `skipped` · `failures` · `diagnostics`(비면 JSON 에 쓰지 않는다) |
 | `DocumentMeta` | `doc`(DocRef) · `path` · `sha256` · `media`(markdown · svg) · `title` · `header_form`(line · table · mixed · none) · `header` · `header_end_line` · `target` · `available_at` · `effective_from` · `effective_until` |
 | `Chunk` | `chunk_id` · `doc` · `locator`(LineSpan) · `kind`(paragraph · list_item · table_row) · `section` · `text` · `table_header`(표 행만) · `refs` · `target` · `effective_from` · `effective_until` |
 | `SkippedDocument` | `path` · `doc` · `reason` · `detail` — 읽고 지문까지 맞췄지만 이번 판에서 조각을 만들지 않은 문서(실패가 아니다) |
 | `LoadFailure` | `path` · `doc` · `reason` · `detail` — 읽지 못했거나 읽지 않은 문서 |
+| `Diagnostic` | `path` · `doc` · `code` · `locator`(LineSpan · 문서 전체면 비움) · `detail` — 실패는 아니지만 사람이 확인할 자리(원문은 본문 · 조각에 남겼다) |
 
 | 사유 | 뜻 |
 | --- | --- |
@@ -63,6 +65,7 @@ python -m optidocu.ingestion --all --check       # 쓰지 않고, 이미 쓴 결
 | 실패 `decode_error` | UTF-8 이 아니다 |
 | 실패 `unsupported_format` | `.md` · `.svg` 가 아니다(열지 않았다) |
 | 건너뜀 `svg_drawing` | SVG 도면 — 문서 정보와 지문만 남기고 조각은 만들지 않는다 |
+| 진단 `header_table_in_body` | 줄 꼴 머리말 뒤 문서번호 없는 「항목 \| 내용」 표에 머리말 이름이 섞였다 — 본문으로 두었다 |
 
 ## 결정
 
