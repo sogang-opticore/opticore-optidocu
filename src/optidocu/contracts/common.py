@@ -20,8 +20,17 @@ Stage = Literal["intake", "collection", "pre_submission"]
 ChunkKind = Literal["paragraph", "list_item", "table_row"]
 HeaderForm = Literal["line", "table", "mixed", "none"]
 Media = Literal["markdown", "svg"]
-FailureReason = Literal["not_found", "sha_mismatch", "excluded_path", "bad_path", "decode_error", "unsupported_format"]
+FailureReason = Literal[
+    "not_found", "sha_mismatch", "excluded_path", "bad_path", "decode_error", "unsupported_format",
+    "read_error",               # 여는 · 읽는 중의 OSError — 그 문서 한 건의 실패(팀원 리뷰 2026-11-16 1.1.2 ④)
+]
 SkipReason = Literal["svg_drawing"]
+# 진단 — 실패는 아니지만 사람이 확인할 자리(원문은 버리지 않고 본문 · 조각에 남겼다). 팀원 리뷰(2026-11-16) 반영으로 더했다.
+DiagnosticCode = Literal[
+    "header_table_in_body",     # 줄 꼴 머리말 뒤 「항목 | 내용」 표에 문서번호가 없는데 머리말 이름이 섞였다 — 본문으로 두었다
+    "table_cell_count",         # 표 행의 칸 수가 머리행과 다르다 — 칸을 버리지 않고 남겼다(열 이름 맞춤 확인)
+    "oversize_chunk",           # 조각 글이 상한(max_chars)을 넘는다 — 한 줄 · 표 행 · 목록 항목은 자르지 않았다
+]
 
 # ── 사례
 Split = Literal["development", "evaluation"]                    # stage-input-index.json · 근거답안의 split
@@ -86,6 +95,17 @@ class Frozen(BaseModel):
 Text = Annotated[str, Field(min_length=1)]
 
 
+def drop_defaults(data: object, model: BaseModel, names: tuple[str, ...]) -> object:
+    """직렬화한 dict 에서 기본값(빈 목록 · None · 기본 수)인 새 칸을 뺀다 — 리뷰 반영(2026-11-16)으로 더한 칸이
+    비어 있으면 그 전 결과와 바이트가 같도록. 읽을 때는 기본값으로 돌아오므로 왕복해도 같은 모델이다."""
+    if isinstance(data, dict):
+        fields = type(model).model_fields
+        for name in names:
+            if name in data and getattr(model, name) == fields[name].get_default(call_default_factory=True):
+                del data[name]
+    return data
+
+
 def ensure_unique(ids: list[str], what: str) -> None:
     """ID 목록에 겹친 것이 있으면 ValueError — 모델 검증 안에서 부른다(어느 ID 가 겹쳤는지 앞의 셋을 보인다)."""
     dup = sorted({x for x in ids if ids.count(x) > 1})
@@ -102,8 +122,40 @@ def requirement_id_form(requirement_id: str) -> RequirementIdForm:
     return "row_label"
 
 
-def in_effect(as_of: datetime, effective_from: datetime | None, effective_until: datetime | None) -> bool:
-    """판단 시각에 효력이 있는가 — 시작은 포함 · 끝은 포함하지 않는다(머리말 「효력 종료(미포함)」)."""
+# ── 효력 기간의 뜻(팀원 리뷰 2026-11-16 1.1.1 ①) — 날짜가 비었을 때 「기간 제한 없음」과 「미상」을 가른다
+EffectStatus = Literal["stated", "unbounded", "unknown"]
+"""stated 기간을 적었다(시작 · 끝 가운데 하나 이상) · unbounded 기간 제한이 없다 · unknown 기간을 알 수 없다(확인 필요).
+칸이 비어 있으면(None) 날짜로 뜻을 정한다 — 날짜가 있으면 stated, 둘 다 없으면 unbounded(패킷 규격의 null 은 「별도 효력
+기간 없음」이다 · 공유판 머리말 「별도 날짜 없음」 · 「별도 기간 없음」). unknown 은 언제나 밝혀 적는다."""
+
+
+def effect_status(effective_from: datetime | None, effective_until: datetime | None,
+                  declared: EffectStatus | None = None) -> EffectStatus:
+    if declared is not None:
+        return declared
+    return "stated" if effective_from is not None or effective_until is not None else "unbounded"
+
+
+def check_effect_status(effective_from: datetime | None, effective_until: datetime | None,
+                        declared: EffectStatus | None) -> None:
+    """효력 칸 셋이 서로 맞는가 — stated 면 날짜가 하나 이상, unbounded · unknown 이면 날짜가 없다. 모델 검증 안에서 부른다."""
+    if effective_from and effective_until and effective_until < effective_from:
+        raise ValueError("효력 끝이 효력 시작보다 이르다")
+    if declared is None:
+        return
+    dated = effective_from is not None or effective_until is not None
+    if declared == "stated" and not dated:
+        raise ValueError("effective_status=stated 인데 효력 날짜가 없다")
+    if declared != "stated" and dated:
+        raise ValueError(f"effective_status={declared} 인데 효력 날짜가 있다 — 날짜가 있으면 stated 다")
+
+
+def in_effect(as_of: datetime, effective_from: datetime | None, effective_until: datetime | None,
+              status: EffectStatus | None = None) -> bool:
+    """판단 시각에 효력이 있는가 — 시작은 포함 · 끝은 포함하지 않는다(머리말 「효력 종료(미포함)」).
+    효력 기간이 미상(unknown)이면 「있음」으로 보지 않는다(False — 지금 적용 근거로 쓰지 않고 확인한다)."""
+    if status == "unknown":
+        return False
     if effective_from is not None and as_of < effective_from:
         return False
     return effective_until is None or as_of < effective_until

@@ -99,6 +99,23 @@
           ],
           "default": null,
           "title": "Effective Until"
+        },
+        "effective_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "stated",
+                "unbounded",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Status"
         }
       },
       "required": [
@@ -109,6 +126,52 @@
         "text"
       ],
       "title": "Chunk",
+      "type": "object"
+    },
+    "Diagnostic": {
+      "additionalProperties": false,
+      "description": "진단 하나 — 실패는 아니지만 사람이 확인할 자리. 원문은 버리지 않았다(본문 · 조각에 남아 있다).\n\n어느 문서의 어느 줄(없으면 문서 전체)에서 무엇(code)이 왜(detail) 걸렸나. 팀원 리뷰(2026-11-16)의 「모호하면 원문을\n본문에 보존하고 진단을 남긴다」를 담는 자리다.",
+      "properties": {
+        "path": {
+          "pattern": "^datasets/automotive-rfq/\\S+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "doc": {
+          "$ref": "#/$defs/DocRef"
+        },
+        "code": {
+          "enum": [
+            "header_table_in_body",
+            "table_cell_count",
+            "oversize_chunk"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LineSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "doc",
+        "code"
+      ],
+      "title": "Diagnostic",
       "type": "object"
     },
     "DocRef": {
@@ -238,6 +301,23 @@
           ],
           "default": null,
           "title": "Effective Until"
+        },
+        "effective_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "stated",
+                "unbounded",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Status"
         }
       },
       "required": [
@@ -304,7 +384,8 @@
             "excluded_path",
             "bad_path",
             "decode_error",
-            "unsupported_format"
+            "unsupported_format",
+            "read_error"
           ],
           "title": "Reason",
           "type": "string"
@@ -410,6 +491,12 @@
       "title": "As Of",
       "type": "string"
     },
+    "max_chars": {
+      "default": 800,
+      "minimum": 1,
+      "title": "Max Chars",
+      "type": "integer"
+    },
     "documents": {
       "items": {
         "$ref": "#/$defs/DocumentMeta"
@@ -436,6 +523,13 @@
         "$ref": "#/$defs/LoadFailure"
       },
       "title": "Failures",
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "title": "Diagnostics",
       "type": "array"
     }
   },

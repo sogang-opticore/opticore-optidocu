@@ -9,7 +9,16 @@
 
 from optidocu.contracts.checks import CheckResult, EvidenceCheck, Finding
 from optidocu.contracts.common import CONTRACT_VERSION
-from optidocu.contracts.documents import Chunk, ChunkSet, DocRef, DocumentMeta, LineSpan, LoadFailure, SkippedDocument
+from optidocu.contracts.documents import (
+    Chunk,
+    ChunkSet,
+    Diagnostic,
+    DocRef,
+    DocumentMeta,
+    LineSpan,
+    LoadFailure,
+    SkippedDocument,
+)
 from optidocu.contracts.drafts import Calculation, Claim, Draft, FunctionReply, OpenItem, Provenance, Question
 from optidocu.contracts.evidence import Evidence, SourceSpan
 from optidocu.contracts.requirements import Requirement
@@ -17,7 +26,7 @@ from optidocu.contracts.results import PacketResult
 
 __all__ = [
     "CONTRACT_VERSION",
-    "DocRef", "LineSpan", "DocumentMeta", "Chunk", "LoadFailure", "SkippedDocument", "ChunkSet",
+    "DocRef", "LineSpan", "DocumentMeta", "Chunk", "LoadFailure", "SkippedDocument", "Diagnostic", "ChunkSet",
     "SourceSpan", "Evidence", "Requirement",
     "Calculation", "Claim", "Question", "FunctionReply", "OpenItem", "Provenance", "Draft",
     "Finding", "EvidenceCheck", "CheckResult", "PacketResult",

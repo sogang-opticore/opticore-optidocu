@@ -337,7 +337,7 @@
     },
     "Evidence": {
       "additionalProperties": false,
-      "description": "근거 한 건 — 요구 하나에 붙은 원문 인용 + 검색 점수 · 효력. 초안의 주장은 evidence_id 로 이것을 가리킨다.",
+      "description": "근거 한 건 — 요구 하나에 붙은 원문 인용 + 검색 점수 · 효력. 초안의 주장은 evidence_id 로 이것을 가리킨다.\n\n요구 · 근거 연결(팀원 리뷰 2026-11-16 1.1.1 ③): 근거는 요구 하나(requirement_id)의 것이다. 여러 요구가 함께 쓰는\n공통 근거는 shared_with 에 그 요구들을 밝힌다 — 초안 · 점검은 자기 요구의 근거나 자기에게 공유된 근거만 가리킨다.",
       "properties": {
         "evidence_id": {
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
@@ -355,6 +355,14 @@
           ],
           "default": null,
           "title": "Requirement Id"
+        },
+        "shared_with": {
+          "items": {
+            "pattern": "^\\S(?:.{0,38}\\S)?$",
+            "type": "string"
+          },
+          "title": "Shared With",
+          "type": "array"
         },
         "source": {
           "$ref": "#/$defs/SourceSpan"
@@ -428,6 +436,23 @@
           ],
           "default": null,
           "title": "Effective Until"
+        },
+        "effective_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "stated",
+                "unbounded",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Status"
         },
         "target": {
           "anyOf": [

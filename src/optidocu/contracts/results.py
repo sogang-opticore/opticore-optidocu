@@ -3,6 +3,9 @@
 머리 칸은 패킷(packet_id · world_id · request_id · request_rev · stage · as_of)과 시점 색인(case_key · split)의 것이다.
 단계마다 앞에서부터 채운다 — 요구 추출(1.1.4)이 requirements, 검색(1.1.5)이 evidence, 초안 생성이 drafts, 점검이 checks.
 뒤 단계가 비어 있어도 형식 검사는 지나가고, 채운 만큼의 연결(없는 요구 · 근거 · 주장을 가리키지 않는가)을 잰다.
+요구가 있으면 근거는 어느 요구의 것인지 밝히고, 초안 · 점검은 자기 요구의 근거(또는 shared_with 로 공유된 근거)만 가리킨다
+(팀원 리뷰 2026-11-16 1.1.1 ③). 그 근거가 주장을 실제로 뒷받침하는가 · 승인이 맞는가는 형식 검사가 아니라 업무 점검
+단계(validation · checks 를 채우는 단계)가 잰다.
 """
 
 from __future__ import annotations
@@ -94,6 +97,13 @@ class PacketResult(Frozen):
         stray = _stray([e.requirement_id for e in self.evidence if e.requirement_id], req_ids)
         if stray:
             raise ValueError(f"근거가 이 결과에 없는 요구를 가리킨다: {stray[:3]}")
+        stray = _stray([x for e in self.evidence for x in e.shared_with], req_ids)
+        if stray:
+            raise ValueError(f"근거의 공유 요구(shared_with)가 이 결과에 없다: {stray[:3]}")
+        orphan = [e.evidence_id for e in self.evidence if e.requirement_id is None]
+        if self.requirements and orphan:
+            raise ValueError(f"요구가 있는 결과에서 어느 요구의 것인지 밝히지 않은 근거: {orphan[:3]}"
+                             " — requirement_id 를 적고, 여러 요구가 함께 쓰면 shared_with 에 밝힌다")
         for e in self.evidence:
             self._effect_agrees(e, e.in_effect, f"근거 {e.evidence_id}")
         ensure_unique([d.requirement_id for d in self.drafts], "초안의 요구 ID")
@@ -105,6 +115,7 @@ class PacketResult(Frozen):
             stray = _stray(cited, ev_ids)
             if stray:
                 raise ValueError(f"초안 {d.requirement_id} 가 없는 근거를 인용한다: {stray[:3]}")
+            self._own_evidence(evidence, cited, d.requirement_id, f"초안 {d.requirement_id}")
         ensure_unique([c.requirement_id for c in self.checks], "점검 결과의 요구 ID")
         for c in self.checks:
             if c.requirement_id not in req_ids:
@@ -129,11 +140,25 @@ class PacketResult(Frozen):
                 if ec.evidence_id not in evidence:
                     raise ValueError(f"근거 대조가 없는 근거를 가리킨다: {ec.evidence_id}")
                 self._effect_agrees(evidence[ec.evidence_id], ec.in_effect, f"근거 대조 {ec.evidence_id}")
+            pointed = [x for f in c.findings for x in f.evidence_ids] + [ec.evidence_id for ec in c.evidence_checks]
+            self._own_evidence(evidence, pointed, c.requirement_id, f"점검 {c.requirement_id}")
         return self
 
+    @staticmethod
+    def _own_evidence(evidence: dict[str, Evidence], ids: list[str], requirement_id: str, where: str) -> None:
+        """초안 · 점검이 가리킨 근거가 그 요구의 것(또는 그 요구에 공유된 것)인가 — 요구가 정해진 근거만 잰다."""
+        for x in dict.fromkeys(ids):
+            e = evidence[x]
+            if e.requirement_id is not None and not e.serves(requirement_id):
+                raise ValueError(f"{where} 가 다른 요구({e.requirement_id})의 근거 {x} 를 가리킨다"
+                                 " — 함께 쓰는 근거면 그 근거의 shared_with 에 이 요구를 밝힌다")
+
     def _effect_agrees(self, e: Evidence, claimed: bool | None, where: str) -> None:
+        """효력 판정 ↔ 근거가 적은 효력 칸 · 판단 시각. 문서 정보(조각 묶음) · 패킷과의 대조는 검사 명령의 --chunks · --root 가 한다."""
         if claimed is None:
             return
-        want = in_effect(self.as_of, e.effective_from, e.effective_until)
+        if not e.has_effect_basis:
+            raise ValueError(f"{where} 의 효력 판정({claimed})을 잴 바탕이 근거 {e.evidence_id} 에 없다 — 효력 날짜나 effective_status")
+        want = in_effect(self.as_of, e.effective_from, e.effective_until, e.effective_status)
         if claimed != want:
             raise ValueError(f"{where} 의 효력 판정({claimed})이 효력 기간 · 판단 시각({self.as_of.isoformat()})과 다르다")

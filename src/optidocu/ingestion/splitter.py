@@ -3,9 +3,14 @@
 - 머리말(제목 줄 + 머리말 줄)은 조각이 아니다. 본문은 머리말 다음 줄부터다.
 - 제목(`#` · `##` …)은 조각이 아니라 그 아래 조각의 제목 경로(section)가 된다. 문서 첫 줄의 제목은 문서 정보의 title 이다.
 - 표: 행 하나 = 조각 하나 · 머리행을 행마다 붙인다(`열 이름: 값`). 머리행 · 구분 행은 조각이 아니다. 칸이 모두 빈 행은 건너뛴다.
+  칸 가름은 GFM 대로 escape 되지 않은 `|` 뿐이다(`\\|` 는 글자). 행의 칸 수가 머리행과 다르면 칸을 버리지 않고(이름 없는 값은 값만)
+  진단 table_cell_count 를 남긴다 — 열 이름 맞춤은 사람이 확인한다(팀원 리뷰 2026-11-16 1.1.2 ②).
 - 목록: 항목 하나 = 조각 하나. 들여 쓴 이어지는 줄은 그 항목에 붙는다. 표시(`-` · `1.`)는 글에서 뗀다.
 - 문단: 빈 줄 · 제목 · 표 · 목록이 나오기 전까지 이어진 줄. 상한(MAX_CHARS)을 넘으면 줄 경계에서 나눈다 —
   원문 위치가 줄 범위라 한 줄 안에서는 자르지 않는다(상한을 넘는 한 줄은 그대로 한 조각). 겹침은 두지 않는다.
+- 상한을 넘는 조각(긴 한 줄 · 표 행 · 목록 항목)은 자르지 않고 그대로 두되 세고(oversize_lines · oversize_rows ·
+  oversize_items) 진단 oversize_chunk 를 남긴다 — 검색용 하위 범위는 조각 ID 를 바꾸지 않도록 1.1.5 색인이 따로 만든다
+  (팀원 리뷰 2026-11-16 1.1.2 ③).
 - 링크는 글에 이름만 남기고, 대상은 저장소 뿌리 기준 경로로 refs 에 모은다(따라가 읽지 않는다).
 - 글은 줄 끝 빈칸을 걷고 줄바꿈(`\n`)으로 잇는다 — 그 밖의 글자는 원문 그대로다.
 """
@@ -40,10 +45,13 @@ class Piece:
 class SplitStats:
     empty_rows: int = 0
     split_paragraphs: int = 0
-    oversize_lines: int = 0
+    oversize_lines: int = 0       # 상한을 넘는 문단 줄(한 줄은 자르지 않는다)
+    oversize_rows: int = 0        # 상한을 넘는 표 행(한 행 = 한 줄 = 한 조각)
+    oversize_items: int = 0       # 상한을 넘는 목록 항목(이어지는 줄까지 한 조각)
     unseparated_tables: int = 0
     longest: int = 0
     kinds: dict[str, int] = field(default_factory=lambda: {"paragraph": 0, "list_item": 0, "table_row": 0})
+    notes: list[tuple[str, int, int, str]] = field(default_factory=list)   # 진단 (code, 시작 줄, 끝 줄, 까닭) — 줄은 1부터
 
 
 def _refs(doc_path: str, targets: list[str]) -> tuple[str, ...]:
@@ -74,9 +82,19 @@ class _Splitter:
 
     def emit(self, kind: str, start: int, end: int, raw: list[str]) -> None:
         text, targets = strip_links("\n".join(raw))
-        self.pieces.append(Piece(kind, start, end, self.section, text, None, _refs(self.doc_path, targets)))
-        self.stats.kinds[kind] += 1
-        self.stats.longest = max(self.stats.longest, len(text))
+        self.add(Piece(kind, start, end, self.section, text, None, _refs(self.doc_path, targets)))
+
+    def add(self, piece: Piece) -> None:
+        self.pieces.append(piece)
+        self.stats.kinds[piece.kind] += 1
+        self.stats.longest = max(self.stats.longest, len(piece.text))
+        if len(piece.text) > self.max_chars:
+            if piece.kind == "table_row":
+                self.stats.oversize_rows += 1
+            elif piece.kind == "list_item":
+                self.stats.oversize_items += 1
+            self.stats.notes.append(("oversize_chunk", piece.start, piece.end,
+                                     f"{piece.kind} {len(piece.text):,}자 > 상한 {self.max_chars:,}자 — 자르지 않았다"))
 
     def heading(self, i: int) -> int:
         m = HEADING.match(self.lines[i])
@@ -99,11 +117,12 @@ class _Splitter:
             if not any(values):
                 self.stats.empty_rows += 1
                 continue
+            if len(values) != len(header):
+                self.stats.notes.append(("table_cell_count", r + 1, r + 1,
+                                         f"표 행의 칸이 {len(values)}개다(머리행 {len(header)}개) — 칸을 버리지 않고 남겼다"))
             targets = [t for _, ts in parts for t in ts]
             text = row_text(list(header), values)
-            self.pieces.append(Piece("table_row", r + 1, r + 1, self.section, text, header, _refs(self.doc_path, targets)))
-            self.stats.kinds["table_row"] += 1
-            self.stats.longest = max(self.stats.longest, len(text))
+            self.add(Piece("table_row", r + 1, r + 1, self.section, text, header, _refs(self.doc_path, targets)))
         return j
 
     def list_item(self, i: int) -> int:

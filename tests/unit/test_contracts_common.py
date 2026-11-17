@@ -18,6 +18,8 @@ from optidocu.contracts.common import (
     ReviewStatus,
     Split,
     Stage,
+    check_effect_status,
+    effect_status,
     in_effect,
     requirement_id_form,
 )
@@ -83,3 +85,25 @@ def test_in_effect_treats_end_as_exclusive():
     assert in_effect(_, None, None) is True
     assert in_effect(_, start, end) is False
     assert in_effect(start, _, None) is False
+
+
+# ── 팀원 리뷰(2026-11-16) 1.1.1 ① — 효력 날짜 「미상」과 「기간 제한 없음」을 가른다
+def test_unknown_period_is_not_in_effect_but_unbounded_is():
+    now = _When(at="2025-10-13T17:00:00+09:00").at
+    assert in_effect(now, None, None) is True                       # 날짜 없음 · 뜻 없음 = 기간 제한 없음(패킷 null)
+    assert in_effect(now, None, None, "unbounded") is True
+    assert in_effect(now, None, None, "unknown") is False             # 미상은 「효력 있음」이 아니다(확인 필요)
+    assert (effect_status(None, None), effect_status(now, None), effect_status(None, None, "unknown")) == (
+        "unbounded", "stated", "unknown")
+
+
+@pytest.mark.parametrize("dates,status,msg", [
+    ((None, None), "stated", "날짜가 없다"),
+    (("2025-01-01T00:00:00+09:00", None), "unknown", "날짜가 있으면"),
+    (("2025-01-01T00:00:00+09:00", None), "unbounded", "날짜가 있으면"),
+    (("2025-04-01T00:00:00+09:00", "2025-01-01T00:00:00+09:00"), None, "이르다"),
+])
+def test_effect_fields_must_agree(dates, status, msg):
+    f, u = (None if d is None else _When(at=d).at for d in dates)
+    with pytest.raises(ValueError, match=msg):
+        check_effect_status(f, u, status)

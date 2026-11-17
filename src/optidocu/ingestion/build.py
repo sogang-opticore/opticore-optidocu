@@ -35,8 +35,11 @@ class PacketStats:
     empty_rows: int = 0
     split_paragraphs: int = 0
     oversize_lines: int = 0
+    oversize_rows: int = 0
+    oversize_items: int = 0
     unseparated_tables: int = 0
     longest: int = 0
+    diagnostics: Counter = field(default_factory=Counter)
 
     @property
     def chunks(self) -> int:
@@ -58,6 +61,7 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
     metas: list[DocumentMeta] = []
     chunks = []
     skipped = []
+    notes = []
     for doc in loaded:
         if doc.media != "markdown":
             metas.append(to_contract.document_meta(doc, None))
@@ -72,19 +76,25 @@ def build_chunk_set(root: Path, case: str, stage: str, max_chars: int = MAX_CHAR
             stats.header_key_mismatch += 1
         meta = to_contract.document_meta(doc, header)
         metas.append(meta)
+        notes.extend(to_contract.diagnostic(meta, *n) for n in header.notes)
         pieces, split = split_body(lines, header.end_line, doc.entry.path, max_chars)
         chunks.extend(to_contract.chunk(meta, p) for p in pieces)
+        notes.extend(to_contract.diagnostic(meta, *n) for n in split.notes)
         for kind, n in split.kinds.items():
             stats.kinds[kind] += n
         stats.empty_rows += split.empty_rows
         stats.split_paragraphs += split.split_paragraphs
         stats.oversize_lines += split.oversize_lines
+        stats.oversize_rows += split.oversize_rows
+        stats.oversize_items += split.oversize_items
         stats.unseparated_tables += split.unseparated_tables
         stats.longest = max(stats.longest, split.longest)
     for p in problems:
         stats.failures[p.reason] += 1
+    for n in notes:
+        stats.diagnostics[n.code] += 1
     failures = [to_contract.failure(p) for p in problems]
-    return to_contract.chunk_set(packet, metas, chunks, skipped, failures), stats
+    return to_contract.chunk_set(packet, metas, chunks, skipped, failures, notes, max_chars), stats
 
 
 def serialize(chunk_set: ChunkSet) -> bytes:

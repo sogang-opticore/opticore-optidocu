@@ -7,9 +7,22 @@ literal 일곱 칸이다(19,248건 모두 같은 꼴). 공통 구조는 이것�
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from pydantic import Field, model_validator
 
-from optidocu.contracts.common import DATA_PATH, LOCAL_ID, SHA256, Frozen, KstDatetime, Text, ensure_unique
+from optidocu.contracts.common import (
+    DATA_PATH,
+    LOCAL_ID,
+    REQUIREMENT_ID,
+    SHA256,
+    EffectStatus,
+    Frozen,
+    KstDatetime,
+    Text,
+    check_effect_status,
+    ensure_unique,
+)
 from optidocu.contracts.documents import DocRef, LineSpan
 
 
@@ -37,10 +50,15 @@ class SourceSpan(Frozen):
 
 
 class Evidence(Frozen):
-    """근거 한 건 — 요구 하나에 붙은 원문 인용 + 검색 점수 · 효력. 초안의 주장은 evidence_id 로 이것을 가리킨다."""
+    """근거 한 건 — 요구 하나에 붙은 원문 인용 + 검색 점수 · 효력. 초안의 주장은 evidence_id 로 이것을 가리킨다.
+
+    요구 · 근거 연결(팀원 리뷰 2026-11-16 1.1.1 ③): 근거는 요구 하나(requirement_id)의 것이다. 여러 요구가 함께 쓰는
+    공통 근거는 shared_with 에 그 요구들을 밝힌다 — 초안 · 점검은 자기 요구의 근거나 자기에게 공유된 근거만 가리킨다.
+    """
 
     evidence_id: str = Field(pattern=LOCAL_ID)
     requirement_id: str | None = None
+    shared_with: list[Annotated[str, Field(pattern=REQUIREMENT_ID)]] = Field(default_factory=list)
     source: SourceSpan
     score: float | None = Field(default=None, allow_inf_nan=False)
     rank: int | None = Field(default=None, ge=1)
@@ -48,11 +66,32 @@ class Evidence(Frozen):
     reason: str = ""
     effective_from: KstDatetime | None = None
     effective_until: KstDatetime | None = None
+    effective_status: EffectStatus | None = None
     target: str | None = None
     in_effect: bool | None = None
 
+    @property
+    def has_effect_basis(self) -> bool:
+        """효력 판정의 바탕(날짜나 기간의 뜻)을 적었는가 — 날짜도 뜻도 없으면 「제한 없음」인지 「미상」인지 모른다."""
+        return self.effective_from is not None or self.effective_until is not None or self.effective_status is not None
+
+    def serves(self, requirement_id: str) -> bool:
+        """이 근거를 그 요구의 초안 · 점검이 가리켜도 되는가 — 그 요구의 근거이거나 그 요구에 공유됐다."""
+        return requirement_id == self.requirement_id or requirement_id in self.shared_with
+
+    @model_validator(mode="after")
+    def _shared(self) -> Evidence:
+        ensure_unique(self.shared_with, "공유 요구 ID")
+        if self.shared_with and self.requirement_id is None:
+            raise ValueError("공유 근거(shared_with)에도 주인 요구(requirement_id)가 있어야 한다")
+        if self.requirement_id in self.shared_with:
+            raise ValueError(f"공유 요구에 주인 요구 {self.requirement_id} 를 또 적었다")
+        return self
+
     @model_validator(mode="after")
     def _effective(self) -> Evidence:
-        if self.effective_from and self.effective_until and self.effective_until < self.effective_from:
-            raise ValueError("효력 끝이 효력 시작보다 이르다")
+        check_effect_status(self.effective_from, self.effective_until, self.effective_status)
+        if self.in_effect is not None and not self.has_effect_basis:
+            raise ValueError("효력 판정(in_effect)을 적었으면 그 바탕을 적는다 — 효력 날짜, 날짜가 없으면 "
+                             "effective_status(unbounded 기간 제한 없음 · unknown 미상)")
         return self

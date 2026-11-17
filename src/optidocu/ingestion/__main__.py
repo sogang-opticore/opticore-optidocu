@@ -4,7 +4,12 @@
     python -m optidocu.ingestion --all               → 패킷 전부 + artifacts/chunks/summary.json
     python -m optidocu.ingestion --all --check       → 쓰지 않고, 이미 있는 결과와 바이트가 같은지만 본다
 
-종료 코드: 0 성공(실패 문서 0 · --check 면 모두 같다) · 1 실패 문서가 있거나 --check 가 다르다 · 2 패킷 · 인자 오류.
+종료 코드 — 처리 성공과 재현 일치를 따로 알린다(팀원 리뷰 2026-11-16 1.1.2 ④):
+    0 성공(실패 문서 0 · --check 면 모두 같다)
+    1 실패 문서가 있다(없음 · 지문 불일치 · 읽기 오류 … — --check 에서도 같다)
+    2 패킷 · 인자 오류(패킷 자체를 믿을 수 없어 거기서 멈춘다)
+    3 --check 에서 바이트가 다르다(실패 문서 0)
+    4 --check 에서 바이트가 다르고 실패 문서도 있다
 """
 
 from __future__ import annotations
@@ -29,8 +34,10 @@ def _row(packet_id: str, data: bytes, cs, st: PacketStats) -> dict:
         "skipped": dict(sorted(st.skipped.items())), "failures": dict(sorted(st.failures.items())),
         "header_forms": dict(sorted(st.header_forms.items())), "header_key_mismatch": st.header_key_mismatch,
         "empty_table_rows": st.empty_rows, "split_paragraphs": st.split_paragraphs,
-        "oversize_lines": st.oversize_lines, "longest_chunk_chars": st.longest,
+        "oversize_lines": st.oversize_lines, "oversize_rows": st.oversize_rows, "oversize_items": st.oversize_items,
+        "longest_chunk_chars": st.longest,
         "opened": st.opened, "opened_excluded": st.opened_excluded,
+        "diagnostics": dict(sorted(st.diagnostics.items())),
     }
 
 
@@ -94,11 +101,13 @@ def main(argv: list[str] | None = None) -> int:
                 differ.append(spath.name)
         else:
             spath.write_bytes(blob)
+    failed = total["failures"] > 0
     if a.check:
         print(f"다시 실행 — 바이트가 같은 파일 {len(rows) + a.all - len(differ)} / {len(rows) + a.all}"
-              + (f" · 다른 것 {differ[:5]}" if differ else ""))
-        return 1 if differ else 0
-    return 1 if total["failures"] else 0
+              + (f" · 다른 것 {differ[:5]}" if differ else "") + (f" · 실패 문서 {total['failures']}" if failed else ""))
+        if differ:
+            return 4 if failed else 3
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

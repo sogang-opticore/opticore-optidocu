@@ -7,6 +7,7 @@
 - requirement_response_links[] 하나 = 요구 하나: requirement_id · requirement_evidence → source · accepted_answer_scope → 초안 글
 - 그 요구의 answer_claim_ids 가 가리키는 주장 = 초안의 claims(judgment · type · calculation · uncertainty · alternative_question 그대로)
 - 주장의 evidence[] = 그 요구에 붙은 근거(같은 문서 · 줄 · 인용 글은 하나로) · 문서 칸(세계 · 효력 · 대상)은 같은 패킷의 조각 묶음에서
+  (효력 판정을 적으므로 효력 기간의 뜻 effective_status 도 적는다 — 날짜가 없으면 unbounded)
 - 초안의 검토 상태 = 판단불가 주장이 있으면 미확인 · 조건부 주장이 있으면 조건부 · 아니면 확인(근거답안은 요구마다 상태 낱말을 따로 적지 않는다)
 - 필수 여부 = rubric[] 의 같은 요구 항목(<사례>-<시점>-<요구 ID>)의 importance
 - 점검 결과 = 요구마다 근거 대조(패킷 안 · 인용 글이 원문 줄에 있는가 · 판단 시각에 효력이 있는가)
@@ -18,7 +19,7 @@ import json
 import re
 from pathlib import Path
 
-from optidocu.contracts.common import in_effect, requirement_id_form
+from optidocu.contracts.common import effect_status, in_effect, requirement_id_form
 from optidocu.contracts.documents import ChunkSet, LineSpan
 
 KST_STAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+09:00$")
@@ -77,11 +78,12 @@ def convert(root: Path, case: str, stage: str, chunk_set: ChunkSet, chunk_set_sh
                     meta = metas[ev["path"]]
                     eid = f"EV-{len(evidence) + 1:04d}"
                     seen[key] = eid
-                    live = in_effect(as_of, meta.effective_from, meta.effective_until)
+                    live = in_effect(as_of, meta.effective_from, meta.effective_until, meta.effective_status)
                     evidence.append({
                         "evidence_id": eid, "requirement_id": rid, "source": span(ev),
                         "effective_from": meta.effective_from.isoformat() if meta.effective_from else None,
                         "effective_until": meta.effective_until.isoformat() if meta.effective_until else None,
+                        "effective_status": effect_status(meta.effective_from, meta.effective_until, meta.effective_status),
                         "target": meta.target, "in_effect": live,
                     })
                     seg = "\n".join(_lines(root, ev["path"], files)[ev["line_start"] - 1:ev["line_end"]])

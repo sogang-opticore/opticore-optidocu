@@ -3,7 +3,13 @@
 세 겹이다.
 1. 모델 검증 — 판 번호(contract_version) · 파일 종류(contract_type)를 보고 그 모델(ChunkSet · PacketResult)로 읽는다.
 2. 조각 묶음 대조(--chunks) — 패킷 단위 결과의 원문 인용이 같은 패킷의 1.1.2 조각 묶음에 있는 문서 · 조각인가.
+   근거 · 근거 대조의 효력 판정(in_effect)은 근거가 적은 날짜가 아니라 **문서 정보**의 효력 기간과 판단 시각으로 다시 잰다.
 3. 원문 대조(--root) — 인용한 파일의 지문 · 줄 수 · 인용 글 · 요구 ID 의 자리가 저장소의 원문과 같은가.
+   패킷 단위 결과는 저장소의 패킷(manifests/packets)과도 대조한다 — 머리 칸 · 지문 · 문서가 패킷에 있는가 · 효력 판정.
+   (팀원 리뷰 2026-11-16 1.1.1 ① — 근거의 기간을 비운 채 「효력 있음」을 주면 세 겹을 모두 지났다)
+   조각 묶음은 조각 위치가 원문 범위(머리말 뒤 · 문서 끝 안)인지 재고, 같은 판의 로더(optidocu.ingestion)로 저장소의 패킷을
+   다시 지어 문서 정보 · 조각(검색용 글 · 종류 · 제목 경로 · 머리행 · 참조 · 효력) · 건너뜀 · 실패 · 진단을 견준다
+   (1.1.1 ② — 문구를 바꾸고 위치 · ID 를 L9999 로 맞춘 조각이 지났다).
 """
 
 from __future__ import annotations
@@ -11,11 +17,12 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
-from optidocu.contracts.common import CONTRACT_VERSION
+from optidocu.contracts.common import CONTRACT_VERSION, effect_status, in_effect
 from optidocu.contracts.documents import ChunkSet
 from optidocu.contracts.evidence import SourceSpan
 from optidocu.contracts.requirements import id_head
@@ -96,18 +103,24 @@ def _msg(err: dict) -> str:
 
 
 def check_data(data: object) -> Report:
-    """JSON 값 하나 → 모델 검증 결과."""
+    """JSON 값 하나 → 모델 검증 결과. 어떤 JSON 이 와도 예외 대신 「칸의 자리: 까닭」으로 보고한다 — 맨 위가 객체인가 →
+    판 번호 · 파일 종류(글자인가 · 아는 값인가) → 그 모델의 칸(팀원 리뷰 2026-11-16 1.1.1 ④: 목록 · 객체가 든
+    contract_type 이 TypeError 를 냈다)."""
     rep = Report(path="")
     if not isinstance(data, dict):
-        rep.problems.append(Problem("", "맨 위가 JSON 객체가 아니다"))
+        rep.problems.append(Problem("(맨 위)", f"맨 위가 JSON 객체가 아니다 — {type(data).__name__}"))
         return rep
     version, kind = data.get("contract_version"), data.get("contract_type")
-    rep.kind = kind if kind in MODELS else None
     if version != CONTRACT_VERSION:
-        rep.problems.append(Problem("contract_version", f"판이 {version!r} 이다 — 이 코드는 {CONTRACT_VERSION!r} 만 받는다"
+        rep.problems.append(Problem("contract_version", f"판이 {version!r:.60} 이다 — 이 코드는 {CONTRACT_VERSION!r} 만 받는다"
                                     " · 판이 바뀌었으면 그 파일을 만든 단계를 다시 돌린다(README 「판 바꾸기」)"))
-    if kind not in MODELS:
-        rep.problems.append(Problem("contract_type", f"파일 종류가 {kind!r} 이다 — {' · '.join(MODELS)} 가운데 하나"))
+    if not isinstance(kind, str):
+        what = "칸이 없다" if "contract_type" not in data else f"글자(문자열)여야 한다 — 입력 {kind!r:.60}"
+        rep.problems.append(Problem("contract_type", f"{what} · {' · '.join(MODELS)} 가운데 하나"))
+    elif kind not in MODELS:
+        rep.problems.append(Problem("contract_type", f"파일 종류가 {kind!r:.60} 이다 — {' · '.join(MODELS)} 가운데 하나"))
+    else:
+        rep.kind = kind
     if rep.problems:
         return rep
     try:
@@ -134,6 +147,9 @@ def check_against_chunks(result: PacketResult, chunk_set: ChunkSet, chunk_set_sh
         out.append(Problem("chunk_set_sha256", "적어 둔 조각 묶음 지문이 대조한 파일과 다르다"))
     docs = {d.doc.key: d for d in chunk_set.documents}
     chunks = {c.chunk_id for c in chunk_set.chunks}
+    by_doc: dict[str, list] = {}
+    for c in chunk_set.chunks:
+        by_doc.setdefault(c.doc.key, []).append(c)
     for loc, span, owner in _spans(result):
         meta = docs.get(span.doc.key)
         if meta is None:
@@ -144,10 +160,41 @@ def check_against_chunks(result: PacketResult, chunk_set: ChunkSet, chunk_set_sh
         missing = [c for c in span.chunk_ids if c not in chunks]
         if missing:
             out.append(Problem(f"{loc}.chunk_ids", f"조각 묶음에 없는 조각이다: {missing[:3]}"))
+        # chunk_ids 는 인용 범위와 겹치는 조각 전부다 — 비었으면 「조각이 없는 자리」(머리말 · 제목 · 표 머리행 · 구분 행 ·
+        # 칸이 모두 빈 행 · SVG)라는 뜻이므로, 조각이 있는 자리에서 비우거나 빠뜨리면 틀린 곳이다(1.1.1 ②)
+        a, b = span.locator.start, span.locator.end
+        overlap = [c.chunk_id for c in by_doc.get(span.doc.key, []) if not (c.locator.end < a or c.locator.start > b)]
+        left_out = [c for c in overlap if c not in span.chunk_ids]
+        if left_out:
+            what = "조각이 있는 자리인데 조각 ID 를 비웠다" if not span.chunk_ids else "인용 범위와 겹치는 조각을 빠뜨렸다"
+            out.append(Problem(f"{loc}.chunk_ids", f"{what}: {left_out[:3]}"))
+        base = loc.rsplit(".", 1)[0]
         for name in ("effective_from", "effective_until", "target"):
             mine = getattr(owner, name, None)
             if mine is not None and mine != getattr(meta, name):
-                out.append(Problem(f"{loc.rsplit('.', 1)[0]}.{name}", f"패킷의 문서 정보와 다르다: {mine!s} ≠ {getattr(meta, name)!s}"))
+                out.append(Problem(f"{base}.{name}", f"패킷의 문서 정보와 다르다: {mine!s} ≠ {getattr(meta, name)!s}"))
+        declared = getattr(owner, "effective_status", None)
+        doc_status = effect_status(meta.effective_from, meta.effective_until, meta.effective_status)
+        if declared is not None and declared != doc_status:
+            out.append(Problem(f"{base}.effective_status", f"문서 정보의 효력 기간 뜻과 다르다: {declared} ≠ {doc_status}"))
+        out.extend(_effect_problems(result, chunk_set.as_of, owner, base,
+                                    (meta.effective_from, meta.effective_until, meta.effective_status), "문서 정보"))
+    return out
+
+
+def _effect_problems(result: PacketResult, as_of, owner, base: str, period: tuple, source: str) -> list[Problem]:
+    """근거(owner)의 효력 판정과, 그 근거를 대조한 점검(evidence_checks)의 효력 판정을 period(문서의 기간)로 다시 잰다."""
+    if not hasattr(owner, "evidence_id"):
+        return []
+    want = in_effect(as_of, *period)
+    out = []
+    if owner.in_effect is not None and owner.in_effect != want:
+        out.append(Problem(f"{base}.in_effect", f"효력 판정({owner.in_effect})이 {source}의 효력 기간 · 판단 시각과 다르다(맞는 값 {want})"))
+    for i, c in enumerate(result.checks):
+        for k, ec in enumerate(c.evidence_checks):
+            if ec.evidence_id == owner.evidence_id and ec.in_effect is not None and ec.in_effect != want:
+                out.append(Problem(f"checks[{i}].evidence_checks[{k}].in_effect",
+                                   f"근거 {ec.evidence_id} 의 효력 판정({ec.in_effect})이 {source}의 효력 기간 · 판단 시각과 다르다(맞는 값 {want})"))
     return out
 
 
@@ -158,6 +205,8 @@ def _lines(path: Path) -> tuple[str, list[str]]:
 
 
 def _check_span(root: Path, loc: str, span: SourceSpan, cache: dict) -> tuple[list[Problem], list[str] | None]:
+    if not _inside(span.path):           # 경로 꼴(datasets/automotive-rfq/…)은 맞아도 `..` 로 저장소 밖을 열지 않는다
+        return [Problem(f"{loc}.path", f"저장소 밖이거나 꼴이 틀린 경로다(`..` · `.` · 역슬래시): {span.path}")], None
     path = root / span.path
     if span.path not in cache:
         cache[span.path] = _lines(path) if path.is_file() else None
@@ -181,6 +230,7 @@ def check_against_root(obj: BaseModel, root: Path) -> list[Problem]:
     """원문 대조 — 저장소 뿌리(root)의 파일로 지문 · 줄 수 · 인용 글 · 요구 ID 자리를 다시 잰다."""
     root, out, cache = Path(root), [], {}
     if isinstance(obj, PacketResult):
+        out.extend(_check_packet(obj, root))
         for loc, span, owner in _spans(obj):
             problems, segment = _check_span(root, loc, span, cache)
             out.extend(problems)
@@ -195,13 +245,126 @@ def check_against_root(obj: BaseModel, root: Path) -> list[Problem]:
                     if not (head == rid or head.startswith(rid + ":")):
                         out.append(Problem(loc, f"원문 줄의 머리가 요구 ID {rid} 가 아니다: {head[:20]!r}"))
     elif isinstance(obj, ChunkSet):
-        for i, meta in enumerate(obj.documents):
-            path = root / meta.path
-            if not path.is_file():
-                out.append(Problem(f"documents[{i}].path", f"저장소에 없는 파일이다: {meta.path}"))
-            elif hashlib.sha256(path.read_bytes()).hexdigest() != meta.sha256:
-                out.append(Problem(f"documents[{i}].sha256", f"파일 지문이 다르다: {meta.path}"))
+        out.extend(_check_chunk_set(obj, root))
     return out
+
+
+def _check_chunk_set(cs: ChunkSet, root: Path) -> list[Problem]:
+    """조각 묶음 ↔ 저장소 — 문서 파일 · 지문, 조각 위치가 원문 범위 안인가, 같은 판의 로더로 다시 지은 결과와 같은가."""
+    out, line_counts = [], {}
+    for i, meta in enumerate(cs.documents):
+        path = root / meta.path
+        if not _inside(meta.path) or not path.is_file():
+            out.append(Problem(f"documents[{i}].path", f"저장소에 없는 파일이다: {meta.path}"))
+            continue
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != meta.sha256:
+            out.append(Problem(f"documents[{i}].sha256", f"파일 지문이 다르다: {meta.path}"))
+        elif meta.media == "markdown":
+            text = data.decode("utf-8").split("\n")
+            line_counts[meta.doc.key] = len(text) - 1 if text and text[-1] == "" else len(text)
+    metas = {m.doc.key: m for m in cs.documents}
+    for j, c in enumerate(cs.chunks):
+        meta, n = metas[c.doc.key], line_counts.get(c.doc.key)
+        if meta.media != "markdown":
+            out.append(Problem(f"chunks[{j}].doc", f"조각을 만들지 않는 문서({meta.media})의 조각이다: {c.chunk_id}"))
+        elif n is not None and c.locator.end > n:
+            out.append(Problem(f"chunks[{j}].locator", f"원문 위치가 문서 끝을 넘는다: {c.locator} > L{n} ({c.chunk_id})"))
+        elif c.locator.start <= meta.header_end_line:
+            out.append(Problem(f"chunks[{j}].locator", f"원문 위치가 머리말(L{meta.header_end_line}까지) 안이다: {c.chunk_id}"))
+    if not out:                 # 파일 · 위치가 맞을 때만 다시 짓는다(아니면 위 틀린 곳이 이미 까닭이다)
+        out.extend(check_rebuilt(cs, root))
+    return out
+
+
+def check_rebuilt(cs: ChunkSet, root: Path) -> list[Problem]:
+    """같은 판의 로더로 저장소의 패킷을 다시 지어 조각 묶음과 견준다 — 조각의 글은 검색용 글(표 머리행 덧붙임 같은 변환 포함)이라
+    원문 줄과 글자로 견줄 수 없으므로, 같은 규칙으로 다시 지은 글과 견준다(원문 인용은 locator 의 원문 줄)."""
+    from optidocu.ingestion.build import build_chunk_set      # 공통 구조 → 문서 처리 방향은 이 대조에서만
+    from optidocu.ingestion.packet import STAGES, PacketError
+
+    case, _, stage = cs.packet_id.rpartition("-")
+    if stage not in STAGES or stage != cs.stage:
+        return [Problem("packet_id", f"패킷 이름이 <사례>-<시점> 이 아니어서 다시 짓지 못했다: {cs.packet_id}")]
+    try:
+        again, _ = build_chunk_set(root, case, stage, cs.max_chars)
+    except PacketError as err:
+        return [Problem("packet_id", f"저장소의 패킷으로 다시 짓지 못했다 — {err}")]
+    if again == cs:
+        return []
+    out = []
+    for name in ("dataset_version", "packet_sha256", "world_id", "request_id", "request_rev", "stage", "as_of"):
+        if getattr(cs, name) != getattr(again, name):
+            out.append(Problem(name, f"저장소의 패킷으로 다시 지은 값과 다르다: {getattr(cs, name)!s} ≠ {getattr(again, name)!s}"))
+    out.extend(_diff_items("documents", cs.documents, again.documents, lambda d: d.doc.key, "문서 정보"))
+    out.extend(_diff_items("chunks", cs.chunks, again.chunks, lambda c: c.chunk_id, "조각"))
+    for name in ("skipped", "failures", "diagnostics"):
+        mine, want = [x.model_dump(mode="json") for x in getattr(cs, name)], [x.model_dump(mode="json") for x in getattr(again, name)]
+        if mine != want:
+            out.append(Problem(name, f"다시 지은 결과와 다르다 — 묶음 {len(mine)}건 · 다시 지은 것 {len(want)}건"))
+    return out or [Problem("(맨 위)", "다시 지은 결과와 바이트가 다르다(차례 등)")]
+
+
+_TEXT_NOTE = " — 검색용 글(표 머리행 덧붙임 · 링크 이름만 남기기 같은 변환 포함)을 같은 규칙으로 원문에서 다시 지은 글과 견줬다"
+
+
+def _diff_items(name: str, mine: list, want: list, key, what: str) -> list[Problem]:
+    out, again = [], {key(x): x for x in want}
+    for j, x in enumerate(mine):
+        y = again.get(key(x))
+        if y is None:
+            out.append(Problem(f"{name}[{j}]", f"같은 판의 로더로 원문을 다시 지으면 이 {what}가 없다: {key(x)}"))
+            continue
+        a, b = x.model_dump(mode="json"), y.model_dump(mode="json")
+        for field_name in a.keys() | b.keys():
+            if a.get(field_name) != b.get(field_name):
+                note = _TEXT_NOTE if field_name == "text" else ""
+                out.append(Problem(f"{name}[{j}].{field_name}",
+                                   f"원문에서 다시 지은 {what}와 다르다: {str(a.get(field_name))[:40]!r} ≠ {str(b.get(field_name))[:40]!r}{note}"))
+    extra = [k for k in again if k not in {key(x) for x in mine}]
+    if extra:
+        out.append(Problem(name, f"원문에서 다시 지은 {what} {len(extra)}개가 묶음에 없다: {extra[:3]}"))
+    if not out and [key(x) for x in mine] != [key(y) for y in want]:
+        out.append(Problem(name, f"{what}의 차례가 다시 지은 결과와 다르다"))
+    return out
+
+
+def _inside(rel: str) -> bool:
+    """저장소 뿌리 안의 상대 경로인가 — `..` · 절대 경로 · 역슬래시를 막는다(원문 대조가 저장소 밖 파일을 열지 않게)."""
+    parts = rel.split("/")
+    return not (rel.startswith("/") or "\\" in rel or any(p in ("", ".", "..") for p in parts))
+
+
+def _check_packet(result: PacketResult, root: Path) -> list[Problem]:
+    """패킷 단위 결과 ↔ 저장소의 패킷(manifests/packets/<사례>/<시점>.json) — 머리 칸 · 지문 · 인용 문서가 패킷에 있는가 ·
+    효력 판정(패킷의 효력 칸이 정본이다 · 1.1.2 결정 「데이터 3」). 패킷은 문서 처리와 같은 읽기(read_packet)로 연다."""
+    from optidocu.ingestion.packet import PacketError, read_packet      # 공통 구조 → 문서 처리 방향은 이 대조에서만
+
+    try:
+        packet = read_packet(root, result.case_key, result.stage)
+    except PacketError as err:
+        return [Problem("packet_id", f"저장소의 패킷과 대조하지 못했다 — {err}")]
+    out = []
+    head = {"dataset_version": packet.dataset_version, "packet_id": packet.packet_id, "packet_sha256": packet.sha256,
+            "world_id": packet.world_id, "request_id": packet.request_id, "request_rev": packet.request_rev}
+    for name, want in head.items():
+        if getattr(result, name) != want:
+            out.append(Problem(name, f"저장소의 패킷과 다르다: {getattr(result, name)!s} ≠ {want}"))
+    if result.as_of != _kst(packet.as_of):
+        out.append(Problem("as_of", f"저장소의 패킷과 다르다: {result.as_of.isoformat()} ≠ {packet.as_of}"))
+    entries = {e.key: e for e in packet.entries}
+    for loc, span, owner in _spans(result):
+        entry = entries.get(span.doc.key)
+        if entry is None:
+            out.append(Problem(f"{loc}.doc", f"저장소의 패킷에 없는 문서다: {span.doc.key}"))
+            continue
+        period = tuple(_kst(v) for v in (entry.effective_from, entry.effective_until)) + (None,)
+        out.extend(_effect_problems(result, result.as_of, owner, loc.rsplit(".", 1)[0], period, "패킷"))
+    return out
+
+
+def _kst(value: str | None) -> datetime | None:
+    return None if value is None else datetime.fromisoformat(value)
 
 
 def load_json(path: Path) -> tuple[object | None, str | None]:
@@ -211,6 +374,8 @@ def load_json(path: Path) -> tuple[object | None, str | None]:
         return None, "파일이 없다"
     except (UnicodeDecodeError, json.JSONDecodeError) as err:
         return None, f"JSON 으로 읽을 수 없다 — {err}"
+    except RecursionError:
+        return None, "JSON 으로 읽을 수 없다 — 너무 깊게 겹쳐 있다"
     except OSError as err:
         return None, f"읽을 수 없다 — {err}"
 
