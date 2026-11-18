@@ -6,13 +6,13 @@ Every Answer, With Evidence
 
 OptiCore 팀의 2026학년도 2학기 산학 캡스톤 프로젝트입니다. 자동차 부품 공급사가 고객 RFQ를 검토하고 부서별 근거를 모아 응답 초안을 작성하며 누락·상충을 확인하도록 돕는 PoC를 준비합니다.
 
-현재는 **첫 가상 업무 데이터의 제작·검수를 마치고 구현을 준비하는 단계**입니다. 회사·과거 거래·기준시점 상태와 신규 RFQ 24건의 72개 시점별 입력·근거답안/채점후보를 공유합니다. 제품 파이프라인·API·웹과 모델 성능평가는 아직 구현·실행하지 않았습니다. [데이터 사용안내](datasets/automotive-rfq/README.md)를 따릅니다.
+첫 가상 업무 데이터의 제작·검수를 마쳤고, **공통 구조·문서 처리에 API·DB·단계 실행기를 연결한 개발 버전**을 제공합니다. 회사·과거 거래·기준시점 상태와 신규 RFQ 24건의 72개 시점별 입력·근거답안/채점후보를 공유합니다. 현재 실행기의 AI 단계는 고정 응답(stub)이며 실제 요구 추출·검색·생성·업무 점검, 웹 화면과 모델 성능평가는 남아 있습니다. [데이터 사용안내](datasets/automotive-rfq/README.md)와 [백엔드 실행 안내](docs/BACKEND.md)를 따릅니다.
 
 ## 업무 환경과 현재 상태
 
 가상 회사 A는 고객 도면에 따라 소형 금속 브래킷·장착판을 생산하는 2차 협력사입니다. 고객 B는 전장모듈, C는 하네스·연결 어셈블리를 공급합니다. A의 영업은 생산기술·품질·구매·생산계획의 검토를 취합하고 승인된 조건을 고객에게 회신합니다. 일반 역량과 개별 거래에서 확인한 가격·납기·승인을 구분합니다.
 
-2026-11-05 공유판 `AUTO-RFQ-2026-11-05-r1` 기준입니다.
+데이터는 2026-11-05 공유판 `AUTO-RFQ-2026-11-05-r1`, 구현 상태는 2026-11-18 기준입니다.
 
 | 구분 | 현재 상태 |
 | --- | --- |
@@ -21,7 +21,7 @@ OptiCore 팀의 2026학년도 2학기 산학 캡스톤 프로젝트입니다. �
 | [신규 RFQ](datasets/automotive-rfq/authoring/new-case-index.md) | 개발8·평가16의24요청·543파일, 각3시점의72입력 고정 |
 | [평가자료](datasets/automotive-rfq/evaluation/README.md) | 근거답안72세트·채점후보525항목 공유. 가중치·합격선 미합의 |
 | [현재 회사 상태](datasets/automotive-rfq/authoring/base-t0.md) | 9/30 문서관측·10/1 이월을 연결한 BASE-T0 검토 완료. 현물·승인 등 미확인 유지 |
-| 제품 구현 | Python 패키지 뼈대만 존재. 파이프라인·API·웹·모델 성능평가 미실행 |
+| 제품 구현 | 공통 구조 0.2·Markdown 문서 처리, API·저장·DB 작업 큐·워커·고정 응답 실행기. 실제 AI 연결·웹·모델 성능평가는 미완 |
 
 공유 보관은 업무1,284개+양식27개, 총1,311파일입니다. 채택된 업무원문은1,272개이며 현재72패킷의 허용 합집합은1,009개입니다. 폴더 전체를 모델에 넣지 않습니다. **D05/E07은 계산 기반이 겹치는 관련군이므로 엄격한 독립 일반화 평가로 해석하지 않습니다.**
 
@@ -40,16 +40,16 @@ RFQ와 첨부 확인 → 요구사항·담당 기능 정리 → 적용 가능한
 | [datasets/](datasets/README.md) | 직접 작성·검토한 가상 회사·RFQ·이력·평가자료의 공유 원본 |
 | [data/](data/README.md) | 공개 참고 원본과 로컬 변환본. 원본 파일은 Git 제외 |
 | [artifacts/](artifacts/README.md) | 임시 초안·색인·실행 결과와 발표자료 등 로컬 산출물 |
-| `src/optidocu/` | 향후 계약·정제·추출·검색·초안·점검·평가를 구현할 Python 모듈 뼈대 |
-| [configs/](configs/README.md) · [prompts/](prompts/README.md) · [scripts/](scripts/README.md) | 설정·프롬프트·보조 명령의 관리 기준. 실제 실행 구성은 아직 없음 |
+| `src/optidocu/` | 공통 구조·문서 처리, `backend` API·저장·워커, `pipeline` 단계 실행기와 고정 응답 |
+| [configs/](configs/README.md) · [prompts/](prompts/README.md) · [scripts/](scripts/README.md) | 설정·프롬프트 관리 기준과 `demo_backend.py` 개발 시연 |
 | [experiments/](experiments/README.md) · `tests/` | 실험 재현과 기능 검증의 관리 기준 |
 | [docs/](docs/ARCHITECTURE.md) · `.github/` | 프로젝트 기준 문서와 협업 양식 |
 
-API·웹은 향후 `apps/api/`·`apps/web/`에 구현할 계획입니다. 해당 경로의 중복 안내문은 [아키텍처](docs/ARCHITECTURE.md)로 통합했으며 실행 가능한 앱은 없습니다.
+API는 `src/optidocu/backend/`에서 실행합니다. Swagger로 API를 확인할 수 있으며 별도 웹 화면은 아직 구현하지 않았습니다. [백엔드 안내](docs/BACKEND.md)에 입력 범위와 실행 방법, [AWS 배포 안내](deploy/aws/README.md)에 개발 서버 운영 절차를 정리했습니다. 현재 API는 D01–D08의 고정 개발 패킷을 실행하며 임의 신규 RFQ 분석은 지원하지 않습니다.
 
 ## 개발 환경 준비
 
-Python 메타데이터는 현재 3.11 이상과 `src` 패키징을 선언합니다. 데이터 준비 후 구현을 시작할 때 아래 절차로 패키지 뼈대를 설치할 수 있습니다.
+Python 3.11 이상과 `src` 패키징을 사용합니다. 코어만 설치하려면 아래 절차를 사용합니다.
 
 ```bash
 python3 -m venv .venv
@@ -58,7 +58,15 @@ python -m pip install -e .
 cp .env.example .env
 ```
 
-현재 설치만으로 시연이 실행되지는 않습니다. API·웹 프레임워크, 검색·LLM 라이브러리와 제공자는 미선정이며 `.env`는 Git에서 제외합니다.
+백엔드와 테스트 의존성을 추가하면 로컬 SQLite로 고정 응답 시연과 테스트를 실행할 수 있습니다.
+
+```bash
+python -m pip install -e '.[backend,test]'
+python scripts/demo_backend.py
+python -m pytest -q tests/unit tests/integration
+```
+
+시연은 D01의 세 판단 시점을 실행하고 `artifacts/backend-demo/run-*/`에 결과를 남깁니다. 실제 LLM 호출은 없습니다. API·워커와 PostgreSQL 설정은 [백엔드 안내](docs/BACKEND.md)를 참고합니다. `.env`는 Git에서 제외하며 백엔드는 환경변수를 직접 읽고 `.env`를 자동 로드하지 않습니다.
 
 ## 협업과 기준 문서
 
