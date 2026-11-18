@@ -86,7 +86,10 @@ def test_grouped_question_preserves_independent_customer_obligations_and_source_
                                                 point("B8", "prerequisite", "어떤 개정에 적용 가능한가?",
                                                       "개정별로 다른 기록을 제공하기 때문", ["S9"]),
                                                 point("B7", "advisory", "사내 접수처는 어디인가?")]}]}
-    proposed = propose(Scripted([request, suggestion]), rows, departments, lambda _: history)
+    distinct = {"comparisons": [
+        {"check_id": key, "relation": "distinct", "customer_quote": "", "independent_fact": text}
+        for key, text in [("1.3", "적용 가능한 개정"), ("1.4", "내부 접수처")]]}
+    proposed = propose(Scripted([request, distinct, suggestion]), rows, departments, lambda _: history)
     points = proposed[0]["review_points"]
     assert [p["requirement_id"] for p in points] == ["B7", "B8", "B8", "B7"]
     assert points[0]["text"] == requirements[0]["text"]
@@ -146,3 +149,24 @@ def test_conflict_counterpart_is_grounded_for_both_questions_but_not_for_indepen
     assert [(r["requirement_id"], r["allowed_source_requirement_ids"]) for r in payload["requirements"]] == [
         ("A", ["A", "S"]), ("B", ["B", "D"]), ("D", ["D", "B"])]
     assert [r["requirement_id"] for r in payload["context"]] == ["S"]
+
+
+def test_only_corroborated_internal_restatement_is_removed():
+    text = "시설의 점검표를 전자문서로 제공할 수 있는지 회신해 주세요."
+    rows = [{"requirement_id": "F", "text": text}]
+    checks = [point("F", "customer", text),
+              point("F", "prerequisite", "점검표 전자본의 제공 가능 여부를 확인했는가?"),
+              point("F", "prerequisite", "이전 관리사 대신 당사가 점검표를 공개할 권리가 있는가?"),
+              point("F", "prerequisite", "이 자료에 제삼자 동의 절차가 포함되는가?"),
+              point("F", "advisory", "담당 시설과 협의가 필요한가?")]
+    questions = {"questions": [{"requirement_id": "F", "question": "점검표를 제공할 수 있는가?", "review_points": checks}]}
+    audit = {"comparisons": [
+        {"check_id": "1.2", "relation": "restatement", "customer_quote": text, "independent_fact": ""},
+        {"check_id": "1.3", "relation": "distinct", "customer_quote": "", "independent_fact": "자료 공개 권한"},
+        {"check_id": "1.4", "relation": "uncertain", "customer_quote": "", "independent_fact": "동의 필요 여부 불명"},
+        {"check_id": "1.5", "relation": "restatement", "customer_quote": "출처에 없는 문장", "independent_fact": ""}]}
+    client = Scripted([questions, audit, suggestion])
+    q, = propose(client, rows, departments, lambda _: history)
+    assert [p["text"] for p in q["review_points"]] == [p["text"] for i, p in enumerate(checks) if i != 1]
+    assert [stage for stage, _ in client.calls] == ["A3.questions", "A3.check_distinctness", "A3.route"]
+    assert [p["point_id"] for p in q["review_points"]] == [f"Q001-P{i:02}" for i in range(1, 5)]

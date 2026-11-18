@@ -30,6 +30,17 @@ class _Questions(BaseModel):
     questions: list[_Question]
 
 
+class _PointComparison(BaseModel):
+    check_id: str
+    relation: Literal["restatement", "distinct", "uncertain"]
+    customer_quote: str
+    independent_fact: str
+
+
+class _PointComparisons(BaseModel):
+    comparisons: list[_PointComparison]
+
+
 class _Suggestion(BaseModel):
     primary_department: str | None
     support_departments: list[str]
@@ -60,8 +71,11 @@ _QUESTIONS = """고객이 직접 요구한 응답과 이를 검토하기 위해 
 questions[].requirement_id는 해당 질문의 대표 고객 요구 ID다. 각 질문에는 하나 이상의 독립된 review_points를 둔다.
 요구 하나마다 customer 점검 항목을 전체 결과에서 정확히 한 번 생성하고, text에는 고객의 요청을 보존한다.
 customer 점검 항목에 질문 작성자가 추가한 품번 개정·날짜·설비명 등의 요구를 덧붙이지 않는다.
-질문에 추가한 내부 확인은 각각 별도 점검 항목을 만든다. 그 확인 결과가 실제로 고객에게 회신할 값이나
-가능 여부를 바꿀 때만 prerequisite로, 고객 회신과 독립적으로 처리하면 advisory로 표시한다.
+추가할 내부 확인은 고객에게 답하는 것만으로 이미 해소되는 질문인지 먼저 살핀다. 고객이 요청한 값·가능
+여부를 다른 말로 다시 묻는 항목은 customer 하나로 충분하다. 원문에서 이미 정해진 품번·요청 형식·대상은
+그 값이나 적용 범위가 실제로 불분명하거나 충돌하는 경우에 확인한다. 내부 항목에는 고객 답과 독립해
+확인해야 하는 사실을 명시한다. 그 사실이 달라지면 고객에게 답할 값 또는 가능 여부가 어떻게 달라지는지
+reason에 설명할 수 있을 때만 prerequisite로, 고객 회신과 독립적인 준비 사항이면 advisory로 표시한다.
 추가 확인 이유가 없으면 내부 질문을 억지로 만들지 않는다. 각 점검 항목의 requirement_id는 연결된 고객 요구,
 reason은 이 분류와 필요성의 구체적 근거다. source_requirement_ids에는 그 결론에 영향을 주는
 그 고객 요구의 allowed_source_requirement_ids에 있는 ID만 사용한다. 이 목록에는 해당 요구, 연결된 원문 조건,
@@ -69,6 +83,14 @@ reason은 이 분류와 필요성의 구체적 근거다. source_requirement_ids
 requirement_id는 이번 requirements에 나오는 고객 요구 ID 중에서만 택한다. citations의 문서명·chunk_id와
 context의 원문 조건을 고객 요구 ID로 쓰지 않는다. 상충한 두 고객 요구도 각각 한 번씩 보존하며
 어느 값이 옳은지 결정하지 않는다. 배정·답변을 추측하지 않는다."""
+
+_DISTINCT = """각 내부 확인이 연결된 고객 요구와 똑같은 사실을 다시 묻는지 독립적으로 비교한다.
+대상, 시점, 수치·조건, 산출물, 요청 행동을 대조한다. 고객 요구에 완전하게 응답한 뒤에도 내부 질문의 답이
+별도로 달라지거나 미확정일 수 있는 구체적인 경우를 먼저 찾는다. 가능 여부를 '확인한다'는 식으로 고객의
+요청을 바꾸어 말했을 뿐이면 restatement이다. 이 경우 고객 원문에서 동일 내용을 나타내는 연속 구절 전체를
+customer_quote에 그대로 넣고 independent_fact는 빈 문자열로 둔다. 다른 승인·원인·제약·근거나 실제
+제출을 별도로 확인하는 등 독립적인 사실이 있으면 distinct, 확실히 판정하기 어려우면 uncertain과 함께
+그 차이나 불확실성을 independent_fact에 적는다. 모든 check_id에 대해 정확히 한 번 판단한다."""
 
 _ROUTE = """제공된 조직 목록과 이 질문에 대해 검색된 복수 과거 사례의 실제 배정 및 회신 근거로
 주관 부서와 필요한 협조 부서를 제안한다. 실제 주관·협조가 구분된 경우와 단순히 과거 참여·회신이
@@ -145,6 +167,38 @@ def _questions(client, requirements):
     for start in range(0, len(demands), 12):
         batch = {r["requirement_id"]: r for r in demands[start:start + 12]}
         result.extend(_question_batch(client, batch, records, sources_by_demand))
+    return _remove_restatements(client, result, records)
+
+
+def _remove_restatements(client, questions, records):
+    candidates = {}
+    for q_index, (_, _, points) in enumerate(questions):
+        for p_index, point in enumerate(points):
+            if point["kind"] != "customer":
+                key = f"{q_index + 1}.{p_index + 1}"
+                candidates[key] = {"check_id": key, "customer": records[point["requirement_id"]]["text"],
+                                   "internal_check": point["text"], "reason": point["reason"]}
+    if not candidates:
+        return questions
+    removed = set()
+    checks = list(candidates.values())
+    for start in range(0, len(checks), 12):
+        batch = checks[start:start + 12]
+        comparison = client.complete("A3.check_distinctness", _DISTINCT, {"checks": batch}, _PointComparisons)
+        # Incomplete, misplaced or duplicate decisions establish no safe exclusion.
+        if sorted(r.check_id for r in comparison.comparisons) != sorted(c["check_id"] for c in batch):
+            continue
+        for decision in comparison.comparisons:
+            quote = decision.customer_quote.strip()
+            if (decision.relation == "restatement" and not decision.independent_fact.strip()
+                    and quote and quote in candidates[decision.check_id]["customer"]):
+                removed.add(decision.check_id)
+    result = []
+    for q_index, (rid, question, points) in enumerate(questions):
+        kept = [p for p_index, p in enumerate(points) if f"{q_index + 1}.{p_index + 1}" not in removed]
+        if kept:
+            primary = rid if any(p["requirement_id"] == rid for p in kept) else kept[0]["requirement_id"]
+            result.append((primary, question, kept))
     return result
 
 
