@@ -1,0 +1,151 @@
+"""HTTP request/response contracts around the unchanged shared AI models."""
+from datetime import datetime
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from optidocu.contracts.common import SHA256, Stage
+from optidocu.contracts.results import PacketResult
+
+
+def _timestamp(value: str) -> str:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("Response timestamps must include a timezone")
+    return value
+
+
+# Preserve the service's existing +00:00 representation instead of rewriting it
+# to Z during serialization, while exposing date-time in OpenAPI.
+Timestamp = Annotated[str, AfterValidator(_timestamp), Field(json_schema_extra={"format": "date-time"})]
+Digest = Annotated[str, Field(pattern=SHA256)]
+RunStatus = Literal["queued", "running", "succeeded", "failed"]
+StepStatus = Literal["queued", "running", "succeeded", "failed", "skipped"]
+
+
+class RequestModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class CreateRun(RequestModel):
+    case_key: str = Field(pattern=r"^D0[1-8]$")
+    stage: Stage = "intake"
+    previous_run_id: UUID | None = None
+    upload_ids: list[UUID] = Field(default_factory=list, max_length=100)
+    mode: Literal["stub"] = "stub"
+
+
+class SaveReview(RequestModel):
+    expected_revision: int = Field(ge=0)
+    draft_text: str = Field(min_length=1, max_length=100_000)
+    notes: str = Field(default="", max_length=10_000)
+
+
+class ResponseModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ErrorDetail(ResponseModel):
+    code: str
+    stage: str | None
+    message: str
+
+
+class ErrorEnvelope(ResponseModel):
+    error: ErrorDetail
+
+
+class StepErrorDetail(ResponseModel):
+    """Pipeline failures already identify their stage in the enclosing step."""
+
+    code: str
+    message: str
+
+
+class HealthResponse(ResponseModel):
+    status: Literal["ok"]
+    mode: Literal["stub"]
+
+
+class CaseSummary(ResponseModel):
+    case_key: str = Field(pattern=r"^D0[1-8]$")
+    split: Literal["development"]
+    request_id: str
+    stages: list[Stage]
+
+
+class CasesResponse(ResponseModel):
+    cases: list[CaseSummary]
+
+
+class DocumentResponse(ResponseModel):
+    id: UUID
+    filename: str
+    media_type: str
+    sha256: Digest
+    size: int = Field(ge=0)
+    created_at: Timestamp
+
+
+class RunResponse(ResponseModel):
+    """The 202 accepted-run payload; it intentionally contains no steps yet."""
+
+    id: UUID
+    case_key: str = Field(pattern=r"^D0[1-8]$")
+    stage: Stage
+    status: RunStatus
+    mode: Literal["stub"]
+    dataset_version: str
+    packet_sha256: Digest
+    input_sha256: Digest
+    config_sha256: Digest
+    previous_run_id: UUID | None
+    created_at: Timestamp
+    started_at: Timestamp | None
+    finished_at: Timestamp | None
+    error: ErrorDetail | None
+    notice: str
+
+
+class StepResponse(ResponseModel):
+    name: str
+    ordinal: int = Field(ge=1)
+    status: StepStatus
+    input_sha256: Digest | None
+    output_sha256: Digest | None
+    started_at: Timestamp | None
+    finished_at: Timestamp | None
+    error: ErrorDetail | StepErrorDetail | None
+
+
+class RunDetailResponse(RunResponse):
+    steps: list[StepResponse]
+
+
+class ResultResponse(ResponseModel):
+    run_id: UUID
+    mode: Literal["stub"]
+    result: PacketResult
+    sha256: Digest
+
+
+class RunDocumentResponse(DocumentResponse):
+    source_key: str
+    source_path: str
+
+
+class RunDocumentsResponse(ResponseModel):
+    documents: list[RunDocumentResponse]
+
+
+class ReviewContent(ResponseModel):
+    draft_text: str
+    notes: str
+
+
+class ReviewResponse(ResponseModel):
+    run_id: UUID
+    revision: int = Field(ge=0)
+    content: ReviewContent | None
+    created_at: Timestamp | None

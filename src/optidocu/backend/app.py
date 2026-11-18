@@ -1,0 +1,172 @@
+"""FastAPI adapter. Analysis is executed by `python -m optidocu.backend worker`."""
+from __future__ import annotations
+
+import secrets
+from contextlib import asynccontextmanager
+from urllib.parse import quote
+from uuid import UUID
+
+from fastapi import Depends, FastAPI, File, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import text
+from starlette.exceptions import HTTPException
+
+from optidocu.backend.config import Settings
+from optidocu.backend.db import make_engine, migrate, session_factory
+from optidocu.backend.inputs import InputError
+from optidocu.backend.schemas import (
+    CasesResponse,
+    CreateRun,
+    DocumentResponse,
+    ErrorEnvelope,
+    HealthResponse,
+    ResultResponse,
+    ReviewResponse,
+    RunDetailResponse,
+    RunDocumentsResponse,
+    RunResponse,
+    SaveReview,
+)
+from optidocu.backend.service import Backend, ServiceError
+from optidocu.backend.storage import StorageError
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings.from_env()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        settings.storage_root.mkdir(parents=True, exist_ok=True)
+        engine = make_engine(settings.database_url)
+        try:
+            if engine.url.get_backend_name() == "sqlite" and engine.url.database in (None, "", ":memory:"):
+                with engine.begin() as connection:
+                    migrate(settings.database_url, connection=connection)
+            else:
+                migrate(settings.database_url)
+            app.state.backend = Backend(settings, session_factory(engine))
+            app.state.engine = engine
+            yield
+        finally:
+            engine.dispose()
+
+    bearer = HTTPBearer(auto_error=False, scheme_name="ApiBearerToken")
+
+    def authenticate(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        if settings.api_token:
+            if credentials is None or not secrets.compare_digest(credentials.credentials.encode(), settings.api_token.encode()):
+                raise ServiceError("unauthorized", "API 인증이 필요합니다.", 401)
+
+    app = FastAPI(title="OptiDocu Backend", version="0.1.0", lifespan=lifespan,
+                  description="개발 패킷과 고정 응답을 사용하는 API·저장·실행기 검증 버전. 실제 AI 분석 아님.")
+
+    def backend(request: Request) -> Backend:
+        return request.app.state.backend
+
+    def error_response(code, message, status, stage=None):
+        return JSONResponse(status_code=status, content={"error": {"code": code, "stage": stage, "message": message}})
+
+    @app.exception_handler(ServiceError)
+    async def service_error(_request, exc):
+        return error_response(exc.code, exc.message, exc.status, exc.stage)
+
+    @app.exception_handler(InputError)
+    async def input_error(_request, exc):
+        return error_response(exc.code, "개발 입력의 식별·경로·해시·시점 검증에 실패했습니다.", 422, "input")
+
+    @app.exception_handler(StorageError)
+    async def storage_error(_request, exc):
+        return error_response(exc.code, "파일 저장 또는 무결성 검증에 실패했습니다.", 500, "storage")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_request, _exc):
+        return error_response("invalid_request", "요청 형식이나 값이 올바르지 않습니다.", 422)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(_request, exc):
+        return error_response("http_error", "요청한 경로 또는 동작을 사용할 수 없습니다.", exc.status_code)
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(_request, _exc):
+        return error_response("internal_error", "서버 처리 중 오류가 발생했습니다.", 500)
+
+    def errors(*statuses: int):
+        descriptions = {
+            400: "Invalid operation or empty upload",
+            401: "Bearer authentication required",
+            404: "Run or allowed document not found",
+            409: "Execution state, input snapshot, or review revision conflict",
+            413: "Upload size limit exceeded",
+            422: "Request validation or development input validation failed",
+            500: "Storage, database, or internal processing failure",
+        }
+        return {status: {"model": ErrorEnvelope, "description": descriptions[status]} for status in statuses}
+
+    @app.get("/health", response_model=HealthResponse, responses=errors(500))
+    def health(request: Request):
+        with request.app.state.engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {"status": "ok", "mode": "stub"}
+
+    # With no configured token the local API remains public, and OpenAPI also
+    # advertises public operations instead of implying a required credential.
+    auth = [Depends(authenticate)] if settings.api_token else []
+
+    @app.get("/api/v1/cases", dependencies=auth, response_model=CasesResponse, responses=errors(401, 422, 500))
+    def cases(service: Backend = Depends(backend)):
+        return {"cases": service.inputs.list_development_cases()}
+
+    @app.post("/api/v1/documents", status_code=201, dependencies=auth, response_model=DocumentResponse,
+              responses=errors(400, 401, 413, 422, 500))
+    async def upload(file: UploadFile = File(...), service: Backend = Depends(backend)):
+        try:
+            data = await file.read(settings.max_upload_bytes + 1)
+            return service.upload(file.filename or "document.bin", data, file.content_type)
+        finally:
+            await file.close()
+
+    @app.post("/api/v1/runs", status_code=202, dependencies=auth, response_model=RunResponse,
+              responses=errors(400, 401, 404, 409, 422, 500))
+    def create_run(body: CreateRun, service: Backend = Depends(backend)):
+        return service.create_run(body)
+
+    @app.get("/api/v1/runs/{run_id}", dependencies=auth, response_model=RunDetailResponse,
+             responses=errors(401, 404, 422, 500))
+    def get_run(run_id: UUID, service: Backend = Depends(backend)):
+        return service.get_run(str(run_id))
+
+    @app.get("/api/v1/runs/{run_id}/result", dependencies=auth, response_model=ResultResponse,
+             responses=errors(401, 404, 409, 422, 500))
+    def result(run_id: UUID, service: Backend = Depends(backend)):
+        return service.result(str(run_id))
+
+    @app.get("/api/v1/runs/{run_id}/documents", dependencies=auth, response_model=RunDocumentsResponse,
+             responses=errors(401, 404, 422, 500))
+    def documents(run_id: UUID, service: Backend = Depends(backend)):
+        return {"documents": service.documents(str(run_id))}
+
+    @app.get("/api/v1/runs/{run_id}/documents/{document_id}", dependencies=auth, response_class=Response,
+             responses={**errors(401, 404, 422, 500), 200: {
+                 "description": "Immutable source bytes allowed for this run",
+                 "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
+             }})
+    def original(run_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        doc, data = service.original(str(run_id), str(document_id))
+        # Serve source bytes as downloads; SVG/HTML inputs are never executable inline content.
+        return Response(content=data, media_type="application/octet-stream",
+                        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(doc['filename'])}",
+                                 "X-Content-Type-Options": "nosniff", "ETag": f'"{doc["sha256"]}"'})
+
+    @app.get("/api/v1/runs/{run_id}/review", dependencies=auth, response_model=ReviewResponse,
+             responses=errors(401, 404, 422, 500))
+    def review(run_id: UUID, service: Backend = Depends(backend)):
+        return service.review(str(run_id))
+
+    @app.patch("/api/v1/runs/{run_id}/review", dependencies=auth, response_model=ReviewResponse,
+               responses=errors(401, 404, 409, 422, 500))
+    def save_review(run_id: UUID, body: SaveReview, service: Backend = Depends(backend)):
+        return service.save_review(str(run_id), body)
+
+    return app

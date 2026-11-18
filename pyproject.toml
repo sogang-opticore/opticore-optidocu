@@ -21,6 +21,9 @@ backend = [
 postgres = ["psycopg[binary]>=3.2,<4"]
 test = ["pytest>=8,<10", "httpx>=0.27,<1"]
 
+[project.scripts]
+optidocu-backend = "optidocu.backend.__main__:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["optidocu*"]
