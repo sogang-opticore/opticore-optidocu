@@ -1,0 +1,177 @@
+"""Register traceable company records and search a tenant's own history offline."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+from array import array
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Iterable, Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+from optidocu.a_pipeline.retrieval import fusion, local_embedder, terms
+
+
+def _utc(value: datetime | str) -> str:
+    date = datetime.fromisoformat(value) if isinstance(value, str) else value
+    if date.utcoffset() is None:
+        raise ValueError("History dates require a timezone.")
+    return date.astimezone(timezone.utc).isoformat(timespec="microseconds")
+
+
+class HistoryRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    kind: Literal["assignment", "historical_reply", "company_document"]
+    case_id: str = ""
+    doc_id: str = Field(min_length=1)
+    revision: str = Field(min_length=1)
+    source: str = Field(min_length=1)
+    locator: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+    title: str = ""
+    department: str = ""
+    target: str = ""
+    scope_kind: Literal["company_wide", "specific", "unspecified"] = "unspecified"
+    available_at: AwareDatetime
+    effective_from: AwareDatetime | None = None
+    effective_until: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def _validate_scope(self):
+        if self.kind != "company_document" and not self.case_id:
+            raise ValueError("Historical assignments and replies require a case ID.")
+        if self.scope_kind == "specific" and not self.target:
+            raise ValueError("A specific source requires its explicit target.")
+        if self.scope_kind == "company_wide" and (self.kind != "company_document" or self.target):
+            raise ValueError("Only company standards without a narrower target can be company-wide.")
+        if self.effective_from and self.effective_until and self.effective_until <= self.effective_from:
+            raise ValueError("Empty effective period.")
+        return self
+
+    @property
+    def evidence_id(self) -> str:
+        identity = [self.case_id, self.doc_id, self.revision, self.source, self.locator, self.kind]
+        return "H-" + hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode()).hexdigest()[:24]
+
+    @property
+    def passage(self) -> str:
+        return "\n".join(filter(None, [self.title, self.department, self.target, self.text]))
+
+
+class HistoryIndex:
+    def __init__(self, path: Path | str, *, embedder=None):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._embedder = embedder
+        with closing(self._connect()) as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("""CREATE TABLE IF NOT EXISTS history (
+                company TEXT NOT NULL, division TEXT NOT NULL, id TEXT NOT NULL, model TEXT NOT NULL,
+                case_id TEXT NOT NULL, doc_id TEXT NOT NULL, rev TEXT NOT NULL,
+                kind TEXT NOT NULL, available TEXT NOT NULL, start TEXT, end TEXT,
+                payload TEXT NOT NULL, passage TEXT NOT NULL, vector BLOB NOT NULL,
+                PRIMARY KEY(company, division, id))""")
+
+    def _connect(self):
+        db = sqlite3.connect(self.path, timeout=45)
+        db.row_factory = sqlite3.Row
+        return db
+
+    def _model(self):
+        return self._embedder if self._embedder is not None else local_embedder()
+
+    def register(self, company: str, division: str, records: Iterable[HistoryRecord | dict]) -> dict:
+        """Atomically replace the supplied document revisions. Reuse unchanged vectors."""
+        if not company.strip() or not division.strip():
+            raise ValueError("Company and division are required.")
+        parsed = [HistoryRecord.model_validate(record) for record in records]
+        if not parsed:
+            raise ValueError("No eligible company history records were supplied.")
+        ids = [record.evidence_id for record in parsed]
+        if len(set(ids)) != len(ids):
+            raise ValueError("Company history contains duplicate source locations.")
+        model = self._model()
+        with closing(self._connect()) as db:
+            cached = {row["passage"]: row["vector"] for row in db.execute(
+                "SELECT passage, vector FROM history WHERE company=? AND division=? AND model=?",
+                (company, division, model.signature))}
+            missing = list(dict.fromkeys(record.passage for record in parsed if record.passage not in cached))
+            if missing:
+                vectors = model.encode(missing)
+                for passage, vector in zip(missing, vectors, strict=True):
+                    cached[passage] = array("f", vector).tobytes()
+            documents = {(r.case_id, r.doc_id, r.revision) for r in parsed}
+            with db:
+                db.executemany(
+                    "DELETE FROM history WHERE company=? AND division=? AND case_id=? AND doc_id=? AND rev=?",
+                    ((company, division, *doc) for doc in documents))
+                db.executemany("INSERT INTO history VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                    (company, division, r.evidence_id, model.signature, r.case_id, r.doc_id, r.revision,
+                     r.kind, _utc(r.available_at),
+                     _utc(r.effective_from) if r.effective_from else None,
+                     _utc(r.effective_until) if r.effective_until else None,
+                     r.model_dump_json(), r.passage, cached[r.passage]) for r in parsed))
+        return {"records": len(parsed), "documents": len(documents), "embedded": len(missing),
+                "cases": len({r.case_id for r in parsed if r.case_id}), "model": model.signature,
+                "by_kind": {k: sum(r.kind == k for r in parsed) for k in sorted({r.kind for r in parsed})}}
+
+    def search(self, company: str, division: str, question: str, *, purpose: str,
+               as_of: datetime | str, limit: int = 5) -> list[dict]:
+        if purpose not in {"routing", "evidence"} or not question.strip() or limit < 1:
+            raise ValueError("Search requires a question, purpose and positive limit.")
+        instant = _utc(as_of)
+        kinds = ("assignment", "historical_reply") if purpose == "routing" else ("company_document", "historical_reply")
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT id, case_id, doc_id, model, payload, passage, vector FROM history
+                WHERE company=? AND division=? AND kind IN (?,?) AND available<=?
+                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?)))
+                ORDER BY id""", (company, division, *kinds, instant, instant, instant)).fetchall()
+        if not rows:
+            return []
+        model = self._model()
+        if any(r["model"] != model.signature for r in rows):
+            raise ValueError("Embedding model changed. Re-register history with the configured model.")
+        query_vector, = model.encode([question], query=True)
+        import numpy as np
+        vectors = np.stack([np.frombuffer(r["vector"], dtype=np.float32) for r in rows])
+        similarities = (vectors @ np.asarray(query_vector, dtype=np.float32)).tolist()
+        ranking = fusion(question, [r["passage"] for r in rows], similarities)
+        hits: list[dict] = []
+        seen = set()
+        for index in ranking:
+            row = rows[index]
+            # For routing, repeated chunks from the same case do not corroborate an assignment.
+            key = row["case_id"] if purpose == "routing" else (row["case_id"], row["doc_id"])
+            if key in seen:
+                continue
+            seen.add(key)
+            record = json.loads(row["payload"])
+            record.setdefault("scope_kind", "unspecified")  # Entries registered before scope metadata.
+            hits.append({**record, "evidence_id": row["id"]})
+            if purpose == "routing" and len(hits) == limit:
+                break
+        selected = hits[:limit]
+        if purpose == "evidence" and limit >= 3 and not any(r["scope_kind"] == "company_wide" for r in selected):
+            # Preserve precedent slots and exact-target standards. One lower-ranked procedure can
+            # yield to a topically relevant general policy when all retrieved standards are narrow.
+            query_terms = terms(question)
+            policy = next((r for r in hits[limit:] if r["scope_kind"] == "company_wide"
+                           and query_terms.keys() & terms(r["title"] + " " + r["text"]).keys()), None)
+            if policy:
+                for i in reversed(range(len(selected))):
+                    hit = selected[i]
+                    if hit["kind"] == "company_document" and not (hit["target"] and
+                            hit["target"].casefold() in question.casefold()):
+                        selected[i] = policy
+                        break
+        return selected
+
+
+def load_dataset_history(dataset_root: Path | str, case_key: str | None = None) -> list[HistoryRecord]:
+    """Load the explicit company snapshot, optionally restricted to an intake allowlist."""
+    from optidocu.a_pipeline.history_sources import load_frozen_history
+
+    return load_frozen_history(Path(dataset_root), case_key)
