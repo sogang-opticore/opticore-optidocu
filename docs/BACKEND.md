@@ -159,7 +159,8 @@ python -m pytest -q tests/unit/test_backend_*.py \
 ### 2026-11-19 신규 RFQ 접수 검증
 
 - Python 3.13.7의 별도 가상환경에서 `python -m pytest -q tests`를 실행해 **426개 테스트·17개 하위 검사**가 통과했다(24.69초). 기존 388개에 접수 형식·DB·HTTP 시험 38개를 더했다. 기존과 같은 deprecation 경고 1건이 있었다.
-- 마이그레이션 `0002_rfq_intakes`는 SQLite에서 반복 적용·모델 일치 시험을 통과했고 PostgreSQL용 DDL 컴파일 시험을 통과했다. 실제 PostgreSQL에서의 적용은 하지 않았다.
+- 마이그레이션 `0002_rfq_intakes`는 SQLite에서 반복 적용·모델 일치 시험을 통과했고 PostgreSQL용 DDL 컴파일 시험을 통과했다.
+- 개발 서버의 개인 PostgreSQL 16 DB에서 0001 → 0002 적용, 반복 적용, 모델 일치를 확인했다. 그 DB에는 0001 테이블(모두 0행)이 있었으나 `alembic_version`이 비어 있어, 테이블이 0001과 같은지 대조한 뒤 `0001_backend`로 기록(stamp)하고 적용했다. 같은 DB로 접수 생성·조회·원문 다운로드·잘못된 첨부 거부(415)를 실행한 뒤 시험 데이터를 지웠다. 서버(Python 3.12.3)의 전체 테스트도 426개 통과했다.
 - `docs/openapi.json`을 같은 방법으로 다시 생성했다. 접수 경로 3개와 응답 스키마가 추가됐고 기존 경로의 명세는 바뀌지 않았다.
 - `python scripts/demo_backend.py`로 D01 세 시점 실행이 그대로 `succeeded`인 것을 확인했다.
 
