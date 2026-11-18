@@ -13,6 +13,9 @@ class Settings:
     database_url: str
     max_upload_bytes: int = 10 * 1024 * 1024
     api_token: str | None = None
+    # One new RFQ intake: the RFQ itself plus attachments, and their combined bytes.
+    max_intake_files: int = 20
+    max_intake_bytes: int = 50 * 1024 * 1024
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -24,8 +27,12 @@ class Settings:
             database_url=os.getenv("OPTIDOCU_DATABASE_URL", f"sqlite:///{storage / 'state.sqlite3'}"),
             max_upload_bytes=int(os.getenv("OPTIDOCU_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024))),
             api_token=os.getenv("OPTIDOCU_API_TOKEN") or None,
+            max_intake_files=int(os.getenv("OPTIDOCU_MAX_INTAKE_FILES", "20")),
+            max_intake_bytes=int(os.getenv("OPTIDOCU_MAX_INTAKE_BYTES", str(50 * 1024 * 1024))),
         )
 
     def __post_init__(self) -> None:
         if self.max_upload_bytes < 1:
             raise ValueError("max_upload_bytes must be positive")
+        if self.max_intake_files < 1 or self.max_intake_bytes < 1:
+            raise ValueError("intake limits must be positive")

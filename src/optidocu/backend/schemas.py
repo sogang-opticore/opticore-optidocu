@@ -149,3 +149,32 @@ class ReviewResponse(ResponseModel):
     revision: int = Field(ge=0)
     content: ReviewContent | None
     created_at: Timestamp | None
+
+
+IntakeRole = Literal["rfq", "attachment"]
+IntakeFormat = Literal["markdown", "pdf", "xlsx", "svg"]  # formats.FORMATS
+
+
+class IntakeDocumentResponse(DocumentResponse):
+    ordinal: int = Field(ge=1)
+    role: IntakeRole
+    file_format: IntakeFormat
+
+
+class RfqIntakeResponse(ResponseModel):
+    """A received RFQ. It is stored only; no analysis run is created from it."""
+
+    id: UUID
+    status: Literal["received"]
+    customer: str | None
+    customer_request_id: str | None
+    customer_request_rev: str | None
+    note: str
+    received_at: Timestamp
+    created_at: Timestamp
+    documents: list[IntakeDocumentResponse]
+    notice: str
+
+
+class RfqIntakesResponse(ResponseModel):
+    intakes: list[RfqIntakeResponse]

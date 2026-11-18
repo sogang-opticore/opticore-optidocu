@@ -10,15 +10,24 @@ import hashlib
 import json
 import logging
 import mimetypes
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
+from optidocu.backend import formats
 from optidocu.backend.config import Settings
-from optidocu.backend.db import Document, ReviewRevision, Run, RunDocument, StageExecution
+from optidocu.backend.db import (
+    Document,
+    ReviewRevision,
+    RfqIntake,
+    RfqIntakeDocument,
+    Run,
+    RunDocument,
+    StageExecution,
+)
 from optidocu.backend.inputs import DatasetInputs
 from optidocu.backend.storage import BlobStore
 from optidocu.contracts.common import CONTRACT_VERSION
@@ -28,6 +37,9 @@ from optidocu.pipeline.runner import execute, packet_bytes
 
 LOG = logging.getLogger(__name__)
 STAGES = ("intake", "collection", "pre_submission")
+INTAKE_NOTICE = "신규 RFQ를 접수 기록으로만 저장합니다. 이 접수로 분석 실행을 시작하는 기능은 아직 없습니다."
+# Tolerated clock difference between the uploader and the server for received_at.
+CLOCK_SKEW = timedelta(minutes=5)
 
 
 def now() -> datetime:
@@ -46,6 +58,11 @@ def safe_filename(value: str) -> str:
     name = value.replace("\\", "/").rsplit("/", 1)[-1]
     name = "".join(c for c in name if c.isprintable()).strip()
     return name[:240] if name not in ("", ".", "..") else "document.bin"
+
+
+def _optional(value: str | None) -> str | None:
+    value = (value or "").strip()
+    return value or None
 
 
 def iso(value: datetime | None) -> str | None:
@@ -88,6 +105,91 @@ class Backend:
     def document_view(document: Document) -> dict:
         return {"id": document.id, "filename": document.filename, "media_type": document.media_type,
                 "sha256": document.sha256, "size": document.size, "created_at": iso(document.created_at)}
+
+    def create_intake(self, files: list[tuple[str, bytes]], *, customer: str | None = None,
+                      customer_request_id: str | None = None, customer_request_rev: str | None = None,
+                      received_at: datetime | None = None, note: str = "") -> dict:
+        """Store a new RFQ (first file) and its attachments as one received intake.
+
+        Every file is checked before anything is written, so a rejected intake leaves no record.
+        """
+        if len(files) > self.settings.max_intake_files:
+            raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
+        checked, seen = [], set()
+        for position, (filename, content) in enumerate(files, 1):
+            label = "RFQ 본문" if position == 1 else f"첨부 {position - 1}"
+            if not content:
+                raise ServiceError("empty_document", f"{label} 파일이 비어 있습니다.")
+            if len(content) > self.settings.max_upload_bytes:
+                raise ServiceError("upload_too_large", f"{label} 파일이 업로드 크기 제한을 초과했습니다.", 413)
+            name = safe_filename(filename)
+            try:
+                found = formats.check(name, content)
+            except formats.FormatError as exc:
+                raise ServiceError(exc.code, f"{label}: {exc.message}", 415) from exc
+            digest = hashlib.sha256(content).hexdigest()
+            if digest in seen:
+                raise ServiceError("duplicate_document", f"{label} 파일의 내용이 같은 접수의 다른 파일과 같습니다.")
+            seen.add(digest)
+            checked.append((name, content, found))
+        created = now()
+        if received_at is None:
+            received_at = created
+        elif received_at.tzinfo is None or received_at.utcoffset() is None:
+            raise ServiceError("received_at_timezone_required", "RFQ 수신 시각에는 시간대가 있어야 합니다.", 422)
+        elif received_at > created + CLOCK_SKEW:
+            raise ServiceError("received_at_in_future", "RFQ 수신 시각이 현재보다 늦습니다.", 422)
+        # Same UTC form in the create response as in later reads from the database.
+        received_at = received_at.astimezone(timezone.utc)
+        blobs = [self.store.put_bytes(content) for _, content, _ in checked]
+        with self.sessions.begin() as session:
+            intake = RfqIntake(id=str(uuid4()), status="received", customer=_optional(customer),
+                               customer_request_id=_optional(customer_request_id),
+                               customer_request_rev=_optional(customer_request_rev), note=note.strip(),
+                               received_at=received_at, created_at=created)
+            session.add(intake)
+            session.flush()
+            for ordinal, ((name, _, found), blob) in enumerate(zip(checked, blobs), 1):
+                # Each intake keeps its own document identity even when stored bytes are shared.
+                document = Document(id=str(uuid4()), filename=name, media_type=found.media_type, sha256=blob.sha256,
+                                    storage_path=blob.relative_path, size=blob.size, created_at=created)
+                session.add(document)
+                session.flush()
+                session.add(RfqIntakeDocument(intake_id=intake.id, document_id=document.id, ordinal=ordinal,
+                                              role="rfq" if ordinal == 1 else "attachment", file_format=found.name))
+            session.flush()
+            return self._intake_view(session, intake)
+
+    def _intake_view(self, session, intake: RfqIntake) -> dict:
+        rows = session.execute(select(Document, RfqIntakeDocument)
+                               .join(RfqIntakeDocument, RfqIntakeDocument.document_id == Document.id)
+                               .where(RfqIntakeDocument.intake_id == intake.id).order_by(RfqIntakeDocument.ordinal))
+        return {"id": intake.id, "status": intake.status, "customer": intake.customer,
+                "customer_request_id": intake.customer_request_id, "customer_request_rev": intake.customer_request_rev,
+                "note": intake.note, "received_at": iso(intake.received_at), "created_at": iso(intake.created_at),
+                "documents": [{**self.document_view(document), "ordinal": link.ordinal, "role": link.role,
+                               "file_format": link.file_format} for document, link in rows],
+                "notice": INTAKE_NOTICE}
+
+    def intakes(self, limit: int) -> list[dict]:
+        with self.sessions() as session:
+            rows = session.scalars(select(RfqIntake).order_by(RfqIntake.created_at.desc(), RfqIntake.id).limit(limit))
+            return [self._intake_view(session, intake) for intake in rows]
+
+    def intake(self, intake_id: str) -> dict:
+        with self.sessions() as session:
+            intake = session.get(RfqIntake, intake_id)
+            if not intake:
+                raise ServiceError("intake_not_found", "RFQ 접수를 찾을 수 없습니다.", 404)
+            return self._intake_view(session, intake)
+
+    def intake_original(self, intake_id: str, document_id: str) -> tuple[dict, bytes]:
+        self.intake(intake_id)
+        with self.sessions() as session:
+            if not session.get(RfqIntakeDocument, (intake_id, document_id)):
+                raise ServiceError("document_not_in_intake", "이 접수에 포함되지 않은 문서입니다.", 404)
+            doc = session.get(Document, document_id)
+            return self.document_view(doc), self.store.read(doc.storage_path, doc.sha256)
 
     def create_run(self, request) -> dict:
         frozen = self.inputs.load(request.case_key, request.stage)
