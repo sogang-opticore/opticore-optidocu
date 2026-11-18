@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import defaultdict
 from collections.abc import Iterable
 from itertools import combinations_with_replacement
 from typing import Annotated, Literal
@@ -93,7 +94,7 @@ def _citation(cite: _Quote, allowed: dict[str, list[str]], sources: dict) -> dic
         if match := re.search(pattern, excerpt):
             source = sources[cite.source_id]
             return {"chunk_id": source["chunk_id"], "quote": match.group(), "filename": source.get("filename", ""),
-                    "origins": source.get("origins", [])}
+                    "section": source.get("section", []), "origins": source.get("origins", [])}
     raise ValueError(f"{cite.source_id}에서 quote의 연속 원문을 찾을 수 없다")
 
 
@@ -110,6 +111,8 @@ def _extract_batch(client, batch, context, sources):
         rows = []
         try:
             for item in output.items:
+                if not item.text.strip():
+                    raise ValueError("요구 본문이 비어 있다")
                 main = _citation(item.citation, body, sources)
                 if sources[item.citation.source_id].get("is_drawing") and item.kind == "requirement":
                     raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
@@ -120,7 +123,10 @@ def _extract_batch(client, batch, context, sources):
                     explicit = _citation(item.review_request, requests, sources)
                     if explicit != main:
                         citations.append(explicit)
-                rows.append({"text": item.text.strip(), "kind": item.kind, "citations": citations})
+                # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
+                details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
+                rows.append({"text": item.text.strip(), "kind": item.kind, "citations": citations,
+                             "drawing_conditions": details})
             return rows
         except ValueError as exc:
             if attempt:
@@ -151,15 +157,17 @@ def _consolidate(client, candidates):
     # Repeated input windows and drawing contexts may produce exact copies.
     unique = {}
     for row in candidates:
-        key = (row["kind"], row["text"])
+        key = (row["kind"], row["text"], row["citations"][0]["chunk_id"], row["citations"][0]["quote"])
         if key in unique:
             _extend_citations(unique[key]["citations"], row["citations"])
+            _extend_citations(unique[key]["drawing_conditions"], row["drawing_conditions"])
         else:
             unique[key] = row
     rows = {f"R{i:03d}": item for i, item in enumerate(unique.values(), 1)}
     # Compare bounded blocks pairwise so candidates in distant attachments can still meet.
     compact = [{"id": k, "text": r["text"], "kind": r["kind"],
-                "source": r["citations"][0]["filename"], "quote": r["citations"][0]["quote"]} for k, r in rows.items()]
+                "source": r["citations"][0]["filename"], "section": r["citations"][0]["section"],
+                "quote": r["citations"][0]["quote"]} for k, r in rows.items()]
     blocks = list(_batches(compact, 6500))
     parents = {key: key for key in rows}
     def root(key):
@@ -183,12 +191,47 @@ def _consolidate(client, candidates):
             parents[second_id] = first_id
         conflicts.extend((p.left, p.right) for p in output.conflicting)
 
+    # A drawing review can repeat the exact mail action while adding a drawing value.
+    # The semantic comparison may correctly hesitate because the short request lacks that value.
+    groups = defaultdict(list)
+    for key, row in rows.items():
+        groups[root(key)].append(row)
+    explicit_reviews = defaultdict(set)
+    for gid, members in groups.items():
+        for row in members:
+            if row["kind"] != "drawing_review" or not row["drawing_conditions"]:
+                continue
+            request_refs = [c for c in row["citations"] if c not in row["drawing_conditions"]]
+            if len(request_refs) == 1:
+                explicit_reviews[_action_anchor(row, request_refs[0])].add(gid)
+    incompatible = {frozenset((root(a), root(b))) for a, b in conflicts}
+    for gid, members in groups.items():
+        if len(members) != 1:
+            continue
+        generic = members[0]
+        if generic["kind"] != "requirement" or len(generic["citations"]) != 1:
+            continue
+        matches = explicit_reviews.get(_action_anchor(generic, generic["citations"][0]), set())
+        if len(matches) == 1:
+            enriched, = matches
+            if frozenset((gid, enriched)) not in incompatible:
+                parents[gid] = enriched
+
     result = {}
     for key, row in rows.items():
         canonical = root(key)
         if canonical not in result:
             result[canonical] = {**rows[canonical], "requirement_id": canonical, "conflict_ids": []}
         _extend_citations(result[canonical]["citations"], row["citations"])
+        _extend_citations(result[canonical]["drawing_conditions"], row["drawing_conditions"])
+    for row in result.values():
+        if row["drawing_conditions"]:
+            row["kind"] = "drawing_review"
+            # Preserve the explicit customer action as well as every directly cited, requested drawing condition.
+            # Downstream question generation reads this text even when the earlier email is the canonical member.
+            detail = list(dict.fromkeys(c["quote"] for c in row["drawing_conditions"] if c["quote"] not in row["text"]))
+            if detail:
+                row["text"] += "\n도면 명시 조건: " + " / ".join(detail)
     for left, right in conflicts:
         a, b = root(left), root(right)
         if a == b:
@@ -197,6 +240,10 @@ def _consolidate(client, candidates):
             result[a]["conflict_ids"].append(b)
             result[b]["conflict_ids"].append(a)
     return list(result.values())
+
+
+def _action_anchor(row, citation):
+    return (" ".join(row["text"].split()), citation["chunk_id"], citation["quote"])
 
 
 def _extend_citations(target, citations):
