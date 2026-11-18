@@ -1,0 +1,220 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  OptiDocu Seoul single-host development deployment. Creates one m7i.xlarge,
+  an outbound-only security group, and an EC2 role/profile for SSM and one
+  private source object. Application execution remains stub mode.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Existing VPC with working DNS and an internet gateway route.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Existing public subnet in that VPC; no NAT gateway is created.
+  UbuntuAmiId:
+    Type: AWS::EC2::Image::Id
+    Description: Verified official Canonical Ubuntu Server 24.04 LTS amd64 AMI in Seoul with SSM Agent preinstalled.
+  RootDeviceName:
+    Type: String
+    Default: /dev/sda1
+    AllowedValues:
+      - /dev/sda1
+      - /dev/xvda
+    Description: Must match the RootDeviceName of the selected Ubuntu AMI.
+  SourceBucket:
+    Type: String
+    MinLength: 3
+    MaxLength: 63
+    AllowedPattern: '^[a-z0-9][a-z0-9.-]+[a-z0-9]$'
+    Description: Existing private S3 bucket containing the reviewed source archive; use SSE-S3.
+  SourceKey:
+    Type: String
+    MinLength: 1
+    MaxLength: 1024
+    AllowedPattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$'
+    Description: Exact S3 object key; the instance receives GetObject only for this object.
+  SourceSha256:
+    Type: String
+    AllowedPattern: '^[a-f0-9]{64}$'
+    Description: SHA256 of the reviewed archive, verified before extraction or execution.
+
+Rules:
+  SubnetInSelectedVpc:
+    Assertions:
+      - Assert:
+          Fn::EachMemberIn:
+            - Fn::ValueOfAll: ['AWS::EC2::Subnet::Id', VpcId]
+            - Fn::RefAll: 'AWS::EC2::VPC::Id'
+        AssertDescription: The subnet must belong to the selected VPC.
+
+Resources:
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: OptiDocu EC2 role for Session Manager and one reviewed source archive.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SessionManagerAndSourceRead
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: SessionManagerChannels
+                Effect: Allow
+                Action:
+                  - ssm:UpdateInstanceInformation
+                  - ssmmessages:CreateControlChannel
+                  - ssmmessages:CreateDataChannel
+                  - ssmmessages:OpenControlChannel
+                  - ssmmessages:OpenDataChannel
+                Resource: '*'
+              - Sid: ReadExactSourceArchive
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SourceBucket}/${SourceKey}'
+                Condition:
+                  Bool:
+                    aws:SecureTransport: 'true'
+      Tags:
+        - Key: Project
+          Value: OptiDocu
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref InstanceRole
+
+  InstanceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: OptiDocu SSM-only host; no inbound connections.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress: []
+      SecurityGroupEgress:
+        - Description: Ubuntu package mirrors over HTTP
+          IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - Description: SSM, S3, official package repositories and container images over HTTPS
+          IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value: !Sub '${AWS::StackName}-ssm-only'
+        - Key: Project
+          Value: OptiDocu
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref UbuntuAmiId
+      InstanceType: m7i.xlarge
+      IamInstanceProfile: !Ref InstanceProfile
+      InstanceInitiatedShutdownBehavior: stop
+      Monitoring: false
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+        InstanceMetadataTags: disabled
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId: !Ref SubnetId
+          GroupSet:
+            - !Ref InstanceSecurityGroup
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeType: gp3
+            VolumeSize: 80
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${AWS::StackName}-backend'
+        - Key: Project
+          Value: OptiDocu
+      UserData:
+        Fn::Base64: !Sub |
+          #!/usr/bin/env bash
+          set -Eeuo pipefail
+          umask 077
+          DEPLOY_STATUS_DIR=/var/lib/optidocu-bootstrap
+          install -d -m 0700 "$DEPLOY_STATUS_DIR"
+          printf 'starting\n' > "$DEPLOY_STATUS_DIR/status"
+          exec > >(tee -a /var/log/optidocu-bootstrap.log) 2>&1
+          trap 'DEPLOY_EXIT_CODE=$?; if (( DEPLOY_EXIT_CODE != 0 )); then printf "failed\n" > "$DEPLOY_STATUS_DIR/status"; echo "OptiDocu bootstrap failed; inspect the protected bootstrap log."; fi' EXIT
+
+          . /etc/os-release
+          if [[ "$ID" != ubuntu || "$VERSION_ID" != 24.04 || "$(uname -m)" != x86_64 ]]; then
+            echo 'Expected the reviewed Ubuntu 24.04 amd64 AMI.'
+            exit 1
+          fi
+
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y ca-certificates python3-boto3
+          install -d -m 0755 /opt/optidocu/app
+
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path, PurePosixPath
+          import tarfile
+          import time
+          import boto3
+          from botocore.config import Config
+          from botocore.exceptions import BotoCoreError, ClientError
+
+          archive_path = Path('/var/lib/optidocu-bootstrap/source.tar.gz')
+          target = Path('/opt/optidocu/app')
+          if any(target.iterdir()):
+              raise SystemExit('Application directory must be empty for first deployment.')
+          for attempt in range(12):
+              try:
+                  client = boto3.client('s3', region_name='${AWS::Region}',
+                                        config=Config(retries={'max_attempts': 5, 'mode': 'standard'}))
+                  client.download_file('${SourceBucket}', '${SourceKey}', str(archive_path))
+                  break
+              except (BotoCoreError, ClientError):
+                  if attempt == 11:
+                      raise SystemExit('Private source download failed. Check the object, role, and outbound route.') from None
+                  time.sleep(5)
+          actual = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+          if actual != '${SourceSha256}':
+              raise SystemExit('Source archive SHA256 mismatch; nothing has been extracted.')
+          with tarfile.open(archive_path, 'r:gz') as archive:
+              for member in archive.getmembers():
+                  name = PurePosixPath(member.name)
+                  if not (member.isfile() or member.isdir()) or name.is_absolute() or '..' in name.parts:
+                      raise SystemExit('Unsafe archive member; nothing has been extracted.')
+              archive.extractall(target, filter='data')
+          print('Reviewed source archive verified and extracted.')
+          PY
+
+          cd /opt/optidocu/app
+          bash deploy/aws/bootstrap-ubuntu.sh
+          bash deploy/aws/deploy.sh
+          printf 'ready\n' > "$DEPLOY_STATUS_DIR/status"
+          echo 'OptiDocu deployment and D01 smoke checks completed. API remains on 127.0.0.1:8000.'
+
+Outputs:
+  InstanceId:
+    Description: EC2 instance to inspect or access through Session Manager.
+    Value: !Ref Instance
+  BootstrapStatusPath:
+    Description: Read this file through SSM; ready means deployment and smoke checks passed. Stack creation alone does not prove application readiness.
+    Value: /var/lib/optidocu-bootstrap/status
+  BootstrapLogPath:
+    Description: Protected on-instance bootstrap log. Generated API and DB secrets are not printed.
+    Value: /var/log/optidocu-bootstrap.log
