@@ -24,7 +24,13 @@ API healthcheck는 DB 연결까지 확인한다. 워커의 실제 처리 여부�
 
 ## 최초 실행
 
-배포할 Git 커밋을 고정하고 검토한 소스를 서버 `/opt/optidocu/app`에 놓는다. 실행 중인 배포를 유지하는 코드 통합 작업에서는 서버 소스를 교체하거나 아래 명령을 실행하지 않는다. 실제 배포 시에는 소스와 해시를 확인하고, `.env`, 개인 키, 개인 작업 메모리, 로컬 산출물, 실제 기업 원문을 전송 묶음에서 제외한다.
+**새 EC2를 만드는 경우** [CloudFormation 템플릿](infrastructure.yaml)을 서울 리전(`ap-northeast-2`)에서 사용한다. 기존 VPC와 인터넷 게이트웨이 경로가 있는 퍼블릭 서브넷, SSM Agent가 설치된 Ubuntu 24.04 amd64 AMI를 지정한다. `RootDeviceName`은 선택한 AMI의 루트 장치 이름에 맞춘다. 스택이 EC2 역할과 인스턴스 프로파일을 생성하므로 생성 시 `CAPABILITY_IAM`을 지정한다. 새 인스턴스에는 인바운드 규칙이 없으며 운영자는 SSM으로 접속한다.
+
+`SourceBucket`과 `SourceKey`에는 SSE-S3를 사용하는 비공개 버킷의 검토된 소스 묶음(`.tar.gz`)을, `SourceSha256`에는 그 파일의 SHA-256 해시를 지정한다. 묶음의 최상위에 `Dockerfile`, `compose.yaml`, `deploy/aws/` 및 앱 실행에 필요한 소스를 둔다. 일반 파일과 디렉터리만 포함하며 개인 설정·비밀값·로컬 산출물은 제외한다. 인스턴스는 지정한 S3 객체를 받아 해시를 확인한 뒤 아래 두 스크립트를 자동 실행한다.
+
+SSM으로 `sudo cat /var/lib/optidocu-bootstrap/status`를 실행해 `ready`를 확인한다. 이 값은 배포와 D01 스모크 검사가 끝나면 기록된다. 실패 원인은 `/var/log/optidocu-bootstrap.log`에서 확인한다. 스택을 삭제하면 루트 볼륨의 DB와 문서도 삭제된다.
+
+**기존 호스트에서 수동으로 실행하는 경우** 배포할 Git 커밋을 고정하고 검토한 소스를 서버 `/opt/optidocu/app`에 놓는다. 실행 중인 배포를 유지하는 코드 통합 작업에서는 서버 소스를 교체하거나 아래 명령을 실행하지 않는다. 실제 배포 시에는 소스와 해시를 확인하고, `.env`, 개인 키, 개인 작업 메모리, 로컬 산출물, 실제 기업 원문을 전송 묶음에서 제외한다.
 
 ```bash
 cd /opt/optidocu/app
