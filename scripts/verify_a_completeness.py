@@ -18,7 +18,7 @@ from openpyxl import Workbook
 from verify_a_pipeline import COMPANY, DIVISION, OWNER, save
 
 
-PACKING = "이 품번의 확정된 표준 포장 조건에서 상자당 포장 수량은 17개입니다."
+PACKING = "품번 {part}의 현행 표준 포장 기준을 확인했으며 이 품번의 상자당 포장 수량은 17개입니다."
 CERTIFICATE = "초도 납품 때 국문 재질성적서 PDF를 함께 제공할 수 있습니다."
 DEPARTMENT = "품질"
 
@@ -63,6 +63,7 @@ def original_check(dataset, request, part, mail, attachment):
 def verify(args, client):
     tokens = json.loads((args.root / "actors.json").read_text())
     request, part = "COV-" + uuid4().hex[:12].upper(), "PK-" + uuid4().hex[:8].upper()
+    packing = PACKING.format(part=part)
     mail, attachment = inquiry(args.scenario, request, part)
     count = original_check(args.dataset, request, part, mail, attachment)
     folder = args.root / request
@@ -129,9 +130,9 @@ def verify(args, client):
         if args.scenario == "partial":
             # The department returns the same real-world-style reply to its assigned
             # questions. There is no statement about the certificate, even a negative one.
-            answer = PACKING
+            answer = packing
         else:
-            statements = [PACKING] if customer_ids & packaging else []
+            statements = [packing] if customer_ids & packaging else []
             if customer_ids & affected:
                 statements.append("초도 출하검사는 13개로 수행할 수 있습니다.")
             answer = " ".join(statements) or "현행 사양을 검토 중입니다."
