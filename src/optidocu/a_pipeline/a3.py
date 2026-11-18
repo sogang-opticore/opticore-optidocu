@@ -64,7 +64,11 @@ customer 점검 항목에 질문 작성자가 추가한 품번 개정·날짜·�
 가능 여부를 바꿀 때만 prerequisite로, 고객 회신과 독립적으로 처리하면 advisory로 표시한다.
 추가 확인 이유가 없으면 내부 질문을 억지로 만들지 않는다. 각 점검 항목의 requirement_id는 연결된 고객 요구,
 reason은 이 분류와 필요성의 구체적 근거다. source_requirement_ids에는 그 결론에 영향을 주는
-별도 원문 조건의 ID만 넣는다. context에만 있는 항목은 고객 회신 의무가 아니다. 배정·답변을 추측하지 않는다."""
+그 고객 요구의 allowed_source_requirement_ids에 있는 ID만 사용한다. 이 목록에는 해당 요구, 연결된 원문 조건,
+상충하는 원문의 상대 ID가 포함된다. 해당 값이 없으면 빈 배열을 쓴다. questions 및 review_points의
+requirement_id는 이번 requirements에 나오는 고객 요구 ID 중에서만 택한다. citations의 문서명·chunk_id와
+context의 원문 조건을 고객 요구 ID로 쓰지 않는다. 상충한 두 고객 요구도 각각 한 번씩 보존하며
+어느 값이 옳은지 결정하지 않는다. 배정·답변을 추측하지 않는다."""
 
 _ROUTE = """제공된 조직 목록과 이 질문에 대해 검색된 복수 과거 사례의 실제 배정 및 회신 근거로
 주관 부서와 필요한 협조 부서를 제안한다. 실제 주관·협조가 구분된 경우와 단순히 과거 참여·회신이
@@ -78,7 +82,7 @@ def _needs_response(row):
     return row.get("response_required", row.get("kind") not in ("drawing_identity", "source_condition"))
 
 
-def _checked_questions(output, batch, context):
+def _checked_questions(output, batch, sources_by_demand):
     direct = []
     questions = []
     for question in output.questions:
@@ -87,8 +91,11 @@ def _checked_questions(output, batch, context):
         points = []
         for point in question.review_points:
             rid = point.requirement_id
-            if rid not in batch or set(point.source_requirement_ids) - {rid} - context.keys():
-                raise ValueError("검토 항목의 고객 요구 또는 원문 조건 ID가 입력 밖에 있습니다.")
+            if rid not in batch:
+                raise ValueError(f"연결할 고객 요구 ID는 {sorted(batch)} 중 하나여야 합니다. context ID는 사용할 수 없습니다.")
+            allowed_sources = sources_by_demand[rid]
+            if not set(point.source_requirement_ids).issubset(allowed_sources):
+                raise ValueError(f"{rid}의 source_requirement_ids는 {allowed_sources} 안에서만 선택하세요.")
             if not point.text.strip() or not point.reason.strip():
                 raise ValueError("검토 항목의 질문과 분류 근거가 필요합니다.")
             demand = batch[rid]
@@ -96,36 +103,48 @@ def _checked_questions(output, batch, context):
             if point.kind == "customer":
                 direct.append(rid)
                 text = demand["text"]  # The customer obligation is anchored by A2, not by the question writer.
-            sources = list(dict.fromkeys([rid, *demand.get("source_requirement_ids", []), *point.source_requirement_ids]))
             points.append({"kind": point.kind, "requirement_id": rid, "text": text,
-                           "reason": point.reason.strip(), "source_requirement_ids": sources})
+                           "reason": point.reason.strip(), "source_requirement_ids": list(allowed_sources)})
         questions.append((question.requirement_id, question.question.strip(), points))
     if sorted(direct) != sorted(batch):
         raise ValueError("각 고객 요구에 정확히 하나의 customer 검토 항목이 필요합니다.")
     return questions
 
 
+def _question_batch(client, batch, records, sources_by_demand):
+    def prompt_row(r):
+        return {k: r[k] for k in ("requirement_id", "text", "citations", "conflict_ids") if k in r}
+    external_ids = {s for rid in batch for s in sources_by_demand[rid]} - batch.keys()
+    payload = {"requirements": [{**prompt_row(r), "allowed_source_requirement_ids": sources_by_demand[rid]}
+                                for rid, r in batch.items()],
+               "context": [prompt_row(records[rid]) for rid in sorted(external_ids)]}
+    for attempt in range(2):
+        output = client.complete("A3.questions", _QUESTIONS, payload, _Questions)
+        try:
+            return _checked_questions(output, batch, sources_by_demand)
+        except ValueError as exc:
+            if attempt:
+                if len(batch) == 1:
+                    raise ModelError(f"A3 고객 요구·내부 질문 연결 검증 실패: {exc}") from None
+                # Isolate independent obligations if the model repeatedly confuses their source IDs.
+                return [q for rid, r in batch.items()
+                        for q in _question_batch(client, {rid: r}, records, sources_by_demand)]
+            payload["validation_feedback"] = str(exc)
+
+
 def _questions(client, requirements):
-    result = []
+    records = {r["requirement_id"]: r for r in requirements}
     demands = [r for r in requirements if _needs_response(r)]
-    conditions = {r["requirement_id"]: r for r in requirements if not _needs_response(r)}
+    sources_by_demand = {}
+    for demand in demands:
+        rid = demand["requirement_id"]
+        original = [rid, *demand.get("source_requirement_ids", [])]
+        counterparts = [other for key in original for other in records[key].get("conflict_ids", [])]
+        sources_by_demand[rid] = list(dict.fromkeys(original + counterparts))
+    result = []
     for start in range(0, len(demands), 12):
         batch = {r["requirement_id"]: r for r in demands[start:start + 12]}
-        context_ids = {i for row in batch.values() for i in row.get("source_requirement_ids", [])}
-        context = {k: v for k, v in conditions.items() if k in context_ids}
-        def prompt_row(r):
-            return {k: r[k] for k in ("requirement_id", "text", "citations", "source_requirement_ids", "conflict_ids") if k in r}
-        payload = {"requirements": [prompt_row(r) for r in batch.values()],
-                   "context": [prompt_row(r) for r in context.values()]}
-        for attempt in range(2):
-            output = client.complete("A3.questions", _QUESTIONS, payload, _Questions)
-            try:
-                result.extend(_checked_questions(output, batch, context))
-                break
-            except ValueError as exc:
-                if attempt:
-                    raise ModelError(f"A3 고객 요구·내부 질문 연결 검증 실패: {exc}") from None
-                payload["validation_feedback"] = str(exc)
+        result.extend(_question_batch(client, batch, records, sources_by_demand))
     return result
 
 

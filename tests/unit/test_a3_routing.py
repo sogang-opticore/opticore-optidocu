@@ -124,3 +124,25 @@ def test_old_confirmed_questions_resolve_against_original_requirement():
     point_, = review_points_for(saved, requirements)
     assert (point_["point_id"], point_["text"], point_["kind"]) == ("Q007-P01", requirements[0]["text"], "customer")
     assert review_points_for(saved, [{**requirements[0], "kind": "drawing_identity"}]) == []
+
+
+def test_conflict_counterpart_is_grounded_for_both_questions_but_not_for_independent_item():
+    rows = [{"requirement_id": rid, "text": text, "source_requirement_ids": sources, "conflict_ids": conflicts,
+             "response_required": rid != "S"}
+            for rid, text, sources, conflicts in [("A", "상자 수량", ["A", "S"], []),
+                                                  ("B", "13개 가능 여부", ["B"], ["D"]),
+                                                  ("S", "적용 품번", ["S"], []),
+                                                  ("D", "29개 가능 여부", ["D"], ["B"])]]
+    qa = {"requirement_id": "A", "question": "상자 수량은?", "review_points": [point("A", "customer", "수량", sources=["S"])]}
+    qb = {"requirement_id": "B", "question": "상충한 검사 요청을 확인해 주세요.",
+          "review_points": [point("B", "customer", "13개", sources=["D"]), point("D", "customer", "29개")]}
+    client = Scripted([{"questions": [qa, qb]}, suggestion, suggestion])
+    packaging, inspection = propose(client, rows, departments, lambda _: history)
+    assert packaging["review_points"][0]["source_requirement_ids"] == ["A", "S"]
+    first, second = inspection["review_points"]
+    assert first["source_requirement_ids"] == ["B", "D"]
+    assert second["source_requirement_ids"] == ["D", "B"]  # Even when model omits the counterpart.
+    payload = client.calls[0][1]
+    assert [(r["requirement_id"], r["allowed_source_requirement_ids"]) for r in payload["requirements"]] == [
+        ("A", ["A", "S"]), ("B", ["B", "D"]), ("D", ["D", "B"])]
+    assert [r["requirement_id"] for r in payload["context"]] == ["S"]
