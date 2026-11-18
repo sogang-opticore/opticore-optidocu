@@ -1,0 +1,119 @@
+import pytest
+
+from optidocu.a_pipeline.a5 import reconcile
+
+
+def req(rid, *, conflicts=(), uses=(), context=False):
+    return {"requirement_id": rid, "kind": "source_condition" if context else "requirement",
+            "response_required": not context, "text": f"request {rid}", "citations": [{"quote": f"source {rid}"}],
+            "source_requirement_ids": list(uses), "conflict_ids": list(conflicts)}
+
+
+def point(pid, rid, kind="customer", deps=(), depts=("QA",)):
+    return {"point_id": pid, "requirement_id": rid, "kind": kind, "text": f"review {pid}", "reason": "owner confirmed",
+            "source_requirement_ids": [rid, *deps], "responsible_departments": list(depts)}
+
+
+def assignment(points):
+    return {"question_id": "Q", "requirement_id": points[0]["requirement_id"], "question": "review",
+            "status": "confirmed", "review_points": points,
+            "primary_department": "QA", "support_departments": ["Sales"]}
+
+
+def reply(answer, *, targets=None, dept="QA", status="answered"):
+    row = {"question_id": "Q", "department": dept, "submitted_by": dept, "status": "submitted",
+           "answer_status": status, "answer": answer}
+    if targets is not None:
+        row["target_point_ids"] = targets
+    return row
+
+
+class Model:
+    """Fixed coverage decisions to exercise server validation, routing and release boundaries."""
+    def __init__(self, matches):
+        self.matches = matches
+        self.calls = []
+
+    def complete(self, stage, prompt, payload, schema):
+        self.calls.append(stage)
+        if stage == "A5.coverage":
+            rows = []
+            for p in payload["points"]:
+                state, quotes = self.matches.get((p["point_id"], payload["department"]), ("unanswered", []))
+                rows.append({"point_id": p["point_id"], "status": state, "quotes": quotes, "reason": state})
+            return schema(points=rows)
+        if stage == "A5.compare":
+            groups = []
+            for pid in payload["questions"]:
+                atoms = [c for c in payload["claims"] if c["question_id"] == pid]
+                if atoms:
+                    groups.append({"question_id": pid, "relationship": "equivalent" if len(atoms) > 1 else "single",
+                                   "customer_suitable": True, "reason": "supported", "requery": "수량을 확인해 주세요.",
+                                   "claims": [{"claim_id": c["claim_id"], "polarity": "affirmed", "condition_quote": ""}
+                                              for c in atoms]})
+            return schema(groups=groups)
+        assert stage == "A5.compose"
+        return schema(lines=[{"group_id": g["group_id"], "claim_ids": [g["claims"][0]["claim_id"]]}
+                             for g in payload["verified_groups"]])
+
+
+PACK = "상자당 17개를 포장합니다."
+CERT = "성적서는 제공 가능합니다."
+
+
+def run(points, reqs, replies, matches):
+    return reconcile(Model(matches), assignments=[assignment(points)], submissions=replies, requirements=reqs)
+
+
+def statuses(report):
+    return {r["requirement_id"]: r["status"] for r in report["customer_items"]}
+
+
+def test_omitted_customer_demand_is_targeted_and_only_verified_claim_is_released():
+    points = [point("P1", "pack"), point("P2", "cert"), point("P3", "pack", "advisory")]
+    report = run(points, [req("pack"), req("cert")], [reply(PACK)], {("P1", "QA"): ("answered", [PACK])})
+    assert statuses(report) == {"pack": "verified", "cert": "needs_review"}
+    assert report["status"] == "interim" and PACK in report["customer_draft"]
+    assert [t["point_id"] for t in report["requery_targets"]] == ["P2"]
+    assert report["customer_clarifications"] == [] and "approve_final" not in report["owner_options"]
+
+
+def test_separate_targeted_submissions_keep_earlier_claim_and_ignore_open_advisory():
+    points = [point("P1", "pack"), point("P2", "cert"), point("P3", "pack", "advisory")]
+    replies = [reply(PACK, targets=["P1", "P3"]), reply(CERT, targets=["P2"])]
+    report = run(points, [req("pack"), req("cert")], replies,
+                 {("P1", "QA"): ("answered", [PACK]), ("P2", "QA"): ("answered", [CERT])})
+    assert report["status"] == "ready_for_review" and report["requery_targets"] == []
+    assert PACK in report["customer_draft"] and CERT in report["customer_draft"]
+    with pytest.raises(ValueError):
+        run(points, [req("pack"), req("cert")], replies + [reply(PACK, targets=["P1"])], {})
+
+
+def test_unsubmitted_prerequisite_waits_for_responsible_dept_only_and_blocks_dependent_amount():
+    pts = [point("P1", "pack"), point("P2", "pack", "prerequisite", depts=["Sales"]), point("P3", "cert")]
+    report = run(pts, [req("pack"), req("cert")], [reply(PACK + " " + CERT)],
+                 {("P1", "QA"): ("answered", [PACK]), ("P3", "QA"): ("answered", [CERT])})
+    assert statuses(report) == {"pack": "pending", "cert": "verified"}
+    assert CERT in report["customer_draft"] and PACK not in report["customer_draft"]
+    assert report["requery_targets"] == []
+
+
+def test_conflicting_originals_preempt_department_consensus_only_for_dependent_commitment():
+    pts = [point("P1", "pack"), point("P2", "test", deps=["C","D"], depts=["QA","Sales"])]
+    rows = [req("pack"), req("test"), req("C", context=True, conflicts=["D"]), req("D", context=True, conflicts=["C"])]
+    test = "13개를 검사합니다."
+    report = run(pts, rows, [reply(PACK + " " + test), reply(test, dept="Sales")],
+                 {("P1","QA"): ("answered",[PACK]), ("P2","QA"): ("answered",[test]),
+                  ("P2","Sales"): ("answered",[test])})
+    assert statuses(report) == {"pack": "verified", "test": "source_conflict"}
+    assert PACK in report["customer_draft"] and test not in report["customer_draft"]
+    assert not report["requery_targets"]
+    assert report["customer_clarifications"][0]["citations"] == {"C":[{"quote":"source C"}],"D":[{"quote":"source D"}]}
+
+
+@pytest.mark.parametrize(("match","status"), [(("answered",["not in original"]),"needs_review"),
+                                              (("partial",["제공 가능합니다."]),"needs_review")])
+def test_partial_or_fabricated_claim_cannot_complete_delivery_request(match, status):
+    report = run([point("P", "deliver")], [req("deliver")], [reply("제공 가능합니다.")], {("P","QA"): match})
+    assert statuses(report) == {"deliver": status} and "제공 가능합니다" not in report["customer_draft"]
+    assert report["requery_targets"][0]["point_id"] == "P"

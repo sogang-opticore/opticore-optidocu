@@ -62,7 +62,10 @@ _MAP = """동일 검토 질문의 제출된 회신 문장들을 사실별로 묶
 대상·부품·개정·일정 조건을 구분한다. 내부 전용 정보나 고객에게 단정하기 어려운 내용이면 customer_suitable=false.
 reason은 비교 근거, requery는 보완할 부서 확인 질문이다. 같은 질문의 상충 가능 항목을 별도 그룹으로 나누지 않는다.
 그다음 서로 다른 질문에 같은 대상·규격·일정에 대한 판단이 있는지도 별도로 비교한다. 있으면 cross_checks에도
-관련된 원문 claim_id들을 담고 question_id는 그중 한 질문 ID를 사용한다. 대상이 다른 주장은 묶지 않는다."""
+관련된 원문 claim_id들을 담고 question_id는 그중 한 질문 ID를 사용한다. 대상이 다른 주장은 묶지 않는다.
+submitted_context가 있으면 인용을 전체 제출문과 반드시 대조한다. 인용에서 생략된 전제·조건·부정·희망·범위가
+있으면 uncertain으로 보류한다. 고객 답변 인용에 별도 미확정 쟁점이나 내부 전용 내용이 섞이면 customer_suitable=false.
+다른 review point의 부수적 정보를 하나의 답변으로 간주하지 않는다."""
 
 _SCOPE = """제출 회신들에 쓰인 적용 조건만 독립적으로 대조한다. 동일한 결론이나 수치는 조건 동등성의 근거가 아니다.
 각 condition_quote 안에서 기준 사건 또는 적용 대상을 밝히는 원문 anchor_quote를 그대로 뽑고,
@@ -147,7 +150,7 @@ def _review_scope(client, group: Group, atoms: dict, questions: dict) -> dict | 
     return {**review.model_dump(), "verified_relation": "same" if same else "disjoint" if disjoint else "uncertain"}
 
 
-def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None) -> tuple[str, str]:
+def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None, *, internal: bool = False) -> tuple[str, str]:
     refs = group.claims
     entries = [atoms[r.claim_id] for r in refs]
     if any(r.condition_quote and r.condition_quote not in e["text"] for r, e in zip(refs, entries)):
@@ -163,7 +166,7 @@ def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None) -
         return "conflict", group.reason
     if group.relationship == "uncertain" or any(r.polarity == "unknown" for r in refs):
         return "needs_review", group.reason
-    if not group.customer_suitable:
+    if not internal and not group.customer_suitable:
         return "needs_review", "담당자가 고객 공개 가능 범위를 확인해야 합니다."
     if len(refs) == 1:
         if len(expected) > 1 or group.relationship != "single":
@@ -207,18 +210,20 @@ def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
         if (qid, department) in accepted:
             raise ValueError("Provide only the active submission for each question and department.")
         accepted[qid, department] = reply
-        sentences = re.split(r"\n+|(?<!\brev\.)(?<!\bno\.)(?<!e\.g\.)(?<!i\.e\.)(?<=[.!?。])\s+",
+        sentences = reply.get("quoted_answers") or re.split(r"\n+|(?<!\brev\.)(?<!\bno\.)(?<!e\.g\.)(?<!i\.e\.)(?<=[.!?。])\s+",
                              reply["answer"].strip(), flags=re.I)
         for sentence in sentences:
             if sentence.strip():
                 cid = f"C{len(atoms) + 1}"
                 atoms[cid] = {"claim_id": cid, "question_id": qid, "department": department,
                               "text": sentence.strip(), "evidence_ids": reply.get("evidence_ids", [])}
+                if "submitted_context" in reply:
+                    atoms[cid]["submitted_context"] = reply["submitted_context"]
     return accepted, atoms
 
 
-def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list[dict]) -> dict:
-    questions = _assignments(assignments)
+def assess_claims(client: ModelClient, questions: dict, submissions: list[dict]):
+    """Compare grounded facts; the point-level caller provides the complete original reply for context."""
     accepted, atoms = _collect(questions, submissions)
     mapped = (client.complete("A5.compare", _MAP, {"questions": questions, "claims": list(atoms.values())}, Mapping)
               if atoms else Mapping(groups=[]))
@@ -232,7 +237,9 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
             raise ValueError("A5 linked a statement outside its submitted question.")
         coverage.update(refs)
         scope = _review_scope(client, group, atoms, questions)
-        status, reason = _verify(group, atoms, set(questions[group.question_id]["departments"]), scope)
+        question = questions[group.question_id]
+        status, reason = _verify(group, atoms, set(question["departments"]), scope,
+                                 internal=question.get("kind") in {"prerequisite", "advisory"})
         by_question[group.question_id].append({
             "group_id": f"G{idx}", "relationship": group.relationship, "status": status, "reason": reason,
             "scope_check": scope,
@@ -249,7 +256,8 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
             raise ValueError("A cross-question check requires multiple related questions.")
         reviewers = {atoms[cid]["department"] for cid in ids}
         scope = _review_scope(client, group, atoms, questions)
-        status, reason = _verify(group, atoms, reviewers, scope)
+        status, reason = _verify(group, atoms, reviewers, scope,
+                                 internal=all(questions[q].get("kind") in {"prerequisite", "advisory"} for q in related))
         cross_checks.append({"scope_check": scope, "question_ids": related, "claim_ids": ids, "status": status,
                              "relationship": group.relationship, "reason": reason, "requery": group.requery})
 
@@ -274,7 +282,10 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
                       "clarification_departments": clarify, "unmapped_claim_ids": gaps, "groups": groups,
                       "requery": issues})
 
-    verified = {g["group_id"]: g for item in items if item["status"] == "verified" for g in item["groups"]}
+    return items, cross_checks, atoms
+
+
+def selected_claims(client, verified):
     plan = (client.complete("A5.compose", _COMPOSE, {"verified_groups": list(verified.values())}, CustomerPlan)
             if verified else CustomerPlan(lines=[]))
     selected = {}
@@ -289,6 +300,17 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
         selected[line.group_id] = chosen
     if selected.keys() != verified.keys():
         raise ValueError("A5 customer draft omitted a verified group.")
+    return selected
+
+
+def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list[dict],
+              requirements: list[dict] | None = None) -> dict:
+    if requirements is not None:
+        from .coverage import reconcile_requirements
+        return reconcile_requirements(client, requirements, assignments, submissions)
+    items, cross_checks, atoms = assess_claims(client, _assignments(assignments), submissions)
+    verified = {g["group_id"]: g for item in items if item["status"] == "verified" for g in item["groups"]}
+    selected = selected_claims(client, verified)
     # Render only the approved source text. Never put conflict reasons, internal citations, or a guessed value in the letter.
     group_item = {g["group_id"]: item for item in items for g in item["groups"]}
     lines = ["요청하신 RFQ 검토 결과를 안내드립니다."]
