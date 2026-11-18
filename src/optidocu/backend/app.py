@@ -14,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
+from optidocu.a_pipeline.api import make_router
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
 from optidocu.backend.inputs import InputError
@@ -64,7 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise ServiceError("unauthorized", "API 인증이 필요합니다.", 401)
 
     app = FastAPI(title="OptiDocu Backend", version="0.1.0", lifespan=lifespan,
-                  description="개발 패킷과 고정 응답을 사용하는 API·저장·실행기 검증 버전. 실제 AI 분석 아님.")
+                  description="개발 패킷 실행 및 업로드 RFQ의 회사별 A 파이프라인 API.")
 
     def backend(request: Request) -> Backend:
         return request.app.state.backend
@@ -230,4 +231,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def save_review(run_id: UUID, body: SaveReview, service: Backend = Depends(backend)):
         return service.save_review(str(run_id), body)
 
+    app.include_router(make_router(auth))
     return app

@@ -44,7 +44,7 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
                 if int(status) >= 400:
                     errors.add(int(status))
                     assert response["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/ErrorEnvelope"
-    assert errors == {400, 401, 404, 409, 413, 415, 422, 500}
+    assert errors == {400, 401, 403, 404, 409, 413, 415, 422, 500, 502, 503}
     assert "HTTPValidationError" not in schema["components"]["schemas"]
     result = schema["components"]["schemas"]["ResultResponse"]["properties"]["result"]
     assert result["$ref"].endswith("/PacketResult")
