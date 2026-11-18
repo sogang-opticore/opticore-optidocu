@@ -158,6 +158,42 @@ class ReviewRevision(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
+class RfqIntake(Base):
+    """A newly uploaded RFQ kept as received. It is not an analysis case or run input yet."""
+
+    __tablename__ = "rfq_intakes"
+    __table_args__ = (
+        CheckConstraint("status IN ('received')", name="ck_rfq_intakes_status"),
+        Index("ix_rfq_intakes_created_at", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    status: Mapped[str] = mapped_column(String(16), default="received")
+    # The customer's own identifiers stay as written; the internal ID is `id` (T3-2).
+    customer: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    customer_request_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    customer_request_rev: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    note: Mapped[str] = mapped_column(Text, default="")
+    received_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
+class RfqIntakeDocument(Base):
+    __tablename__ = "rfq_intake_documents"
+    __table_args__ = (
+        UniqueConstraint("intake_id", "ordinal", name="uq_rfq_intake_documents_ordinal"),
+        # Ordinal 1 is the RFQ itself; every later file is an attachment.
+        CheckConstraint("(role = 'rfq' AND ordinal = 1) OR (role = 'attachment' AND ordinal > 1)",
+                        name="ck_rfq_intake_documents_role"),
+    )
+
+    intake_id: Mapped[str] = mapped_column(ForeignKey("rfq_intakes.id"), primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"), primary_key=True)
+    ordinal: Mapped[int] = mapped_column(Integer)
+    role: Mapped[str] = mapped_column(String(16))
+    file_format: Mapped[str] = mapped_column(String(16))
+
+
 def make_engine(url: str) -> Engine:
     """Create an engine without creating or changing application tables."""
     parsed = make_url(url)

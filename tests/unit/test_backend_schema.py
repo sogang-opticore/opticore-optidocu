@@ -24,6 +24,10 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
         ("/health", "get", 200, "HealthResponse"),
         ("/api/v1/cases", "get", 200, "CasesResponse"),
         ("/api/v1/documents", "post", 201, "DocumentResponse"),
+        ("/api/v1/rfqs", "post", 201, "RfqIntakeResponse"),
+        ("/api/v1/rfqs", "get", 200, "RfqIntakesResponse"),
+        ("/api/v1/rfqs/{intake_id}", "get", 200, "RfqIntakeResponse"),
+        ("/api/v1/rfqs/{intake_id}/chunks", "get", 200, "IntakeChunksResponse"),
         ("/api/v1/runs", "post", 202, "RunResponse"),
         ("/api/v1/runs/{run_id}", "get", 200, "RunDetailResponse"),
         ("/api/v1/runs/{run_id}/result", "get", 200, "ResultResponse"),
@@ -40,15 +44,18 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
                 if int(status) >= 400:
                     errors.add(int(status))
                     assert response["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/ErrorEnvelope"
-    assert errors == {400, 401, 404, 409, 413, 422, 500}
+    assert errors == {400, 401, 404, 409, 413, 415, 422, 500}
     assert "HTTPValidationError" not in schema["components"]["schemas"]
     result = schema["components"]["schemas"]["ResultResponse"]["properties"]["result"]
     assert result["$ref"].endswith("/PacketResult")
     assert schema["components"]["schemas"]["DocumentResponse"]["properties"]["created_at"]["format"] == "date-time"
     assert "steps" not in schema["components"]["schemas"]["RunResponse"]["properties"]
     assert "steps" in schema["components"]["schemas"]["RunDetailResponse"]["properties"]
-    download = schema["paths"]["/api/v1/runs/{run_id}/documents/{document_id}"]["get"]["responses"]["200"]
-    assert set(download["content"]) == {"application/octet-stream"}
+    for path in ("/api/v1/runs/{run_id}/documents/{document_id}", "/api/v1/rfqs/{intake_id}/documents/{document_id}"):
+        download = schema["paths"][path]["get"]["responses"]["200"]
+        assert set(download["content"]) == {"application/octet-stream"}
+    intake_form = schema["paths"]["/api/v1/rfqs"]["post"]["requestBody"]["content"]
+    assert set(intake_form) == {"multipart/form-data"}
 
 
 def test_run_dto_preserves_timestamps_and_both_step_error_shapes():

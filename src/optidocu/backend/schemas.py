@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from optidocu.contracts.common import SHA256, Stage
+from optidocu.contracts.documents import Chunk
 from optidocu.contracts.results import PacketResult
 
 
@@ -149,3 +150,91 @@ class ReviewResponse(ResponseModel):
     revision: int = Field(ge=0)
     content: ReviewContent | None
     created_at: Timestamp | None
+
+
+IntakeRole = Literal["rfq", "attachment"]
+IntakeFormat = Literal["markdown", "pdf", "xlsx", "svg"]  # formats.FORMATS
+
+
+class IntakeDocumentResponse(DocumentResponse):
+    ordinal: int = Field(ge=1)
+    role: IntakeRole
+    file_format: IntakeFormat
+
+
+class RfqIntakeResponse(ResponseModel):
+    """A received RFQ. It is stored only; no analysis run is created from it."""
+
+    id: UUID
+    status: Literal["received"]
+    customer: str | None
+    customer_request_id: str | None
+    customer_request_rev: str | None
+    note: str
+    received_at: Timestamp
+    created_at: Timestamp
+    documents: list[IntakeDocumentResponse]
+    notice: str
+
+
+class RfqIntakesResponse(ResponseModel):
+    intakes: list[RfqIntakeResponse]
+
+
+class SourceOrigin(ResponseModel):
+    """Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, or Excel cells."""
+
+    kind: Literal["lines", "page", "cells"]
+    lines: str | None = None
+    page: int | None = Field(default=None, ge=1)
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    sheet: str | None = None
+    cells: str | None = None
+
+
+class IntakeChunk(ResponseModel):
+    document_id: UUID
+    chunk: Chunk
+    origins: list[SourceOrigin]
+
+
+class IntakeDocumentChunks(ResponseModel):
+    document_id: UUID
+    ordinal: int = Field(ge=1)
+    role: IntakeRole
+    file_format: IntakeFormat
+    filename: str
+    status: Literal["processed", "skipped", "failed"]
+    reason: str | None
+    detail: str
+    title: str
+    header: dict[str, str]
+    units: list[str]
+    chunk_count: int = Field(ge=0)
+    referenced: bool | None   # attachments only: does another file of the intake mention or link it
+
+
+class IntakeRelation(ResponseModel):
+    kind: Literal["link", "filename_mention", "mentioned_not_uploaded"]
+    from_document_id: UUID
+    chunk_id: str
+    to_document_id: UUID | None
+    matched: str
+
+
+class IntakeDiagnostic(ResponseModel):
+    document_id: UUID
+    code: str
+    origin: SourceOrigin | None
+    detail: str
+
+
+class IntakeChunksResponse(ResponseModel):
+    intake_id: UUID
+    loader_version: str
+    contract_version: str
+    documents: list[IntakeDocumentChunks]
+    chunks: list[IntakeChunk]
+    relations: list[IntakeRelation]
+    diagnostics: list[IntakeDiagnostic]
+    notice: str
