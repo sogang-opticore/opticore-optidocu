@@ -19,6 +19,7 @@ class Format:
 
 
 FORMATS = {
+    ".eml": Format("email", "message/rfc822"),
     ".md": Format("markdown", "text/markdown"),
     ".pdf": Format("pdf", "application/pdf"),
     ".xlsx": Format("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
@@ -52,6 +53,10 @@ def _is_xlsx(content: bytes) -> bool:
 
 
 def _matches(format_name: str, content: bytes) -> bool:
+    if format_name == "email":
+        from email.parser import BytesHeaderParser
+        headers = BytesHeaderParser().parsebytes(content)
+        return any(headers.get(name) for name in ("Subject", "From", "To", "Message-ID"))
     if format_name == "pdf":
         return content.startswith(b"%PDF-")
     if format_name == "xlsx":

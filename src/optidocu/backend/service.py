@@ -120,6 +120,15 @@ class Backend:
 
         Every file is checked before anything is written, so a rejected intake leaves no record.
         """
+        from optidocu.ingestion.mail import attachments
+        embedded = []
+        for filename, content in files:
+            if filename.lower().endswith(".eml"):
+                embedded.extend(attachments(content))
+        if embedded:
+            files = [*files, *embedded]
+            if sum(len(content) for _, content in files) > self.settings.max_intake_bytes:
+                raise ServiceError("intake_too_large", "메일 첨부를 포함한 접수 크기를 초과했습니다.", 413)
         if len(files) > self.settings.max_intake_files:
             raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
         checked, seen = [], set()

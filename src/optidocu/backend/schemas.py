@@ -153,7 +153,7 @@ class ReviewResponse(ResponseModel):
 
 
 IntakeRole = Literal["rfq", "attachment"]
-IntakeFormat = Literal["markdown", "pdf", "xlsx", "svg"]  # formats.FORMATS
+IntakeFormat = Literal["markdown", "pdf", "xlsx", "svg", "email"]  # formats.FORMATS
 
 
 class IntakeDocumentResponse(DocumentResponse):

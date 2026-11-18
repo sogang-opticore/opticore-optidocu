@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from optidocu.contracts.documents import Chunk, DocRef, LineSpan
 from optidocu.ingestion.build import doc_lines
 from optidocu.ingestion.convert import Origin, Rendered, WorkbookLimitError, render_pdf, render_xlsx
+from optidocu.ingestion.mail import render_mail
 from optidocu.ingestion.header import parse_header
 from optidocu.ingestion.splitter import MAX_CHARS, Piece, split_body
 
@@ -120,7 +121,7 @@ def load_upload(item: UploadFile, max_chars: int = MAX_CHARS) -> LoadedUpload:
         out.located = _located(doc, pieces, lambda p: (_lines(p.start, p.end),))
         out.notes = [(code, _lines(s, e) if s else None, detail) for code, s, e, detail in [*header.notes, *stats.notes]]
         return out
-    render = {"pdf": render_pdf, "xlsx": render_xlsx}.get(item.file_format)
+    render = {"pdf": render_pdf, "xlsx": render_xlsx, "email": render_mail}.get(item.file_format)
     if render is None:
         out.status, out.reason, out.detail = "failed", "unsupported_format", f"{item.file_format} 로더가 없다"
         return out
