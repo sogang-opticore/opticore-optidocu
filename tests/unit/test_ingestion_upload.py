@@ -100,3 +100,10 @@ def test_relations_link_mention_and_missing_attachments():
 def test_file_names_next_to_korean_particles_and_punctuation(text, name):
     [relation] = relations([note(f"# RFQ\n\n{text}\n")])
     assert (relation.kind, relation.matched) == ("mentioned_not_uploaded", name)
+
+
+def test_legacy_ambiguous_attachment_is_neither_resolved_nor_missing():
+    rfq = note("# RFQ\n\n견적 [quote](quote.md)와 QUOTE.md 참고.")
+    first = note("# A", "quote.md", QUOTE_ID)
+    second = note("# B", "QUOTE.md", NOTE_ID)
+    assert relations([rfq, first, second]) == []

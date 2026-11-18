@@ -131,3 +131,22 @@ def test_unknown_intake_or_document(client, intake):
     assert client.get(f"/api/v1/rfqs/{uuid4()}/chunks").json()["error"]["code"] == "intake_not_found"
     response = client.get(f"/api/v1/rfqs/{intake['id']}/documents/{uuid4()}/rendered")
     assert response.status_code == 404 and response.json()["error"]["code"] == "document_not_in_intake"
+
+
+def test_overwide_sheet_preserves_original_and_sibling_chunks(client, make_xlsx, monkeypatch):
+    from optidocu.ingestion import convert
+    monkeypatch.setattr(convert, "MAX_SHEET_COLUMNS", 2)
+
+    def edit(book):
+        book.active["A1"] = "단가"
+        book.active.merge_cells("A1:C1")
+    workbook = make_xlsx(edit)
+    created = client.post("/api/v1/rfqs", files=[
+        ("rfq", ("notes.md", NOTES)), ("attachments", ("quote.xlsx", workbook))]).json()
+    url = f"/api/v1/rfqs/{created['id']}"
+    body = client.get(f"{url}/chunks").json()
+    notes, quote = body["documents"]
+    assert notes["status"] == "processed" and notes["chunk_count"] > 0
+    assert (quote["status"], quote["reason"]) == ("failed", "xlsx_limit_exceeded")
+    assert "2열" in quote["detail"]
+    assert client.get(f"{url}/documents/{quote['document_id']}").content == workbook

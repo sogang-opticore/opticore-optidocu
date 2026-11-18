@@ -104,3 +104,39 @@ def test_same_bytes_render_the_same_text(make_pdf, make_xlsx):
     xlsx = make_xlsx(lambda book: book.active.append(["a", "b"]))
     assert render_pdf(pdf).lines == render_pdf(pdf).lines
     assert render_xlsx(xlsx).lines == render_xlsx(xlsx).lines
+
+
+def test_merge_is_clipped_before_expansion_and_keeps_shifted_origin(make_xlsx, monkeypatch):
+    monkeypatch.setattr(convert, "MAX_SHEET_ROWS", 3)
+    monkeypatch.setattr(convert, "MAX_WORKBOOK_CELLS", 6)
+
+    def edit(book):
+        book.active["C5"] = "품번"
+        book.active["D5"] = "수량"
+        book.active["C6"] = "제품 A"
+        book.active.merge_cells("C6:C15")
+    rendered = render_xlsx(make_xlsx(edit))
+    assert [code for code, _, _ in rendered.notes] == ["rows_truncated"]
+    assert [o.cells for o in rendered.origins if o] == ["C5:D5", "C6:D6", "C7:D7"]
+
+
+@pytest.mark.parametrize("ending, fails", [("B3", False), ("C3", True)])
+def test_sparse_rectangles_share_one_workbook_budget(make_xlsx, monkeypatch, ending, fails):
+    monkeypatch.setattr(convert, "MAX_WORKBOOK_CELLS", 12)
+
+    def edit(book):
+        for sheet in (book.active, book.create_sheet("다음")):
+            sheet["A1"] = "제목"
+            sheet[ending] = "항목"
+    content = make_xlsx(edit)
+    if fails:
+        with pytest.raises(convert.WorkbookLimitError, match="변환 범위"):
+            render_xlsx(content)
+    else:
+        assert len(render_xlsx(content).units) == 2
+
+
+def test_workbook_bytes_checked_before_open(make_xlsx, monkeypatch):
+    monkeypatch.setattr(convert, "MAX_WORKBOOK_BYTES", 1024)
+    with pytest.raises(convert.WorkbookLimitError, match="압축 해제"):
+        render_xlsx(make_xlsx(lambda book: None))

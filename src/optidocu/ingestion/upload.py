@@ -16,15 +16,16 @@ from __future__ import annotations
 
 import posixpath
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
 from optidocu.contracts.documents import Chunk, DocRef, LineSpan
 from optidocu.ingestion.build import doc_lines
-from optidocu.ingestion.convert import Origin, Rendered, render_pdf, render_xlsx
+from optidocu.ingestion.convert import Origin, Rendered, WorkbookLimitError, render_pdf, render_xlsx
 from optidocu.ingestion.header import parse_header
 from optidocu.ingestion.splitter import MAX_CHARS, Piece, split_body
 
-LOADER_VERSION = "upload-1"     # 결과가 달라지는 변경이면 올린다(접수 조각 캐시의 이름에 들어간다)
+LOADER_VERSION = "upload-2"     # 결과가 달라지는 변경이면 올린다(접수 조각 캐시의 이름에 들어간다)
 WORLD = "INTAKE"
 REVISION = "1"
 # 확장자가 붙은 파일 이름. 빈칸 없는 이름만 잡고, 확장자 뒤에 한글 조사가 붙어도 된다(drawing.pdf와).
@@ -125,6 +126,9 @@ def load_upload(item: UploadFile, max_chars: int = MAX_CHARS) -> LoadedUpload:
         return out
     try:
         rendered = render(item.content)
+    except WorkbookLimitError as exc:
+        out.status, out.reason, out.detail = "failed", "xlsx_limit_exceeded", str(exc)
+        return out
     except ImportError:
         out.status, out.reason, out.detail = "failed", "loader_unavailable", "PDF · Excel 로더 패키지가 설치되지 않았다"
         return out
@@ -141,24 +145,32 @@ def load_upload(item: UploadFile, max_chars: int = MAX_CHARS) -> LoadedUpload:
     return out
 
 
+def filename_key(name: str) -> str:
+    return unicodedata.normalize("NFC", name.casefold())
+
+
 def relations(loaded: list[LoadedUpload]) -> list[Relation]:
     """같은 접수 안의 문서 사이 관계 — 조각이 다른 업로드 파일을 링크하거나 이름으로 언급하는가."""
-    names = {d.filename.casefold(): d.document_id for d in loaded}
+    # Older intakes may contain colliding names. Keep them known but unresolved.
+    names: dict[str, str | None] = {}
+    for document in loaded:
+        name = filename_key(document.filename)
+        names[name] = None if name in names else document.document_id
     found: list[Relation] = []
     for d in loaded:
         for located in d.located:
             chunk = located.chunk
             for ref in chunk.refs:
-                target = names.get(posixpath.basename(ref.partition("#")[0]).casefold())
+                target = names.get(filename_key(posixpath.basename(ref.partition("#")[0])))
                 if target and target != d.document_id:
                     found.append(Relation("link", d.document_id, chunk.chunk_id, target, ref))
-            text = chunk.text.casefold()
+            text = filename_key(chunk.text)
             mentioned = [name for name in names if name in text]
             for name in mentioned:
-                if names[name] != d.document_id:
+                if names[name] and names[name] != d.document_id:
                     found.append(Relation("filename_mention", d.document_id, chunk.chunk_id, names[name], name))
-            for match in FILE_NAME.finditer(chunk.text):
-                name = match.group(0).casefold()
+            for match in FILE_NAME.finditer(unicodedata.normalize("NFC", chunk.text)):
+                name = filename_key(match.group(0))
                 stem = name.rsplit(".", 1)[0]
                 # A match that is (the tail of) an uploaded name, e.g. inside "견적 요청서.pdf", is not missing.
                 # A stem without any letter ("2.md" cut from "spec 2.md") is too likely a fragment to report.

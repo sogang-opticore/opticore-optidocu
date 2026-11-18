@@ -181,3 +181,14 @@ def test_optional_token_guards_intake(tmp_path):
         created = client.post("/api/v1/rfqs", files=files(("rfq.md", MD, "text/markdown")), headers=headers)
         assert created.status_code == 201
         assert client.get(f"/api/v1/rfqs/{created.json()['id']}", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("first, second", [
+    ("quote.md", "archive/QUOTE.md"),
+    ("견적.md", "견적.MD"),
+])
+def test_duplicate_display_names_reject_entire_intake(client, first, second):
+    response = client.post("/api/v1/rfqs", files=files(
+        ("rfq.pdf", PDF), (first, b"# Price A"), (second, b"# Price B")))
+    assert "첨부 2" in assert_error(response, 400, "duplicate_filename")
+    assert client.get("/api/v1/rfqs").json()["intakes"] == []

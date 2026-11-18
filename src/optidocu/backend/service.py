@@ -33,7 +33,7 @@ from optidocu.backend.storage import BlobStore, StorageError
 from optidocu.contracts.common import CONTRACT_VERSION
 from optidocu.contracts.validate import check_against_root
 from optidocu.ingestion.build import build_chunk_set, serialize
-from optidocu.ingestion.upload import LOADER_VERSION, UploadFile, load_upload, relations
+from optidocu.ingestion.upload import LOADER_VERSION, UploadFile, filename_key, load_upload, relations
 from optidocu.pipeline.runner import execute, packet_bytes
 
 LOG = logging.getLogger(__name__)
@@ -123,6 +123,7 @@ class Backend:
         if len(files) > self.settings.max_intake_files:
             raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
         checked, seen = [], set()
+        names = set()
         for position, (filename, content) in enumerate(files, 1):
             label = "RFQ 본문" if position == 1 else f"첨부 {position - 1}"
             if not content:
@@ -137,6 +138,10 @@ class Backend:
             digest = hashlib.sha256(content).hexdigest()
             if digest in seen:
                 raise ServiceError("duplicate_document", f"{label} 파일의 내용이 같은 접수의 다른 파일과 같습니다.")
+            key = filename_key(name)
+            if key in names:
+                raise ServiceError("duplicate_filename", f"{label}: 같은 이름의 파일이 있습니다. 파일 이름을 바꿔 주세요.")
+            names.add(key)
             seen.add(digest)
             checked.append((name, content, found))
         created = now()

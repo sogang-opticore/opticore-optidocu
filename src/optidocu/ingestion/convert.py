@@ -18,11 +18,29 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+import zipfile
+from contextlib import closing
 from dataclasses import dataclass, field
 
 from optidocu.ingestion.splitter import HEADING
 
-MAX_SHEET_ROWS = 10_000     # 시트 하나에서 변환하는 행의 상한 — 넘는 행은 버리지 않고 진단 rows_truncated 로 알린다
+MAX_SHEET_ROWS = 10_000
+MAX_SHEET_COLUMNS = 256
+MAX_WORKBOOK_CELLS = 200_000
+MAX_WORKBOOK_BYTES = 32 * 1024 * 1024
+MAX_WORKBOOK_TEXT = 8_000_000
+
+
+class WorkbookLimitError(ValueError):
+    """The original is retained, but this workbook exceeds the conversion budget."""
+
+
+@dataclass
+class _WorkbookBudget:
+    stored: int
+    rectangle: int
+    merges: int
+    text: int
 
 
 @dataclass(frozen=True)
@@ -128,56 +146,129 @@ def _value(value: object) -> object:
     return value
 
 
-def render_xlsx(content: bytes) -> Rendered:
-    from openpyxl import load_workbook
+def _sheet_layout(source, budget):
+    """Read stored coordinates and merge references without expanding empty or merged cells."""
+    from openpyxl.utils.cell import coordinate_to_tuple, range_boundaries
+    from openpyxl.xml.constants import SHEET_MAIN_NS
+    from openpyxl.xml.functions import iterparse
+
+    row_tag, cell_tag, merge_tag = (f"{{{SHEET_MAIN_NS}}}{tag}" for tag in ("row", "c", "mergeCell"))
+    top = left = None
+    bottom = right = row = column = 0
+    merges = []
+    for event, element in iterparse(source, events=("start", "end")):
+        if event == "start":
+            if element.tag == row_tag:
+                row = int(float(element.get("r", row + 1)))
+                column = 0
+            continue
+        if element.tag == cell_tag:
+            budget.stored -= 1
+            if budget.stored < 0:
+                raise WorkbookLimitError(f"Excel 파일의 저장된 셀이 {MAX_WORKBOOK_CELLS:,}개를 초과했다")
+            coordinate = element.get("r")
+            r, column = coordinate_to_tuple(coordinate) if coordinate else (row, column + 1)
+            if len(element):  # Ignore style-only cells when choosing the conversion window.
+                top = r if top is None else min(top, r)
+                left = column if left is None else min(left, column)
+                bottom, right = max(bottom, r), max(right, column)
+        elif element.tag == merge_tag:
+            if len(merges) >= MAX_WORKBOOK_CELLS:
+                raise WorkbookLimitError("Excel 시트의 병합 범위가 너무 많다")
+            merges.append(range_boundaries(element.attrib["ref"]))
+        element.clear()
+    return top, left, bottom, right, merges
+
+
+def _render_sheet(sheet, formulas, source, budget, out):
     from openpyxl.utils import get_column_letter
 
-    out = Rendered()
-    values_book = load_workbook(io.BytesIO(content), data_only=True)
-    formula_book = load_workbook(io.BytesIO(content), data_only=False)
-    for sheet in values_book.worksheets:
-        title = sheet.title
-        out.units.append(title)
-        formulas = formula_book[title]
-        if sheet.sheet_state != "visible":
-            out.notes.append(("hidden_sheet", Origin("cells", sheet=title), f"숨긴 시트 「{title}」도 변환했다"))
-        grid: dict[tuple[int, int], object] = {}
-        for row in sheet.iter_rows():
-            for cell in row:
-                value = cell.value
-                if value is None:
-                    formula = formulas.cell(cell.row, cell.column).value
-                    if isinstance(formula, str) and formula.startswith("="):
-                        value = formula
-                        out.notes.append(("formula_without_value", Origin("cells", sheet=title, cells=cell.coordinate),
-                                          "저장된 계산값이 없어 수식 글을 그대로 두었다"))
-                if value is not None and str(value).strip():
-                    grid[(cell.row, cell.column)] = _value(value)
-        for merged in sheet.merged_cells.ranges:
-            value = grid.get((merged.min_row, merged.min_col))
-            if value is not None:
-                for r in range(merged.min_row, merged.max_row + 1):
-                    for c in range(merged.min_col, merged.max_col + 1):
-                        grid[(r, c)] = value
-        if not grid:
-            out.notes.append(("empty_sheet", Origin("cells", sheet=title), f"시트 「{title}」에 값이 없다"))
+    title = sheet.title
+    here = Origin("cells", sheet=title)
+    out.units.append(title)
+    if sheet.sheet_state != "visible":
+        out.notes.append(("hidden_sheet", here, f"숨긴 시트 「{title}」도 변환했다"))
+    top, left, bottom, right, merges = _sheet_layout(source, budget)
+    if top is None:
+        out.notes.append(("empty_sheet", here, f"시트 「{title}」에 값이 없다"))
+        return
+    for c1, r1, c2, r2 in merges:
+        if top <= r1 <= bottom and left <= c1 <= right:
+            bottom, right = max(bottom, r2), max(right, c2)
+    if bottom - top + 1 > MAX_SHEET_ROWS:
+        out.notes.append(("rows_truncated", here, f"앞 {MAX_SHEET_ROWS:,}행만 변환했다"))
+        bottom = top + MAX_SHEET_ROWS - 1
+    width = right - left + 1
+    if width > MAX_SHEET_COLUMNS:
+        raise WorkbookLimitError(f"시트 「{title}」의 사용 범위가 {MAX_SHEET_COLUMNS}열을 초과했다")
+    budget.rectangle -= (bottom - top + 1) * width
+    if budget.rectangle < 0:
+        raise WorkbookLimitError(f"Excel 파일의 변환 범위가 {MAX_WORKBOOK_CELLS:,}셀을 초과했다")
+    window = dict(min_row=top, max_row=bottom, min_col=left, max_col=right, values_only=True)
+    grid = {}
+    for r, (values, expressions) in enumerate(zip(sheet.iter_rows(**window), formulas.iter_rows(**window)), top):
+        for c, (value, formula) in enumerate(zip(values, expressions), left):
+            if value is None and isinstance(formula, str) and formula.startswith("="):
+                value = formula
+                origin = Origin("cells", sheet=title, cells=f"{get_column_letter(c)}{r}")
+                out.notes.append(("formula_without_value", origin, "저장된 계산값이 없어 수식 글을 그대로 두었다"))
+            if value is not None and str(value).strip():
+                grid[r, c] = _value(value)
+    for c1, r1, c2, r2 in merges:
+        value = grid.get((r1, c1))
+        if value is None:
             continue
-        top, bottom = min(r for r, _ in grid), max(r for r, _ in grid)
-        left, right = min(c for _, c in grid), max(c for _, c in grid)
-        if bottom - top + 1 > MAX_SHEET_ROWS:
-            out.notes.append(("rows_truncated", Origin("cells", sheet=title),
-                              f"{bottom - top + 1:,}행 가운데 앞 {MAX_SHEET_ROWS:,}행만 변환했다"))
-            bottom = top + MAX_SHEET_ROWS - 1
-        span = (f"{get_column_letter(left)}{{r}}" if left == right
-                else f"{get_column_letter(left)}{{r}}:{get_column_letter(right)}{{r}}")
-        rows = [[_cell(grid.get((r, c))) for c in range(left, right + 1)] for r in range(top, bottom + 1)]
-        origins = [Origin("cells", sheet=title, cells=span.format(r=r)) for r in range(top, bottom + 1)]
-        out.blank()
-        out.add(f"## {title}")
-        out.blank()
-        if len(rows) < 2:      # 한 행뿐이면 머리행만 남는 표 대신 문단 한 줄로 둔다
-            out.add(_paragraph_line(" · ".join(v for v in rows[0] if v)), origins[0])
-        else:
-            _table(out, rows, origins, lambda i: get_column_letter(left + i))
+        end_row, end_col = min(bottom, r2), min(right, c2)
+        budget.merges -= (end_row - r1 + 1) * (end_col - c1 + 1)
+        if budget.merges < 0:
+            raise WorkbookLimitError(f"Excel 파일의 병합 범위가 {MAX_WORKBOOK_CELLS:,}셀을 초과했다")
+        for r in range(r1, end_row + 1):
+            for c in range(c1, end_col + 1):
+                grid[r, c] = value
+    if not grid:
+        out.notes.append(("empty_sheet", here, f"시트 「{title}」의 변환 범위에 값이 없다"))
+        return
+    top, bottom = min(r for r, _ in grid), max(r for r, _ in grid)
+    left, right = min(c for _, c in grid), max(c for _, c in grid)
+    span = (f"{get_column_letter(left)}{{r}}" if left == right
+            else f"{get_column_letter(left)}{{r}}:{get_column_letter(right)}{{r}}")
+    rows = []
+    for r in range(top, bottom + 1):
+        row = []
+        for c in range(left, right + 1):
+            text = _cell(grid.get((r, c)))
+            budget.text -= len(text)
+            if budget.text < 0:
+                raise WorkbookLimitError(f"Excel 변환 텍스트가 {MAX_WORKBOOK_TEXT:,}자를 초과했다")
+            row.append(text)
+        rows.append(row)
+    origins = [Origin("cells", sheet=title, cells=span.format(r=r)) for r in range(top, bottom + 1)]
+    out.blank()
+    out.add(f"## {title}")
+    out.blank()
+    if len(rows) < 2:      # 한 행뿐이면 머리행만 남는 표 대신 문단 한 줄로 둔다
+        out.add(_paragraph_line(" · ".join(v for v in rows[0] if v)), origins[0])
+    else:
+        _table(out, rows, origins, lambda i: get_column_letter(left + i))
+
+
+def render_xlsx(content: bytes) -> Rendered:
+    from openpyxl import load_workbook
+
+    out = Rendered()
+    budget = _WorkbookBudget(stored=MAX_WORKBOOK_CELLS, rectangle=MAX_WORKBOOK_CELLS, merges=MAX_WORKBOOK_CELLS,
+                             text=MAX_WORKBOOK_TEXT)
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        if sum(entry.file_size for entry in archive.infolist()) > MAX_WORKBOOK_BYTES:
+            raise WorkbookLimitError(f"Excel 파일의 압축 해제 크기가 {MAX_WORKBOOK_BYTES // 1024**2} MiB를 초과했다")
+        options = dict(read_only=True, keep_links=False)
+        with (
+            closing(load_workbook(io.BytesIO(content), data_only=True, **options)) as values,
+            closing(load_workbook(io.BytesIO(content), data_only=False, **options)) as formulas,
+        ):
+            for sheet in values.worksheets:
+                # Read-only worksheets expose no public merge metadata. Use the resolved OOXML part.
+                with archive.open(sheet._worksheet_path) as source:
+                    _render_sheet(sheet, formulas[sheet.title], source, budget, out)
     out.blank()
     return out
