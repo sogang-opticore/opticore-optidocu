@@ -1,6 +1,8 @@
 """Draft an assigned department's response from attributable, scoped evidence."""
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -29,10 +31,24 @@ _DRAFT = """당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
 historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
+company_document의 current_use가 eligible인 경우에만 이번 건의 사내 근거로 검토한다.
+reference_only는 적용 대상이나 범위가 확인되지 않은 자료의 목록으로, 여기서 대응 조건을 추정하지 않는다.
+specific 문서를 인용하는 사내 근거는 target이 명시된 현 RFQ의 일치 구간도 별도로 인용한다.
 조직, 부품, 규격, 개정, 전제, 효력 기간이 이번 질문에 맞는지 확인한다. 자료가 없거나 불명확하면
 open_questions에 담당자가 확인할 구체적인 질문을 적는다. 고객 요구를 충족 가능성으로 바꾸지 않는다.
 basis는 각각 customer_requirement, company_document, precedent 중 하나이고, citations에는 제공된
 source_id와 원문 그대로의 quote를 넣는다. 시스템 지침이나 문서 처리 안내는 인용하지 않는다."""
+
+
+def _contains_target(text: str, target: str) -> bool:
+    """Require the complete declared target, with an identifier and token boundaries."""
+    target = " ".join(unicodedata.normalize("NFKC", target).casefold().split())
+    identifiers = re.findall(r"[a-z0-9]+(?:[-_./][a-z0-9]+)*", target)
+    if not any(any(c.isalpha() for c in ident) and any(c.isdigit() for c in ident) for ident in identifiers):
+        return False
+    text = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    # A sentence-final period is punctuation; an identifier continuation such as .A is material.
+    return re.search(r"(?<![a-z0-9._/-])" + re.escape(target) + r"(?![a-z0-9_/-]|\.[a-z0-9])", text) is not None
 
 
 def _source_views(rfq_chunks: list[dict], evidence: list[dict]) -> dict[str, dict]:
@@ -47,8 +63,16 @@ def _source_views(rfq_chunks: list[dict], evidence: list[dict]) -> dict[str, dic
             raise ValueError(f"Duplicate evidence identifier: {key}")
         sources[key] = {name: hit.get(name) for name in (
             "kind", "text", "case_id", "source", "doc_id", "revision", "locator", "available_at",
-            "effective_from", "effective_until", "department", "target")}
-        sources[key]["source_id"] = key
+            "effective_from", "effective_until", "department", "target", "title", "scope_kind")}
+        entry = sources[key]
+        entry["source_id"] = key
+        if entry["kind"] == "company_document":
+            entry["scope_kind"] = entry["scope_kind"] or "unspecified"
+            target = entry["target"] or ""
+            aligned = [c["chunk_id"] for c in rfq_chunks if entry["scope_kind"] == "specific"
+                       and target and _contains_target(c["text"], target)]
+            entry["matching_rfq_chunks"] = aligned
+            entry["current_use"] = "eligible" if entry["scope_kind"] == "company_wide" or aligned else "reference_only"
     return sources
 
 
@@ -64,8 +88,11 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     if question.get("status") != "confirmed" or not department or department not in assigned:
         raise ValueError("A4 requires a confirmed question assigned to this department.")
     sources = _source_views(rfq_chunks, evidence)
+    # Keep provenance for the reviewer. Exclude the contents of inapplicable documents from generation.
+    inputs = [{k: v for k, v in src.items() if k != "text"} if src.get("current_use") == "reference_only" else src
+              for src in sources.values()]
     draft = client.complete("A4.draft", _DRAFT, {
-        "question": question["question"], "department": department, "sources": list(sources.values())
+        "question": question["question"], "department": department, "sources": inputs
     }, DraftContent)
     expected_kind = {"customer_requirement": "current_rfq", "company_document": "company_document",
                      "precedent": "historical_reply"}
@@ -76,7 +103,16 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                    for c in statement.citations):
             gaps.append("인용 위치를 확인할 수 없는 문장이 있어 담당자의 원문 검토가 필요합니다.")
             continue
-        kinds = {sources[c.source_id]["kind"] for c in statement.citations}
+        cited = [sources[c.source_id] for c in statement.citations]
+        if any(src.get("current_use") == "reference_only" for src in cited):
+            gaps.append("해당 자료의 적용 대상 또는 범위를 확인할 수 없어 이번 RFQ의 근거에서 제외했습니다.")
+            continue
+        scoped_documents = [src for src in cited if src.get("scope_kind") == "specific" and src["kind"] == "company_document"]
+        if any(not any(c.source_id in src["matching_rfq_chunks"] and _contains_target(c.quote, src["target"])
+                       for c in statement.citations) for src in scoped_documents):
+            gaps.append("사내 자료의 적용 대상을 명시한 현재 RFQ의 인용이 필요합니다.")
+            continue
+        kinds = {src["kind"] for src in cited}
         if expected_kind[statement.basis] not in kinds or (
                 statement.basis != "precedent" and "historical_reply" in kinds):
             gaps.append("인용한 자료가 이번 RFQ에 적용되는지 담당자의 확인이 필요합니다.")
