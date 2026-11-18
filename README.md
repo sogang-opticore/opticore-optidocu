@@ -64,6 +64,6 @@ cp .env.example .env
 
 `main`을 통합 기준으로 기능은 `feature/<topic>`, 수정은 `fix/<topic>`에서 진행합니다. 직접 push 대신 PR을 작성하고 팀원 1명 이상 승인 후 병합합니다. 커밋은 `feat:`, `fix:`, `docs:`, `refactor:`, `test:` 형식을 사용하며 이슈에 담당·완료 조건·기한을 기록합니다.
 
-[기여 방법](CONTRIBUTING.md) · [자료 관리](docs/DATA_POLICY.md) · [평가 계획](docs/EVALUATION.md) · [진행 단계](docs/ROADMAP.md) · [공개 참고자료](data/public-reference/automotive/README.md)
+[서버 작업 공간·접속 안내](docs/SERVER_WORKSPACE.md) · [기여 방법](CONTRIBUTING.md) · [자료 관리](docs/DATA_POLICY.md) · [평가 계획](docs/EVALUATION.md) · [진행 단계](docs/ROADMAP.md) · [공개 참고자료](data/public-reference/automotive/README.md)
 
 2026-09-30의 [프로젝트 착수 문서 및 킥오프 회의록](https://docs.google.com/document/d/1svYmLZ2dlCQsKx3e27QojTLFXGoIicoP/edit)은 초기 제안의 출처입니다. 당시 RFP 1종·과거 문서 30~50건과 일정은 현재 데이터 제작 범위나 진척을 뜻하지 않습니다. 원문과 서명·학번은 저장소에 복제하지 않습니다.
