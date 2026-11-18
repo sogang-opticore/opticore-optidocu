@@ -29,6 +29,20 @@ class Group(BaseModel):
 
 class Mapping(BaseModel):
     groups: list[Group]
+    cross_checks: list[Group] = Field(default_factory=list, description="Same fact asserted on separate questions")
+
+
+class ConditionFacet(BaseModel):
+    claim_id: str
+    anchor_quote: str = Field(min_length=1, description="Literal reference event or applicability phrase from the condition")
+    timing: Literal["before", "after", "at", "during", "from", "until_inclusive", "none", "uncertain"]
+
+
+class ScopeReview(BaseModel):
+    relation: Literal["same", "disjoint", "overlap", "uncertain"]
+    facets: list[ConditionFacet]
+    reason: str = Field(min_length=1)
+    distinguishing_case: str = Field(description="A situation allowed by one condition but not the other; empty if none")
 
 
 class CustomerLine(BaseModel):
@@ -46,7 +60,18 @@ _MAP = """동일 검토 질문의 제출된 회신 문장들을 사실별로 묶
 다른 주장과 비교할 수 없는 독립된 사실 한 개는 single이다. 각 문장의 긍정/부정/조건부/모름과,
 조건이 있으면 해당 조건 원문 그대로 condition_quote, 없으면 빈 문자열을 넣는다. 단위 환산, 한도와 범위,
 대상·부품·개정·일정 조건을 구분한다. 내부 전용 정보나 고객에게 단정하기 어려운 내용이면 customer_suitable=false.
-reason은 비교 근거, requery는 보완할 부서 확인 질문이다. 같은 질문의 상충 가능 항목을 별도 그룹으로 나누지 않는다."""
+reason은 비교 근거, requery는 보완할 부서 확인 질문이다. 같은 질문의 상충 가능 항목을 별도 그룹으로 나누지 않는다.
+그다음 서로 다른 질문에 같은 대상·규격·일정에 대한 판단이 있는지도 별도로 비교한다. 있으면 cross_checks에도
+관련된 원문 claim_id들을 담고 question_id는 그중 한 질문 ID를 사용한다. 대상이 다른 주장은 묶지 않는다."""
+
+_SCOPE = """제출 회신들에 쓰인 적용 조건만 독립적으로 대조한다. 동일한 결론이나 수치는 조건 동등성의 근거가 아니다.
+각 condition_quote 안에서 기준 사건 또는 적용 대상을 밝히는 원문 anchor_quote를 그대로 뽑고,
+그 사건과의 시간 관계를 timing으로 적는다. 시간 조건이 없으면 none, 모호하면 uncertain이다.
+서로 다른 대상을 다루거나 개정, 기준 사건, 선후·포함 여부, 전제 중 하나라도 다를 수 있는 상황을 먼저 검토한다.
+제출 원문과 검토 질문에서 같은 조건임이 뒷받침되면 same 및 빈 distinguishing_case, 동시에 참일 수 없는 조건이면
+disjoint 및 그 근거 사례, 일부 겹치면 overlap, 둘의 관계를 원문으로 결정하기 어려우면 uncertain이다.
+회사 관행이나 입력 밖의 사실을 가정해서 두 사건을 동일시하지 않는다. reason에 판단 근거를 짧게 쓴다."""
+
 
 _COMPOSE = """고객에게 전달할 한국어 회신 초안에 넣을, 이미 검증한 부서 회신의 문장을 선택해 읽기 좋은 순서로 배치한다.
 각 group_id에 대해 입력으로 제공된 claim_id만 선택한다. equivalent면 대표 문장 하나, compatible이면 조건별 문장 모두,
@@ -103,14 +128,34 @@ def _measurements(text: str) -> tuple[list, list, list]:
     return (sorted(quantities), sorted(_NUMBER.findall(remaining)), sorted(_REVISION.findall(text.upper())))
 
 
-def _verify(group: Group, atoms: dict, expected: set[str]) -> tuple[str, str]:
+def _review_scope(client, group: Group, atoms: dict, questions: dict) -> dict | None:
+    quotes = {ref.claim_id: ref.condition_quote for ref in group.claims}
+    if (group.relationship not in {"equivalent", "compatible", "conflict"}
+            or len(set(quotes.values())) < 2 or not all(quotes.values())
+            or any(not quote.strip() or quote not in atoms[cid]["text"] for cid, quote in quotes.items())):
+        return None
+    inputs = [{"claim_id": cid, "text": atoms[cid]["text"], "condition_quote": quote,
+               "question": questions[atoms[cid]["question_id"]]["question"]} for cid, quote in quotes.items()]
+    review = client.complete("A5.conditions", _SCOPE, {"claims": inputs}, ScopeReview)
+    facets = {f.claim_id: f for f in review.facets}
+    grounded = (len(review.facets) == len(quotes) and facets.keys() == quotes.keys()
+                and all(f.anchor_quote.strip() and f.anchor_quote in quotes[cid] for cid, f in facets.items()))
+    timings = {f.timing for f in review.facets}
+    same = (grounded and review.relation == "same" and not review.distinguishing_case.strip()
+            and len(timings) == 1 and "uncertain" not in timings)
+    disjoint = grounded and review.relation == "disjoint" and bool(review.distinguishing_case.strip())
+    return {**review.model_dump(), "verified_relation": "same" if same else "disjoint" if disjoint else "uncertain"}
+
+
+def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None) -> tuple[str, str]:
     refs = group.claims
     entries = [atoms[r.claim_id] for r in refs]
     if any(r.condition_quote and r.condition_quote not in e["text"] for r, e in zip(refs, entries)):
         return "needs_review", "조건 인용이 제출된 문장과 일치하지 않습니다."
     conditions = {r.condition_quote.strip().casefold() for r in refs}
+    same_scope = len(conditions) == 1 or bool(scope and scope["verified_relation"] == "same")
     if group.relationship == "conflict":
-        if len({e["department"] for e in entries}) < 2 or len(conditions) != 1:
+        if len({e["department"] for e in entries}) < 2 or not same_scope:
             return "needs_review", "동일한 조건에서 부서의 답변이 충돌하는지 확인해야 합니다."
         measured = [_measurements(e["text"]) for e in entries]
         if len({r.polarity for r in refs}) == 1 and measured[0][0] and all(v == measured[0] for v in measured):
@@ -128,14 +173,15 @@ def _verify(group: Group, atoms: dict, expected: set[str]) -> tuple[str, str]:
         return "needs_review", "배정된 부서의 판단을 모두 대조하지 못했습니다."
     values = [_measurements(entry["text"]) for entry in entries]
     if group.relationship == "compatible":
-        if "" in conditions or len(conditions) != len(refs):
+        if ("" in conditions or len(conditions) != len(refs) or not scope
+                or scope["verified_relation"] != "disjoint"):
             return "needs_review", "서로 다른 조건을 각 회신에서 확인해야 합니다."
         return "verified", group.reason
     if group.relationship != "equivalent":
         return "needs_review", "복수의 회신을 비교할 관계가 필요합니다."
     if len({r.polarity for r in refs}) > 1:
         return "needs_review", "긍정·부정 또는 조건부 판단이 다릅니다."
-    if len(conditions) > 1:
+    if not same_scope:
         return "needs_review", "적용 조건이 같은지 확인이 필요합니다."
     if any(v != values[0] for v in values):
         plain_scalar = (all(len(q) == 1 and not nums and not rev for q, nums, rev in values)
@@ -185,11 +231,27 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
         if any(cid not in atoms or atoms[cid]["question_id"] != group.question_id for cid in refs):
             raise ValueError("A5 linked a statement outside its submitted question.")
         coverage.update(refs)
-        status, reason = _verify(group, atoms, set(questions[group.question_id]["departments"]))
+        scope = _review_scope(client, group, atoms, questions)
+        status, reason = _verify(group, atoms, set(questions[group.question_id]["departments"]), scope)
         by_question[group.question_id].append({
             "group_id": f"G{idx}", "relationship": group.relationship, "status": status, "reason": reason,
+            "scope_check": scope,
             "requery": group.requery, "claims": [dict(atoms[r.claim_id], polarity=r.polarity,
                                                      condition_quote=r.condition_quote) for r in group.claims]})
+
+    cross_checks = []
+    for group in mapped.cross_checks:
+        ids = [r.claim_id for r in group.claims]
+        if len(set(ids)) != len(ids) or not set(ids) <= atoms.keys():
+            raise ValueError("A5 compared an invalid cross-question source.")
+        related = sorted({atoms[cid]["question_id"] for cid in ids})
+        if len(related) < 2 or group.question_id not in related:
+            raise ValueError("A cross-question check requires multiple related questions.")
+        reviewers = {atoms[cid]["department"] for cid in ids}
+        scope = _review_scope(client, group, atoms, questions)
+        status, reason = _verify(group, atoms, reviewers, scope)
+        cross_checks.append({"scope_check": scope, "question_ids": related, "claim_ids": ids, "status": status,
+                             "relationship": group.relationship, "reason": reason, "requery": group.requery})
 
     items = []
     for qid, question in questions.items():
@@ -198,14 +260,15 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
                    and accepted[qid, d]["answer_status"] == "needs_clarification"]
         groups = by_question[qid]
         gaps = [cid for cid, atom in atoms.items() if atom["question_id"] == qid and coverage[cid] != 1]
-        issues = [g["requery"] or g["reason"] for g in groups if g["status"] != "verified"]
+        compared = [c for c in cross_checks if qid in c["question_ids"]]
+        issues = [g["requery"] or g["reason"] for g in [*groups, *compared] if g["status"] != "verified"]
         if gaps:
             issues.append("일부 회신 문장이 누락되거나 중복되어 원문 대조가 필요합니다.")
         if clarify:
             issues.append(f"{', '.join(clarify)} 부서에서 추가 확인을 요청했습니다.")
         if missing:
             issues.append(f"{', '.join(missing)} 부서의 회신을 기다리고 있습니다.")
-        status = "conflict" if any(g["status"] == "conflict" for g in groups) else (
+        status = "conflict" if any(g["status"] == "conflict" for g in [*groups, *compared]) else (
             "pending" if missing else "needs_review" if issues else "verified")
         items.append({"question_id": qid, **question, "status": status, "missing_departments": missing,
                       "clarification_departments": clarify, "unmapped_claim_ids": gaps, "groups": groups,
@@ -238,7 +301,7 @@ def reconcile(client: ModelClient, *, assignments: list[dict], submissions: list
             lines.append(f"- {item['requirement_id']} ({item['question_id']}): 내부 검토 후 회신드리겠습니다.")
     interim = any(item["status"] != "verified" for item in items)
     return {"status": "interim" if interim else "ready_for_review", "items": items,
-            "customer_draft": "\n".join(lines), "owner_options": (
+            "customer_draft": "\n".join(lines), "cross_checks": cross_checks, "owner_options": (
                 ["send_interim", "wait_for_replies"] if interim else ["approve_final"]), "owner_decision": None}
 
 

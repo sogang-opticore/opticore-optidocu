@@ -23,6 +23,10 @@ class Model:
 
     def complete(self, stage, prompt, payload, schema):
         self.calls.append(stage)
+        if stage == "A5.conditions":
+            return schema(relation="disjoint", facets=[{"claim_id": c["claim_id"], "timing": "none",
+                          "anchor_quote": c["condition_quote"]} for c in payload["claims"]],
+                          reason="서로 다른 적용 대상", distinguishing_case="첫 대상은 두 번째 대상에 속하지 않습니다.")
         if stage == "A5.compose":
             return schema(lines=[{"group_id": g["group_id"], "claim_ids":
                 [e["claim_id"] for e in g["claims"]][:None if g["relationship"] == "compatible" else 1]}
@@ -102,3 +106,55 @@ def test_uses_only_submitted_answer_and_retains_clarification():
 def test_rejects_cross_question_claim_reference():
     with pytest.raises(ValueError):
         run(Model(bad_group=True), "예", "예")
+
+
+def test_cross_question_conflict_holds_both_normally_publishable_answers():
+    class Across:
+        def complete(self, stage, prompt, payload, schema):
+            assert stage == "A5.compare"
+            refs = [{"claim_id": row["claim_id"], "polarity": "affirmed", "condition_quote": ""}
+                    for row in payload["claims"]]
+            common = {"reason": "소요 기간 비교", "requery": "기준 시간을 확인해 주세요.", "customer_suitable": True}
+            return schema(groups=[{**common, "question_id": f"Q{i}", "relationship": "single", "claims": [r]}
+                                  for i, r in enumerate(refs, 1)],
+                          cross_checks=[{**common, "question_id": "Q1", "relationship": "equivalent", "claims": refs}])
+
+    report = reconcile(Across(), assignments=[assignment("Q1", ("구매",)), assignment("Q2", ("생산",))],
+                       submissions=[reply("구매", "시료 준비는 12 h입니다."),
+                                    reply("생산", "시료 준비는 18 h입니다.", qid="Q2")])
+    assert report["cross_checks"][0]["status"] == "conflict"
+    assert [item["status"] for item in report["items"]] == ["conflict", "conflict"]
+    assert "12 h" not in report["customer_draft"] and "18 h" not in report["customer_draft"]
+
+
+def test_synonymous_application_conditions_need_independent_grounded_scope_check():
+    class ScopeModel(Model):
+        def __init__(self, relation="same", counterexample="", timing=("before", "before"), bad_anchor=False):
+            super().__init__(conditions={"C1": "초도 출하 전에", "C2": "첫 출하 전"})
+            self.relation = relation
+            self.counterexample = counterexample
+            self.timing = timing
+            self.bad_anchor = bad_anchor
+
+        def complete(self, stage, prompt, payload, schema):
+            if stage == "A5.conditions":
+                self.calls.append(stage)
+                return schema(relation=self.relation, reason="각 회신이 가리키는 기준 사건과 선후관계를 비교함",
+                              distinguishing_case=self.counterexample,
+                              facets=[{"claim_id": c["claim_id"], "timing": t,
+                                       "anchor_quote": "다른 사건" if self.bad_anchor else "출하"}
+                                      for c, t in zip(payload["claims"], self.timing, strict=True)])
+            return super().complete(stage, prompt, payload, schema)
+
+    answer = "초도 출하 전에 측정할 시편은 7개입니다."
+    other = "첫 출하 전 측정 가능한 수량은 7개입니다."
+    model = ScopeModel()
+    result = run(model, answer, other)
+    assert result["status"] == "ready_for_review"
+    assert result["items"][0]["groups"][0]["scope_check"]["verified_relation"] == "same"
+    assert model.calls == ["A5.compare", "A5.conditions", "A5.compose"]
+    for conservative in [ScopeModel("uncertain"), ScopeModel(counterexample="기준 사건이 다를 수 있습니다."),
+                         ScopeModel(timing=("before", "after")), ScopeModel(bad_anchor=True)]:
+        assert run(conservative, answer, other)["status"] == "interim"
+    differing_number = run(ScopeModel(), answer, other.replace("7개", "9개"))
+    assert differing_number["items"][0]["status"] == "conflict"
