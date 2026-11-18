@@ -89,24 +89,64 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $OWN
   -H 'Content-Type: application/json' -d '{"company":"예시기업","division":"부품사업부"}' "$workflow"
 ```
 
-| 명령 (워크플로 경로 뒤에 추가) | 실행자 | JSON에 추가할 값과 결과 |
+| 명령 (워크플로 경로 뒤에 추가) | 실행자 | 주요 입력과 응답 |
 |---|---|---|
-| `POST /a2` | 주관 담당 | 요구, 인용 원문·위치, 도면 관련 확인 사항을 확인한다. |
-| `POST /a3/propose` | 주관 담당 | 검토 질문마다 과거 배정·회신을 검색해 배정안을 받는다. |
-| `POST /a3/confirm` | 주관 담당 | `decisions` 배열에 각 `question_id`를 넣고 필요한 `question`, `primary_department`, `support_departments`를 수정한다. |
-| `POST /a4/draft` | 주관 담당 또는 배정된 부서 | `question_id`, `department`를 지정한다. 고객 요구·사내 근거·과거 사례와 확인 질문을 검토한다. |
-| `POST /a4/submit` | 배정된 부서 | 위 두 값과 담당자가 확인한 `answer`를 보낸다. `status`는 `answered` 또는 `needs_clarification`, `evidence_ids`는 담당자가 선택한 근거다. |
-| `POST /a5` | 주관 담당 | 현재 제출된 회신을 취합한다. 미회신·상충·근거 미확정 항목은 내부 재질의 목록과 고객용 중간 안내에 남는다. |
-| `POST /a5/decision` | 주관 담당 | 중간 회신이면 `send_interim` 또는 `wait_for_replies`, 전체 검토 완료면 `approve_final`을 `decision`에 넣는다. 고객 메일 전송은 별도 업무다. |
-| `POST /a5/requery` | 주관 담당 | `question_id`, `department`, `message`로 재질의한다. 해당 부서의 초안 작성·제출 뒤 A5를 다시 실행한다. |
+| `POST /a2` | 주관 담당 | `requirements`에 고객 요구와 원문 인용을 저장한다. `response_required`가 참인 행이 고객 답변 항목이다. `source_requirement_ids`로 적용 조건을, `conflict_ids`로 상충 원문을 추적한다. |
+| `POST /a3/propose` | 주관 담당 | 복수 과거 사례를 검색해 `questions`에 질문·부서를 제안한다. 질문의 `review_points`에는 안정적인 `point_id`, 관련 `requirement_id`, 분류 `kind`, `text`, 분류 이유 `reason`이 있다. |
+| `POST /a3/confirm` | 주관 담당 | 모든 제안 질문을 `decisions`에 한 번씩 포함한다. 질문·배정 수정과 내부 항목 분류 및 항목별 담당 변경을 확정할 수 있다. |
+| `POST /a4/draft` | 주관 담당 또는 배정된 부서 | `question_id`, `department`로 초안을 생성한다. 특정 항목이면 `point_id`를 추가한다. 반환된 초안의 `target_point_ids`를 확인한다. |
+| `POST /a4/submit` | 배정된 부서 | 같은 질문·부서·항목 범위에 대해 `answer`를 제출한다. `status`는 `answered` 또는 `needs_clarification`, `evidence_ids`는 선택한 근거 목록이다. 제출 기록의 `target_point_ids`는 서버가 저장한다. |
+| `POST /a5` | 주관 담당 | `report.customer_items`에서 고객 요구별 상태와 공개할 근거 문장(`released_claims`)을, `report.review_points`에서 점검 항목별 담당자 응답 판정을 읽는다. |
+| `POST /a5/requery` | 주관 담당 | 최신 A5 결과의 `requery_targets`에서 `question_id`, `point_id`, `department`를 선택하고 확인할 `message`를 지정한다. |
+| `POST /a5/decision` | 주관 담당 | 중간 초안이면 `send_interim` 또는 `wait_for_replies`, 최종 검토 가능 상태이면 `approve_final`을 `decision`에 넣는다. 이 호출은 주관 담당의 선택을 기록한다. 실제 고객 발송은 주관 담당의 별도 업무다. |
 
-예를 들어 시험실 담당자는 다음처럼 자신의 인증 토큰으로 제출한다. 예시의 질문 ID·리비전·답변을 실제 확인한 값으로 바꾼다.
+### 고객 요구와 내부 질문 확정
+
+고객이 금형 검사에 필요한 시편 수량과 성적서 제공 가능 여부를 함께 물었다고 하자. A3는 한 질문 아래 수량(`Q001-P01`), 성적서(`Q001-P02`)를 각각 `customer`로 연결할 수 있다. 실제 ID와 질문 수는 응답에서 읽는다.
+
+내부 확인이 특정 고객 답을 바꿀 수 있으면 `prerequisite`로 두고, 독립적인 준비 사항이면 `advisory`로 둔다. `prerequisite`가 미확정이면 연결된 고객 요구만 보류한다. 고객 원문에서 온 항목의 내용과 `customer` 분류는 보존한다. 각 항목의 기본 `responsible_departments`는 그 질문의 주관·협조 부서이며, 주관 담당이 그중 실제 확인이 필요한 부서를 선택할 수 있다.
+
+한 질문만 제안된 경우 아래처럼 `POST /a3/confirm`을 보낸다. 세 번째 항목은 내부 질문이다.
+
+```json
+{
+  "expected_revision": 2,
+  "decisions": [{
+    "question_id": "Q001",
+    "primary_department": "시험실",
+    "support_departments": ["구매"],
+    "review_points": [
+      {"point_id": "Q001-P01", "responsible_departments": ["시험실"]},
+      {"point_id": "Q001-P02", "responsible_departments": ["시험실"]},
+      {"point_id": "Q001-P03", "kind": "advisory", "reason": "구매처 연락 담당자는 검사 수량과 성적서 발행에 영향을 주지 않는다.", "responsible_departments": ["구매"]}
+    ]
+  }]
+}
+```
+
+### 일부 회신 후 재질의
+
+시험실이 위 두 고객 항목에 대해 `POST /a4/draft`로 부서 초안을 연 뒤, 현재 확인한 수량만 제출하는 예다.
 
 ```bash
 curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $LAB_TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"expected_revision":5,"question_id":"Q-예시","department":"시험실","status":"needs_clarification","answer":"시료 수량을 확인한 뒤 시험 일정을 확정하겠습니다."}' \
+  -d '{"expected_revision":4,"question_id":"Q001","department":"시험실","answer":"초도 검사에는 시편 7개가 필요합니다."}' \
   "$workflow/a4/submit"
 ```
+
+주관 담당이 최신 리비전으로 `POST /a5`를 실행한다. 수량이 확인되면 해당 고객 항목의 `released_claims`와 `customer_draft`에 수량을 기재한다. 답이 없는 성적서 항목은 중간 안내로 남기고 `requery_targets`에 시험실·`Q001-P02`가 표시된다. 한 번도 제출하지 않은 담당 부서는 `review_points[].missing_departments`에서 확인한다. 참고 항목에 대한 미회신은 독립적인 고객 답의 승인을 막지 않는다.
+
+주관 담당은 성적서 대상에 대해서만 `POST /a5/requery`를 보낸다.
+
+```json
+{"expected_revision":6,"question_id":"Q001","point_id":"Q001-P02","department":"시험실","message":"이번 초도 검사 성적서를 제공할 수 있습니까?"}
+```
+
+시험실은 같은 `question_id`, `department`, `point_id`를 지정해 `POST /a4/draft`와 `POST /a4/submit`을 차례로 실행한다. 각 호출에 최신 `expected_revision`을 사용한다. 첫 제출의 수량은 계속 유효하고 새 제출 기록의 `target_point_ids`에는 `Q001-P02`만 남는다. 주관 담당이 `POST /a5`로 갱신된 초안을 확인한 뒤 `owner_options`에서 결정을 선택한다.
+
+### 고객 원문이 상충할 때
+
+메일과 첨부의 적용 조건이 엇갈리면 `customer_items[].status`가 `source_conflict`인 항목을 확인한다. `report.customer_clarifications`에는 영향을 받는 `affected_requirement_ids`, 상충한 `source_requirement_ids`, 양쪽 원문 인용 `citations`가 담긴다. 이 항목은 주관 담당이 어떤 원문이 유효한지 고객에게 확인할 대상이다. 부서가 같은 값으로 회신해도 원문 상충은 계속 보류되며, 독립적으로 검증된 다른 고객 항목은 중간 초안에 넣을 수 있다.
 
 `GET`으로 워크플로 경로를 조회하면 주관 담당은 전체 상태를, 부서 담당자는 자신의 배정과 회신을 확인할 수 있다. 동일 명령을 같은 리비전에서 재전송하면 저장된 최신 상태를 돌려준다. 리비전 충돌이 발생하면 상태를 다시 조회한다.
