@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: optidocu
+      POSTGRES_USER: optidocu
+      POSTGRES_PASSWORD: ${OPTIDOCU_POSTGRES_PASSWORD:?Set OPTIDOCU_POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U optidocu -d optidocu"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment: &backend-environment
+      OPTIDOCU_DATABASE_URL: postgresql+psycopg://optidocu:${OPTIDOCU_POSTGRES_PASSWORD}@db:5432/optidocu
+      OPTIDOCU_STORAGE_ROOT: /var/lib/optidocu
+      OPTIDOCU_API_TOKEN: ${OPTIDOCU_API_TOKEN:-}
+    volumes:
+      - documents:/var/lib/optidocu
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    build: .
+    command: ["python", "-m", "optidocu.backend", "worker"]
+    environment: *backend-environment
+    volumes:
+      - documents:/var/lib/optidocu
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:
+  documents:

@@ -1,0 +1,66 @@
+# Merge with the repository compose.yaml; this file is not standalone.
+# Current application mode is stub. No model services are started here.
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  db:
+    <<: *runtime
+    cpus: 1.0
+    mem_limit: 2g
+    shm_size: 256m
+    stop_grace_period: 60s
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - max_connections=40
+
+  api:
+    <<: *runtime
+    image: optidocu-backend:local
+    cpus: 1.0
+    mem_limit: 2g
+    init: true
+    stop_grace_period: 30s
+    environment:
+      OPTIDOCU_API_TOKEN: ${OPTIDOCU_API_TOKEN:?Set a nonempty OPTIDOCU_API_TOKEN}
+      PYTHONUNBUFFERED: "1"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)); assert d['status']=='ok' and d['mode']=='stub'"
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  worker:
+    <<: *runtime
+    image: optidocu-backend:local
+    cpus: 2.0
+    mem_limit: 6g
+    init: true
+    stop_grace_period: 60s
+    environment:
+      OPTIDOCU_API_TOKEN: ${OPTIDOCU_API_TOKEN:?Set a nonempty OPTIDOCU_API_TOKEN}
+      PYTHONUNBUFFERED: "1"
+
+# Embedding and router are future integration points, not implemented services.
+# The 16 GiB host leaves approximately 6 GiB outside these container limits.
+# Re-budget memory/CPU after the actual model and its measured working set exist.
+# Keep any future model endpoint internal to the Compose network by default.
