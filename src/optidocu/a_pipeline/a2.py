@@ -13,7 +13,8 @@ from pydantic import BaseModel, Field
 from .provider import ModelClient, ModelError
 
 Text = Annotated[str, Field(min_length=1)]
-Kind = Literal["requirement", "drawing_identity", "drawing_review"]
+Kind = Literal["requirement", "drawing_identity", "drawing_review", "source_condition"]
+_CONTEXT_KINDS = {"source_condition", "drawing_identity"}
 
 
 class _Quote(BaseModel):
@@ -37,14 +38,23 @@ class _Pair(BaseModel):
     right: Text
 
 
+class _Dependency(BaseModel):
+    requirement_id: Text
+    condition_id: Text
+
+
 class _Comparison(BaseModel):
     equivalent: list[_Pair]
     conflicting: list[_Pair]
+    dependencies: list[_Dependency] = Field(default_factory=list)
 
 
 _EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 메일 본문, 표의 각 행과 첨부에서
 고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
-정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 한 의무의 한정 조건은 그 의무와 함께 기록한다.
+정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
+답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
+한 의무에 명시된 한정 조건은 그 의무와 함께 기록한다. 별도 행이나 문장에 개정, 적용 대상, 검사 조건
+등 중요한 적용 기준만 명시되고 그 자체에 대한 회신 요청이 없으면 source_condition으로 분리한다.
 단순 인사·목차·파일명·내부 설명은 제외한다. text는 자립적인 요구 문장, citation.quote는 이를
 뒷받침하는 source_id 한 개의 연속된 원문 그대로다(요약, 줄임표, 따옴표 추가 금지).
 도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review)만
@@ -56,7 +66,11 @@ context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. con
 _COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·개정·대상·수량·단위·기한·적용 조건·산출물
 모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 서로 다른 산출물 또는 조건을
 한 항목으로 합치지 않는다. 동일 대상·속성·시점에 양립할 수 없는 조건을 지시하면 conflicting에
-넣는다. 확실하지 않은 쌍은 생략한다. left/right에는 제공된 서로 다른 ID를 쓴다."""
+넣는다. 메일과 첨부 중 우선순위를 임의로 정하지 않는다. 서로 다른 기준이 같은 대상의 동일한 검토에
+적용될 수 없으면 conflicting에 두 원문 항목을 모두 연결한다. dependencies에는 고객 회신 요구의
+requirement_id와 이에 실제 영향을 주는 별도 source_condition 또는 drawing_identity의 condition_id를
+기록한다. 같은 파일·품번에 있다는 이유로 무관한 납기나 산출물에 연결하지 않는다.
+확실하지 않은 쌍은 생략한다. ID는 이번 입력에 있는 값을 사용한다."""
 
 
 def _batches(rows: Iterable[dict], budget: int):
@@ -114,7 +128,7 @@ def _extract_batch(client, batch, context, sources):
                 if not item.text.strip():
                     raise ValueError("요구 본문이 비어 있다")
                 main = _citation(item.citation, body, sources)
-                if sources[item.citation.source_id].get("is_drawing") and item.kind == "requirement":
+                if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
                     raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
                 citations = [main]
                 if item.kind == "drawing_review":
@@ -175,7 +189,7 @@ def _consolidate(client, candidates):
             key = parents[key]
         return key
 
-    conflicts = []
+    conflicts, dependencies = [], []
     for first, second in combinations_with_replacement(blocks, 2):
         items = first if first is second else first + second
         if len(items) < 2:
@@ -186,10 +200,18 @@ def _consolidate(client, candidates):
             if pair.left == pair.right or pair.left not in ids or pair.right not in ids:
                 raise ModelError("A2 중복·상충 비교에 잘못된 후보 ID가 있다")
         for pair in output.equivalent:
+            if (rows[pair.left]["kind"] in _CONTEXT_KINDS) != (rows[pair.right]["kind"] in _CONTEXT_KINDS):
+                continue  # An applicability condition cannot replace the requested customer deliverable.
             lroot, rroot = root(pair.left), root(pair.right)
             first_id, second_id = sorted((lroot, rroot), key=lambda k: int(k[1:]))
             parents[second_id] = first_id
         conflicts.extend((p.left, p.right) for p in output.conflicting)
+        for link in output.dependencies:
+            if (link.requirement_id not in ids or link.condition_id not in ids
+                    or rows[link.requirement_id]["kind"] in _CONTEXT_KINDS
+                    or rows[link.condition_id]["kind"] not in _CONTEXT_KINDS):
+                raise ModelError("A2 적용 조건의 출처 또는 고객 요구 ID가 잘못되었습니다.")
+            dependencies.append((link.requirement_id, link.condition_id))
 
     # A drawing review can repeat the exact mail action while adding a drawing value.
     # The semantic comparison may correctly hesitate because the short request lacks that value.
@@ -225,6 +247,8 @@ def _consolidate(client, candidates):
         _extend_citations(result[canonical]["citations"], row["citations"])
         _extend_citations(result[canonical]["drawing_conditions"], row["drawing_conditions"])
     for row in result.values():
+        row["response_required"] = row["kind"] not in _CONTEXT_KINDS
+        row["source_requirement_ids"] = [row["requirement_id"]]
         if row["drawing_conditions"]:
             row["kind"] = "drawing_review"
             # Preserve the explicit customer action as well as every directly cited, requested drawing condition.
@@ -239,6 +263,10 @@ def _consolidate(client, candidates):
         if b not in result[a]["conflict_ids"]:
             result[a]["conflict_ids"].append(b)
             result[b]["conflict_ids"].append(a)
+    for demand, condition in dependencies:
+        linked = result[root(demand)]["source_requirement_ids"]
+        if root(condition) not in linked:
+            linked.append(root(condition))
     return list(result.values())
 
 

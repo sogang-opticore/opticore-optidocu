@@ -116,3 +116,22 @@ def test_only_unique_same_action_and_request_anchor_fold_without_a_model_equival
         assert enriched["conflict_ids"] == ["R002"] and by_id["R002"]["conflict_ids"] == ["R003"]
     else:
         assert "R001" in by_id and target in by_id
+
+
+def test_context_conflict_applies_only_to_demand_that_uses_that_source_condition():
+    rows = [item("외경 공차 확인", "S1", "외경 공차 확인"),
+            item("포장 수량 회신", "S1", "포장 수량 회신"),
+            item("검사 도면 Rev.B", "S1", "검사 도면 Rev.B", "source_condition"),
+            item("검사 도면 Rev.C", "S2", "검사 도면 Rev.C", "source_condition")]
+    compare = {"equivalent": [], "conflicting": [{"left": "R003", "right": "R004"}],
+               "dependencies": [{"requirement_id": "R001", "condition_id": "R003"},
+                                {"requirement_id": "R001", "condition_id": "R004"}]}
+    result = extract(Scripted(("A2.extract", {"items": rows}), ("A2.consolidate", compare)),
+                     [{"chunk_id": "mail", "text": "외경 공차 확인\n포장 수량 회신\n검사 도면 Rev.B"},
+                      {"chunk_id": "sheet", "text": "검사 도면 Rev.C"}])
+    measure, packing, revision_b, revision_c = result
+    assert measure["source_requirement_ids"] == ["R001", "R003", "R004"]
+    assert packing["source_requirement_ids"] == ["R002"] and packing["response_required"]
+    assert not revision_b["response_required"] and not revision_c["response_required"]
+    assert revision_b["conflict_ids"] == ["R004"] and revision_c["conflict_ids"] == ["R003"]
+    assert revision_c["citations"][0]["chunk_id"] == "sheet"
