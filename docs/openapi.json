@@ -2603,6 +2603,18 @@
           "department": {
             "type": "string",
             "title": "Department"
+          },
+          "point_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Id"
           }
         },
         "additionalProperties": false,
@@ -4755,6 +4767,18 @@
             "type": "string",
             "title": "Department"
           },
+          "point_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Id"
+          },
           "message": {
             "type": "string",
             "maxLength": 10000,
@@ -4958,6 +4982,75 @@
         ],
         "title": "ReviewContent"
       },
+      "ReviewPointEdit": {
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "title": "Point Id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "customer",
+                  "prerequisite",
+                  "advisory"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "responsible_departments": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Departments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "point_id"
+        ],
+        "title": "ReviewPointEdit"
+      },
       "ReviewResponse": {
         "properties": {
           "run_id": {
@@ -5149,6 +5242,20 @@
               }
             ],
             "title": "Support Departments"
+          },
+          "review_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReviewPointEdit"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Points"
           }
         },
         "additionalProperties": false,
@@ -5815,6 +5922,18 @@
           "department": {
             "type": "string",
             "title": "Department"
+          },
+          "point_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Id"
           },
           "answer": {
             "type": "string",

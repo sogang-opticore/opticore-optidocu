@@ -29,6 +29,7 @@ class DraftContent(BaseModel):
 
 _DRAFT = """당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
+review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
 historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
 company_document의 current_use가 eligible인 경우에만 이번 건의 사내 근거로 검토한다.
@@ -92,7 +93,8 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     inputs = [{k: v for k, v in src.items() if k != "text"} if src.get("current_use") == "reference_only" else src
               for src in sources.values()]
     draft = client.complete("A4.draft", _DRAFT, {
-        "question": question["question"], "department": department, "sources": inputs
+        "question": question["question"], "review_points": question.get("review_points", []),
+        "department": department, "sources": inputs
     }, DraftContent)
     expected_kind = {"customer_requirement": "current_rfq", "company_document": "company_document",
                      "precedent": "historical_reply"}

@@ -36,6 +36,7 @@ class Confirmation(Command):
 class Assigned(Command):
     question_id: str
     department: str
+    point_id: str | None = Field(default=None, min_length=1)
 
 
 class Submission(Assigned):
@@ -120,15 +121,147 @@ def _view(state, scope, actor):
         return state
     allowed = {k for k, v in scope["departments"].items() if actor in v}
     _allowed(bool(allowed))
-    questions = [{k: row[k] for k in ("question_id", "requirement_id", "question", "status", "primary_department",
-                                       "support_departments")} for row in state["questions"]
-                 if row["status"] == "confirmed" and allowed.intersection([row["primary_department"], *row["support_departments"]])]
+    questions, reqs = [], set()
+    for row in state["questions"]:
+        assigned = [row.get("primary_department"), *row.get("support_departments", [])]
+        if row["status"] != "confirmed" or not allowed.intersection(assigned):
+            continue
+        points = [p for p in a3.review_points_for(row, state["requirements"])
+                  if allowed.intersection(p.get("responsible_departments", assigned))]
+        if not points:
+            continue
+        public = {k: row[k] for k in ("question_id", "requirement_id", "question", "status", "primary_department",
+                                      "support_departments")}
+        questions.append({**public, "review_points": points})
+        reqs.update(r for p in points for r in [p["requirement_id"], *p.get("source_requirement_ids", [])])
     ids = {q["question_id"] for q in questions}
-    reqs = {q["requirement_id"] for q in questions}
     return {**{key: state[key] for key in ("intake_id", "company", "division", "revision", "stage", "updated_at")},
             "questions": questions, "requirements": [r for r in state["requirements"] if r["requirement_id"] in reqs],
             **{key: [r for r in state[key] if r["question_id"] in ids and r["department"] in allowed]
                for key in ("drafts", "submissions", "requeries")}}
+
+
+def _department_action(action, state, data, actor, backend, client):
+    qid, dept = data["question_id"], data["department"]
+    question = _find_question(state, qid, dept)
+    points = {p["point_id"]: p for p in a3.review_points_for(question, state["requirements"])
+              if dept in p.get("responsible_departments", [question["primary_department"], *question["support_departments"]])}
+    _require(bool(points), "이 부서에 배정된 검토 항목이 없습니다.")
+    report = state["report"]
+    if report is None and state["previous_reports"]:
+        previous = state["previous_reports"][-1]
+        revision = previous.get("generated_revision")
+        if revision is not None and not any(e["action"] == "a4/submit" and e["revision"] > revision
+                                             for e in state["events"]):
+            report = previous
+    outstanding = [r for r in state["requeries"] if _pair(r, qid, dept) and r.get("status") == "open"]
+    point_id = data.get("point_id")
+    if point_id is not None:
+        _require(point_id in points, "이 질문에 속하는 검토 항목을 지정하세요.")
+    elif action == "a5/requery" and points:
+        candidates = {t["point_id"] for t in (report or {}).get("requery_targets", []) if _pair(t, qid, dept)}
+        if len(points) == 1:
+            point_id = next(iter(points))
+        elif len(candidates) == 1:
+            point_id = next(iter(candidates))
+        else:
+            raise conflict("재질의할 검토 항목을 하나 지정하세요.")
+    elif outstanding:
+        _require(len(outstanding) == 1, "열린 재질의가 여러 건입니다. 검토 항목을 지정하세요.")
+        point_id = outstanding[0]["point_id"]
+
+    def active(row):
+        if not _pair(row, qid, dept):
+            return False
+        return point_id is None or point_id in row.get("target_point_ids", points)
+
+    current = next((r for r in state["submissions"] if active(r)), None)
+    draft = next((r for r in state["drafts"] if _pair(r, qid, dept) and r.get("point_id") == point_id), None)
+    opened = next((r for r in outstanding if r["point_id"] == point_id), None)
+    if action == "a5/requery":
+        _require(report is not None or state["stage"] in {"A4", "A5.requery"}, "부서 검토를 먼저 시작하세요.")
+        _require(not opened, "해당 항목의 재질의가 이미 열려 있습니다.")
+        if point_id:
+            if question.get("review_points"):
+                _require(report is not None, "최신 제출문으로 A5를 검토한 뒤 재질의하세요.")
+            # Source conflicts are the owner's customer-clarification task, not a vote by departments.
+            req = points[point_id]["requirement_id"]
+            dependencies = {req, *points[point_id].get("source_requirement_ids", [])}
+            _require(not any(r.get("conflict_ids") and r["requirement_id"] in dependencies
+                             for r in state["requirements"]), "고객 원문이 상충합니다. 주관 담당이 원문을 확인하세요.")
+            if report and "requery_targets" in report and (
+                    report.get("status") == "interim" or len(question.get("review_points", [])) > 1):
+                _require(any(t["point_id"] == point_id and _pair(t, qid, dept) for t in report["requery_targets"]),
+                         "현재 회신에서 이 부서에 재질의할 미해결 항목이 아닙니다.")
+                _require(not any(_pair(r, qid, dept) and r.get("point_id") == point_id
+                                 and r.get("report_revision") == report.get("generated_revision")
+                                 for r in state["requeries"] if report.get("generated_revision") is not None),
+                         "같은 재질의를 이미 처리했습니다. 최신 제출문으로 A5를 다시 검토하세요.")
+        if current:
+            state["submission_history"].append(current)
+            state["submissions"].remove(current)
+            if point_id:
+                remaining = [p for p in current.get("target_point_ids", points) if p != point_id]
+                if remaining:
+                    state["submissions"].append({**current, "target_point_ids": remaining})
+        for stored in state["drafts"][:]:
+            if not _pair(stored, qid, dept):
+                continue
+            active_draft_points = stored.get("target_point_ids", points)
+            if point_id in active_draft_points:
+                remainder = [pid for pid in active_draft_points if pid != point_id]
+                if remainder:
+                    stored["target_point_ids"] = remainder
+                else:
+                    state["drafts"].remove(stored)
+        entry = {"question_id": qid, "department": dept, "message": data["message"],
+                 "requested_by": actor, "at": now()}
+        if point_id:
+            entry.update(point_id=point_id, requirement_id=points[point_id]["requirement_id"], status="open",
+                         report_revision=(report or {}).get("generated_revision"))
+        state["requeries"].append(entry)
+        _archive_report(state)
+        state["stage"] = "A5.requery"
+        return
+
+    if action == "a4/submit":
+        _require(draft is not None and current is None, "부서별 초안을 확인한 뒤 제출하세요.")
+        reply = a4.submit_reply(draft, department=dept, submitted_by=actor, answer=data["answer"],
+                                status=data["status"], evidence_ids=data["evidence_ids"])
+        reply["target_point_ids"] = [point_id] if point_id else list(points)
+        state["submissions"].append(reply)
+        if opened:
+            opened.update(status="answered", answered_at=reply["submitted_at"])
+        _archive_report(state)
+        state["stage"] = "A4"
+        return
+
+    _require(not current, "이미 제출된 회신은 주관 담당의 재질의 후 수정할 수 있습니다.")
+    if not draft:
+        selected = [points[point_id]] if point_id else list(points.values())
+        sources = {r for p in selected for r in [p["requirement_id"], *p.get("source_requirement_ids", [])]}
+        if not selected:
+            sources.add(question["requirement_id"])
+        ids = {c["chunk_id"] for r in state["requirements"] if r["requirement_id"] in sources for c in r["citations"]}
+        excerpts = [s for s in state["sources"] if s["chunk_id"] in ids]
+        question = {**question, "review_points": selected}
+        if point_id:
+            question = {**question, "requirement_id": points[point_id]["requirement_id"],
+                        "question": points[point_id]["text"], "review_points": selected}
+        latest = opened or next((r for r in reversed(state["requeries"]) if _pair(r, qid, dept)
+                                 and r.get("point_id") == point_id), None)
+        if latest:
+            question = {**question, "question": question["question"] + "\n주관 담당 재질의: " + latest["message"]}
+        index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
+        evidence = index.search(state["company"], state["division"], question["question"],
+                                purpose="evidence", as_of=state["as_of"])
+        draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence)
+        draft["target_point_ids"] = [point_id] if point_id else list(points)
+        if point_id:
+            draft["point_id"] = point_id
+        state["drafts"].append(draft)
+    if not state["report"]:
+        state["stage"] = "A4"
 
 
 def _apply(action, state, data, scope, actor, backend, client):
@@ -154,48 +287,13 @@ def _apply(action, state, data, scope, actor, backend, client):
         state["questions"] = a3.confirm(state["questions"], data["decisions"], departments, actor)
         state["stage"] = "A3.confirmed"
     elif action in {"a4/draft", "a4/submit", "a5/requery"}:
-        qid, dept = data["question_id"], data["department"]
-        question = _find_question(state, qid, dept)
-        draft = next((r for r in state["drafts"] if _pair(r, qid, dept)), None)
-        current = next((r for r in state["submissions"] if _pair(r, qid, dept)), None)
-        if action == "a4/draft":
-            _require(not current, "이미 제출된 회신은 주관 담당의 재질의 후 수정할 수 있습니다.")
-            if not draft:
-                ids = {c["chunk_id"] for r in state["requirements"] if r["requirement_id"] == question["requirement_id"]
-                       for c in r["citations"]}
-                excerpts = [s for s in state["sources"] if s["chunk_id"] in ids]
-                latest = next((r for r in reversed(state["requeries"]) if _pair(r, qid, dept)), None)
-                if latest:
-                    question = {**question, "question": question["question"] + "\n주관 담당 재질의: " + latest["message"]}
-                index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
-                evidence = index.search(state["company"], state["division"], question["question"],
-                                        purpose="evidence", as_of=state["as_of"])
-                state["drafts"].append(a4.draft_reply(client, question=question, department=dept,
-                                                       rfq_chunks=excerpts, evidence=evidence))
-            if not state["report"]:
-                state["stage"] = "A4"
-        elif action == "a4/submit":
-            _require(draft is not None and current is None, "부서별 초안을 확인한 뒤 제출하세요.")
-            reply = a4.submit_reply(draft, department=dept, submitted_by=actor, answer=data["answer"],
-                                    status=data["status"], evidence_ids=data["evidence_ids"])
-            state["submissions"].append(reply)
-            _archive_report(state)
-            state["stage"] = "A4"
-        else:
-            _require(state["report"] is not None or state["stage"] in {"A4", "A5.requery"}, "부서 검토를 먼저 시작하세요.")
-            if current:
-                state["submission_history"].append(current)
-                state["submissions"].remove(current)
-            if draft:
-                state["drafts"].remove(draft)
-            state["requeries"].append({"question_id": qid, "department": dept, "message": data["message"],
-                                       "requested_by": actor, "at": now()})
-            _archive_report(state)
-            state["stage"] = "A5.requery"
+        _department_action(action, state, data, actor, backend, client)
     elif action == "a5":
         _require(bool(state["questions"]) and all(q["status"] == "confirmed" for q in state["questions"]),
                  "부서별 배정을 먼저 확정하세요.")
-        report = a5.reconcile(client, assignments=state["questions"], submissions=state["submissions"])
+        report = a5.reconcile(client, requirements=state["requirements"], assignments=state["questions"],
+                              submissions=state["submissions"])
+        report["generated_revision"] = state["revision"] + 1
         if state["warnings"]:
             report.update(status="interim", owner_options=["send_interim", "wait_for_replies"],
                           source_warnings=state["warnings"])
@@ -204,6 +302,8 @@ def _apply(action, state, data, scope, actor, backend, client):
         state["report"], state["stage"] = report, "A5"
     elif action == "a5/decision":
         _require(state["report"] is not None, "현재 회신으로 A5 초안을 먼저 생성하세요.")
+        if data["decision"] in {"approve_final", "send_interim"}:
+            _require("customer_items" in state["report"], "고객 요구별 완결성을 검토할 수 있도록 A5를 다시 실행하세요.")
         state["report"] = a5.decide_response(state["report"], actor=actor, decision=data["decision"])
     else:
         raise ValueError("지원하지 않는 A 파이프라인 단계입니다.")
