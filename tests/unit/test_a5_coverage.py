@@ -117,3 +117,30 @@ def test_partial_or_fabricated_claim_cannot_complete_delivery_request(match, sta
     report = run([point("P", "deliver")], [req("deliver")], [reply("제공 가능합니다.")], {("P","QA"): match})
     assert statuses(report) == {"deliver": status} and "제공 가능합니다" not in report["customer_draft"]
     assert report["requery_targets"][0]["point_id"] == "P"
+
+
+@pytest.mark.parametrize("text", ["도면이 Rev. C인 경우에만 공급 가능합니다.", "양산품은불가능합니다."])
+def test_shorter_substring_cannot_remove_applicability_or_negation(text):
+    quote = "공급 가능합니다." if "Rev" in text else "가능합니다."
+    report = run([point("P", "offer")], [req("offer")], [reply(text)], {("P","QA"): ("answered", [quote])})
+    assert statuses(report) == {"offer": "needs_review"}
+    assert quote not in report["customer_draft"]
+
+
+def test_legacy_context_only_submission_does_not_block_actual_customer_item():
+    q = {"question_id":"Q", "question":"검토", "requirement_id":"pack","status":"confirmed","primary_department":"QA"}
+    ctx = {**q, "question_id":"meta", "requirement_id":"C", "question":"품번·개정 식별"}
+    report = reconcile(Model({("Q-P01","QA"):("answered",[PACK])}), requirements=[req("pack"),req("C", context=True)],
+                       assignments=[q,ctx], submissions=[reply(PACK),{**reply("Rev. C 확인."), "question_id":"meta"}])
+    assert report["status"] == "ready_for_review" and len(report["customer_items"]) == 1
+
+
+def test_same_sentence_shared_with_held_original_does_not_leak():
+    mixed = "상자당 17개이고 출하 검사 수량은 13개입니다."
+    rows = [req("pack"), req("test", conflicts=["C"]), req("C", context=True, conflicts=["test"])]
+    pts = [point("P1", "pack"), point("P2", "test")]
+    report = run(pts, rows, [reply(mixed)],
+                 {("P1","QA"):("answered", [mixed]), ("P2","QA"):("answered", [mixed])})
+    assert statuses(report) == {"pack":"needs_review", "test":"source_conflict"}
+    assert "13개" not in report["customer_draft"] and "pack" not in report["customer_draft"]
+    assert [t["point_id"] for t in report["requery_targets"]] == ["P1"]

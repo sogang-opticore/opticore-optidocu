@@ -27,15 +27,30 @@ answered는 그 점의 요청에 직접 응답한 경우다. 고객이 제공 �
 고객이 자료를 제출해 달라고 한 경우 제공할 수 있다거나 제출할 예정이라는 말만으로 제출이 완료되지는 않는다.
 질문이나 원문에서 알려 준 조건을 마치 담당자가 확인한 듯 덧붙이지 않는다. 원문(source)에는 고객의 요청이 있고
 answer에는 부서가 확인한 사실이 있다. 정보가 없으면 생성하지 않는다. customer 점에 quotes는 고객 공개 가능한
-독립 사실만 answer에서 그대로 연속 인용한다. 수치와 그 단위·기준 시점·개정·범위·단서·부정·조건을 함께 보존한다.
+독립 사실만 sentence 단위로, 마침표·조건·수식어를 포함한 완전한 원문 문장을 그대로 연속 인용한다. 수치와 그 단위·기준 시점·개정·범위·단서·부정·조건을 함께 보존한다.
 내부 원가나 별도 답변, 확인 중인 쟁점을 떼어낼 수 없는 문구는 uncertain으로 처리한다.
 조건부 가능은 고객이 그 조건을 제시했고 회신에 해당 조건이 명시되어 있거나 조건 자체에 대한 요청일 때만 완결이다.
 내부 prerequisite/advisory는 해당 내부 질문 자체가 확인됐는지만 평가하고 고객용 인용을 만들 필요는 없다.
 미언급 사항의 quotes는 빈 배열로 둔다. answered에는 최소 하나의 정확하고 완전한 연속 인용이 있어야 한다."""
 
 
+def _complete_quote(answer, quote, starts, ends):
+    """A proper substring may erase a qualifier or negation. Restore only terminal punctuation."""
+    for start in starts:
+        if not answer.startswith(quote, start):
+            continue
+        end = start + len(quote)
+        if end in ends:
+            return quote
+        if end < len(answer) and answer[end] in ".。" and end + 1 in ends:
+            return answer[start:end + 1]
+    return None
+
+
 def _point_observations(client, reply, points, requirements):
-    answer = reply["answer"]
+    answer = reply["answer"].strip()
+    spans = list(a5.sentence_spans(answer))
+    starts, ends = {a for a, _ in spans}, {b for _, b in spans}
     payload = {"answer": answer, "answer_status": reply["answer_status"], "department": reply["department"],
                "points": [{k: p[k] for k in ("point_id", "kind", "text", "requirement_id", "reason")}
                           for p in points],
@@ -54,6 +69,12 @@ def _point_observations(client, reply, points, requirements):
         quotes = list(dict.fromkeys(q.strip() for q in row.quotes if q.strip()))
         grounded = all(quote in answer for quote in quotes)
         status, reason = row.status, row.reason
+        if grounded and status == "answered":
+            complete = [_complete_quote(answer, q, starts, ends) for q in quotes]
+            if not all(complete):
+                status, reason = "uncertain", "일부 구절만으로는 회신 원문의 전제와 공개 가능한 범위를 보존할 수 없습니다."
+            else:
+                quotes = complete
         if not grounded or (status == "answered" and not quotes):
             status, reason, quotes = "uncertain", "담당자 제출문에서 판단 근거를 확인하지 못했습니다.", []
         result[row.point_id] = {"status": status, "reason": reason, "quotes": quotes}
@@ -79,12 +100,16 @@ def _collect_points(requirements, assignments):
     return questions, points
 
 
-def _project(client, requirements, points, submissions):
+def _project(client, requirements, questions, points, submissions):
     observed, projected = {}, []
-    for reply in submissions:
+    for ordinal, reply in enumerate(submissions, 1):
         dept, qid = reply["department"], reply["question_id"]
         allowed = {pid for pid, p in points.items() if p["question_id"] == qid and dept in p["departments"]}
         chosen = reply.get("target_point_ids", sorted(allowed))
+        if (not allowed and not chosen and not reply.get("target_point_ids") and qid in questions
+                and dept in questions[qid]["departments"] and all(p["question_id"] != qid for p in points.values())):
+            # Old RFQs could assign a drawing-identity-only row without a customer obligation.
+            continue
         if (not chosen or len(chosen) != len(set(chosen)) or not set(chosen) <= allowed
                 or reply.get("status") != "submitted" or not reply.get("submitted_by")
                 or not reply.get("answer", "").strip() or reply.get("answer_status") not in {"answered", "needs_clarification"}):
@@ -93,7 +118,8 @@ def _project(client, requirements, points, submissions):
             raise ValueError("검토 항목과 부서별로 유효한 회신은 하나여야 합니다.")
         mapped = _point_observations(client, reply, [points[pid] for pid in chosen], requirements)
         for pid, row in mapped.items():
-            observed[pid, dept] = {**row, "department": dept, "submitted_by": reply["submitted_by"]}
+            observed[pid, dept] = {**row, "department": dept, "submitted_by": reply["submitted_by"],
+                                   "submission_ordinal": ordinal}
             if row["status"] == "answered":
                 projected.append({**reply, "question_id": pid, "answer_status": "answered",
                                   "submitted_context": reply["answer"], "quoted_answers": row["quotes"]})
@@ -132,6 +158,25 @@ def _point_results(points, assessments, observed):
     return rows
 
 
+def _hold_mixed_customer_quotes(results):
+    """A sentence that also asserts a held commitment cannot be released for a different item."""
+    held = {p["requirement_id"] for p in results.values()
+            if p["kind"] != "advisory" and p["status"] != "verified"}
+    fragments = [(p["requirement_id"], r["submission_ordinal"], quote)
+                 for p in results.values() if p["requirement_id"] in held
+                 for r in p["reviewers"] for quote in r["quotes"]]
+    for p in results.values():
+        if p["kind"] != "customer" or p["status"] != "verified":
+            continue
+        for reviewer in p["reviewers"]:
+            mixed = any(rid != p["requirement_id"] and n == reviewer["submission_ordinal"]
+                        and (other in quote or quote in other) for quote in reviewer["quotes"]
+                        for rid, n, other in fragments)
+            if mixed:
+                reviewer.update(status="uncertain", reason="보류한 고객 요청과 섞여 있어 별도 회신 문장이 필요합니다.")
+                p["status"] = "needs_review"
+
+
 def _question_summaries(questions, results):
     rows = []
     for qid, question in questions.items():
@@ -141,6 +186,10 @@ def _question_summaries(questions, results):
         status = next((s for s in ("source_conflict", "conflict", "needs_review", "pending") if s in statuses), "verified")
         rows.append({**question, "question_id": qid, "status": status,
                      "missing_departments": sorted({d for p in required for d in p["missing_departments"]}),
+                     "clarification_departments": sorted({r["department"] for p in required for r in p["reviewers"]
+                                                          if r["status"] in {"uncertain", "partial"}}),
+                     "unmapped_claim_ids": [cid for p in required for cid in p["unmapped_claim_ids"]],
+                     "requery": list(dict.fromkeys(reason for p in required for reason in p["requery"])),
                      "point_ids": [p["point_id"] for p in all_points],
                      "groups": [g for p in required for g in p["groups"]]})
     return rows
@@ -151,7 +200,7 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
     if len(requirements) != len(requirement_rows):
         raise ValueError("고객 요구 ID가 중복되었습니다.")
     questions, points = _collect_points(requirements, assignments)
-    observed, projected = _project(client, requirements, points, submissions)
+    observed, projected = _project(client, requirements, questions, points, submissions)
     comparison = {pid: {"question": p["text"], "requirement_id": p["requirement_id"],
                         "departments": p["departments"], "kind": p["kind"]} for pid, p in points.items()}
     assessments, cross, atoms = a5.assess_claims(client, comparison, projected)
@@ -163,6 +212,7 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
         if p["source_conflict_ids"]:
             p["status"] = "source_conflict"
 
+    _hold_mixed_customer_quotes(results)
     customer_items, targets, clarifications, eligible = [], [], {}, {}
     for rid, req in requirements.items():
         if not req.get("response_required", req.get("kind") not in {"drawing_identity", "source_condition"}):
@@ -213,11 +263,11 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
         for cid in claim_ids:
             claim = atoms[cid]
             item["released_claims"].append({"claim_id": cid, "text": claim["text"], "department": claim["department"]})
-            lines.append(f"- {item['requirement_id']}: {claim['text']}")
-    for item in customer_items:
-        if item["status"] != "verified":
-            lines.append(f"- {item['requirement_id']}: 해당 요청은 확인 후 회신드리겠습니다.")
+            if claim["text"] not in lines:
+                lines.append(claim["text"])
     interim = not customer_items or any(item["status"] != "verified" for item in customer_items)
+    if interim:
+        lines.append("남은 요청 사항은 확인 후 회신드리겠습니다." if eligible else "요청 사항을 확인한 뒤 회신드리겠습니다.")
     return {"status": "interim" if interim else "ready_for_review", "customer_items": customer_items,
             "review_points": list(results.values()), "items": _question_summaries(questions, results),
             "customer_draft": "\n".join(lines), "cross_checks": cross, "requery_targets": targets,

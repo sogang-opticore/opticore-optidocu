@@ -198,6 +198,21 @@ def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None, *
     return "verified", group.reason
 
 
+_SENTENCE_BREAK = re.compile(r"\n+|(?<!\brev\.)(?<!\bno\.)(?<!e\.g\.)(?<!i\.e\.)(?<=[.!?。])\s+", re.I)
+
+
+def sentence_spans(answer):
+    """Offsets of complete submitted sentences; keep abbreviations and decimal points intact."""
+    start = 0
+    for end in [*(match.start() for match in _SENTENCE_BREAK.finditer(answer)), len(answer)]:
+        segment = answer[start:end]
+        if segment.strip():
+            left = start + len(segment) - len(segment.lstrip())
+            right = start + len(segment.rstrip())
+            yield left, right
+        start = end
+
+
 def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
     accepted, atoms = {}, {}
     for reply in submissions:
@@ -210,8 +225,8 @@ def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
         if (qid, department) in accepted:
             raise ValueError("Provide only the active submission for each question and department.")
         accepted[qid, department] = reply
-        sentences = reply.get("quoted_answers") or re.split(r"\n+|(?<!\brev\.)(?<!\bno\.)(?<!e\.g\.)(?<!i\.e\.)(?<=[.!?。])\s+",
-                             reply["answer"].strip(), flags=re.I)
+        answer = reply["answer"].strip()
+        sentences = reply.get("quoted_answers") or [answer[a:b] for a, b in sentence_spans(answer)]
         for sentence in sentences:
             if sentence.strip():
                 cid = f"C{len(atoms) + 1}"
