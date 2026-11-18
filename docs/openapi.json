@@ -459,6 +459,166 @@
         }
       }
     },
+    "/api/v1/rfqs/{intake_id}/chunks": {
+      "get": {
+        "summary": "Intake Chunks",
+        "operationId": "intake_chunks_api_v1_rfqs__intake_id__chunks_get",
+        "parameters": [
+          {
+            "name": "intake_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Intake Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeChunksResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Run or allowed document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation or development input validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage, database, or internal processing failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rfqs/{intake_id}/documents/{document_id}/rendered": {
+      "get": {
+        "summary": "Intake Rendered",
+        "operationId": "intake_rendered_api_v1_rfqs__intake_id__documents__document_id__rendered_get",
+        "parameters": [
+          {
+            "name": "intake_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Intake Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Text that chunk line ranges point into: the Markdown, or the PDF/Excel rendition",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Run or allowed document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Execution state, input snapshot, or review revision conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation or development input validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage, database, or internal processing failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/runs": {
       "post": {
         "summary": "Create Run",
@@ -1295,6 +1455,126 @@
         "title": "CheckResult",
         "description": "요구 하나의 점검 결과."
       },
+      "Chunk": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          },
+          "doc": {
+            "$ref": "#/components/schemas/DocRef"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/LineSpan"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "paragraph",
+              "list_item",
+              "table_row"
+            ],
+            "title": "Kind"
+          },
+          "section": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Section"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          },
+          "table_header": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table Header"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refs"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\+09:00$",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\+09:00$",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "effective_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stated",
+                  "unbounded",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "doc",
+          "locator",
+          "kind",
+          "text"
+        ],
+        "title": "Chunk",
+        "description": "조각 — 검색 · RAG 와 LLM 단계가 쓰는 한 덩어리. 모든 조각이 원문 위치를 갖는다."
+      },
       "Claim": {
         "properties": {
           "claim_id": {
@@ -2002,6 +2282,243 @@
         ],
         "title": "HealthResponse"
       },
+      "IntakeChunk": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "chunk": {
+            "$ref": "#/components/schemas/Chunk"
+          },
+          "origins": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOrigin"
+            },
+            "type": "array",
+            "title": "Origins"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "chunk",
+          "origins"
+        ],
+        "title": "IntakeChunk"
+      },
+      "IntakeChunksResponse": {
+        "properties": {
+          "intake_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Intake Id"
+          },
+          "loader_version": {
+            "type": "string",
+            "title": "Loader Version"
+          },
+          "contract_version": {
+            "type": "string",
+            "title": "Contract Version"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeDocumentChunks"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeChunk"
+            },
+            "type": "array",
+            "title": "Chunks"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeRelation"
+            },
+            "type": "array",
+            "title": "Relations"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeDiagnostic"
+            },
+            "type": "array",
+            "title": "Diagnostics"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intake_id",
+          "loader_version",
+          "contract_version",
+          "documents",
+          "chunks",
+          "relations",
+          "diagnostics",
+          "notice"
+        ],
+        "title": "IntakeChunksResponse"
+      },
+      "IntakeDiagnostic": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "code",
+          "origin",
+          "detail"
+        ],
+        "title": "IntakeDiagnostic"
+      },
+      "IntakeDocumentChunks": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Ordinal"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "rfq",
+              "attachment"
+            ],
+            "title": "Role"
+          },
+          "file_format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "pdf",
+              "xlsx",
+              "svg"
+            ],
+            "title": "File Format"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processed",
+              "skipped",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "header": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Header"
+          },
+          "units": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "chunk_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Chunk Count"
+          },
+          "referenced": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenced"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "ordinal",
+          "role",
+          "file_format",
+          "filename",
+          "status",
+          "reason",
+          "detail",
+          "title",
+          "header",
+          "units",
+          "chunk_count",
+          "referenced"
+        ],
+        "title": "IntakeDocumentChunks"
+      },
       "IntakeDocumentResponse": {
         "properties": {
           "id": {
@@ -2070,6 +2587,54 @@
           "file_format"
         ],
         "title": "IntakeDocumentResponse"
+      },
+      "IntakeRelation": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "link",
+              "filename_mention",
+              "mentioned_not_uploaded"
+            ],
+            "title": "Kind"
+          },
+          "from_document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "From Document Id"
+          },
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          },
+          "to_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Document Id"
+          },
+          "matched": {
+            "type": "string",
+            "title": "Matched"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "from_document_id",
+          "chunk_id",
+          "to_document_id",
+          "matched"
+        ],
+        "title": "IntakeRelation"
       },
       "JsonValue": {},
       "LineSpan": {
@@ -3123,6 +3688,87 @@
           "draft_text"
         ],
         "title": "SaveReview"
+      },
+      "SourceOrigin": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lines",
+              "page",
+              "cells"
+            ],
+            "title": "Kind"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "cells": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cells"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "SourceOrigin",
+        "description": "Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, or Excel cells."
       },
       "SourceSpan": {
         "properties": {

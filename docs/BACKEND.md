@@ -52,6 +52,8 @@ curl http://127.0.0.1:8000/api/v1/runs/RUN_ID/result
 | `GET /api/v1/rfqs` | 접수 목록(최신순, `limit` 1–200) |
 | `GET /api/v1/rfqs/{id}` | 접수 상세: 파일 순서·역할·형식·해시 |
 | `GET /api/v1/rfqs/{id}/documents/{document_id}` | 해당 접수에 올린 원문 다운로드 |
+| `GET /api/v1/rfqs/{id}/chunks` | 접수 파일의 조각·원본 위치(쪽·셀·줄)·파일 사이 관계·진단 |
+| `GET /api/v1/rfqs/{id}/documents/{document_id}/rendered` | 조각 줄 범위가 가리키는 글: Markdown 원문 또는 PDF·Excel 변환본(`text/plain`) |
 | `POST /api/v1/runs` | 개발 사례·시점으로 작업 등록, 202·queued 반환 |
 | `GET /api/v1/runs/{id}` | 실행 상태·단계별 상태·해시·시각·오류 |
 | `GET /api/v1/runs/{id}/result` | 성공한 원래 `PacketResult`와 결과 해시 |
@@ -81,6 +83,17 @@ curl -X POST http://127.0.0.1:8000/api/v1/rfqs \
 - **수신 시각:** `received_at`은 시간대가 있어야 하고 현재보다 5분 넘게 늦을 수 없다. 비우면 업로드 시각이다. 응답은 다른 시각과 같이 UTC로 낸다. 이후 접수 판단 시각의 바탕이 된다.
 - **제한:** 파일마다 `OPTIDOCU_MAX_UPLOAD_BYTES`, 한 접수의 파일 수 `OPTIDOCU_MAX_INTAKE_FILES`, 전체 크기 `OPTIDOCU_MAX_INTAKE_BYTES`. 넘으면 400(파일 수) 또는 413(크기)이다.
 - **원문:** 파일명은 경로 부분을 버린 표시용이다. 같은 바이트라도 접수마다 문서 식별을 따로 둔다. 원문 다운로드는 그 접수에 속한 문서만 `application/octet-stream`으로 낸다.
+
+### 접수 파일의 조각과 원본 위치
+
+`GET /api/v1/rfqs/{id}/chunks`는 접수의 파일마다 본문·표를 조각으로 나누고 원본 위치를 붙인다. 처리 규칙은 [문서 처리 안내](../src/optidocu/ingestion/README.md)의 「업로드 문서」 절이다.
+
+- **조각:** 공통 구조 0.2의 `Chunk` 그대로다. Markdown은 원문 줄, PDF·Excel은 Markdown 변환본의 줄을 `locator`로 갖고, 원본 위치는 `origins`에 있다 — PDF `{"kind":"page","page":1,"bbox":[x0,top,x1,bottom]}`, Excel `{"kind":"cells","sheet":"견적","cells":"A2:C2"}`, Markdown `{"kind":"lines","lines":"L5"}`. 변환본은 `.../documents/{document_id}/rendered`로 본다.
+- **문서 상태:** `processed`·`skipped`(SVG 도면)·`failed`(`unreadable` 손상·암호 PDF 등, `loader_unavailable` 로더 패키지 없음). 한 파일이 실패해도 나머지는 처리한다.
+- **관계:** `link`(Markdown 링크)·`filename_mention`(파일 이름 언급)·`mentioned_not_uploaded`(이름은 적혔는데 접수에 없는 파일). 첨부의 `referenced`는 다른 파일이 그 첨부를 가리키는지다 — `false`면 본문에서 쓰임을 찾지 못한 첨부다.
+- **진단:** 글 층이 없는 PDF 쪽, 계산값 없는 수식, 숨긴·빈 시트, 행 수 상한, 기존 분할 진단(긴 조각 등)을 원본 위치와 함께 남긴다.
+- **보관:** 결과는 저장된 바이트와 로더 판(`loader_version`)만으로 정해지므로 `intakes/<id>/chunks-<판>.json`에 한 번 쓰고 다시 읽는다. 로더 패키지가 없어 실패한 결과는 보관하지 않는다.
+- **범위 밖:** 스캔 PDF OCR, 이미지·차트, HWP, 도면(SVG) 글자 추출, 분석 실행 연결.
 
 사람 수정 요청 예:
 
@@ -151,10 +164,11 @@ python -m pytest -q tests/unit tests/integration
 
 ```bash
 python -m pytest -q tests/unit/test_backend_*.py \
-  tests/unit/test_pipeline_runner.py tests/integration/test_backend_api.py tests/integration/test_rfq_intake_api.py
+  tests/unit/test_pipeline_runner.py tests/integration/test_backend_api.py tests/integration/test_rfq_intake_api.py \
+  tests/integration/test_rfq_intake_chunks_api.py tests/unit/test_ingestion_convert.py tests/unit/test_ingestion_upload.py
 ```
 
-새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
+새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
 
 ### 2026-11-19 신규 RFQ 접수 검증
 

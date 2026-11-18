@@ -29,15 +29,18 @@ from optidocu.backend.db import (
     StageExecution,
 )
 from optidocu.backend.inputs import DatasetInputs
-from optidocu.backend.storage import BlobStore
+from optidocu.backend.storage import BlobStore, StorageError
 from optidocu.contracts.common import CONTRACT_VERSION
 from optidocu.contracts.validate import check_against_root
 from optidocu.ingestion.build import build_chunk_set, serialize
+from optidocu.ingestion.upload import LOADER_VERSION, UploadFile, load_upload, relations
 from optidocu.pipeline.runner import execute, packet_bytes
 
 LOG = logging.getLogger(__name__)
 STAGES = ("intake", "collection", "pre_submission")
 INTAKE_NOTICE = "신규 RFQ를 접수 기록으로만 저장합니다. 이 접수로 분석 실행을 시작하는 기능은 아직 없습니다."
+CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Excel 조각의 줄 범위는 변환본 기준이고 원본 위치는 origins에 있습니다. "
+                 "분석 실행에는 아직 연결하지 않았습니다.")
 # Tolerated clock difference between the uploader and the server for received_at.
 CLOCK_SKEW = timedelta(minutes=5)
 
@@ -58,6 +61,10 @@ def safe_filename(value: str) -> str:
     name = value.replace("\\", "/").rsplit("/", 1)[-1]
     name = "".join(c for c in name if c.isprintable()).strip()
     return name[:240] if name not in ("", ".", "..") else "document.bin"
+
+
+def _origin(origin) -> dict:
+    return {key: list(value) if key == "bbox" else value for key, value in vars(origin).items() if value is not None}
 
 
 def _optional(value: str | None) -> str | None:
@@ -190,6 +197,67 @@ class Backend:
                 raise ServiceError("document_not_in_intake", "이 접수에 포함되지 않은 문서입니다.", 404)
             doc = session.get(Document, document_id)
             return self.document_view(doc), self.store.read(doc.storage_path, doc.sha256)
+
+    def _upload_file(self, document: dict) -> UploadFile:
+        data = self.store.read(self._storage_path(document["id"]), document["sha256"])
+        return UploadFile(document["id"], document["filename"], document["file_format"], data)
+
+    def _storage_path(self, document_id: str) -> str:
+        with self.sessions() as session:
+            return session.get(Document, document_id).storage_path
+
+    def intake_chunks(self, intake_id: str) -> dict:
+        """Chunks with source locations for every file of an intake, plus links between the files.
+
+        The result depends only on the stored bytes and the loader version, so it is kept as a
+        write-once artifact and read back on later requests.
+        """
+        intake = self.intake(intake_id)
+        path = f"intakes/{intake_id}/chunks-{LOADER_VERSION}.json"
+        try:
+            return json.loads(self.store.read(path))
+        except StorageError as exc:
+            if exc.code != "blob_not_found":
+                raise
+        loaded = [load_upload(self._upload_file(document)) for document in intake["documents"]]
+        found = relations(loaded)
+        referenced = {r.to_document_id for r in found if r.to_document_id}
+        documents = []
+        for document, item in zip(intake["documents"], loaded):
+            documents.append({"document_id": document["id"], "ordinal": document["ordinal"], "role": document["role"],
+                              "file_format": document["file_format"], "filename": document["filename"],
+                              "status": item.status, "reason": item.reason, "detail": item.detail, "title": item.title,
+                              "header": item.header, "units": item.units, "chunk_count": len(item.located),
+                              "referenced": document["id"] in referenced if document["role"] == "attachment" else None})
+        payload = {
+            "intake_id": intake_id, "loader_version": LOADER_VERSION, "contract_version": CONTRACT_VERSION,
+            "documents": documents,
+            "chunks": [{"document_id": item.document_id, "chunk": located.chunk.model_dump(mode="json"),
+                        "origins": [_origin(o) for o in located.origins]}
+                       for item in loaded for located in item.located],
+            "relations": [{"kind": r.kind, "from_document_id": r.from_document_id, "chunk_id": r.chunk_id,
+                           "to_document_id": r.to_document_id, "matched": r.matched} for r in found],
+            "diagnostics": [{"document_id": item.document_id, "code": code, "origin": _origin(o) if o else None,
+                             "detail": detail} for item in loaded for code, o, detail in item.notes],
+            "notice": CHUNKS_NOTICE,
+        }
+        # A missing loader package is an environment problem, not a property of the file: do not keep it.
+        if not any(item.reason == "loader_unavailable" for item in loaded):
+            self.store.save_bytes(path, canonical(payload) + b"\n")
+        return payload
+
+    def intake_rendered(self, intake_id: str, document_id: str) -> str:
+        """The text that chunk line ranges point into: the Markdown itself, or the PDF/Excel rendition."""
+        document = next((d for d in self.intake(intake_id)["documents"] if d["id"] == document_id), None)
+        if document is None:
+            raise ServiceError("document_not_in_intake", "이 접수에 포함되지 않은 문서입니다.", 404)
+        item = self._upload_file(document)
+        if item.file_format == "markdown":
+            return item.content.decode("utf-8-sig")
+        loaded = load_upload(item)
+        if loaded.rendered is None:
+            raise ServiceError("rendered_not_available", "이 문서에는 변환본이 없습니다(건너뜀 또는 읽기 실패).", 409)
+        return loaded.rendered
 
     def create_run(self, request) -> dict:
         frozen = self.inputs.load(request.case_key, request.stage)

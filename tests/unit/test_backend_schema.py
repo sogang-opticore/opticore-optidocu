@@ -27,6 +27,7 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
         ("/api/v1/rfqs", "post", 201, "RfqIntakeResponse"),
         ("/api/v1/rfqs", "get", 200, "RfqIntakesResponse"),
         ("/api/v1/rfqs/{intake_id}", "get", 200, "RfqIntakeResponse"),
+        ("/api/v1/rfqs/{intake_id}/chunks", "get", 200, "IntakeChunksResponse"),
         ("/api/v1/runs", "post", 202, "RunResponse"),
         ("/api/v1/runs/{run_id}", "get", 200, "RunDetailResponse"),
         ("/api/v1/runs/{run_id}/result", "get", 200, "ResultResponse"),

@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
@@ -23,6 +23,7 @@ from optidocu.backend.schemas import (
     DocumentResponse,
     ErrorEnvelope,
     HealthResponse,
+    IntakeChunksResponse,
     ResultResponse,
     ReviewResponse,
     RfqIntakeResponse,
@@ -180,6 +181,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
              responses={**errors(401, 404, 422, 500), **downloadable("Immutable source bytes uploaded with this intake")})
     def intake_original(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
         return download(*service.intake_original(str(intake_id), str(document_id)))
+
+    @app.get("/api/v1/rfqs/{intake_id}/chunks", dependencies=auth, response_model=IntakeChunksResponse,
+             responses=errors(401, 404, 422, 500))
+    def intake_chunks(intake_id: UUID, service: Backend = Depends(backend)):
+        return service.intake_chunks(str(intake_id))
+
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/rendered", dependencies=auth,
+             response_class=Response, responses={**errors(401, 404, 409, 422, 500), 200: {
+                 "description": "Text that chunk line ranges point into: the Markdown, or the PDF/Excel rendition",
+                 "content": {"text/plain": {"schema": {"type": "string"}}}}})
+    def intake_rendered(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        return PlainTextResponse(service.intake_rendered(str(intake_id), str(document_id)),
+                                 headers={"X-Content-Type-Options": "nosniff"})
 
     @app.post("/api/v1/runs", status_code=202, dependencies=auth, response_model=RunResponse,
               responses=errors(400, 401, 404, 409, 422, 500))
