@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from optidocu.a_pipeline.a2 import extract
@@ -342,3 +344,31 @@ def test_d02_merge_coverage_and_row_separation(variant, expected_missing, expect
     assert (None if missing else covered["R03"].isdisjoint(covered["R04"])) is expected_separate
     if variant == "merged_packing_lost":
         assert [c["quote"] for c in rows[0]["citations"]] == [D02_R03, D02_R04]
+
+
+def d02_explicit_counts(summary):
+    """Read the two explicitly labelled clauses used in this D02 test fixture."""
+    roles = {}
+    for clause in summary.split(", "):
+        for role in ("생산", "출하"):
+            if role in clause:
+                quantities = re.findall(r"([0-9]+(?:,[0-9]{3})*)개", clause)
+                assert len(quantities) == 1, clause
+                roles[role] = int(quantities[0].replace(",", ""))
+    return roles
+
+
+@pytest.mark.parametrize(("summary", "wrong_roles"), [
+    ("생산 6,000개 1로트, 출하 1,000개씩 6회", set()),
+    ("총 6,000개 생산(1로트), 회당 1,000개 출하(6회)", set()),
+    ("생산 1,000개 1로트, 출하 6,000개씩 6회", {"생산", "출하"}),
+    ("총 1,000개 생산(1로트), 회당 6,000개 출하(6회)", {"생산", "출하"}),
+])
+def test_d02_quantity_roles_in_scripted_summary(summary, wrong_roles):
+    candidate = item(summary, "S1", D02_R03)
+    row, = extract(Scripted(("A2.extract", {"items": [candidate]})),
+                   [{"chunk_id": "D02-L18", "text": D02_R03}])
+    assert row["citations"][0]["quote"] == D02_R03
+    expected = {"생산": 6000, "출하": 1000}
+    actual = d02_explicit_counts(row["text"])
+    assert {role for role, count in expected.items() if actual.get(role) != count} == wrong_roles
