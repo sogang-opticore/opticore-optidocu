@@ -74,7 +74,36 @@ def terms(text: str) -> Counter[str]:
     return tokens
 
 
-def fusion(query: str, passages: list[str], similarities: list[float]) -> list[int]:
+def identifiers(text: str, limit: int = 12) -> list[str]:
+    """Item codes in an RFQ — part, drawing, spec or request numbers such as B-MP120, DWG-B-MP120/A.
+
+    A code is Latin letters and digits joined by - . / _, starts with a letter, and has both a run of two
+    or more letters and a digit. Dates and times (2025-10-01T08), row numbers (L01/L02), form numbers
+    (B-03), Korean words on a date (희망10/20) and file paths are not codes. The most frequent codes
+    come first; a code with a /revision suffix also yields its base number.
+    """
+    def is_code(token: str) -> bool:
+        return (4 <= len(token) <= 40 and re.fullmatch(r"[a-z][a-z0-9]*(?:[-./_][a-z0-9]+)+", token) is not None
+                and token.count("/") <= 1 and re.search(r"\d", token) is not None
+                and re.search(r"[a-z]{2,}", token) is not None)
+
+    counts: Counter[str] = Counter()
+    for token in re.findall(r"[^\W_]+(?:[-./_][^\W_]+)+", text.casefold()):
+        token = token.strip("./")
+        if is_code(token):
+            counts[token] += 1
+            base = token.split("/", 1)[0]
+            if base != token and is_code(base):
+                counts[base] += 1
+    return [code for code, _ in counts.most_common(limit)]
+
+
+def _contains(passage: str, code: str) -> bool:
+    # B-MP120 also matches inside DWG-B-MP120, but not inside B-MP1200.
+    return re.search(r"(?<![a-z0-9])" + re.escape(code) + r"(?![a-z0-9])", passage) is not None
+
+
+def fusion(query: str, passages: list[str], similarities: list[float], codes: list[str] | tuple = ()) -> list[int]:
     frequencies = [terms(p) for p in passages]
     lengths = [sum(f.values()) for f in frequencies]
     average = max(sum(lengths) / len(lengths), 1)
@@ -94,8 +123,19 @@ def fusion(query: str, passages: list[str], similarities: list[float]) -> list[i
     dense = sorted(range(len(passages)), key=similarities.__getitem__, reverse=True)
     sparse = sorted((i for i, s in enumerate(sparse_scores) if s > 0),
                     key=sparse_scores.__getitem__, reverse=True)
+    rankings = [dense, sparse]
+    if codes:
+        # A third ranking for item codes of the RFQ itself, so a long question does not bury a
+        # same-part precedent. Rarer codes (a part number) weigh more than common ones (a spec).
+        lowered = [p.casefold() for p in passages]
+        present = {code: [i for i, p in enumerate(lowered) if _contains(p, code)] for code in codes}
+        code_scores: Counter[int] = Counter()
+        for rows in present.values():
+            for i in rows:
+                code_scores[i] += math.log1p(len(passages) / len(rows))
+        rankings.append(sorted(code_scores, key=code_scores.__getitem__, reverse=True))
     scores: Counter[int] = Counter()
-    for ranking in (dense, sparse):
+    for ranking in rankings:
         for rank, index in enumerate(ranking, start=1):
             scores[index] += 1 / (60 + rank)
     return sorted(dense, key=lambda i: scores[i], reverse=True)

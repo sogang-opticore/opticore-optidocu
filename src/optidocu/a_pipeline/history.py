@@ -119,7 +119,8 @@ class HistoryIndex:
                 "by_kind": {k: sum(r.kind == k for r in parsed) for k in sorted({r.kind for r in parsed})}}
 
     def search(self, company: str, division: str, question: str, *, purpose: str,
-               as_of: datetime | str, limit: int = 5) -> list[dict]:
+               as_of: datetime | str, limit: int = 5, codes: list[str] | tuple = ()) -> list[dict]:
+        """codes: item codes of the RFQ (retrieval.identifiers) that rank same-item history higher."""
         if purpose not in {"routing", "evidence"} or not question.strip() or limit < 1:
             raise ValueError("Search requires a question, purpose and positive limit.")
         instant = _utc(as_of)
@@ -138,7 +139,9 @@ class HistoryIndex:
         import numpy as np
         vectors = np.stack([np.frombuffer(r["vector"], dtype=np.float32) for r in rows])
         similarities = (vectors @ np.asarray(query_vector, dtype=np.float32)).tolist()
-        ranking = fusion(question, [r["passage"] for r in rows], similarities)
+        # Without codes the call is exactly the previous one, so existing rankings are unchanged.
+        extra = {"codes": list(codes)} if codes else {}
+        ranking = fusion(question, [r["passage"] for r in rows], similarities, **extra)
         hits: list[dict] = []
         seen = set()
         for index in ranking:

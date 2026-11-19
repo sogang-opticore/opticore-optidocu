@@ -10,6 +10,7 @@ from optidocu.backend.service import ServiceError
 
 from . import a2, a3, a4, a5
 from .history import HistoryIndex
+from .retrieval import identifiers
 from .provider import ModelClient, ModelError
 from .sources import collect
 from .state import WorkflowStore, conflict, directory, now
@@ -254,7 +255,7 @@ def _department_action(action, state, data, actor, backend, client):
             question = {**question, "question": question["question"] + "\n주관 담당 재질의: " + latest["message"]}
         index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
         evidence = index.search(state["company"], state["division"], question["question"],
-                                purpose="evidence", as_of=state["as_of"])
+                                purpose="evidence", as_of=state["as_of"], codes=rfq_codes(state))
         draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence)
         draft["target_point_ids"] = [point_id] if point_id else list(points)
         if point_id:
@@ -262,6 +263,15 @@ def _department_action(action, state, data, actor, backend, client):
         state["drafts"].append(draft)
     if not state["report"]:
         state["stage"] = "A4"
+
+
+def rfq_codes(state) -> list[str]:
+    """Item codes of this RFQ (part, drawing, spec numbers), taken from its own source text.
+
+    Model-written questions often omit the part number; searching with the RFQ's codes as a
+    separate ranking keeps same-item precedents and standards in reach.
+    """
+    return identifiers("\n".join(s["text"] for s in state.get("sources", [])))
 
 
 def _apply(action, state, data, scope, actor, backend, client):
@@ -278,8 +288,10 @@ def _apply(action, state, data, scope, actor, backend, client):
     elif action == "a3/propose":
         _require(state["stage"] == "A2", "요구 추출을 먼저 완료하세요.")
         index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
+        codes = rfq_codes(state)
         def routing(question):
-            return index.search(state["company"], state["division"], question, purpose="routing", as_of=state["as_of"])
+            return index.search(state["company"], state["division"], question, purpose="routing",
+                                as_of=state["as_of"], codes=codes)
         state["questions"] = a3.propose(client, state["requirements"], departments, routing)
         state["stage"] = "A3.proposed"
     elif action == "a3/confirm":

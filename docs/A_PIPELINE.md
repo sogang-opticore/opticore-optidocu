@@ -76,6 +76,17 @@ python -m optidocu.a_pipeline register-history \
 
 `POST /api/v1/rfqs`로 본문 파일 `rfq`와 추가 파일 `attachments`를 multipart 업로드한다. A1은 EML, Markdown, PDF, XLSX, SVG를 받는다. 기본 업로드 제한은 파일당 10 MiB, 접수당 20개·총 50 MiB다. PDF는 텍스트 레이어, SVG는 텍스트 요소를 읽는다. 스캔 이미지나 기하 형상만 담긴 도면은 담당자가 원본을 검토해야 한다.
 
+메일 안의 파일은 접수를 막지 않는다.
+- **첨부 분리:** 지원 형식의 첨부는 별도 문서로 나눈다.
+- **전달된 메일:** 첨부된 원래 메일(message/rfc822)은 `forwarded-<n>.eml` 문서가 되고, 그 안의 첨부도 같은 규칙으로 나눈다. 바깥 메일을 포함해 세 단계까지다.
+- **분리하지 않는 파일:**
+  - 대상: 서명 이미지 같은 미지원 형식, 빈 파일, 크기 초과, 다른 파일과 이름만 같은 파일, 접수 한도를 넘는 파일
+  - 이런 파일이 있어도 접수 자체는 그대로 진행된다.
+  - `GET /api/v1/rfqs/{id}/chunks`의 진단에 `attachment_not_registered`와 이유로 남는다.
+- **중복 업로드:** 메일 첨부와 같은 바이트의 파일을 따로 함께 올리면 한 번만 등록한다.
+
+A3 배정 검색과 A4 근거 검색은 질문 문장과 함께 **RFQ 원문에서 뽑은 품번·도면·규격·요청 번호**(`retrieval.identifiers`)를 별도 순위로 결합한다. 모델이 쓴 질문에 품번이 빠져도 같은 품목의 과거 사례와 기준이 위로 올라온다. 드문 번호(품번)가 흔한 번호(공통 규격)보다 무겁다. 날짜·행 번호(`L01`)·양식 번호(`B-03`)는 번호로 보지 않는다.
+
 ```bash
 curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" \
   -F 'rfq=@inbox/request.eml' -F 'attachments=@inbox/checklist.xlsx' "$API/api/v1/rfqs"
