@@ -144,21 +144,42 @@ _MM_MEASURE = re.compile(
     rf"(?<![0-9A-Za-z_.,])(?:"
     rf"(?P<nominal>[+-]?{_NUMBER})\s*(?:{_MM}\s*±\s*(?P<tol>{_NUMBER})(?:\s*{_MM})?"
     rf"|±\s*(?P<shared_tol>{_NUMBER})\s*{_MM})"
-    rf"|(?P<sign>±)?\s*(?P<single>[+-]?{_NUMBER})\s*{_MM})",
+    rf"|(?:(?P<sign>±)\s*)?(?P<single>[+-]?{_NUMBER})\s*{_MM})",
     re.IGNORECASE,
 )
 
 
-def _mm_values(text):
+def _mm_measures(text):
     values = set()
+    pairs = defaultdict(set)
+    standalone = set()
     for match in _MM_MEASURE.finditer(text):
         if match["nominal"] is None:
             role = "tolerance" if match["sign"] else "nominal"
-            values.add((role, Decimal(match["single"])))
+            value = Decimal(match["single"])
+            values.add((role, value))
+            if role == "nominal":
+                standalone.add(value)
         else:
-            values.add(("nominal", Decimal(match["nominal"])))
-            values.add(("tolerance", Decimal(match["tol"] or match["shared_tol"])))
-    return values
+            nominal = Decimal(match["nominal"])
+            tolerance = Decimal(match["tol"] or match["shared_tol"])
+            values.update({("nominal", nominal), ("tolerance", tolerance)})
+            # A line or cell boundary doesn't establish a dimension/tolerance pair.
+            if re.search(r"[\r\n\t]", match.group()):
+                standalone.add(nominal)
+            else:
+                pairs[nominal].add(tolerance)
+    return values, pairs, standalone
+
+
+def _check_drawing_summary(text, quote):
+    claimed, claimed_pairs, _ = _mm_measures(text)
+    cited, cited_pairs, standalone = _mm_measures(quote)
+    if claimed - cited:
+        raise ValueError("도면 요약의 mm 치수 또는 공차가 인용 원문과 다릅니다.")
+    for nominal, tolerances in claimed_pairs.items():
+        if nominal in cited_pairs and nominal not in standalone and tolerances - cited_pairs[nominal]:
+            raise ValueError("도면 요약의 치수와 공차의 조합이 인용 원문과 다릅니다.")
 
 
 def _extract_batch(client, batch, context, sources):
@@ -189,8 +210,8 @@ def _extract_batch(client, batch, context, sources):
                 _check_summary(item.text, citations)
                 # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
                 details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
-                if details and _mm_values(item.text) - _mm_values(main["quote"]):
-                    raise ValueError("도면 요약의 mm 치수 또는 공차가 인용 원문과 다릅니다.")
+                if details:
+                    _check_drawing_summary(item.text, main["quote"])
                 rows.append({"text": item.text.strip(), "kind": item.kind, "citations": citations,
                              "drawing_conditions": details})
             return rows

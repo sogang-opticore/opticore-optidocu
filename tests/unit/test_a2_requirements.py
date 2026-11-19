@@ -281,3 +281,26 @@ def test_partial_intake_source_coverage_and_separation(variant, missing, distinc
     assert observed_missing == missing
     separated = None if observed_missing else covered_by["mail"].isdisjoint(covered_by["sheet"])
     assert separated is distinct_rows
+
+
+@pytest.mark.parametrize(("drawing", "summary", "accepted"), [
+    ("8.40 mm ±0.03 mm\n플랜지 폭 74.85 mm ±0.10 mm", "8.40 mm ±0.10 mm", False),
+    ("8.40 mm ±0.03 mm\n플랜지 폭 74.85 mm ±0.10 mm", "8.4±0.030 mm", True),
+    ("8.40 mm | 공차 ±0.03 mm\n플랜지 폭 74.85 mm ±0.10 mm", "8.4±0.03 mm", True),
+])
+def test_explicit_drawing_pairs_in_broad_citation(drawing, summary, accepted):
+    # H7 fixture variant: the second tolerance exists only in this local scenario.
+    ask = "기준홀 H7의 직경과 공차를 측정할 수 있는지 회신해 주세요."
+    quote = "기준홀 H7 직경 " + drawing
+    sources = [{"chunk_id": "mail", "text": ask},
+               {"chunk_id": "drawing", "is_drawing": True, "text": quote}]
+    mail = ("A2.extract", {"items": [item(ask, "S1", ask)]})
+    review = item("기준홀 H7 " + summary + " 측정 검토", "S2", quote, "drawing_review",
+                  {"source_id": "S1", "quote": ask})
+    reply = ("A2.extract", {"items": [review]})
+    if accepted:
+        rows = extract(Scripted(mail, reply, ("A2.consolidate", {"equivalent": [], "conflicting": []})), sources)
+        assert rows[1]["drawing_conditions"][0]["quote"] == quote
+    else:
+        with pytest.raises(ModelError, match="치수와 공차의 조합"):
+            extract(Scripted(mail, reply, reply), sources)
