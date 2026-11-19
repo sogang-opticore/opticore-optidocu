@@ -265,6 +265,7 @@ def _consolidate(client, candidates):
             if frozenset((gid, enriched)) not in incompatible:
                 parents[gid] = enriched
 
+    _check_merged_counts(rows, root)
     result = {}
     for key, row in rows.items():
         canonical = root(key)
@@ -294,6 +295,23 @@ def _consolidate(client, candidates):
         if root(condition) not in linked:
             linked.append(root(condition))
     return list(result.values())
+
+
+def _check_merged_counts(rows, root):
+    # Compare primary citations within the final group, including indirect merges.
+    counts = {}
+    for key, row in rows.items():
+        quote = row["citations"][0]["quote"]
+        matches = list(_ITEM_COUNT.finditer(quote))
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        # Keep all surrounding words: a lot size and a sample size are different facts.
+        context = " ".join((quote[:match.start()] + "{개수}" + quote[match.end():]).split())
+        group = (root(key), context)
+        value = Decimal(match[1].replace(",", ""))
+        if counts.setdefault(group, value) != value:
+            raise ModelError("A2 중복 병합 후보의 동일 원문 조건에서 수량이 다릅니다.")
 
 
 def _action_anchor(row, citation):

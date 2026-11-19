@@ -170,3 +170,33 @@ def test_feasibility_request_passes_on_first_response(summary):
     row, = extract(client, [{"chunk_id": "mail", "text": CERTIFICATE_REQUEST}])
     assert row["text"] == summary
     assert row["citations"][0]["quote"] == CERTIFICATE_REQUEST
+
+
+@pytest.mark.parametrize("bridge", [False, True])
+def test_equivalence_cannot_hide_conflicting_sample_counts(bridge):
+    rows = [item("지정 시편 검사 수량 확인", "S1", SAMPLE_REQUEST)]
+    sources = [{"chunk_id": "mail", "text": SAMPLE_REQUEST}]
+    if bridge:
+        question = "이 수량으로 검사 가능 여부를 회신해 주세요."
+        rows.append(item("검사 가능 여부 회신", "S2", question))
+        sources.append({"chunk_id": "repeat", "text": question})
+    sheet = SAMPLE_REQUEST.replace("13개", "29개")
+    rows.append(item("첨부 시편 수량 검토", f"S{len(rows) + 1}", sheet))
+    sources.append({"chunk_id": "sheet", "text": sheet})
+    pairs = [{"left": "R001", "right": "R002"}]
+    if bridge:
+        pairs.append({"left": "R002", "right": "R003"})
+    client = Scripted(("A2.extract", {"items": rows}),
+                      ("A2.consolidate", {"equivalent": pairs, "conflicting": []}))
+    with pytest.raises(ModelError, match="수량"):
+        extract(client, sources)
+
+
+def test_equivalent_sample_counts_keep_both_citations():
+    sheet = SAMPLE_REQUEST.replace("13개", "13.0 개")
+    rows = [item("시편 수량 13개 확인", "S1", SAMPLE_REQUEST),
+            item("시편 수량 13개 확인", "S2", sheet)]
+    client = Scripted(("A2.extract", {"items": rows}),
+                      ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}))
+    result, = extract(client, [{"chunk_id": "mail", "text": SAMPLE_REQUEST}, {"chunk_id": "sheet", "text": sheet}])
+    assert [c["chunk_id"] for c in result["citations"]] == ["mail", "sheet"]
