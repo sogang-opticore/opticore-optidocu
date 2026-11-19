@@ -200,3 +200,28 @@ def test_equivalent_sample_counts_keep_both_citations():
                       ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}))
     result, = extract(client, [{"chunk_id": "mail", "text": SAMPLE_REQUEST}, {"chunk_id": "sheet", "text": sheet}])
     assert [c["chunk_id"] for c in result["citations"]] == ["mail", "sheet"]
+
+
+@pytest.mark.parametrize(("summary", "accepted"), [
+    ("기준홀 H7 직경 8.4 mm ±0.030 mm 측정 검토", True),
+    ("기준홀 H7 직경 8.4±0.03 mm 측정 검토", True),
+    ("기준홀 H7의 공차 ±0.30 mm 검토", False),
+    ("기준홀 H7 직경 8.40 mm ±0.30 mm 측정 검토", False),
+    ("기준홀 H7 직경 74.85 mm 측정 검토", False),
+    ("기준홀 H7 직경 0.03 mm 측정 검토", False),
+])
+def test_drawing_summary_respects_cited_diameter_and_tolerance(summary, accepted):
+    asked = "기준홀 H7의 직경과 공차를 측정할 수 있는지 회신해 주세요."
+    dimension = "기준홀 H7 직경 8.40 mm ±0.03 mm"
+    sources = [{"chunk_id": "mail", "text": asked},
+               {"chunk_id": "drawing", "is_drawing": True, "text": dimension + "\n플랜지 폭 74.85 mm"}]
+    mail = ("A2.extract", {"items": [item(asked, "S1", asked)]})
+    drawing = ("A2.extract", {"items": [item(summary, "S2", dimension, "drawing_review",
+                                            {"source_id": "S1", "quote": asked})]})
+    if accepted:
+        client = Scripted(mail, drawing, ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+        checklist = extract(client, sources)
+        assert checklist[1]["drawing_conditions"][0]["quote"] == dimension
+    else:
+        with pytest.raises(ModelError, match="도면"):
+            extract(Scripted(mail, drawing, drawing), sources)

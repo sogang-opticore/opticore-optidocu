@@ -137,6 +137,30 @@ def _check_summary(text, citations):
         raise ValueError("원문은 가능 여부를 묻습니다. 확약이나 완료 사실로 바꾸지 마세요.")
 
 
+# Either side of a metric dimension may carry the shared unit, e.g. "8.4±0.03 mm".
+_NUMBER = r"[0-9]+(?:\.[0-9]+)?"
+_MM = r"mm(?![A-Za-z])"
+_MM_MEASURE = re.compile(
+    rf"(?<![0-9A-Za-z_.,])(?:"
+    rf"(?P<nominal>[+-]?{_NUMBER})\s*(?:{_MM}\s*±\s*(?P<tol>{_NUMBER})(?:\s*{_MM})?"
+    rf"|±\s*(?P<shared_tol>{_NUMBER})\s*{_MM})"
+    rf"|(?P<sign>±)?\s*(?P<single>[+-]?{_NUMBER})\s*{_MM})",
+    re.IGNORECASE,
+)
+
+
+def _mm_values(text):
+    values = set()
+    for match in _MM_MEASURE.finditer(text):
+        if match["nominal"] is None:
+            role = "tolerance" if match["sign"] else "nominal"
+            values.add((role, Decimal(match["single"])))
+        else:
+            values.add(("nominal", Decimal(match["nominal"])))
+            values.add(("tolerance", Decimal(match["tol"] or match["shared_tol"])))
+    return values
+
+
 def _extract_batch(client, batch, context, sources):
     body = {}
     for row in batch:
@@ -165,6 +189,8 @@ def _extract_batch(client, batch, context, sources):
                 _check_summary(item.text, citations)
                 # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
                 details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
+                if details and _mm_values(item.text) - _mm_values(main["quote"]):
+                    raise ValueError("도면 요약의 mm 치수 또는 공차가 인용 원문과 다릅니다.")
                 rows.append({"text": item.text.strip(), "kind": item.kind, "citations": citations,
                              "drawing_conditions": details})
             return rows
