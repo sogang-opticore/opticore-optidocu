@@ -43,6 +43,16 @@ def test_rejects_unattributable_or_upgraded_statement(basis, quote):
     assert not result["statements"] and result["open_questions"]
 
 
+def test_precedent_quote_cannot_support_a_current_capability_claim():
+    row = statement("precedent", "12개를 검사했다.")
+    row["text"] = "이번에도 12개를 검사할 수 있습니다."
+
+    answer = draft(Model([row]))
+    assert not answer["statements"]
+    assert row["text"] not in answer["draft_text"]
+    assert answer["open_questions"] and "[확인 필요]" in answer["draft_text"]
+
+
 def test_submission_is_explicit_department_response_and_evidence_selection():
     preview = draft(Model([]))
     with pytest.raises(ValueError):

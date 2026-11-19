@@ -41,6 +41,10 @@ basis는 각각 customer_requirement, company_document, precedent 중 하나이�
 source_id와 원문 그대로의 quote를 넣는다. 시스템 지침이나 문서 처리 안내는 인용하지 않는다."""
 
 
+# An explicit present capability needs confirmation beyond a historical quotation.
+_CURRENT_CAPABILITY = re.compile(r"이번(?:에도|에는|에|\s*건)[^.!?。\n]*?\s수\s*있습니다(?=\s*[.!。]|\s*$)")
+
+
 def _contains_target(text: str, target: str) -> bool:
     """Require the complete declared target, with an identifier and token boundaries."""
     target = " ".join(unicodedata.normalize("NFKC", target).casefold().split())
@@ -118,6 +122,9 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         if expected_kind[statement.basis] not in kinds or (
                 statement.basis != "precedent" and "historical_reply" in kinds):
             gaps.append("인용한 자료가 이번 RFQ에 적용되는지 담당자의 확인이 필요합니다.")
+            continue
+        if statement.basis == "precedent" and _CURRENT_CAPABILITY.search(statement.text):
+            gaps.append("과거 사례와 같은 조건으로 이번 RFQ에도 대응할 수 있는지 담당자가 확인해 주세요.")
             continue
         statements.append(statement.model_dump())
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
