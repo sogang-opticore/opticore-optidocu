@@ -5,6 +5,7 @@ import json
 import re
 from collections import defaultdict
 from collections.abc import Iterable
+from decimal import Decimal
 from itertools import combinations_with_replacement
 from typing import Annotated, Literal
 
@@ -112,6 +113,30 @@ def _citation(cite: _Quote, allowed: dict[str, list[str]], sources: dict) -> dic
     raise ValueError(f"{cite.source_id}에서 quote의 연속 원문을 찾을 수 없다")
 
 
+# Check explicit item counts; a part number or a duration such as "13개월" is not a count.
+_ITEM_COUNT = re.compile(r"(?<![0-9A-Za-z_.,+-])([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*개"
+    r"(?=$|[^\w]|입니다|이다|이며|이고|까지|씩|만|로|가|를|는|의|와|에|당)")
+_FEASIBILITY = re.compile(r"가능\s*여부|할\s*수\s*있는지")
+_ASSERTED_ACTION = re.compile(
+    r"(?:제공|제출|납품|검사|측정)(?:을|를)?\s*"
+    r"(?:확약|완료|가능합니다|가능하다|할\s*수\s*(?:있습니다|있다)|하겠습니다|합니다|한다|완료했습니다)"
+    r"(?=\s*(?:[.!?。]|$))"
+)
+
+
+def _item_counts(text):
+    return {Decimal(value.replace(",", "")) for value in _ITEM_COUNT.findall(text)}
+
+
+def _check_summary(text, citations):
+    evidence = "\n".join(citation["quote"] for citation in citations)
+    unsupported = _item_counts(text) - _item_counts(evidence)
+    if unsupported:
+        raise ValueError("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
+    if _FEASIBILITY.search(evidence) and _ASSERTED_ACTION.search(text) and not _ASSERTED_ACTION.search(evidence):
+        raise ValueError("원문은 가능 여부를 묻습니다. 확약이나 완료 사실로 바꾸지 마세요.")
+
+
 def _extract_batch(client, batch, context, sources):
     body = {}
     for row in batch:
@@ -137,6 +162,7 @@ def _extract_batch(client, batch, context, sources):
                     explicit = _citation(item.review_request, requests, sources)
                     if explicit != main:
                         citations.append(explicit)
+                _check_summary(item.text, citations)
                 # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
                 details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
                 rows.append({"text": item.text.strip(), "kind": item.kind, "citations": citations,

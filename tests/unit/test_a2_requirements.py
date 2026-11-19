@@ -135,3 +135,26 @@ def test_context_conflict_applies_only_to_demand_that_uses_that_source_condition
     assert not revision_b["response_required"] and not revision_c["response_required"]
     assert revision_b["conflict_ids"] == ["R004"] and revision_c["conflict_ids"] == ["R003"]
     assert revision_c["citations"][0]["chunk_id"] == "sheet"
+
+
+# Source wording from the existing AWS completeness verification (mail and Excel).
+SAMPLE_REQUEST = "초도 출하검사 지정 시편 수량은 정확히 13개입니다. 이 수량으로 검사 가능 여부를 회신해 주세요."
+CERTIFICATE_REQUEST = "초도 납품 시 국문 재질성적서 PDF의 제공 가능 여부를 회신해 주세요."
+
+
+@pytest.mark.parametrize(("quote", "wrong", "correct"), [
+    (SAMPLE_REQUEST, "지정 시편 29개 검사 가능 여부 회신", "지정 시편 13개 검사 가능 여부 회신"),
+    (CERTIFICATE_REQUEST, "국문 재질성적서 PDF 제공 확약", "국문 재질성적서 PDF 제공 가능 여부 회신"),
+    (CERTIFICATE_REQUEST, "국문 재질성적서 PDF를 제공할 수 있습니다.", "국문 재질성적서 PDF 제공 가능 여부 회신"),
+])
+def test_retries_summary_drift_even_with_a_literal_citation(quote, wrong, correct):
+    sources = [{"chunk_id": "mail", "text": quote}]
+    # A value in another attachment cannot support a claim citing only the email.
+    sources.append({"chunk_id": "sheet", "text": SAMPLE_REQUEST.replace("13개", "29개")})
+    bad = ("A2.extract", {"items": [item(wrong, "S1", quote)]})
+    good = ("A2.extract", {"items": [item(correct, "S1", quote)]})
+    row, = extract(Scripted(bad, good), sources)
+    assert row["text"] == correct
+    assert row["citations"][0]["quote"] == quote
+    with pytest.raises(ModelError, match="원문 검증 실패"):
+        extract(Scripted(bad, bad), sources)
