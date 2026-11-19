@@ -304,3 +304,41 @@ def test_explicit_drawing_pairs_in_broad_citation(drawing, summary, accepted):
     else:
         with pytest.raises(ModelError, match="치수와 공차의 조합"):
             extract(Scripted(mail, reply, reply), sources)
+
+
+# D02 intake, requirements-schedule.md lines 18–19. Only these two source rows
+# participate in the fixture. The checklist oracle labels scripted outputs only.
+D02_PRODUCTION = "생산 6,000개 1로트, 출하 1,000개씩 6회; 양품납품수량 밖 필요한 보관시편은 A가 구분"
+D02_PACKING = "PK2: 낱개간지·얇은 방청유·VCI, 50개/상자. 한 상자 한 로트, 품번/개정/생산로트/소재로트/수량/상자번호 라벨"
+D02_R03 = f"| R03 | 수량 | {D02_PRODUCTION} |"
+D02_R04 = f"| R04 | 포장 | {D02_PACKING} |"
+
+
+@pytest.mark.parametrize(("variant", "expected_missing", "expected_separate"), [
+    ("separate", set(), True),
+    ("merged_complete", set(), False),
+    ("merged_packing_lost", {"R04"}, None),
+])
+def test_d02_merge_coverage_and_row_separation(variant, expected_missing, expected_separate):
+    # One two-line excerpt lets a combined summary cite both quantities honestly.
+    excerpt = D02_R03 + "\n" + D02_R04
+    production = item(D02_PRODUCTION, "S1", D02_R03)
+    packing = item(D02_PACKING, "S1", D02_R04)
+    if variant == "merged_complete":
+        production = item(D02_PRODUCTION + "\n" + D02_PACKING, "S1", excerpt)
+    equivalent = [] if variant == "separate" else [{"left": "R001", "right": "R002"}]
+    client = Scripted(("A2.extract", {"items": [production, packing]}),
+                      ("A2.consolidate", {"equivalent": equivalent, "conflicting": []}))
+    rows = extract(client, [{"chunk_id": "D02-L18-L19", "text": excerpt}])
+
+    covered = {}
+    for rid, clause, source_line in [("R03", D02_PRODUCTION, D02_R03), ("R04", D02_PACKING, D02_R04)]:
+        covered[rid] = {row["requirement_id"] for row in rows
+                        if row["response_required"] and clause in row["text"]
+                        and any(c["chunk_id"] == "D02-L18-L19" and source_line in c["quote"]
+                                for c in row["citations"])}
+    missing = {rid for rid, ids in covered.items() if not ids}
+    assert missing == expected_missing
+    assert (None if missing else covered["R03"].isdisjoint(covered["R04"])) is expected_separate
+    if variant == "merged_packing_lost":
+        assert [c["quote"] for c in rows[0]["citations"]] == [D02_R03, D02_R04]
