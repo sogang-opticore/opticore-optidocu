@@ -10,24 +10,45 @@ import hashlib
 import json
 import logging
 import mimetypes
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
+from optidocu.backend import formats
 from optidocu.backend.config import Settings
-from optidocu.backend.db import Document, ReviewRevision, Run, RunDocument, StageExecution
+from optidocu.backend.db import (
+    Document,
+    ReviewRevision,
+    RfqIntake,
+    RfqIntakeDocument,
+    Run,
+    RunDocument,
+    StageExecution,
+)
 from optidocu.backend.inputs import DatasetInputs
-from optidocu.backend.storage import BlobStore
+from optidocu.backend.storage import BlobStore, StorageError
 from optidocu.contracts.common import CONTRACT_VERSION
 from optidocu.contracts.validate import check_against_root
 from optidocu.ingestion.build import build_chunk_set, serialize
+from optidocu.ingestion.upload import LOADER_VERSION, UploadFile, filename_key, load_upload, relations
 from optidocu.pipeline.runner import execute, packet_bytes
 
 LOG = logging.getLogger(__name__)
 STAGES = ("intake", "collection", "pre_submission")
+INTAKE_NOTICE = "신규 RFQ를 접수 기록으로만 저장합니다. 이 접수로 분석 실행을 시작하는 기능은 아직 없습니다."
+CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Excel 조각의 줄 범위는 변환본 기준이고 원본 위치는 origins에 있습니다. "
+                 "분석 실행에는 아직 연결하지 않았습니다.")
+# Tolerated clock difference between the uploader and the server for received_at.
+CLOCK_SKEW = timedelta(minutes=5)
+MAIL_DEPTH = 3     # a mail, a mail forwarded inside it, and one more level; deeper mails are not expanded
+ATTACHMENT_ISSUES = {
+    "empty_document": "빈 파일", "upload_too_large": "파일 크기 제한 초과", "unsupported_format": "지원하지 않는 형식",
+    "format_mismatch": "확장자와 내용이 맞지 않음", "duplicate_filename": "같은 이름의 다른 파일이 이미 있음",
+    "intake_limit": "접수 한도(파일 수·전체 크기·전달 단계) 초과",
+}
 
 
 def now() -> datetime:
@@ -46,6 +67,15 @@ def safe_filename(value: str) -> str:
     name = value.replace("\\", "/").rsplit("/", 1)[-1]
     name = "".join(c for c in name if c.isprintable()).strip()
     return name[:240] if name not in ("", ".", "..") else "document.bin"
+
+
+def _origin(origin) -> dict:
+    return {key: list(value) if key == "bbox" else value for key, value in vars(origin).items() if value is not None}
+
+
+def _optional(value: str | None) -> str | None:
+    value = (value or "").strip()
+    return value or None
 
 
 def iso(value: datetime | None) -> str | None:
@@ -88,6 +118,229 @@ class Backend:
     def document_view(document: Document) -> dict:
         return {"id": document.id, "filename": document.filename, "media_type": document.media_type,
                 "sha256": document.sha256, "size": document.size, "created_at": iso(document.created_at)}
+
+    def create_intake(self, files: list[tuple[str, bytes]], *, customer: str | None = None,
+                      customer_request_id: str | None = None, customer_request_rev: str | None = None,
+                      received_at: datetime | None = None, note: str = "") -> dict:
+        """Store a new RFQ (first file) and its attachments as one received intake.
+
+        Every file is checked before anything is written, so a rejected intake leaves no record.
+        """
+        if len(files) > self.settings.max_intake_files:
+            raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
+        # Files inside an uploaded mail never reject the intake: an unusable one (a signature image,
+        # an empty part, a copy of another upload) is left out and reported with the mail's chunks.
+        embedded, _skipped = self._mail_attachments(files)
+        files = [*files, *embedded]
+        if len(files) > self.settings.max_intake_files:
+            raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
+        checked, seen = [], set()
+        names = set()
+        for position, (filename, content) in enumerate(files, 1):
+            label = "RFQ 본문" if position == 1 else f"첨부 {position - 1}"
+            if not content:
+                raise ServiceError("empty_document", f"{label} 파일이 비어 있습니다.")
+            if len(content) > self.settings.max_upload_bytes:
+                raise ServiceError("upload_too_large", f"{label} 파일이 업로드 크기 제한을 초과했습니다.", 413)
+            name = safe_filename(filename)
+            try:
+                found = formats.check(name, content)
+            except formats.FormatError as exc:
+                raise ServiceError(exc.code, f"{label}: {exc.message}", 415) from exc
+            digest = hashlib.sha256(content).hexdigest()
+            if digest in seen:
+                raise ServiceError("duplicate_document", f"{label} 파일의 내용이 같은 접수의 다른 파일과 같습니다.")
+            key = filename_key(name)
+            if key in names:
+                raise ServiceError("duplicate_filename", f"{label}: 같은 이름의 파일이 있습니다. 파일 이름을 바꿔 주세요.")
+            names.add(key)
+            seen.add(digest)
+            checked.append((name, content, found))
+        created = now()
+        if received_at is None:
+            received_at = created
+        elif received_at.tzinfo is None or received_at.utcoffset() is None:
+            raise ServiceError("received_at_timezone_required", "RFQ 수신 시각에는 시간대가 있어야 합니다.", 422)
+        elif received_at > created + CLOCK_SKEW:
+            raise ServiceError("received_at_in_future", "RFQ 수신 시각이 현재보다 늦습니다.", 422)
+        # Same UTC form in the create response as in later reads from the database.
+        received_at = received_at.astimezone(timezone.utc)
+        blobs = [self.store.put_bytes(content) for _, content, _ in checked]
+        with self.sessions.begin() as session:
+            intake = RfqIntake(id=str(uuid4()), status="received", customer=_optional(customer),
+                               customer_request_id=_optional(customer_request_id),
+                               customer_request_rev=_optional(customer_request_rev), note=note.strip(),
+                               received_at=received_at, created_at=created)
+            session.add(intake)
+            session.flush()
+            for ordinal, ((name, _, found), blob) in enumerate(zip(checked, blobs), 1):
+                # Each intake keeps its own document identity even when stored bytes are shared.
+                document = Document(id=str(uuid4()), filename=name, media_type=found.media_type, sha256=blob.sha256,
+                                    storage_path=blob.relative_path, size=blob.size, created_at=created)
+                session.add(document)
+                session.flush()
+                session.add(RfqIntakeDocument(intake_id=intake.id, document_id=document.id, ordinal=ordinal,
+                                              role="rfq" if ordinal == 1 else "attachment", file_format=found.name))
+            session.flush()
+            return self._intake_view(session, intake)
+
+    def _attachment_issue(self, name: str, content: bytes, digests: set[str], names: set[str]) -> str | None:
+        if not content:
+            return "empty_document"
+        if len(content) > self.settings.max_upload_bytes:
+            return "upload_too_large"
+        try:
+            formats.check(name, content)
+        except formats.FormatError as exc:
+            return exc.code
+        if hashlib.sha256(content).hexdigest() in digests:
+            return "duplicate_document"
+        if filename_key(name) in names:
+            return "duplicate_filename"
+        return None
+
+    def _mail_attachments(self, files: list[tuple[str, bytes]]) -> tuple[list[tuple[str, bytes]], list[tuple[str, str]]]:
+        """Files carried by uploaded mails, including forwarded mails, within the intake limits.
+
+        Returns (kept, skipped) where skipped holds (file name, reason). Nesting stops at MAIL_DEPTH.
+        """
+        from optidocu.ingestion.mail import attachments
+
+        digests = {hashlib.sha256(content).hexdigest() for _, content in files}
+        names = {filename_key(safe_filename(name)) for name, _ in files}
+        count, total = len(files), sum(len(content) for _, content in files)
+        kept, skipped = [], []
+        queue = [(content, 1) for name, content in files if name.lower().endswith(".eml")]
+        while queue:
+            mail, depth = queue.pop(0)
+            for raw_name, content in attachments(mail):
+                name = safe_filename(raw_name)
+                issue = self._attachment_issue(name, content, digests, names)
+                if issue is None and (count >= self.settings.max_intake_files
+                                      or total + len(content) > self.settings.max_intake_bytes):
+                    issue = "intake_limit"
+                if issue:
+                    skipped.append((name, issue))
+                    continue
+                kept.append((name, content))
+                digests.add(hashlib.sha256(content).hexdigest())
+                names.add(filename_key(name))
+                count, total = count + 1, total + len(content)
+                if name.lower().endswith(".eml") and depth < MAIL_DEPTH:
+                    queue.append((content, depth + 1))
+        return kept, skipped
+
+    def _mail_diagnostics(self, intake: dict) -> list[dict]:
+        """Attachments a stored mail carries that are not documents of the intake, and why."""
+        from optidocu.ingestion.mail import attachments
+
+        registered = {d["sha256"] for d in intake["documents"]}
+        names = {filename_key(d["filename"]) for d in intake["documents"]}
+        notes = []
+        for document in intake["documents"]:
+            if document["file_format"] != "email":
+                continue
+            for raw_name, content in attachments(self._upload_file(document).content):
+                if hashlib.sha256(content).hexdigest() in registered:
+                    continue
+                name = safe_filename(raw_name)
+                issue = self._attachment_issue(name, content, set(), names) or "intake_limit"
+                notes.append({"document_id": document["id"], "code": "attachment_not_registered", "origin": None,
+                              "detail": f"{name}: {ATTACHMENT_ISSUES.get(issue, issue)} — 접수 문서로 분리하지 않았다"})
+        return notes
+
+    def _intake_view(self, session, intake: RfqIntake) -> dict:
+        rows = session.execute(select(Document, RfqIntakeDocument)
+                               .join(RfqIntakeDocument, RfqIntakeDocument.document_id == Document.id)
+                               .where(RfqIntakeDocument.intake_id == intake.id).order_by(RfqIntakeDocument.ordinal))
+        return {"id": intake.id, "status": intake.status, "customer": intake.customer,
+                "customer_request_id": intake.customer_request_id, "customer_request_rev": intake.customer_request_rev,
+                "note": intake.note, "received_at": iso(intake.received_at), "created_at": iso(intake.created_at),
+                "documents": [{**self.document_view(document), "ordinal": link.ordinal, "role": link.role,
+                               "file_format": link.file_format} for document, link in rows],
+                "notice": INTAKE_NOTICE}
+
+    def intakes(self, limit: int) -> list[dict]:
+        with self.sessions() as session:
+            rows = session.scalars(select(RfqIntake).order_by(RfqIntake.created_at.desc(), RfqIntake.id).limit(limit))
+            return [self._intake_view(session, intake) for intake in rows]
+
+    def intake(self, intake_id: str) -> dict:
+        with self.sessions() as session:
+            intake = session.get(RfqIntake, intake_id)
+            if not intake:
+                raise ServiceError("intake_not_found", "RFQ 접수를 찾을 수 없습니다.", 404)
+            return self._intake_view(session, intake)
+
+    def intake_original(self, intake_id: str, document_id: str) -> tuple[dict, bytes]:
+        self.intake(intake_id)
+        with self.sessions() as session:
+            if not session.get(RfqIntakeDocument, (intake_id, document_id)):
+                raise ServiceError("document_not_in_intake", "이 접수에 포함되지 않은 문서입니다.", 404)
+            doc = session.get(Document, document_id)
+            return self.document_view(doc), self.store.read(doc.storage_path, doc.sha256)
+
+    def _upload_file(self, document: dict) -> UploadFile:
+        data = self.store.read(self._storage_path(document["id"]), document["sha256"])
+        return UploadFile(document["id"], document["filename"], document["file_format"], data)
+
+    def _storage_path(self, document_id: str) -> str:
+        with self.sessions() as session:
+            return session.get(Document, document_id).storage_path
+
+    def intake_chunks(self, intake_id: str) -> dict:
+        """Chunks with source locations for every file of an intake, plus links between the files.
+
+        The result depends only on the stored bytes and the loader version, so it is kept as a
+        write-once artifact and read back on later requests.
+        """
+        intake = self.intake(intake_id)
+        path = f"intakes/{intake_id}/chunks-{LOADER_VERSION}.json"
+        try:
+            return json.loads(self.store.read(path))
+        except StorageError as exc:
+            if exc.code != "blob_not_found":
+                raise
+        loaded = [load_upload(self._upload_file(document)) for document in intake["documents"]]
+        found = relations(loaded)
+        referenced = {r.to_document_id for r in found if r.to_document_id}
+        documents = []
+        for document, item in zip(intake["documents"], loaded):
+            documents.append({"document_id": document["id"], "ordinal": document["ordinal"], "role": document["role"],
+                              "file_format": document["file_format"], "filename": document["filename"],
+                              "status": item.status, "reason": item.reason, "detail": item.detail, "title": item.title,
+                              "header": item.header, "units": item.units, "chunk_count": len(item.located),
+                              "referenced": document["id"] in referenced if document["role"] == "attachment" else None})
+        payload = {
+            "intake_id": intake_id, "loader_version": LOADER_VERSION, "contract_version": CONTRACT_VERSION,
+            "documents": documents,
+            "chunks": [{"document_id": item.document_id, "chunk": located.chunk.model_dump(mode="json"),
+                        "origins": [_origin(o) for o in located.origins]}
+                       for item in loaded for located in item.located],
+            "relations": [{"kind": r.kind, "from_document_id": r.from_document_id, "chunk_id": r.chunk_id,
+                           "to_document_id": r.to_document_id, "matched": r.matched} for r in found],
+            "diagnostics": [{"document_id": item.document_id, "code": code, "origin": _origin(o) if o else None,
+                             "detail": detail} for item in loaded for code, o, detail in item.notes]
+                           + self._mail_diagnostics(intake),
+            "notice": CHUNKS_NOTICE,
+        }
+        # A missing loader package is an environment problem, not a property of the file: do not keep it.
+        if not any(item.reason == "loader_unavailable" for item in loaded):
+            self.store.save_bytes(path, canonical(payload) + b"\n")
+        return payload
+
+    def intake_rendered(self, intake_id: str, document_id: str) -> str:
+        """The text that chunk line ranges point into: the Markdown itself, or the PDF/Excel rendition."""
+        document = next((d for d in self.intake(intake_id)["documents"] if d["id"] == document_id), None)
+        if document is None:
+            raise ServiceError("document_not_in_intake", "이 접수에 포함되지 않은 문서입니다.", 404)
+        item = self._upload_file(document)
+        if item.file_format == "markdown":
+            return item.content.decode("utf-8-sig")
+        loaded = load_upload(item)
+        if loaded.rendered is None:
+            raise ServiceError("rendered_not_available", "이 문서에는 변환본이 없습니다(건너뜀 또는 읽기 실패).", 409)
+        return loaded.rendered
 
     def create_run(self, request) -> dict:
         frozen = self.inputs.load(request.case_key, request.stage)

@@ -1,0 +1,172 @@
+import pytest
+
+from optidocu.a_pipeline.a3 import confirm, propose
+from optidocu.a_pipeline.provider import ModelError
+
+
+class Scripted:
+    def __init__(self, decisions):
+        self.decisions = iter(decisions)
+        self.calls = []
+
+    def complete(self, stage, instruction, payload, schema):
+        self.calls.append((stage, payload))
+        return schema.model_validate(next(self.decisions))
+
+
+requirements = [{"requirement_id": "B7", "text": "케이블은 7월부터 회수 검사를 수행해야 한다."}]
+departments = ["회수담당", "정비소", "운영처"]
+def point(rid, kind, text, reason="분류 근거", sources=()):
+    return {"requirement_id": rid, "kind": kind, "text": text, "reason": reason,
+            "source_requirement_ids": list(sources)}
+
+
+questions = {"questions": [{"requirement_id": "B7", "question": "7월 케이블 회수 검사 적용 여부?",
+                             "review_points": [point("B7", "customer", "회수 검사 적용 여부")]}]}
+history = [{"case_id": "c1", "evidence_id": "e1", "text": "정비소와 회수담당 공동회신"},
+           {"case_id": "c1", "evidence_id": "e1b", "text": "추가 단순 언급"},
+           {"case_id": "c2", "evidence_id": "e2", "department": "운영처", "text": "회수담당 실측 검토"}]
+suggestion = {"primary_department": "회수담당", "support_departments": ["정비소"], "rationale": "회수 검토 전례",
+              "evidence_ids": ["e2", "e1"]}
+
+
+def test_multiple_cases_per_question_and_explicit_confirmation():
+    client = Scripted([questions, suggestion])
+    queries = []
+    def search(question):
+        queries.append(question)
+        return history
+    proposed = propose(client, requirements, departments, search)
+    assert queries == [proposed[0]["question"]]
+    assert [h["case_id"] for h in client.calls[1][1]["historical_cases"]] == ["c1", "c2"]
+    assert proposed[0]["evidence_ids"] == ["e2", "e1"]
+    assert proposed[0]["status"] == "proposed"
+    approved = confirm(proposed, [{"question_id": "Q001", "question": "회수 기준을 누가 보유하는가?",
+                                   "primary_department": "운영처", "support_departments": []}], departments, "담당자")
+    assert (approved[0]["confirmed_by"], approved[0]["primary_department"]) == ("담당자", "운영처")
+    assert approved[0]["original_suggestion"]["primary_department"] == "회수담당"
+    assert proposed[0]["status"] == "proposed"
+
+
+def test_lack_of_history_abstains_until_person_supplies_lead():
+    abstained = {"primary_department": None, "support_departments": [], "rationale": "지정 근거 없음", "evidence_ids": []}
+    proposed = propose(Scripted([questions, abstained]), requirements, departments, lambda q: [])
+    with pytest.raises(ValueError, match="주관 부서"):
+        confirm(proposed, [{"question_id": "Q001"}], departments, "담당자")
+    approved = confirm(proposed, [{"question_id": "Q001", "primary_department": "운영처"}], departments, "담당자")
+    assert approved[0]["status"] == "confirmed"
+
+
+@pytest.mark.parametrize("bad", [
+    {**suggestion, "primary_department": "등록되지 않은 부서"},
+    {**suggestion, "support_departments": ["회수담당"]},
+    {**suggestion, "evidence_ids": ["다른-회사의-근거"]},
+    {**suggestion, "evidence_ids": []},
+])
+def test_invalid_routing_output_is_rejected(bad):
+    with pytest.raises(ModelError, match="검증 실패"):
+        propose(Scripted([questions, bad, bad]), requirements, departments, lambda q: history)
+
+
+def test_confirmation_cannot_use_unknown_dept_or_partially_cover_batch():
+    proposed = propose(Scripted([questions, suggestion]), requirements, departments, lambda q: history)
+    with pytest.raises(ValueError):
+        confirm(proposed, [], departments, "담당자")
+    with pytest.raises(ValueError):
+        confirm(proposed, [{"question_id": "Q001", "primary_department": "타 기관"}], departments, "담당자")
+
+
+def test_grouped_question_preserves_independent_customer_obligations_and_source_scope():
+    rows = [*requirements, {"requirement_id": "B8", "text": "측정 기록 제출 여부", "response_required": True,
+                             "source_requirement_ids": ["B8", "S9"]},
+            {"requirement_id": "S9", "kind": "source_condition", "text": "교정 기준 개정본 적용"}]
+    request = {"questions": [{"requirement_id": "B7", "question": "회수 검사와 기록을 누가 확인합니까?",
+                              "review_points": [point("B7", "customer", "추가 납기 약속"),
+                                                point("B8", "customer", "측정 기록 제출 여부"),
+                                                point("B8", "prerequisite", "어떤 개정에 적용 가능한가?",
+                                                      "개정별로 다른 기록을 제공하기 때문", ["S9"]),
+                                                point("B7", "advisory", "사내 접수처는 어디인가?")]}]}
+    distinct = {"comparisons": [
+        {"check_id": key, "relation": "distinct", "customer_quote": "", "independent_fact": text}
+        for key, text in [("1.3", "적용 가능한 개정"), ("1.4", "내부 접수처")]]}
+    proposed = propose(Scripted([request, distinct, suggestion]), rows, departments, lambda _: history)
+    points = proposed[0]["review_points"]
+    assert [p["requirement_id"] for p in points] == ["B7", "B8", "B8", "B7"]
+    assert points[0]["text"] == requirements[0]["text"]
+    assert points[1]["source_requirement_ids"] == ["B8", "S9"] and points[0]["source_requirement_ids"] == ["B7"]
+    approved, = confirm(proposed, [{"question_id": "Q001", "review_points": [
+        {"point_id": points[0]["point_id"], "responsible_departments": ["회수담당"]},
+        {"point_id": points[2]["point_id"], "kind": "advisory", "reason": "기준 개정은 달라도 기록 양식은 동일"}]}],
+        departments, "조율자")
+    assert approved["review_points"][0]["responsible_departments"] == ["회수담당"]
+    assert approved["review_points"][1]["responsible_departments"] == ["회수담당", "정비소"]
+    assert approved["review_points"][2]["kind"] == "advisory"
+    assert proposed[0]["review_points"][2]["kind"] == "prerequisite"
+    for patch in [{"kind": "advisory", "reason": "생략"}, {"text": "확인했다"}, {"responsible_departments": ["운영처"]}]:
+        with pytest.raises(ValueError):
+            confirm(proposed, [{"question_id": "Q001", "review_points": [{"point_id": points[0]["point_id"], **patch}]}],
+                    departments, "주관")
+
+
+@pytest.mark.parametrize("points", [
+    [point("B7", "advisory", "내부 참고")],
+    [point("B7", "customer", "중복"), point("B7", "customer", "중복")],
+    [point("B7", "customer", "검토", sources=["OUTSIDE"])],
+])
+def test_invalid_model_links_fail_closed(points):
+    bad = {"questions": [{"requirement_id": "B7", "question": "검토해 주세요.", "review_points": points}]}
+    with pytest.raises(ModelError, match="연결 검증"):
+        propose(Scripted([bad, bad]), requirements, departments, lambda _: [])
+
+
+def test_old_confirmed_questions_resolve_against_original_requirement():
+    from optidocu.a_pipeline.a3 import review_points_for
+
+    saved = {"requirement_id": "B7", "question_id": "Q007", "question": "고객 요구 및 내부 사정은?",
+             "primary_department": "회수담당", "support_departments": []}
+    point_, = review_points_for(saved, requirements)
+    assert (point_["point_id"], point_["text"], point_["kind"]) == ("Q007-P01", requirements[0]["text"], "customer")
+    assert review_points_for(saved, [{**requirements[0], "kind": "drawing_identity"}]) == []
+
+
+def test_conflict_counterpart_is_grounded_for_both_questions_but_not_for_independent_item():
+    rows = [{"requirement_id": rid, "text": text, "source_requirement_ids": sources, "conflict_ids": conflicts,
+             "response_required": rid != "S"}
+            for rid, text, sources, conflicts in [("A", "상자 수량", ["A", "S"], []),
+                                                  ("B", "13개 가능 여부", ["B"], ["D"]),
+                                                  ("S", "적용 품번", ["S"], []),
+                                                  ("D", "29개 가능 여부", ["D"], ["B"])]]
+    qa = {"requirement_id": "A", "question": "상자 수량은?", "review_points": [point("A", "customer", "수량", sources=["S"])]}
+    qb = {"requirement_id": "B", "question": "상충한 검사 요청을 확인해 주세요.",
+          "review_points": [point("B", "customer", "13개", sources=["D"]), point("D", "customer", "29개")]}
+    client = Scripted([{"questions": [qa, qb]}, suggestion, suggestion])
+    packaging, inspection = propose(client, rows, departments, lambda _: history)
+    assert packaging["review_points"][0]["source_requirement_ids"] == ["A", "S"]
+    first, second = inspection["review_points"]
+    assert first["source_requirement_ids"] == ["B", "D"]
+    assert second["source_requirement_ids"] == ["D", "B"]  # Even when model omits the counterpart.
+    payload = client.calls[0][1]
+    assert [(r["requirement_id"], r["allowed_source_requirement_ids"]) for r in payload["requirements"]] == [
+        ("A", ["A", "S"]), ("B", ["B", "D"]), ("D", ["D", "B"])]
+    assert [r["requirement_id"] for r in payload["context"]] == ["S"]
+
+
+def test_only_corroborated_internal_restatement_is_removed():
+    text = "시설의 점검표를 전자문서로 제공할 수 있는지 회신해 주세요."
+    rows = [{"requirement_id": "F", "text": text}]
+    checks = [point("F", "customer", text),
+              point("F", "prerequisite", "점검표 전자본의 제공 가능 여부를 확인했는가?"),
+              point("F", "prerequisite", "이전 관리사 대신 당사가 점검표를 공개할 권리가 있는가?"),
+              point("F", "prerequisite", "이 자료에 제삼자 동의 절차가 포함되는가?"),
+              point("F", "advisory", "담당 시설과 협의가 필요한가?")]
+    questions = {"questions": [{"requirement_id": "F", "question": "점검표를 제공할 수 있는가?", "review_points": checks}]}
+    audit = {"comparisons": [
+        {"check_id": "1.2", "relation": "restatement", "customer_quote": text, "independent_fact": ""},
+        {"check_id": "1.3", "relation": "distinct", "customer_quote": "", "independent_fact": "자료 공개 권한"},
+        {"check_id": "1.4", "relation": "uncertain", "customer_quote": "", "independent_fact": "동의 필요 여부 불명"},
+        {"check_id": "1.5", "relation": "restatement", "customer_quote": "출처에 없는 문장", "independent_fact": ""}]}
+    client = Scripted([questions, audit, suggestion])
+    q, = propose(client, rows, departments, lambda _: history)
+    assert [p["text"] for p in q["review_points"]] == [p["text"] for i, p in enumerate(checks) if i != 1]
+    assert [stage for stage, _ in client.calls] == ["A3.questions", "A3.check_distinctness", "A3.route"]
+    assert [p["point_id"] for p in q["review_points"]] == [f"Q001-P{i:02}" for i in range(1, 5)]

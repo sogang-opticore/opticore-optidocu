@@ -48,6 +48,12 @@ curl http://127.0.0.1:8000/api/v1/runs/RUN_ID/result
 | `GET /health` | DB 연결 상태와 stub 모드 |
 | `GET /api/v1/cases` | 실행 가능한 개발 사례·판단 시점 |
 | `POST /api/v1/documents` | multipart `file` 업로드, ID·SHA256 반환 |
+| `POST /api/v1/rfqs` | 신규 RFQ 접수. multipart `rfq`(본문 1개)·`attachments`(첨부 여러 개)와 고객·요청번호·수신 시각, 201 반환 |
+| `GET /api/v1/rfqs` | 접수 목록(최신순, `limit` 1–200) |
+| `GET /api/v1/rfqs/{id}` | 접수 상세: 파일 순서·역할·형식·해시 |
+| `GET /api/v1/rfqs/{id}/documents/{document_id}` | 해당 접수에 올린 원문 다운로드 |
+| `GET /api/v1/rfqs/{id}/chunks` | 접수 파일의 조각·원본 위치(쪽·셀·줄)·파일 사이 관계·진단 |
+| `GET /api/v1/rfqs/{id}/documents/{document_id}/rendered` | 조각 줄 범위가 가리키는 글: Markdown 원문 또는 PDF·Excel 변환본(`text/plain`) |
 | `POST /api/v1/runs` | 개발 사례·시점으로 작업 등록, 202·queued 반환 |
 | `GET /api/v1/runs/{id}` | 실행 상태·단계별 상태·해시·시각·오류 |
 | `GET /api/v1/runs/{id}/result` | 성공한 원래 `PacketResult`와 결과 해시 |
@@ -58,7 +64,36 @@ curl http://127.0.0.1:8000/api/v1/runs/RUN_ID/result
 
 실행 요청은 `case_key`, `stage`, 선택적인 `previous_run_id`·`upload_ids`, `mode: "stub"`만 받는다. 임의 파일 경로나 평가 사례 E01–E16은 받지 않는다.
 
-업로드는 기본 최대 10 MiB이다. 파일명은 표시용이며 저장 위치는 내용 해시로 정한다. `upload_ids`를 실행에 연결하려면 업로드 바이트가 선택한 개발 패킷의 허용 문서와 일치해야 한다. **임의 신규 RFQ를 업로드해 새 분석 사례로 만드는 기능은 이 버전의 범위에 포함하지 않는다.** 기존 계약의 사례·세계·시점 정의를 유지하기 위한 초기 입력 범위다.
+업로드는 기본 최대 10 MiB이다. 파일명은 표시용이며 저장 위치는 내용 해시로 정한다. `upload_ids`를 실행에 연결하려면 업로드 바이트가 선택한 개발 패킷의 허용 문서와 일치해야 한다. **임의 신규 RFQ를 업로드해 새 분석 사례로 만드는 기능은 이 버전의 범위에 포함하지 않는다.** 기존 계약의 사례·세계·시점 정의를 유지하기 위한 초기 입력 범위다. 신규 RFQ는 아래 접수 API로 저장만 할 수 있다.
+
+### 신규 RFQ 접수
+
+`POST /api/v1/rfqs`는 신규 RFQ를 **접수 기록으로만** 저장한다. `rfq`가 RFQ 본문(1번), `attachments`가 첨부이며 올린 순서대로 2번부터 번호가 붙는다. 접수로 분석 실행을 만들지 않고, 위 `upload_ids` 규칙도 바뀌지 않는다. 접수를 분석으로 잇는 일은 다형식 로더(1.1.3), 접수 시점의 입력 묶음 생성, 공통 구조의 사례·세계 ID 규칙 변경이 함께 필요하다.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/rfqs \
+  -F 'rfq=@rfq.pdf' -F 'attachments=@spec.md' -F 'attachments=@drawing.svg' \
+  -F 'customer=고객 B' -F 'customer_request_id=REQ-B-2026-0001' -F 'customer_request_rev=01' \
+  -F 'received_at=2026-11-18T09:30:00+09:00'
+```
+
+- **형식:** 확장자와 내용 앞부분이 맞아야 저장한다. `.md`는 UTF-8 글, `.pdf`는 `%PDF-`로 시작, `.xlsx`는 통합 문서 zip 구조, `.svg`는 `<svg` 요소가 있어야 한다. 그 밖의 형식이나 맞지 않는 내용은 415다. 지원 형식 확정(T6) 전의 임시 목록이며 `src/optidocu/backend/formats.py` 한 곳에서 바꾼다. PDF·XLSX의 내용 읽기와 스캔 PDF 판별은 하지 않는다.
+- **한 건 단위:** 파일 하나라도 거부되면 접수 전체를 저장하지 않는다. 오류 메시지는 「RFQ 본문」·「첨부 N」으로 위치를 알린다. 빈 파일과 같은 접수 안의 같은 내용은 400이다. 본문·첨부 사이에 경로를 제거한 이름이 대소문자와 유니코드 정규화를 거쳐 일치하면 400 `duplicate_filename`을 반환한다.
+- **식별:** 접수 `id`(UUID)가 내부 요청 ID다. 고객이 적은 요청번호·개정은 `customer_request_id`·`customer_request_rev`에 원문 그대로 둔다(공통 구조 README의 T3-2 방침). 사람이 읽는 접수번호 형식은 아직 정하지 않았다.
+- **수신 시각:** `received_at`은 시간대가 있어야 하고 현재보다 5분 넘게 늦을 수 없다. 비우면 업로드 시각이다. 응답은 다른 시각과 같이 UTC로 낸다. 이후 접수 판단 시각의 바탕이 된다.
+- **제한:** 파일마다 `OPTIDOCU_MAX_UPLOAD_BYTES`, 한 접수의 파일 수 `OPTIDOCU_MAX_INTAKE_FILES`, 전체 크기 `OPTIDOCU_MAX_INTAKE_BYTES`. 넘으면 400(파일 수) 또는 413(크기)이다.
+- **원문:** 파일명은 경로 부분을 버린 표시용이다. 같은 바이트라도 접수마다 문서 식별을 따로 둔다. 원문 다운로드는 그 접수에 속한 문서만 `application/octet-stream`으로 낸다.
+
+### 접수 파일의 조각과 원본 위치
+
+`GET /api/v1/rfqs/{id}/chunks`는 접수의 파일마다 본문·표를 조각으로 나누고 원본 위치를 붙인다. 처리 규칙은 [문서 처리 안내](../src/optidocu/ingestion/README.md)의 「업로드 문서」 절이다.
+
+- **조각:** 공통 구조 0.2의 `Chunk` 그대로다. Markdown은 원문 줄, PDF·Excel은 Markdown 변환본의 줄을 `locator`로 갖고, 원본 위치는 `origins`에 있다 — PDF `{"kind":"page","page":1,"bbox":[x0,top,x1,bottom]}`, Excel `{"kind":"cells","sheet":"견적","cells":"A2:C2"}`, Markdown `{"kind":"lines","lines":"L5"}`. 변환본은 `.../documents/{document_id}/rendered`로 본다.
+- **문서 상태:** `processed`·`skipped`(SVG 도면)·`failed`(`unreadable` 손상·암호 PDF 등, `loader_unavailable` 로더 패키지 없음). 한 파일이 실패해도 나머지는 처리한다.
+- **관계:** `link`(Markdown 링크)·`filename_mention`(파일 이름 언급)·`mentioned_not_uploaded`(이름은 적혔는데 접수에 없는 파일). 첨부의 `referenced`는 다른 파일이 그 첨부를 가리키는지다 — `false`면 본문에서 쓰임을 찾지 못한 첨부다.
+- **진단:** 글 층이 없는 PDF 쪽, 계산값 없는 수식, 숨긴·빈 시트, 행 수 상한, 기존 분할 진단(긴 조각 등)을 원본 위치와 함께 남긴다.
+- **보관:** 결과는 저장된 바이트와 로더 판(`loader_version`)만으로 정해지므로 `intakes/<id>/chunks-<판>.json`에 한 번 쓰고 다시 읽는다. 로더 패키지가 없어 실패한 결과는 보관하지 않는다.
+- **범위 밖:** 스캔 PDF OCR, 이미지·차트, HWP, 도면(SVG) 글자 추출, 분석 실행 연결.
 
 사람 수정 요청 예:
 
@@ -78,7 +113,7 @@ curl http://127.0.0.1:8000/api/v1/runs/RUN_ID/result
 - 실행의 `mode`, 상태, 시간, 실행 ID는 서비스 기록에 둔다. `PacketResult` 0.2의 필드를 임의로 늘리지 않는다.
 - 평가 정답·작성 설명을 실행 입력으로 읽지 않는다. 고정 응답 성공은 모델 정확도 측정 결과가 아니다.
 
-DB 테이블은 `documents`, `runs`, `run_documents`, `stage_executions`, `review_revisions`이다. 파일 바이트는 DB에 넣지 않고 경로·해시를 기록한다. 여러 문서의 바이트가 같아도 문서 식별은 별도로 유지한다.
+DB 테이블은 `documents`, `runs`, `run_documents`, `stage_executions`, `review_revisions`와 신규 RFQ 접수의 `rfq_intakes`, `rfq_intake_documents`(마이그레이션 `0002_rfq_intakes`)이다. 파일 바이트는 DB에 넣지 않고 경로·해시를 기록한다. 여러 문서의 바이트가 같아도 문서 식별은 별도로 유지한다.
 
 ## 실제 AI 단계 연결
 
@@ -96,6 +131,8 @@ DB 테이블은 `documents`, `runs`, `run_documents`, `stage_executions`, `revie
 | `OPTIDOCU_STORAGE_ROOT` | `<repo>/artifacts/backend` |
 | `OPTIDOCU_DATABASE_URL` | 저장 폴더의 SQLite 파일 URL |
 | `OPTIDOCU_MAX_UPLOAD_BYTES` | 10485760 |
+| `OPTIDOCU_MAX_INTAKE_FILES` | 20 — 신규 RFQ 접수 한 건의 파일 수(본문 포함) |
+| `OPTIDOCU_MAX_INTAKE_BYTES` | 52428800 — 신규 RFQ 접수 한 건의 전체 크기 |
 | `OPTIDOCU_API_TOKEN` | 설정하면 `/api/v1/` 요청에 `Authorization: Bearer ...` 필요 |
 
 설정은 환경변수로 읽으며 `.env`를 자동 로드하지 않는다. API와 워커는 동일한 DB·저장 폴더·데이터셋을 사용해야 한다. PostgreSQL 사용 시 `pip install -e '.[backend,postgres]'`와 `postgresql+psycopg://...` URL을 지정한다.
@@ -127,10 +164,26 @@ python -m pytest -q tests/unit tests/integration
 
 ```bash
 python -m pytest -q tests/unit/test_backend_*.py \
-  tests/unit/test_pipeline_runner.py tests/integration/test_backend_api.py
+  tests/unit/test_pipeline_runner.py tests/integration/test_backend_api.py tests/integration/test_rfq_intake_api.py \
+  tests/integration/test_rfq_intake_chunks_api.py tests/unit/test_ingestion_convert.py tests/unit/test_ingestion_upload.py
 ```
 
-새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
+새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
+
+### 2026-11-19 접수 파일 조각 검증
+
+- 로컬(Python 3.13.7)과 개발 서버 개인 공간(Python 3.12.3) 모두 `python -m pytest -q tests`에서 **447개 테스트·17개 하위 검사**가 통과했다. 기존 426개에 변환·업로드 로더·조각 API 시험 21개를 더했다. 기존 문서 처리(1.1.2)·공통 구조 코드는 바꾸지 않았다.
+- 서버 개인 공간에서 API를 `127.0.0.1:18200`·개인 PostgreSQL로 띄우고, 시험 때 만든 가상 PDF(2쪽, 선 그은 표)와 Excel을 HTTP로 접수했다. `GET /api/v1/rfqs/{id}/chunks`가 PDF 조각 5개(표 행 3개는 1쪽 상자, 문단은 1·2쪽)와 Excel 표 행 1개(`견적!A2:D2`), 첨부 언급(`filename_mention`)과 접수에 없는 도면 언급(`mentioned_not_uploaded`)을 돌려줬다.
+- `docs/openapi.json`을 다시 생성했다. 조각·변환본 경로 2개와 응답 스키마가 추가됐고 기존 경로·스키마는 바뀌지 않았다.
+- 실제 고객 PDF·스캔 PDF·복잡한 Excel 양식으로는 시험하지 않았다. 표 인식은 선을 그은 표를 기준으로 했다.
+
+### 2026-11-19 신규 RFQ 접수 검증
+
+- Python 3.13.7의 별도 가상환경에서 `python -m pytest -q tests`를 실행해 **426개 테스트·17개 하위 검사**가 통과했다(24.69초). 기존 388개에 접수 형식·DB·HTTP 시험 38개를 더했다. 기존과 같은 deprecation 경고 1건이 있었다.
+- 마이그레이션 `0002_rfq_intakes`는 SQLite에서 반복 적용·모델 일치 시험을 통과했고 PostgreSQL용 DDL 컴파일 시험을 통과했다.
+- 개발 서버의 개인 PostgreSQL 16 DB에서 0001 → 0002 적용, 반복 적용, 모델 일치를 확인했다. 그 DB에는 0001 테이블(모두 0행)이 있었으나 `alembic_version`이 비어 있어, 테이블이 0001과 같은지 대조한 뒤 `0001_backend`로 기록(stamp)하고 적용했다. 같은 DB로 접수 생성·조회·원문 다운로드·잘못된 첨부 거부(415)를 실행한 뒤 시험 데이터를 지웠다. 서버(Python 3.12.3)의 전체 테스트도 426개 통과했다.
+- `docs/openapi.json`을 같은 방법으로 다시 생성했다. 접수 경로 3개와 응답 스키마가 추가됐고 기존 경로의 명세는 바뀌지 않았다.
+- `python scripts/demo_backend.py`로 D01 세 시점 실행이 그대로 `succeeded`인 것을 확인했다.
 
 ### 2026-11-18 통합 검증
 

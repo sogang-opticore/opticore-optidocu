@@ -3,16 +3,18 @@ from __future__ import annotations
 
 import secrets
 from contextlib import asynccontextmanager
+from datetime import datetime
 from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, File, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
+from optidocu.a_pipeline.api import make_router
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
 from optidocu.backend.inputs import InputError
@@ -22,8 +24,11 @@ from optidocu.backend.schemas import (
     DocumentResponse,
     ErrorEnvelope,
     HealthResponse,
+    IntakeChunksResponse,
     ResultResponse,
     ReviewResponse,
+    RfqIntakeResponse,
+    RfqIntakesResponse,
     RunDetailResponse,
     RunDocumentsResponse,
     RunResponse,
@@ -60,7 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise ServiceError("unauthorized", "API 인증이 필요합니다.", 401)
 
     app = FastAPI(title="OptiDocu Backend", version="0.1.0", lifespan=lifespan,
-                  description="개발 패킷과 고정 응답을 사용하는 API·저장·실행기 검증 버전. 실제 AI 분석 아님.")
+                  description="개발 패킷 실행 및 업로드 RFQ의 회사별 A 파이프라인 API.")
 
     def backend(request: Request) -> Backend:
         return request.app.state.backend
@@ -92,6 +97,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def unexpected_error(_request, _exc):
         return error_response("internal_error", "서버 처리 중 오류가 발생했습니다.", 500)
 
+    def download(doc: dict, data: bytes) -> Response:
+        # Serve source bytes as downloads; SVG/HTML inputs are never executable inline content.
+        return Response(content=data, media_type="application/octet-stream",
+                        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(doc['filename'])}",
+                                 "X-Content-Type-Options": "nosniff", "ETag": f'"{doc["sha256"]}"'})
+
+    def downloadable(description: str):
+        return {200: {"description": description,
+                      "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}}
+
     def errors(*statuses: int):
         descriptions = {
             400: "Invalid operation or empty upload",
@@ -99,6 +114,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             404: "Run or allowed document not found",
             409: "Execution state, input snapshot, or review revision conflict",
             413: "Upload size limit exceeded",
+            415: "Unsupported file type or file content that does not match its extension",
             422: "Request validation or development input validation failed",
             500: "Storage, database, or internal processing failure",
         }
@@ -127,6 +143,59 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await file.close()
 
+    @app.post("/api/v1/rfqs", status_code=201, dependencies=auth, response_model=RfqIntakeResponse,
+              responses=errors(400, 401, 413, 415, 422, 500))
+    async def create_intake(rfq: UploadFile = File(..., description="RFQ 본문 파일"),
+                            attachments: list[UploadFile] | None = File(None, description="첨부 파일(여러 개)"),
+                            customer: str | None = Form(None, max_length=128),
+                            customer_request_id: str | None = Form(None, max_length=128),
+                            customer_request_rev: str | None = Form(None, max_length=32),
+                            received_at: datetime | None = Form(None, description="RFQ 수신 시각(시간대 포함, 없으면 업로드 시각)"),
+                            note: str = Form("", max_length=10_000),
+                            service: Backend = Depends(backend)):
+        uploads = [rfq, *(attachments or [])]
+        try:
+            files, total = [], 0
+            for upload in uploads:
+                data = await upload.read(settings.max_upload_bytes + 1)
+                total += len(data)
+                # Stop reading once the combined size is over, instead of buffering every file first.
+                if total > settings.max_intake_bytes:
+                    raise ServiceError("intake_too_large", "한 접수의 전체 파일 크기 제한을 초과했습니다.", 413)
+                files.append((upload.filename or "document.bin", data))
+            return service.create_intake(files, customer=customer, customer_request_id=customer_request_id,
+                                         customer_request_rev=customer_request_rev, received_at=received_at, note=note)
+        finally:
+            for upload in uploads:
+                await upload.close()
+
+    @app.get("/api/v1/rfqs", dependencies=auth, response_model=RfqIntakesResponse, responses=errors(401, 422, 500))
+    def intakes(limit: int = Query(50, ge=1, le=200), service: Backend = Depends(backend)):
+        return {"intakes": service.intakes(limit)}
+
+    @app.get("/api/v1/rfqs/{intake_id}", dependencies=auth, response_model=RfqIntakeResponse,
+             responses=errors(401, 404, 422, 500))
+    def intake(intake_id: UUID, service: Backend = Depends(backend)):
+        return service.intake(str(intake_id))
+
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}", dependencies=auth, response_class=Response,
+             responses={**errors(401, 404, 422, 500), **downloadable("Immutable source bytes uploaded with this intake")})
+    def intake_original(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        return download(*service.intake_original(str(intake_id), str(document_id)))
+
+    @app.get("/api/v1/rfqs/{intake_id}/chunks", dependencies=auth, response_model=IntakeChunksResponse,
+             responses=errors(401, 404, 422, 500))
+    def intake_chunks(intake_id: UUID, service: Backend = Depends(backend)):
+        return service.intake_chunks(str(intake_id))
+
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/rendered", dependencies=auth,
+             response_class=Response, responses={**errors(401, 404, 409, 422, 500), 200: {
+                 "description": "Text that chunk line ranges point into: the Markdown, or the PDF/Excel rendition",
+                 "content": {"text/plain": {"schema": {"type": "string"}}}}})
+    def intake_rendered(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        return PlainTextResponse(service.intake_rendered(str(intake_id), str(document_id)),
+                                 headers={"X-Content-Type-Options": "nosniff"})
+
     @app.post("/api/v1/runs", status_code=202, dependencies=auth, response_model=RunResponse,
               responses=errors(400, 401, 404, 409, 422, 500))
     def create_run(body: CreateRun, service: Backend = Depends(backend)):
@@ -148,16 +217,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"documents": service.documents(str(run_id))}
 
     @app.get("/api/v1/runs/{run_id}/documents/{document_id}", dependencies=auth, response_class=Response,
-             responses={**errors(401, 404, 422, 500), 200: {
-                 "description": "Immutable source bytes allowed for this run",
-                 "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
-             }})
+             responses={**errors(401, 404, 422, 500), **downloadable("Immutable source bytes allowed for this run")})
     def original(run_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
-        doc, data = service.original(str(run_id), str(document_id))
-        # Serve source bytes as downloads; SVG/HTML inputs are never executable inline content.
-        return Response(content=data, media_type="application/octet-stream",
-                        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(doc['filename'])}",
-                                 "X-Content-Type-Options": "nosniff", "ETag": f'"{doc["sha256"]}"'})
+        return download(*service.original(str(run_id), str(document_id)))
 
     @app.get("/api/v1/runs/{run_id}/review", dependencies=auth, response_model=ReviewResponse,
              responses=errors(401, 404, 422, 500))
@@ -169,4 +231,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def save_review(run_id: UUID, body: SaveReview, service: Backend = Depends(backend)):
         return service.save_review(str(run_id), body)
 
+    app.include_router(make_router(auth))
     return app

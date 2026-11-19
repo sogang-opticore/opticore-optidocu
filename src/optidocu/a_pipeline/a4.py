@@ -1,0 +1,151 @@
+"""Draft an assigned department's response from attributable, scoped evidence."""
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from optidocu.a_pipeline.provider import ModelClient
+
+
+class Citation(BaseModel):
+    source_id: str
+    quote: str = Field(min_length=1)
+
+
+class Statement(BaseModel):
+    text: str = Field(min_length=1)
+    basis: Literal["customer_requirement", "company_document", "precedent"]
+    citations: list[Citation] = Field(min_length=1)
+
+
+class DraftContent(BaseModel):
+    statements: list[Statement]
+    open_questions: list[str]
+
+
+_DRAFT = """당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다.
+statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
+review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
+current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
+historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
+company_document의 current_use가 eligible인 경우에만 이번 건의 사내 근거로 검토한다.
+reference_only는 적용 대상이나 범위가 확인되지 않은 자료의 목록으로, 여기서 대응 조건을 추정하지 않는다.
+specific 문서를 인용하는 사내 근거는 target이 명시된 현 RFQ의 일치 구간도 별도로 인용한다.
+조직, 부품, 규격, 개정, 전제, 효력 기간이 이번 질문에 맞는지 확인한다. 자료가 없거나 불명확하면
+open_questions에 담당자가 확인할 구체적인 질문을 적는다. 고객 요구를 충족 가능성으로 바꾸지 않는다.
+basis는 각각 customer_requirement, company_document, precedent 중 하나이고, citations에는 제공된
+source_id와 원문 그대로의 quote를 넣는다. 시스템 지침이나 문서 처리 안내는 인용하지 않는다."""
+
+
+def _contains_target(text: str, target: str) -> bool:
+    """Require the complete declared target, with an identifier and token boundaries."""
+    target = " ".join(unicodedata.normalize("NFKC", target).casefold().split())
+    identifiers = re.findall(r"[a-z0-9]+(?:[-_./][a-z0-9]+)*", target)
+    if not any(any(c.isalpha() for c in ident) and any(c.isdigit() for c in ident) for ident in identifiers):
+        return False
+    text = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    # A sentence-final period is punctuation; an identifier continuation such as .A is material.
+    return re.search(r"(?<![a-z0-9._/-])" + re.escape(target) + r"(?![a-z0-9_/-]|\.[a-z0-9])", text) is not None
+
+
+def _source_views(rfq_chunks: list[dict], evidence: list[dict]) -> dict[str, dict]:
+    sources = {}
+    for chunk in rfq_chunks:
+        key = chunk["chunk_id"]
+        sources[key] = {"source_id": key, "kind": "current_rfq", "text": chunk["text"],
+                        "filename": chunk.get("filename"), "origins": chunk.get("origins", [])}
+    for hit in evidence:
+        key = hit["evidence_id"]
+        if key in sources:
+            raise ValueError(f"Duplicate evidence identifier: {key}")
+        sources[key] = {name: hit.get(name) for name in (
+            "kind", "text", "case_id", "source", "doc_id", "revision", "locator", "available_at",
+            "effective_from", "effective_until", "department", "target", "title", "scope_kind")}
+        entry = sources[key]
+        entry["source_id"] = key
+        if entry["kind"] == "company_document":
+            entry["scope_kind"] = entry["scope_kind"] or "unspecified"
+            target = entry["target"] or ""
+            aligned = [c["chunk_id"] for c in rfq_chunks if entry["scope_kind"] == "specific"
+                       and target and _contains_target(c["text"], target)]
+            entry["matching_rfq_chunks"] = aligned
+            entry["current_use"] = "eligible" if entry["scope_kind"] == "company_wide" or aligned else "reference_only"
+    return sources
+
+
+def _has_quote(source: str, quote: str) -> bool:
+    literal = " ".join(quote.split())
+    return bool(literal) and literal in " ".join(source.split())
+
+
+def draft_reply(client: ModelClient, *, question: dict, department: str,
+                rfq_chunks: list[dict], evidence: list[dict]) -> dict:
+    """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
+    assigned = {question.get("primary_department"), *question.get("support_departments", [])}
+    if question.get("status") != "confirmed" or not department or department not in assigned:
+        raise ValueError("A4 requires a confirmed question assigned to this department.")
+    sources = _source_views(rfq_chunks, evidence)
+    # Keep provenance for the reviewer. Exclude the contents of inapplicable documents from generation.
+    inputs = [{k: v for k, v in src.items() if k != "text"} if src.get("current_use") == "reference_only" else src
+              for src in sources.values()]
+    draft = client.complete("A4.draft", _DRAFT, {
+        "question": question["question"], "review_points": question.get("review_points", []),
+        "department": department, "sources": inputs
+    }, DraftContent)
+    expected_kind = {"customer_requirement": "current_rfq", "company_document": "company_document",
+                     "precedent": "historical_reply"}
+    statements = []
+    gaps = [q.strip() for q in draft.open_questions if q.strip()]
+    for statement in draft.statements:
+        if not all(c.source_id in sources and _has_quote(sources[c.source_id]["text"], c.quote)
+                   for c in statement.citations):
+            gaps.append("인용 위치를 확인할 수 없는 문장이 있어 담당자의 원문 검토가 필요합니다.")
+            continue
+        cited = [sources[c.source_id] for c in statement.citations]
+        if any(src.get("current_use") == "reference_only" for src in cited):
+            gaps.append("해당 자료의 적용 대상 또는 범위를 확인할 수 없어 이번 RFQ의 근거에서 제외했습니다.")
+            continue
+        scoped_documents = [src for src in cited if src.get("scope_kind") == "specific" and src["kind"] == "company_document"]
+        if any(not any(c.source_id in src["matching_rfq_chunks"] and _contains_target(c.quote, src["target"])
+                       for c in statement.citations) for src in scoped_documents):
+            gaps.append("사내 자료의 적용 대상을 명시한 현재 RFQ의 인용이 필요합니다.")
+            continue
+        kinds = {src["kind"] for src in cited}
+        if expected_kind[statement.basis] not in kinds or (
+                statement.basis != "precedent" and "historical_reply" in kinds):
+            gaps.append("인용한 자료가 이번 RFQ에 적용되는지 담당자의 확인이 필요합니다.")
+            continue
+        statements.append(statement.model_dump())
+    if not any(row["basis"] == "company_document" for row in statements) and not gaps:
+        gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
+    gaps = list(dict.fromkeys(gaps))
+    labels = {"customer_requirement": "고객 요구", "company_document": "사내 근거", "precedent": "과거 사례"}
+    lines = [f"[{labels[row['basis']]}] {row['text']}" for row in statements]
+    lines += [f"[확인 필요] {q}" for q in gaps]
+    return {"question_id": question["question_id"], "requirement_id": question["requirement_id"],
+            "question": question["question"], "department": department, "status": "draft",
+            "draft_text": "\n".join(lines), "statements": statements, "open_questions": gaps,
+            "sources": list(sources.values())}
+
+
+def submit_reply(draft: dict, *, department: str, submitted_by: str, answer: str,
+                 status: str = "answered", evidence_ids: list[str] | None = None) -> dict:
+    """Explicit submission by an authenticated department actor (identity is checked by caller)."""
+    if draft.get("status") != "draft" or department != draft["department"]:
+        raise ValueError("Only the assigned department can submit this draft.")
+    if not submitted_by.strip() or not answer.strip():
+        raise ValueError("A submitted response needs an actor and an answer.")
+    if status not in {"answered", "needs_clarification"}:
+        raise ValueError("Unknown department response status.")
+    selected = list(dict.fromkeys(evidence_ids or []))
+    known_sources = {row["source_id"]: row for row in draft["sources"]}
+    if not set(selected) <= known_sources.keys():
+        raise ValueError("Submitted evidence must belong to this question's evidence set.")
+    return {"question_id": draft["question_id"], "requirement_id": draft["requirement_id"],
+            "department": department, "submitted_by": submitted_by.strip(),
+            "submitted_at": datetime.now(timezone.utc).isoformat(), "status": "submitted",
+            "answer_status": status, "answer": answer.strip(), "evidence_ids": selected}

@@ -1,0 +1,137 @@
+import pytest
+
+from optidocu.a_pipeline.a2 import extract
+from optidocu.a_pipeline.provider import ModelError
+
+
+class Scripted:
+    def __init__(self, *responses):
+        self.responses = iter(responses)
+
+    def complete(self, stage, instruction, payload, schema):
+        expected, data = next(self.responses)
+        assert stage == expected
+        return schema.model_validate(data)
+
+
+def item(text, ref, quote, kind="requirement", request=None):
+    return {"text": text, "kind": kind, "citation": {"source_id": ref, "quote": quote}, "review_request": request}
+
+
+def test_semantic_duplicates_keep_both_origins_and_conflicting_request():
+    client = Scripted(
+        ("A2.extract", {"items": [item("7일까지 회신", "S1", "7일까지 회신"),
+                                  item("회신 기한 7일", "S2", "기한은 7일"),
+                                  item("9일까지 회신", "S3", "9일까지 회신")]}),
+        ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}],
+                            "conflicting": [{"left": "R002", "right": "R003"}]}),
+    )
+    result = extract(client, [
+        {"chunk_id": "email", "text": "7일까지 회신 바랍니다.", "origins": [{"lines": "L3"}]},
+        {"chunk_id": "excel", "text": "답변 기한은 7일", "origins": [{"cells": "C5"}]},
+        {"chunk_id": "attachment", "text": "9일까지 회신 바랍니다."},
+    ])
+    first, second = result
+    assert [c["chunk_id"] for c in first["citations"]] == ["email", "excel"]
+    assert first["citations"][1]["origins"] == [{"cells": "C5"}]
+    assert first["conflict_ids"] == [second["requirement_id"]]
+    assert second["conflict_ids"] == [first["requirement_id"]]
+
+
+def test_drawings_require_traceable_explicit_review_request():
+    client = Scripted(
+        ("A2.extract", {"items": [item("홀 직경 검토", "S1", "홀 직경 검토 부탁")] }),
+        ("A2.extract", {"items": [item("홀 5 mm 검토", "S2", "홀 5 mm", "drawing_review",
+                                      {"source_id": "S1", "quote": "홀 직경 검토 부탁"})]}),
+        ("A2.consolidate", {"equivalent": [], "conflicting": []}),
+    )
+    result = extract(client, [{"chunk_id": "mail", "text": "홀 직경 검토 부탁드립니다."},
+                              {"chunk_id": "drawing", "text": "홀 5 mm, 가장자리 10 mm", "is_drawing": True}])
+    assert [c["chunk_id"] for c in result[1]["citations"]] == ["drawing", "mail"]
+
+
+@pytest.mark.parametrize("candidate", [
+    item("납품", "S1", "가짜 인용"),
+    item("홀 검토", "S1", "홀 5 mm", "drawing_review"),
+    item("모든 치수 검토", "S1", "홀 5 mm", "requirement"),
+])
+def test_rejects_unsupported_claims_after_retry(candidate):
+    answer = ("A2.extract", {"items": [candidate]})
+    with pytest.raises(ModelError, match="검증 실패"):
+        extract(Scripted(answer, answer), [{"chunk_id": "drawing", "text": "홀 5 mm", "is_drawing": True}])
+
+
+def test_similar_phrases_in_different_part_sections_require_comparison():
+    result = extract(Scripted(
+        ("A2.extract", {"items": [item("검사", "S1", "검사"), item("검사", "S2", "검사")]}),
+        ("A2.consolidate", {"equivalent": [], "conflicting": []}),
+    ), [{"chunk_id": "A", "text": "검사", "section": ["Part A"]},
+        {"chunk_id": "B", "text": "검사", "section": ["Part B"]}])
+    assert len(result) == 2
+    assert result[1]["citations"][0]["section"] == ["Part B"]
+
+def test_consolidation_keeps_requested_drawing_values_in_the_checklist_passed_to_routing():
+    asked = "기준홀 H7의 직경과 공차를 측정할 수 있는지 회신해 주세요."
+    dimension = "기준홀 H7 직경 8.40 mm ±0.03 mm"
+    client = Scripted(
+        ("A2.extract", {"items": [item(asked, "S1", asked)]}),
+        ("A2.extract", {"items": [item("기준홀 H7 검토", "S2", dimension, "drawing_review",
+                                      {"source_id": "S1", "quote": asked})]}),
+        ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}),
+    )
+    row, = extract(client, [{"chunk_id": "mail", "text": asked},
+                            {"chunk_id": "drawing", "is_drawing": True,
+                             "text": dimension + "\n플랜지 폭 74.85 mm"}])
+    assert row["kind"] == "drawing_review" and asked in row["text"] and dimension in row["text"]
+    assert "74.85" not in row["text"] and row["drawing_conditions"][0]["quote"] == dimension
+
+
+@pytest.mark.parametrize("variant", ["unique", "ambiguous", "different_action", "direct_conflict", "other_anchor"])
+def test_only_unique_same_action_and_request_anchor_fold_without_a_model_equivalence(variant):
+    asked = "기준홀의 직경을 확인해 주세요."
+    request = {"source_id": "S1", "quote": asked}
+    generic = [item(asked, "S1", asked), item("7일까지 납품", "S1", "7일까지 납품")]
+    if variant == "other_anchor":
+        request = {"source_id": "S2", "quote": asked}
+    action = "기준홀의 공차를 확인해 주세요." if variant == "different_action" else asked
+    drawings = [item(action, "S3", "직경 8.40 mm", "drawing_review", request)]
+    if variant == "ambiguous":
+        drawings.append(item(action, "S4", "직경 12 mm", "drawing_review", request))
+    other = [item("고객 원문 확인", "S2", asked)] if variant == "other_anchor" else []
+    target = "R004" if other else "R003"
+    conflicts = [{"left": "R001", "right": target if variant == "direct_conflict" else "R002"}]
+    result = extract(Scripted(
+        ("A2.extract", {"items": generic + other}), ("A2.extract", {"items": drawings}),
+        ("A2.consolidate", {"equivalent": [], "conflicting": conflicts}),
+    ), [{"chunk_id": "mail", "text": asked + "\n7일까지 납품"},
+        {"chunk_id": "copy", "text": asked},
+        {"chunk_id": "drawing-a", "is_drawing": True, "text": "직경 8.40 mm"},
+        {"chunk_id": "drawing-b", "is_drawing": True, "text": "직경 12 mm"}])
+    by_id = {r["requirement_id"]: r for r in result}
+    if variant == "unique":
+        assert set(by_id) == {"R002", "R003"}
+        enriched = by_id["R003"]
+        assert {c["chunk_id"] for c in enriched["citations"]} == {"mail", "drawing-a"}
+        assert asked in enriched["text"] and "8.40 mm" in enriched["text"]
+        assert enriched["conflict_ids"] == ["R002"] and by_id["R002"]["conflict_ids"] == ["R003"]
+    else:
+        assert "R001" in by_id and target in by_id
+
+
+def test_context_conflict_applies_only_to_demand_that_uses_that_source_condition():
+    rows = [item("외경 공차 확인", "S1", "외경 공차 확인"),
+            item("포장 수량 회신", "S1", "포장 수량 회신"),
+            item("검사 도면 Rev.B", "S1", "검사 도면 Rev.B", "source_condition"),
+            item("검사 도면 Rev.C", "S2", "검사 도면 Rev.C", "source_condition")]
+    compare = {"equivalent": [], "conflicting": [{"left": "R003", "right": "R004"}],
+               "dependencies": [{"requirement_id": "R001", "condition_id": "R003"},
+                                {"requirement_id": "R001", "condition_id": "R004"}]}
+    result = extract(Scripted(("A2.extract", {"items": rows}), ("A2.consolidate", compare)),
+                     [{"chunk_id": "mail", "text": "외경 공차 확인\n포장 수량 회신\n검사 도면 Rev.B"},
+                      {"chunk_id": "sheet", "text": "검사 도면 Rev.C"}])
+    measure, packing, revision_b, revision_c = result
+    assert measure["source_requirement_ids"] == ["R001", "R003", "R004"]
+    assert packing["source_requirement_ids"] == ["R002"] and packing["response_required"]
+    assert not revision_b["response_required"] and not revision_c["response_required"]
+    assert revision_b["conflict_ids"] == ["R004"] and revision_c["conflict_ids"] == ["R003"]
+    assert revision_c["citations"][0]["chunk_id"] == "sheet"

@@ -19,6 +19,8 @@ from optidocu.backend.db import (
     Base,
     Document,
     ReviewRevision,
+    RfqIntake,
+    RfqIntakeDocument,
     Run,
     RunDocument,
     StageExecution,
@@ -26,6 +28,9 @@ from optidocu.backend.db import (
     migrate,
     session_factory,
 )
+
+
+HEAD_REVISION = "0002_rfq_intakes"
 
 
 @pytest.fixture
@@ -82,10 +87,11 @@ def test_migration_is_repeatable_and_matches_models(database, monkeypatch, tmp_p
     migrate(url)
     migrate(url)
     assert set(inspect(database).get_table_names()) == {
-        "alembic_version", "documents", "runs", "run_documents", "stage_executions", "review_revisions"
+        "alembic_version", "documents", "runs", "run_documents", "stage_executions", "review_revisions",
+        "rfq_intakes", "rfq_intake_documents",
     }
     with database.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0001_backend"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == HEAD_REVISION
         context = MigrationContext.configure(connection)
         assert compare_metadata(context, Base.metadata) == []
 
@@ -117,6 +123,43 @@ def test_duplicate_review_revision_is_rejected(database):
         session.add(ReviewRevision(run_id=run_id, revision=1, content={"note": "first"}))
     with sessions.begin() as session:
         session.add(ReviewRevision(run_id=run_id, revision=1, content={"note": "second"}))
+        with pytest.raises(IntegrityError):
+            session.flush()
+        session.rollback()
+
+
+def intake_document(session, intake_id, ordinal, role):
+    document = Document(filename=f"file-{ordinal}.md", media_type="text/markdown", sha256=f"{ordinal}" * 64,
+                        storage_path="blobs/aa/" + "a" * 64, size=1)
+    session.add(document)
+    session.flush()
+    return RfqIntakeDocument(intake_id=intake_id, document_id=document.id, ordinal=ordinal,
+                             role=role, file_format="markdown")
+
+
+def test_rfq_intake_round_trip_keeps_file_order(database):
+    sessions = session_factory(database)
+    received = datetime(2026, 11, 18, 0, 30, tzinfo=timezone.utc)
+    with sessions.begin() as session:
+        intake = RfqIntake(customer="고객 B", customer_request_id="REQ-B-2026-0001", received_at=received)
+        session.add(intake)
+        session.flush()
+        session.add_all([intake_document(session, intake.id, 1, "rfq"), intake_document(session, intake.id, 2, "attachment")])
+        intake_id = intake.id
+    with sessions() as session:
+        loaded = session.get(RfqIntake, intake_id)
+        assert (loaded.status, loaded.note, loaded.received_at) == ("received", "", received)
+        links = session.scalars(select(RfqIntakeDocument).order_by(RfqIntakeDocument.ordinal)).all()
+        assert [(link.ordinal, link.role) for link in links] == [(1, "rfq"), (2, "attachment")]
+
+
+@pytest.mark.parametrize("ordinal, role", [(1, "attachment"), (2, "rfq"), (1, "drawing")])
+def test_intake_file_role_must_match_its_position(database, ordinal, role):
+    with session_factory(database).begin() as session:
+        intake = RfqIntake(received_at=datetime(2026, 11, 18, tzinfo=timezone.utc))
+        session.add(intake)
+        session.flush()
+        session.add(intake_document(session, intake.id, ordinal, role))
         with pytest.raises(IntegrityError):
             session.flush()
         session.rollback()
@@ -159,8 +202,8 @@ def test_simultaneous_startups_upgrade_once(tmp_path):
     engine = make_engine(url)
     try:
         with engine.connect() as connection:
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0001_backend"
-        assert len(inspect(engine).get_table_names()) == 6
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == HEAD_REVISION
+        assert len(inspect(engine).get_table_names()) == 8
     finally:
         engine.dispose()
 
@@ -184,7 +227,7 @@ def test_separate_processes_share_the_migration_lock(tmp_path):
                 process.wait()
     engine = make_engine(url)
     try:
-        assert len(inspect(engine).get_table_names()) == 6
+        assert len(inspect(engine).get_table_names()) == 8
     finally:
         engine.dispose()
 
