@@ -225,3 +225,59 @@ def test_drawing_summary_respects_cited_diameter_and_tolerance(summary, accepted
     else:
         with pytest.raises(ModelError, match="도면"):
             extract(Scripted(mail, drawing, drawing), sources)
+
+
+# 2026-11-19, partial fixture: score coverage of the two original requests
+# separately from whether each can be answered in its own checklist row.
+PACKING_REQUEST = "품번 TEST의 현행 표준 포장 기준으로 한 상자에 포장되는 수량을 회신해 주세요."
+PACKING_SUMMARY = "품번 TEST의 현행 표준 포장 기준에 따른 상자당 수량 회신"
+CERTIFICATE_SUMMARY = "초도 납품 시 국문 재질성적서 PDF 제공 가능 여부 회신"
+
+
+@pytest.mark.parametrize(("variant", "missing", "distinct_rows"), [
+    ("separate", set(), True),
+    ("merged", set(), False),
+    ("packing_only", {"sheet"}, None),
+    ("certificate_only", {"mail"}, None),
+    ("conditions_lost", {"sheet"}, None),
+    ("citation_only", {"sheet"}, None),
+])
+def test_partial_intake_source_coverage_and_separation(variant, missing, distinct_rows):
+    # These paraphrases label only the controlled fake responses below. They
+    # are not a keyword rubric for unseen RFQs or freely worded model output.
+    expected = {
+        "mail": (PACKING_REQUEST, PACKING_SUMMARY),
+        "sheet": (CERTIFICATE_REQUEST, CERTIFICATE_SUMMARY),
+    }
+    sources = [{"chunk_id": key, "text": quote} for key, (quote, _) in expected.items()]
+    packing = item(PACKING_SUMMARY, "S1", PACKING_REQUEST)
+    certificate = item(CERTIFICATE_SUMMARY, "S2", CERTIFICATE_REQUEST)
+    candidates = [packing, certificate]
+    equivalent = []
+    if variant == "packing_only":
+        candidates = [packing]
+    elif variant == "certificate_only":
+        candidates = [certificate]
+    elif variant == "conditions_lost":
+        certificate["text"] = "재질성적서 제공 여부 회신"
+    elif variant in {"merged", "citation_only"}:
+        equivalent = [{"left": "R001", "right": "R002"}]
+        if variant == "merged":
+            packing["text"] += " / " + CERTIFICATE_SUMMARY
+
+    replies = [("A2.extract", {"items": candidates})]
+    if len(candidates) > 1:
+        replies.append(("A2.consolidate", {"equivalent": equivalent, "conflicting": []}))
+    result = extract(Scripted(*replies), sources)
+
+    covered_by = {}
+    for key, (quote, summary) in expected.items():
+        covered_by[key] = {
+            row["requirement_id"] for row in result
+            if row["response_required"] and summary in row["text"]
+            and any(c["chunk_id"] == key and c["quote"] == quote for c in row["citations"])
+        }
+    observed_missing = {key for key, ids in covered_by.items() if not ids}
+    assert observed_missing == missing
+    separated = None if observed_missing else covered_by["mail"].isdisjoint(covered_by["sheet"])
+    assert separated is distinct_rows
