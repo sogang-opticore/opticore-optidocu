@@ -158,3 +158,15 @@ def test_retries_summary_drift_even_with_a_literal_citation(quote, wrong, correc
     assert row["citations"][0]["quote"] == quote
     with pytest.raises(ModelError, match="원문 검증 실패"):
         extract(Scripted(bad, bad), sources)
+
+
+@pytest.mark.parametrize("summary", [
+    "초도 납품 시 국문 재질성적서 PDF 제공 가능 여부를 확인해 달라는 요청",
+    "국문 재질성적서 PDF를 제공할 수 있는지 회신",
+])
+def test_feasibility_request_passes_on_first_response(summary):
+    # Scripted has exactly one reply, so an unexpected retry fails this test.
+    client = Scripted(("A2.extract", {"items": [item(summary, "S1", CERTIFICATE_REQUEST)]}))
+    row, = extract(client, [{"chunk_id": "mail", "text": CERTIFICATE_REQUEST}])
+    assert row["text"] == summary
+    assert row["citations"][0]["quote"] == CERTIFICATE_REQUEST
