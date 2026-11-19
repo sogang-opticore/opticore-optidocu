@@ -36,8 +36,17 @@ def message(data):
 
 
 def attachments(data):
+    """Files carried by the mail: named attachments, and forwarded messages as `forwarded-<n>.eml`.
+
+    A forwarded message (message/rfc822) has no file name, but it often holds the original request,
+    so it is kept instead of being dropped. Unnamed inline parts (e.g. signature images) are skipped.
+    """
+    forwarded = 0
     for item in message(data).iter_attachments():
-        if item.get_filename():
+        if item.get_content_type() == "message/rfc822":
+            forwarded += 1
+            yield item.get_filename() or f"forwarded-{forwarded}.eml", item.get_content().as_bytes()
+        elif item.get_filename():
             yield item.get_filename(), item.get_payload(decode=True) or b""
 
 

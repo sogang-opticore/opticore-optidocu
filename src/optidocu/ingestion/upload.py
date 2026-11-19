@@ -26,7 +26,7 @@ from optidocu.ingestion.mail import render_mail
 from optidocu.ingestion.header import parse_header
 from optidocu.ingestion.splitter import MAX_CHARS, Piece, split_body
 
-LOADER_VERSION = "upload-2"     # 결과가 달라지는 변경이면 올린다(접수 조각 캐시의 이름에 들어간다)
+LOADER_VERSION = "upload-3"     # 결과가 달라지는 변경이면 올린다(접수 조각 캐시의 이름에 들어간다) · 3: 메일 첨부 진단
 WORLD = "INTAKE"
 REVISION = "1"
 # 확장자가 붙은 파일 이름. 빈칸 없는 이름만 잡고, 확장자 뒤에 한글 조사가 붙어도 된다(drawing.pdf와).

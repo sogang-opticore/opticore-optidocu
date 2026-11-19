@@ -43,6 +43,12 @@ CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Exc
                  "분석 실행에는 아직 연결하지 않았습니다.")
 # Tolerated clock difference between the uploader and the server for received_at.
 CLOCK_SKEW = timedelta(minutes=5)
+MAIL_DEPTH = 3     # a mail, a mail forwarded inside it, and one more level; deeper mails are not expanded
+ATTACHMENT_ISSUES = {
+    "empty_document": "빈 파일", "upload_too_large": "파일 크기 제한 초과", "unsupported_format": "지원하지 않는 형식",
+    "format_mismatch": "확장자와 내용이 맞지 않음", "duplicate_filename": "같은 이름의 다른 파일이 이미 있음",
+    "intake_limit": "접수 한도(파일 수·전체 크기·전달 단계) 초과",
+}
 
 
 def now() -> datetime:
@@ -120,15 +126,12 @@ class Backend:
 
         Every file is checked before anything is written, so a rejected intake leaves no record.
         """
-        from optidocu.ingestion.mail import attachments
-        embedded = []
-        for filename, content in files:
-            if filename.lower().endswith(".eml"):
-                embedded.extend(attachments(content))
-        if embedded:
-            files = [*files, *embedded]
-            if sum(len(content) for _, content in files) > self.settings.max_intake_bytes:
-                raise ServiceError("intake_too_large", "메일 첨부를 포함한 접수 크기를 초과했습니다.", 413)
+        if len(files) > self.settings.max_intake_files:
+            raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
+        # Files inside an uploaded mail never reject the intake: an unusable one (a signature image,
+        # an empty part, a copy of another upload) is left out and reported with the mail's chunks.
+        embedded, _skipped = self._mail_attachments(files)
+        files = [*files, *embedded]
         if len(files) > self.settings.max_intake_files:
             raise ServiceError("too_many_files", f"한 접수에는 파일을 {self.settings.max_intake_files}개까지 올릴 수 있습니다.")
         checked, seen = [], set()
@@ -180,6 +183,71 @@ class Backend:
                                               role="rfq" if ordinal == 1 else "attachment", file_format=found.name))
             session.flush()
             return self._intake_view(session, intake)
+
+    def _attachment_issue(self, name: str, content: bytes, digests: set[str], names: set[str]) -> str | None:
+        if not content:
+            return "empty_document"
+        if len(content) > self.settings.max_upload_bytes:
+            return "upload_too_large"
+        try:
+            formats.check(name, content)
+        except formats.FormatError as exc:
+            return exc.code
+        if hashlib.sha256(content).hexdigest() in digests:
+            return "duplicate_document"
+        if filename_key(name) in names:
+            return "duplicate_filename"
+        return None
+
+    def _mail_attachments(self, files: list[tuple[str, bytes]]) -> tuple[list[tuple[str, bytes]], list[tuple[str, str]]]:
+        """Files carried by uploaded mails, including forwarded mails, within the intake limits.
+
+        Returns (kept, skipped) where skipped holds (file name, reason). Nesting stops at MAIL_DEPTH.
+        """
+        from optidocu.ingestion.mail import attachments
+
+        digests = {hashlib.sha256(content).hexdigest() for _, content in files}
+        names = {filename_key(safe_filename(name)) for name, _ in files}
+        count, total = len(files), sum(len(content) for _, content in files)
+        kept, skipped = [], []
+        queue = [(content, 1) for name, content in files if name.lower().endswith(".eml")]
+        while queue:
+            mail, depth = queue.pop(0)
+            for raw_name, content in attachments(mail):
+                name = safe_filename(raw_name)
+                issue = self._attachment_issue(name, content, digests, names)
+                if issue is None and (count >= self.settings.max_intake_files
+                                      or total + len(content) > self.settings.max_intake_bytes):
+                    issue = "intake_limit"
+                if issue:
+                    skipped.append((name, issue))
+                    continue
+                kept.append((name, content))
+                digests.add(hashlib.sha256(content).hexdigest())
+                names.add(filename_key(name))
+                count, total = count + 1, total + len(content)
+                if name.lower().endswith(".eml") and depth < MAIL_DEPTH:
+                    queue.append((content, depth + 1))
+        return kept, skipped
+
+    def _mail_diagnostics(self, intake: dict) -> list[dict]:
+        """Attachments a stored mail carries that are not documents of the intake, and why."""
+        from optidocu.ingestion.mail import attachments
+
+        registered = {d["sha256"] for d in intake["documents"]}
+        names = {filename_key(d["filename"]) for d in intake["documents"]}
+        notes = []
+        for document in intake["documents"]:
+            if document["file_format"] != "email":
+                continue
+            for raw_name, content in attachments(self._upload_file(document).content):
+                if hashlib.sha256(content).hexdigest() in registered:
+                    continue
+                name = safe_filename(raw_name)
+                issue = self._attachment_issue(name, content, set(), names) or "intake_limit"
+                notes.append({"document_id": document["id"], "code": "attachment_not_registered", "origin": None,
+                              "detail": f"{name}: {ATTACHMENT_ISSUES.get(issue, issue)} — 접수 문서로 분리하지 않았다"})
+        return notes
 
     def _intake_view(self, session, intake: RfqIntake) -> dict:
         rows = session.execute(select(Document, RfqIntakeDocument)
@@ -252,7 +320,8 @@ class Backend:
             "relations": [{"kind": r.kind, "from_document_id": r.from_document_id, "chunk_id": r.chunk_id,
                            "to_document_id": r.to_document_id, "matched": r.matched} for r in found],
             "diagnostics": [{"document_id": item.document_id, "code": code, "origin": _origin(o) if o else None,
-                             "detail": detail} for item in loaded for code, o, detail in item.notes],
+                             "detail": detail} for item in loaded for code, o, detail in item.notes]
+                           + self._mail_diagnostics(intake),
             "notice": CHUNKS_NOTICE,
         }
         # A missing loader package is an environment problem, not a property of the file: do not keep it.
