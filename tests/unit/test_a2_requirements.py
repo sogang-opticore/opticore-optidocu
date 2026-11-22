@@ -388,3 +388,63 @@ def test_d02_rendered_rows_keep_partial_quotes_across_a_transitive_merge():
                             ("A2.consolidate", {"equivalent": pairs, "conflicting": []})), sources)
     assert [row["text"] for row in rows] == [D02_PRODUCTION, D02_PACKING]
     assert [len(row["citations"]) for row in rows] == [2, 1]
+
+
+class ReversedSourceMeaning(AssertionError):
+    """A scripted claim that reverses the cited development RFQ survived extraction."""
+
+
+@pytest.mark.parametrize(("case", "quote", "correct", "reversed_claim"), [
+    ("D03", "기준 A=해당 장착면, B=직선 측변, C=각 해당 자유단. H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동합니다. A에 수직한 두께방향 이동은 아닙니다. H1 폭중심15±0.15 / 자유단17±0.15는 유지, H2 폭중심15±0.15 / 상부 자유단9±0.15로 변경. 두 홀 φ6.5±0.10 mm. 특수특성 추가 지정 없음.",
+     "H2 중심은 장착면 위 길이방향 +y로 3.0 mm 이동합니다.",
+     "H2 중심은 장착면에 수직한 두께방향으로 3.0 mm 이동합니다."),
+    ("D04", "[REQ-C-2025-9002-RFQ-v1/1.0](rfq.md) L01. 견적생산로트2,400개, 첫출하2,400개·C-RECV 도착희망2025-11-21. 연간14,400개는 구매전망이며 확정주문/재고인수보장이 아닙니다.",
+     "연간 14,400개는 구매전망입니다.", "연간 14,400개는 확정주문입니다."),
+    ("D05", "[REQ-B-2025-9003-RFQ-v1/1.0](rfq.md) L01. 추가견적총량2,000개, 확정주문0. 기존주문2,000개를 포함한 총4,000개 신규발주라는 뜻이 아닙니다. 도면A 유지, 고객희망10/20 B-RECV 도착, 제출10/13 12:00.",
+     "추가견적총량2,000개, 확정주문0.", "총 4,000개 신규발주입니다."),
+], ids=["d03-drawing-direction", "d04-forecast", "d05-additional-quote"])
+@pytest.mark.parametrize("reverse", [
+    pytest.param(False, id="faithful"),
+    pytest.param(True, id="reversed", marks=pytest.mark.xfail(
+        strict=True, raises=ReversedSourceMeaning,
+        reason="A2 currently retains this reversed claim despite an accurate citation.",
+    )),
+])
+def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, reverse):
+    drawing = case == "D03"
+    location = "drawing.md#L16" if drawing else "quantity-schedule.md#L10"
+    chunk_id = f"rfqs/{case}/{location}"
+    source = {"chunk_id": chunk_id, "text": quote, "is_drawing": drawing,
+              "origins": [{"lines": location.split("#")[1]}]}
+    sources = [source]
+    claim = reversed_claim if reverse else correct
+    responses = []
+    candidate = item(claim, "S1", quote)
+    if drawing:
+        mail = "발신 B-PUR → A-SALES. 새 모듈 커넥터와의 간섭을 줄이기 위해 H2 중심을 이동합니다. 기존 금형 그대로 사용할 수 있을 것으로 기대하므로 가능 여부와 개조/신작 필요를 구분해서 회신해 주세요. 이 문장은 금형 기술검토나 사용승인을 뜻하지 않습니다."
+        sources.insert(0, {"chunk_id": "rfqs/D03/request-mail.md#L11", "text": mail})
+        responses.append(("A2.extract", {"items": [item(mail, "S1", mail)]}))
+        candidate = item(claim, "S2", quote, "drawing_review", {"source_id": "S1", "quote": mail})
+    answer = ("A2.extract", {"items": [candidate]})
+    responses.append(answer)
+    responses.append(("A2.consolidate", {"equivalent": [], "conflicting": []}))
+
+    class RepeatOnRetry(Scripted):
+        def complete(self, stage, instruction, payload, schema):
+            if stage == "A2.extract" and payload.get("validation_feedback"):
+                return schema.model_validate(answer[1])
+            return super().complete(stage, instruction, payload, schema)
+
+    try:
+        rows = extract(RepeatOnRetry(*responses), sources)
+    except ModelError:
+        if reverse:
+            return
+        raise
+    if reverse:
+        if any(reversed_claim in row["text"] for row in rows):
+            raise ReversedSourceMeaning(f"{case}: {reversed_claim}")
+    else:
+        assert any(correct in row["text"] and any(
+            c["chunk_id"] == chunk_id and c["quote"] == quote for c in row["citations"]
+        ) for row in rows)
