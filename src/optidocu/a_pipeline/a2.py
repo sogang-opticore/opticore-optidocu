@@ -128,9 +128,17 @@ def _item_counts(text):
     return {Decimal(value.replace(",", "")) for value in _ITEM_COUNT.findall(text)}
 
 
+# A bare zero in an explicitly labelled order count can carry 개 in prose.
+_BARE_ORDER_ZERO = re.compile(r"확정\s*주문\s*(?:은|이|수량은|수량)?\s*0(?=\s*(?:$|[.,](?!\d)|[;\n]))")
+_ORDER_ZERO_WITH_UNIT = re.compile(r"확정\s*주문\s*(?:은|이|수량은|수량)?\s*0\s*개(?=$|[^\w]|입니다|이며|이다)")
+
+
 def _check_summary(text, citations):
     evidence = "\n".join(citation["quote"] for citation in citations)
-    unsupported = _item_counts(text) - _item_counts(evidence)
+    count_text = text
+    if _BARE_ORDER_ZERO.search(evidence):
+        count_text = _ORDER_ZERO_WITH_UNIT.sub("", text)
+    unsupported = _item_counts(count_text) - _item_counts(evidence)
     if unsupported:
         raise ValueError("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
     if _FEASIBILITY.search(evidence) and _ASSERTED_ACTION.search(text) and not _ASSERTED_ACTION.search(evidence):

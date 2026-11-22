@@ -461,20 +461,9 @@ def extract_d05_order_claim(claim):
     }])
 
 
-class ZeroCountRejected(AssertionError):
-    """The count validator failed to recognize D05's unitless zero."""
-
-
-@pytest.mark.xfail(strict=True, raises=ZeroCountRejected,
-                   reason="D05: the source spells the confirmed order count without 개.")
 def test_d05_accepts_explicit_unit_for_zero_confirmed_orders():
     claim = "확정 주문은 0개입니다."
-    try:
-        row, = extract_d05_order_claim(claim)
-    except ModelError as exc:
-        if "인용 근거에 없는 개수가 있습니다: 0" in str(exc):
-            raise ZeroCountRejected(claim) from exc
-        raise
+    row, = extract_d05_order_claim(claim)
     assert row["text"] == claim
     citation, = row["citations"]
     assert citation["quote"] == D05_SCHEDULE_L10
@@ -491,3 +480,8 @@ def test_d05_rejects_quote_quantity_as_confirmed_order():
         return
     if any(claim in row["text"] for row in rows):
         raise ReversedSourceMeaning(claim)
+
+
+def test_d05_bare_order_zero_does_not_support_an_unrelated_zero():
+    with pytest.raises(ModelError, match="인용 근거에 없는 개수"):
+        extract_d05_order_claim("확정 주문은 0개이며 추가 견적은 0개입니다.")
