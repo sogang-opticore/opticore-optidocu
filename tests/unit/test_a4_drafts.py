@@ -31,7 +31,11 @@ def draft(model):
 def test_history_is_draft_precedent_and_retains_original_evidence():
     answer = draft(Model([statement("precedent", "12개를 검사했다.")]))
     assert answer["status"] == "draft" and answer["open_questions"]
-    assert answer["sources"][0]["revision"] == "B"
+    citation, = answer["statements"][0]["citations"]
+    source, = [s for s in answer["sources"] if s["source_id"] == citation["source_id"]]
+    assert (source["case_id"], source["revision"], source["locator"]) == ("case23", "B", "L14")
+    assert citation["quote"] == "12개를 검사했다." and citation["quote"] in source["text"]
+    assert source["use_label"] == "참고한 자료"
     assert answer["statements"][0]["basis"] == "precedent"
     assert "[과거 사례]" in answer["draft_text"]
 

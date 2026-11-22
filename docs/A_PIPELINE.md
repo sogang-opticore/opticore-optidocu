@@ -161,3 +161,16 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $LAB
 메일과 첨부의 적용 조건이 엇갈리면 `customer_items[].status`가 `source_conflict`인 항목을 확인한다. `report.customer_clarifications`에는 영향을 받는 `affected_requirement_ids`, 상충한 `source_requirement_ids`, 양쪽 원문 인용 `citations`가 담긴다. 이 항목은 주관 담당이 어떤 원문이 유효한지 고객에게 확인할 대상이다. 부서가 같은 값으로 회신해도 원문 상충은 계속 보류되며, 독립적으로 검증된 다른 고객 항목은 중간 초안에 넣을 수 있다.
 
 `GET`으로 워크플로 경로를 조회하면 주관 담당은 전체 상태를, 부서 담당자는 자신의 배정과 회신을 확인할 수 있다. 동일 명령을 같은 리비전에서 재전송하면 저장된 최신 상태를 돌려준다. 리비전 충돌이 발생하면 상태를 다시 조회한다.
+
+## 화면 연동 시 배정 근거와 초안 인용 표시
+
+워크플로 조회 경로는 `GET /api/v1/rfqs/{intake_id}/a-pipeline`이다. 기존 인증과 역할별 응답을 사용한다.
+
+| 표시할 내용 | 응답에서 읽을 값 |
+|---|---|
+| 주관 담당자의 AI 배정 근거 | 각 `questions[]`에서 `evidence_ids` 순서대로 같은 질문의 `retrieved_cases[].evidence_id`를 찾아 `case_id`와 원문을 표시한다. 사례 수는 선택한 근거의 서로 다른 `case_id` 수다. 검색 후보 전체는 `retrieved_cases`에 별도로 들어 있다. |
+| 담당자가 확정한 배정 | `status=confirmed`의 주관·협조 부서를 표시한다. 담당자가 부서를 바꿔도 기존 근거 ID는 AI 제안 당시의 근거다. 부서 담당자용 조회는 확정 질문만 반환하며 배정 이력 필드를 생략한다. |
+| A4 초안 문장과 원문 | 같은 초안 안에서 `statements[].citations[].source_id`로 `sources[].source_id`를 찾아 `quote`와 `use_label`을 표시한다. 과거 자료는 제공된 `case_id`, `doc_id`, `revision`, `locator`를, 현재 RFQ는 `filename`, `origins`를 사용한다. |
+| 제출자가 선택한 자료 | `submissions[].selected_sources`의 ID와 용도를 사용한다. 제출 출처는 문장별 인용과 별개다. 과거 제출에 표시되는 ‘용도 미기록’은 그대로 표시한다. |
+
+기존 모의 예제에서 A3 검색 입력은 c1 사례의 두 문단과 c2 사례의 한 문단이다. AI가 선택한 근거는 e2와 e1이어서 표시 순서는 c2, c1이다. A4의 별도 예제에서는 hist:23을 따라가면 **참고한 자료 · case23 · 개정 B · L14**와 인용문 “12개를 검사했다.”를 표시할 수 있다. 과거 사례 ID와 위치만 있는 경우에는 인용문과 위치를 텍스트로 보여준다. 원본 열기 링크는 해당 문서를 조회할 수 있는 경로가 실제로 연결된 경우에만 제공한다.

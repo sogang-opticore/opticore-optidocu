@@ -40,10 +40,14 @@ def test_multiple_cases_per_question_and_explicit_confirmation():
     assert queries == [proposed[0]["question"]]
     assert [h["case_id"] for h in client.calls[1][1]["historical_cases"]] == ["c1", "c2"]
     assert proposed[0]["evidence_ids"] == ["e2", "e1"]
+    retrieved = {hit["evidence_id"]: hit["case_id"] for hit in proposed[0]["retrieved_cases"]}
+    assert retrieved == {"e1": "c1", "e2": "c2"}
+    assert [retrieved[key] for key in proposed[0]["evidence_ids"]] == proposed[0]["case_ids"] == ["c2", "c1"]
     assert proposed[0]["status"] == "proposed"
     approved = confirm(proposed, [{"question_id": "Q001", "question": "회수 기준을 누가 보유하는가?",
                                    "primary_department": "운영처", "support_departments": []}], departments, "담당자")
     assert (approved[0]["confirmed_by"], approved[0]["primary_department"]) == ("담당자", "운영처")
+    assert approved[0]["evidence_ids"] == ["e2", "e1"] and approved[0]["case_ids"] == ["c2", "c1"]
     assert approved[0]["original_suggestion"]["primary_department"] == "회수담당"
     assert proposed[0]["status"] == "proposed"
 
