@@ -1,6 +1,7 @@
 """Determine which explicit customer obligations are covered by signed departmental replies."""
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -47,6 +48,23 @@ def _complete_quote(answer, quote, starts, ends):
     return None
 
 
+def _bind_scope_quotes(answer, spans, quotes):
+    """Keep a work statement and its explicit exclusion together for one customer point."""
+    for (start, end), (next_start, next_end) in zip(spans, spans[1:]):
+        previous, scope = answer[start:end], answer[next_start:next_end]
+        if not re.search(r"(?:이번|해당)\s*(?:요구|요청|범위)에(?:는)?\s*없습니다[.。]?$", scope):
+            continue
+        pair = answer[start:next_end]
+        if any(pair in quote for quote in quotes):
+            continue
+        if previous in quotes and scope in quotes:
+            quotes = [pair if q == previous else q for q in quotes if q != scope]
+        else:
+            # An unquoted sentence has not been cleared for release.
+            return None
+    return quotes
+
+
 def _point_observations(client, reply, points, requirements):
     answer = reply["answer"].strip()
     spans = list(a5.sentence_spans(answer))
@@ -75,6 +93,12 @@ def _point_observations(client, reply, points, requirements):
                 status, reason = "uncertain", "일부 구절만으로는 회신 원문의 전제와 공개 가능한 범위를 보존할 수 없습니다."
             else:
                 quotes = complete
+                if len(points) == 1 and points[0]["kind"] == "customer":
+                    paired = _bind_scope_quotes(answer, spans, quotes)
+                    if paired is None:
+                        status, reason = "partial", "유지할 작업과 제외 범위를 함께 확인해 주세요."
+                    else:
+                        quotes = paired
         if not grounded or (status == "answered" and not quotes):
             status, reason, quotes = "uncertain", "담당자 제출문에서 판단 근거를 확인하지 못했습니다.", []
         result[row.point_id] = {"status": status, "reason": reason, "quotes": quotes}
