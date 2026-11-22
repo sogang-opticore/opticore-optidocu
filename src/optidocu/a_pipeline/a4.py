@@ -135,10 +135,20 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     labels = {"customer_requirement": "고객 요구", "company_document": "사내 근거", "precedent": "과거 사례"}
     lines = [f"[{labels[row['basis']]}] {row['text']}" for row in statements]
     lines += [f"[확인 필요] {q}" for q in gaps]
+    for source in sources.values():
+        source["use_label"] = source_use(source)
     return {"question_id": question["question_id"], "requirement_id": question["requirement_id"],
             "question": question["question"], "department": department, "status": "draft",
             "draft_text": "\n".join(lines), "statements": statements, "open_questions": gaps,
             "sources": list(sources.values())}
+
+
+def source_use(source: dict) -> str:
+    if source.get("kind") == "current_rfq" or (
+        source.get("kind") == "company_document" and source.get("current_use") == "eligible"
+    ):
+        return "이번 회신의 근거"
+    return "참고한 자료"
 
 
 def submit_reply(draft: dict, *, department: str, submitted_by: str, answer: str,
@@ -154,7 +164,9 @@ def submit_reply(draft: dict, *, department: str, submitted_by: str, answer: str
     known_sources = {row["source_id"]: row for row in draft["sources"]}
     if not set(selected) <= known_sources.keys():
         raise ValueError("Submitted evidence must belong to this question's evidence set.")
+    selected_sources = [{"source_id": key, "use_label": source_use(known_sources[key])} for key in selected]
     return {"question_id": draft["question_id"], "requirement_id": draft["requirement_id"],
             "department": department, "submitted_by": submitted_by.strip(),
             "submitted_at": datetime.now(timezone.utc).isoformat(), "status": "submitted",
-            "answer_status": status, "answer": answer.strip(), "evidence_ids": selected}
+            "answer_status": status, "answer": answer.strip(), "evidence_ids": selected,
+            "selected_sources": selected_sources}

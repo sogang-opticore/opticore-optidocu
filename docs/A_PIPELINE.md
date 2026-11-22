@@ -106,7 +106,7 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $OWN
 | `POST /a3/propose` | 주관 담당 | 복수 과거 사례를 검색해 `questions`에 질문·부서를 제안한다. 질문의 `review_points`에는 안정적인 `point_id`, 관련 `requirement_id`, 분류 `kind`, `text`, 분류 이유 `reason`이 있다. |
 | `POST /a3/confirm` | 주관 담당 | 모든 제안 질문을 `decisions`에 한 번씩 포함한다. 질문·배정 수정과 내부 항목 분류 및 항목별 담당 변경을 확정할 수 있다. |
 | `POST /a4/draft` | 주관 담당 또는 배정된 부서 | `question_id`, `department`로 초안을 생성한다. 특정 항목이면 `point_id`를 추가한다. 반환된 초안의 `target_point_ids`를 확인한다. |
-| `POST /a4/submit` | 배정된 부서 | 같은 질문·부서·항목 범위에 대해 `answer`를 제출한다. `status`는 `answered` 또는 `needs_clarification`, `evidence_ids`는 선택한 근거 목록이다. 제출 기록의 `target_point_ids`는 서버가 저장한다. |
+| `POST /a4/submit` | 배정된 부서 | 같은 질문·부서·항목 범위에 대해 `answer`를 제출한다. `status`는 `answered` 또는 `needs_clarification`, `evidence_ids`는 선택한 전체 출처 ID 목록이다. 초안의 `sources[].use_label`과 제출 기록의 `selected_sources[]`는 현재 RFQ 원문·적용 가능한 사내 기준을 ‘이번 회신의 근거’, 과거 회신·적용 미확인 자료를 ‘참고한 자료’로 표시한다. 이 표시는 출처의 용도를 나타내며 부서의 답변 확정 여부는 제출 상태에서 확인한다. 구버전 제출의 선택 출처는 ‘용도 미기록’으로 표시한다. 제출 기록의 `target_point_ids`는 서버가 저장한다. |
 | `POST /a5` | 주관 담당 | `report.customer_items`에서 고객 요구별 상태와 공개할 근거 문장(`released_claims`)을, `report.review_points`에서 점검 항목별 담당자 응답 판정을 읽는다. |
 | `POST /a5/requery` | 주관 담당 | 최신 A5 결과의 `requery_targets`에서 `question_id`, `point_id`, `department`를 선택하고 확인할 `message`를 지정한다. |
 | `POST /a5/decision` | 주관 담당 | 중간 초안이면 `send_interim` 또는 `wait_for_replies`, 최종 검토 가능 상태이면 `approve_final`을 `decision`에 넣는다. 이 호출은 주관 담당의 선택을 기록한다. 실제 고객 발송은 주관 담당의 별도 업무다. |

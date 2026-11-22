@@ -107,3 +107,19 @@ def test_company_document_scope_requires_a_declared_evidenced_target(scope, targ
     assert bool(draft["statements"]) == usable
     if not usable:
         assert draft["open_questions"] and "12개" not in draft["draft_text"]
+
+def test_submission_preserves_selected_sources_and_labels_their_use():
+    rfq = {"chunk_id": "rfq", "text": "검사 대상: UQ-201."}
+    standard = {**HIT, "kind": "company_document", "scope_kind": "specific"}
+    sources = [HIT, {**standard, "evidence_id": "other", "target": "AL-230"},
+               {**standard, "evidence_id": "match", "target": "UQ-201"}]
+    preview = draft_reply(Model([]), question=QUESTION, department="시험실",
+                          rfq_chunks=[rfq], evidence=sources)
+    keys = ["other", "hist:23", "rfq", "match"]
+    reply = submit_reply(preview, department="시험실", submitted_by="tester",
+                         answer="추가 시료가 필요합니다.", evidence_ids=keys + ["other"])
+    expected = ["참고한 자료", "참고한 자료", "이번 회신의 근거", "이번 회신의 근거"]
+    assert reply["evidence_ids"] == keys
+    assert reply["selected_sources"] == [dict(source_id=k, use_label=v) for k, v in zip(keys, expected)]
+    draft_labels = {s["source_id"]: s["use_label"] for s in preview["sources"]}
+    assert [draft_labels[k] for k in keys] == expected

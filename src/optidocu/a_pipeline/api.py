@@ -118,8 +118,20 @@ def _archive_report(state):
 
 
 def _view(state, scope, actor):
+    # Older snapshots predate use labels. Keep the original selections visible;
+    # archived submissions may no longer have the source metadata from submission time.
+    def present_submission(row):
+        if "selected_sources" in row:
+            return row
+        return {**row, "selected_sources": [{"source_id": key, "use_label": "용도 미기록"}
+                                            for key in row.get("evidence_ids", [])]}
+
+    state = {**state,
+             "drafts": [{**row, "sources": [{**src, "use_label": a4.source_use(src)}
+                                            for src in row.get("sources", [])]} for row in state["drafts"]],
+             "submissions": [present_submission(row) for row in state["submissions"]]}
     if actor == scope["owner"]:
-        return state
+        return {**state, "submission_history": [present_submission(row) for row in state["submission_history"]]}
     allowed = {k for k, v in scope["departments"].items() if actor in v}
     _allowed(bool(allowed))
     questions, reqs = [], set()
