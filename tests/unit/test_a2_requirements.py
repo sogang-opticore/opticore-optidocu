@@ -390,6 +390,9 @@ def test_d02_rendered_rows_keep_partial_quotes_across_a_transitive_merge():
     assert [len(row["citations"]) for row in rows] == [2, 1]
 
 
+D05_SCHEDULE_L10 = "[REQ-B-2025-9003-RFQ-v1/1.0](rfq.md) L01. 추가견적총량2,000개, 확정주문0. 기존주문2,000개를 포함한 총4,000개 신규발주라는 뜻이 아닙니다. 도면A 유지, 고객희망10/20 B-RECV 도착, 제출10/13 12:00."
+
+
 class ReversedSourceMeaning(AssertionError):
     """A scripted claim that reverses the cited development RFQ survived extraction."""
 
@@ -400,7 +403,7 @@ class ReversedSourceMeaning(AssertionError):
      "H2 중심은 장착면에 수직한 두께방향으로 3.0 mm 이동합니다."),
     ("D04", "[REQ-C-2025-9002-RFQ-v1/1.0](rfq.md) L01. 견적생산로트2,400개, 첫출하2,400개·C-RECV 도착희망2025-11-21. 연간14,400개는 구매전망이며 확정주문/재고인수보장이 아닙니다.",
      "연간 14,400개는 구매전망입니다.", "연간 14,400개는 확정주문입니다."),
-    ("D05", "[REQ-B-2025-9003-RFQ-v1/1.0](rfq.md) L01. 추가견적총량2,000개, 확정주문0. 기존주문2,000개를 포함한 총4,000개 신규발주라는 뜻이 아닙니다. 도면A 유지, 고객희망10/20 B-RECV 도착, 제출10/13 12:00.",
+    ("D05", D05_SCHEDULE_L10,
      "추가견적총량2,000개, 확정주문0.", "총 4,000개 신규발주입니다."),
 ], ids=["d03-drawing-direction", "d04-forecast", "d05-additional-quote"])
 @pytest.mark.parametrize("reverse", [
@@ -448,3 +451,43 @@ def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, r
         assert any(correct in row["text"] and any(
             c["chunk_id"] == chunk_id and c["quote"] == quote for c in row["citations"]
         ) for row in rows)
+
+
+def extract_d05_order_claim(claim):
+    chunk_id = "rfqs/D05/quantity-schedule.md#L10"
+    response = ("A2.extract", {"items": [item(claim, "S1", D05_SCHEDULE_L10)]})
+    return extract(Scripted(response, response), [{
+        "chunk_id": chunk_id, "text": D05_SCHEDULE_L10, "origins": [{"lines": "L10"}],
+    }])
+
+
+class ZeroCountRejected(AssertionError):
+    """The count validator failed to recognize D05's unitless zero."""
+
+
+@pytest.mark.xfail(strict=True, raises=ZeroCountRejected,
+                   reason="D05: the source spells the confirmed order count without 개.")
+def test_d05_accepts_explicit_unit_for_zero_confirmed_orders():
+    claim = "확정 주문은 0개입니다."
+    try:
+        row, = extract_d05_order_claim(claim)
+    except ModelError as exc:
+        if "인용 근거에 없는 개수가 있습니다: 0" in str(exc):
+            raise ZeroCountRejected(claim) from exc
+        raise
+    assert row["text"] == claim
+    citation, = row["citations"]
+    assert citation["quote"] == D05_SCHEDULE_L10
+    assert citation["origins"] == [{"lines": "L10"}]
+
+
+@pytest.mark.xfail(strict=True, raises=ReversedSourceMeaning,
+                   reason="D05: the quoted quantity is accepted as a confirmed order.")
+def test_d05_rejects_quote_quantity_as_confirmed_order():
+    claim = "확정 주문은 2,000개입니다."
+    try:
+        rows = extract_d05_order_claim(claim)
+    except ModelError:
+        return
+    if any(claim in row["text"] for row in rows):
+        raise ReversedSourceMeaning(claim)
