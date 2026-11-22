@@ -116,6 +116,27 @@ def test_workflows_show_only_the_actor_work_and_what_waits_for_a_reply(client):
     assert [r["intake_id"] for r in listed("owner")] == [later["intake_id"], first["intake_id"]]
 
 
+def test_a_second_entry_for_the_same_division_is_refused_everywhere(client):
+    # The list once took the last entry while the RFQ view took the first: a second owner registered for
+    # the same company and division would have seen RFQs and pending replies it cannot open.
+    c, settings = client
+    started = start(c, "A", "owner")
+    config = settings.repository_root / "directory.json"
+    data = json.loads(config.read_text())
+    data["scopes"].append({"company": "A", "division": "B", "owner": "intruder", "departments": {}})
+    data["actor_tokens"][hashlib.sha256(b"intruder").hexdigest()] = "intruder"
+    config.write_text(json.dumps(data))
+    for actor, path in [("intruder", "/api/v1/a-pipeline/workflows"), ("intruder", "/api/v1/a-pipeline/me"),
+                        ("intruder", f"/api/v1/rfqs/{started['intake_id']}/a-pipeline"),
+                        ("owner", "/api/v1/a-pipeline/workflows")]:
+        response = c.get(path, headers=token(actor))
+        assert response.status_code == 503, (actor, path, response.text)
+        assert response.json()["error"]["code"] == "directory_invalid"
+    data["scopes"][-1]["owner"] = "owner"                  # an exact copy of the entry is refused as well
+    config.write_text(json.dumps(data))
+    assert c.get("/api/v1/a-pipeline/workflows", headers=token("owner")).status_code == 503
+
+
 def test_cors_allows_only_the_configured_frontend(tmp_path):
     origin = "http://localhost:5173"
     preflight = {"Origin": origin, "Access-Control-Request-Method": "POST",

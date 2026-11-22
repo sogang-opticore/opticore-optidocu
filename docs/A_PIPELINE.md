@@ -33,6 +33,8 @@ python -m pip install -r requirements-a-search.txt
 }
 ```
 
+`scopes`에는 회사·사업부 조합마다 한 항목만 둔다. 같은 조합이 두 번 있으면 주관 담당·부서를 하나로 정할 수 없으므로 설정 전체를 거부하고 모든 A 파이프라인 요청이 503 `directory_invalid`로 응답한다.
+
 ## 회사 이력 등록
 
 새 회사의 원문은 명세 파일과 상대 경로의 문서로 준비한다. 기존 RFQ 번호 형식이나 고정 부서 목록에 맞출 필요가 없다. `assignment`는 실제 배정 기록, `historical_reply`는 과거 확정 회신, `company_document`는 사내 기준 문서다.
