@@ -105,6 +105,10 @@ def directory():
         config = json.loads(Path(path).read_text())
         if not isinstance(config["scopes"], list) or not isinstance(config["actor_tokens"], dict):
             raise ValueError()
+        # One entry per company and division: every route must find the same owner and departments.
+        pairs = [(row["company"], row["division"]) for row in config["scopes"]]
+        if len(set(pairs)) != len(pairs):
+            raise ValueError()
         return config
     except (OSError, ValueError, TypeError, KeyError):
         raise ServiceError("directory_invalid", "A 파이프라인 조직 설정을 읽을 수 없습니다.", 503) from None
