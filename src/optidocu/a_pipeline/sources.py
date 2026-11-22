@@ -32,7 +32,7 @@ def collect(backend, intake_id, drawing_ids=()):
         doc = documents[record["document_id"]]
         chunk = record["chunk"]
         add(doc, chunk["chunk_id"], chunk["text"], record["origins"],
-            section=chunk["section"], table_header=chunk.get("table_header"), kind=chunk["kind"])
+            locator=chunk.get("locator"), section=chunk["section"], table_header=chunk.get("table_header"), kind=chunk["kind"])
     for ident, doc in documents.items():
         if doc["file_format"] == "svg":
             _, data = backend.intake_original(intake_id, ident)

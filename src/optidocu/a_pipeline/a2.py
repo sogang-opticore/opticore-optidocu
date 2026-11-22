@@ -221,6 +221,40 @@ def _extract_batch(client, batch, context, sources):
             payload = {**payload, "validation_feedback": str(exc)}
 
 
+def _table_row_keys(sources):
+    """Index only rows with an explicit first-cell R-number, using source table boundaries."""
+    keys = {}
+    table = None
+    previous = None
+    for source in sources:
+        chunk = source["chunk_id"]
+        if source.get("kind") == "table_row":
+            span = source.get("locator") or {}
+            start = span.get("start")
+            signature = (source.get("document_id"), tuple(source.get("table_header") or ()))
+            if not start or not signature[0] or not signature[1]:
+                previous = None
+                continue
+            if previous != (signature, start - 1):
+                table = (chunk, 0)
+            previous = (signature, span["end"])
+            first = source["text"].partition(" · ")[0]
+            match = re.fullmatch(re.escape(signature[1][0]) + r":\s*(R[0-9]+)", first)
+            if match:
+                keys[chunk] = [(source["text"], table, match[1])]
+            continue
+        previous = None
+        block = 0
+        for line in source["text"].splitlines():
+            if not line.lstrip().startswith("|"):
+                block += 1
+                continue
+            match = re.match(r"^\s*\|\s*(R[0-9]+)\s*\|", line)
+            if match:
+                keys.setdefault(chunk, []).append((line, (chunk, block), match[1]))
+    return keys
+
+
 def extract(client: ModelClient, sources: list[dict]) -> list[dict]:
     """Each source has chunk_id, text, optional filename, origins, section and is_drawing."""
     if len({s["chunk_id"] for s in sources}) != len(sources):
@@ -237,10 +271,10 @@ def extract(client: ModelClient, sources: list[dict]) -> list[dict]:
         # Every explicit request remains eligible to qualify a drawing review, including across batches.
         for context in list(_batches(request_context, 8000)) or [[]]:
             candidates.extend(_extract_batch(client, batch, context, known))
-    return _consolidate(client, candidates)
+    return _consolidate(client, candidates, _table_row_keys(known.values()))
 
 
-def _consolidate(client, candidates):
+def _consolidate(client, candidates, table_rows):
     # Repeated input windows and drawing contexts may produce exact copies.
     unique = {}
     for row in candidates:
@@ -262,6 +296,21 @@ def _consolidate(client, candidates):
             key = parents[key]
         return key
 
+    # A partial quote can still identify its row if it occurs in just one labelled row.
+    labels = {}
+    for key, row in rows.items():
+        cite = row["citations"][0]
+        matches = {(table, label) for line, table, label in table_rows.get(cite["chunk_id"], ())
+                   if cite["quote"] in line}
+        labels[key] = dict(matches) if len(matches) == 1 else {}
+
+    def merge(left, right):
+        if any(table in labels[left] and labels[left][table] != label
+               for table, label in labels[right].items()):
+            return
+        parents[right] = left
+        labels[left].update(labels[right])
+
     conflicts, dependencies = [], []
     for first, second in combinations_with_replacement(blocks, 2):
         items = first if first is second else first + second
@@ -277,7 +326,7 @@ def _consolidate(client, candidates):
                 continue  # An applicability condition cannot replace the requested customer deliverable.
             lroot, rroot = root(pair.left), root(pair.right)
             first_id, second_id = sorted((lroot, rroot), key=lambda k: int(k[1:]))
-            parents[second_id] = first_id
+            merge(first_id, second_id)
         conflicts.extend((p.left, p.right) for p in output.conflicting)
         for link in output.dependencies:
             if (link.requirement_id not in ids or link.condition_id not in ids
@@ -310,7 +359,7 @@ def _consolidate(client, candidates):
         if len(matches) == 1:
             enriched, = matches
             if frozenset((gid, enriched)) not in incompatible:
-                parents[gid] = enriched
+                merge(root(enriched), root(gid))
 
     _check_merged_counts(rows, root)
     result = {}

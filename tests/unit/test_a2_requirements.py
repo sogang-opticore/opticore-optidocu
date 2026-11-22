@@ -319,7 +319,7 @@ D02_R04 = f"| R04 | 포장 | {D02_PACKING} |"
 @pytest.mark.parametrize(("variant", "expected_missing", "expected_separate"), [
     ("separate", set(), True),
     ("merged_complete", set(), False),
-    ("merged_packing_lost", {"R04"}, None),
+    ("merge_requested_for_distinct_rows", set(), True),
 ])
 def test_d02_merge_coverage_and_row_separation(variant, expected_missing, expected_separate):
     # One two-line excerpt lets a combined summary cite both quantities honestly.
@@ -342,8 +342,8 @@ def test_d02_merge_coverage_and_row_separation(variant, expected_missing, expect
     missing = {rid for rid, ids in covered.items() if not ids}
     assert missing == expected_missing
     assert (None if missing else covered["R03"].isdisjoint(covered["R04"])) is expected_separate
-    if variant == "merged_packing_lost":
-        assert [c["quote"] for c in rows[0]["citations"]] == [D02_R03, D02_R04]
+    if variant == "merge_requested_for_distinct_rows":
+        assert [[c["quote"] for c in row["citations"]] for row in rows] == [[D02_R03], [D02_R04]]
 
 
 def d02_explicit_counts(summary):
@@ -372,3 +372,19 @@ def test_d02_quantity_roles_in_scripted_summary(summary, wrong_roles):
     expected = {"생산": 6000, "출하": 1000}
     actual = d02_explicit_counts(row["text"])
     assert {role for role, count in expected.items() if actual.get(role) != count} == wrong_roles
+
+def test_d02_rendered_rows_keep_partial_quotes_across_a_transitive_merge():
+    def source(number, row_id, text):
+        return {"chunk_id": f"d02#{number}", "document_id": "d02", "kind": "table_row",
+                "locator": {"start": number, "end": number}, "table_header": ["ID", "요청"],
+                "text": f"ID: {row_id} · 요청: {text}"}
+
+    sources = [source(18, "R03", D02_PRODUCTION), source(19, "R04", D02_PACKING),
+               {"chunk_id": "repeat", "text": D02_PRODUCTION}]
+    items = [item(text, f"S{i}", text) for i, text in enumerate(
+        [D02_PRODUCTION, D02_PACKING, D02_PRODUCTION], 1)]
+    pairs = [{"left": "R001", "right": "R003"}, {"left": "R003", "right": "R002"}]
+    rows = extract(Scripted(("A2.extract", {"items": items}),
+                            ("A2.consolidate", {"equivalent": pairs, "conflicting": []})), sources)
+    assert [row["text"] for row in rows] == [D02_PRODUCTION, D02_PACKING]
+    assert [len(row["citations"]) for row in rows] == [2, 1]
