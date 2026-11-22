@@ -148,7 +148,7 @@ def test_ranked_general_policy_can_complement_case_and_specific_standards(tmp_pa
             record("GENERAL", kind="company_document", scope_kind="company_wide",
                    text="Company policy for inspection release")]
     index.register("A", "X", docs)
-    def fixture_ranking(query, passages, similarities):
+    def fixture_ranking(query, passages, similarities, codes=()):
         order = {"inspection HISTORY": 0, "DWG-0": 1, "DWG-1": 2, "DWG-2": 3, "Company policy": 4}
         return sorted(range(len(passages)), key=lambda i: next(rank for text, rank in order.items() if text in passages[i]))
     monkeypatch.setattr("optidocu.a_pipeline.history.fusion", fixture_ranking)
@@ -157,3 +157,12 @@ def test_ranked_general_policy_can_complement_case_and_specific_standards(tmp_pa
     assert [r["doc_id"] for r in hits] == ["HISTORY", "STANDARD-0", "GENERAL"]
     unrelated = index.search("A", "X", "DWG-0 drilling", **criteria)
     assert [r["doc_id"] for r in unrelated] == ["HISTORY", "STANDARD-0", "STANDARD-1"]
+    # The model's question can omit the RFQ identifier. Keep the exact match in either input.
+    for question, codes in [("inspection", ["dwg-1"]), ("DWG-1 inspection", [])]:
+        hits = index.search("A", "X", question, codes=codes, **criteria)
+        assert [r["doc_id"] for r in hits] == ["HISTORY", "GENERAL", "STANDARD-1"]
+    for question, codes in [("DWG-10 inspection", []), ("inspection", ["dwg-1/a"])]:
+        hits = index.search("A", "X", question, codes=codes, **criteria)
+        assert [r["doc_id"] for r in hits] == ["HISTORY", "STANDARD-0", "GENERAL"]
+    hits = index.search("A", "X", "inspection", codes=["dwg-0", "dwg-1"], **criteria)
+    assert [r["doc_id"] for r in hits] == ["HISTORY", "STANDARD-0", "STANDARD-1"]

@@ -12,7 +12,7 @@ from typing import Iterable, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from optidocu.a_pipeline.retrieval import fusion, local_embedder, terms
+from optidocu.a_pipeline.retrieval import contains_target, fusion, local_embedder, terms
 
 
 def _utc(value: datetime | str) -> str:
@@ -166,10 +166,14 @@ class HistoryIndex:
             if policy:
                 for i in reversed(range(len(selected))):
                     hit = selected[i]
-                    if hit["kind"] == "company_document" and not (hit["target"] and
-                            hit["target"].casefold() in question.casefold()):
-                        selected[i] = policy
-                        break
+                    target = hit["target"]
+                    if hit["kind"] != "company_document":
+                        continue
+                    if target and (contains_target(question, target) or
+                                   any(code.casefold() == target.strip().casefold() for code in codes)):
+                        continue
+                    selected[i] = policy
+                    break
         return selected
 
 

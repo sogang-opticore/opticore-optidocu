@@ -5,6 +5,7 @@ import hashlib
 import math
 import os
 import re
+import unicodedata
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -96,6 +97,17 @@ def identifiers(text: str, limit: int = 12) -> list[str]:
             if base != token and is_code(base):
                 counts[base] += 1
     return [code for code, _ in counts.most_common(limit)]
+
+
+def contains_target(text: str, target: str) -> bool:
+    """Require the complete declared target, with an identifier and token boundaries."""
+    target = " ".join(unicodedata.normalize("NFKC", target).casefold().split())
+    identifiers = re.findall(r"[a-z0-9]+(?:[-_./][a-z0-9]+)*", target)
+    if not any(any(c.isalpha() for c in ident) and any(c.isdigit() for c in ident) for ident in identifiers):
+        return False
+    text = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    # A sentence-final period is punctuation; an identifier continuation such as .A is material.
+    return re.search(r"(?<![a-z0-9._/-])" + re.escape(target) + r"(?![a-z0-9_/-]|\.[a-z0-9])", text) is not None
 
 
 def _contains(passage: str, code: str) -> bool:
