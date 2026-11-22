@@ -48,9 +48,13 @@ def test_precedent_quote_cannot_support_a_current_capability_claim():
     row["text"] = "이번에도 12개를 검사할 수 있습니다."
 
     answer = draft(Model([row]))
-    assert not answer["statements"]
+    fact, = answer["statements"]
+    assert fact["basis"] == "precedent" and fact["citations"] == row["citations"]
+    assert "case23 · L14" in fact["text"] and row["citations"][0]["quote"] in fact["text"]
     assert row["text"] not in answer["draft_text"]
-    assert answer["open_questions"] and "[확인 필요]" in answer["draft_text"]
+    question, = answer["open_questions"]
+    assert "시험실" in question and "12개" in question and "검토안" in question
+    assert answer["status"] == "draft" and "[확인 필요]" in answer["draft_text"]
 
 
 def test_submission_is_explicit_department_response_and_evidence_selection():

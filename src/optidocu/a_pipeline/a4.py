@@ -32,6 +32,7 @@ statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원�
 review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
 historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
+유사한 과거 실적은 출처와 당시 조건을 붙여 검토안으로 제시한다. 이번 적용 여부는 open_questions에서 부서에 묻는다.
 company_document의 current_use가 eligible인 경우에만 이번 건의 사내 근거로 검토한다.
 reference_only는 적용 대상이나 범위가 확인되지 않은 자료의 목록으로, 여기서 대응 조건을 추정하지 않는다.
 specific 문서를 인용하는 사내 근거는 target이 명시된 현 RFQ의 일치 구간도 별도로 인용한다.
@@ -124,7 +125,19 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             gaps.append("인용한 자료가 이번 RFQ에 적용되는지 담당자의 확인이 필요합니다.")
             continue
         if statement.basis == "precedent" and _CURRENT_CAPABILITY.search(statement.text):
-            gaps.append("과거 사례와 같은 조건으로 이번 RFQ에도 대응할 수 있는지 담당자가 확인해 주세요.")
+            for citation in statement.citations:
+                source = sources[citation.source_id]
+                if source["kind"] != "historical_reply":
+                    continue
+                origin = " · ".join(str(value) for value in
+                                    (source.get("case_id"), source.get("locator")) if value)
+                reference = origin or citation.source_id
+                statements.append(Statement(
+                    basis="precedent", text=f"{reference} 원문 «{citation.quote}»",
+                    citations=[citation],
+                ).model_dump())
+                gaps.append(f"{department}에서 확인해 주세요. {reference}의 «{citation.quote}» 내용을 "
+                            "이번 RFQ의 검토안으로 제안합니다. 같은 조건을 적용할 수 있나요?")
             continue
         statements.append(statement.model_dump())
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
