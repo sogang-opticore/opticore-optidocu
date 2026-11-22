@@ -144,3 +144,38 @@ def test_same_sentence_shared_with_held_original_does_not_leak():
     assert statuses(report) == {"pack":"needs_review", "test":"source_conflict"}
     assert "13개" not in report["customer_draft"] and "pack" not in report["customer_draft"]
     assert [t["point_id"] for t in report["requery_targets"]] == ["P1"]
+
+
+class D01ScopeOmission(AssertionError):
+    """A final-review draft dropped one of the two agreed D01 scope statements."""
+
+
+@pytest.mark.parametrize("include_exclusions", [
+    pytest.param(True, id="complete-scope"),
+    pytest.param(False, id="process-only", marks=pytest.mark.xfail(
+        strict=True, raises=D01ScopeOmission,
+        reason="D01 R02: A5 currently releases the process sentence without the exclusions.",
+    )),
+])
+def test_d01_final_review_preserves_process_and_exclusions(include_exclusions):
+    # Development fixture: rfqs/D01/requirements-schedule.md L17 and histories/D01/engineering.md L13.
+    request = "FS-OIL-R1 방청유·VCI, 무도금. 기존 외형·홀·슬롯·평탄도·모서리 검사 유지; 새 시험/특수특성 지정 없음"
+    process = "형상·소재·처리 변경이 없어 PR-01 2개취→DB-01→방청유/VCI→QA→PK 경로를 견적에 유지합니다."
+    exclusions = "절곡·도금·신규금형·외부시험은 이번 요구에 없습니다."
+    answer = f"{process} {exclusions}"
+    department = "생산기술"
+    review = {**point("P1", "R02", depts=[department]), "text": request}
+    assigned = {**assignment([review]), "question": request,
+                "primary_department": department, "support_departments": []}
+    requirement = {**req("R02"), "text": request, "citations": [{"quote": request}]}
+    quote = answer if include_exclusions else process
+    report = reconcile(Model({("P1", department): ("answered", [quote])}),
+                       assignments=[assigned], requirements=[requirement],
+                       submissions=[reply(answer, dept=department)])
+    if not include_exclusions and report["status"] == "interim":
+        assert "approve_final" not in report["owner_options"]
+        return
+    assert report["status"] == "ready_for_review"
+    assert process in report["customer_draft"]
+    if exclusions not in report["customer_draft"]:
+        raise D01ScopeOmission("The final-review draft omits the excluded operations.")
