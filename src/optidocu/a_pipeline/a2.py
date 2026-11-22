@@ -133,8 +133,35 @@ _BARE_ORDER_ZERO = re.compile(r"확정\s*주문\s*(?:은|이|수량은|수량)?\
 _ORDER_ZERO_WITH_UNIT = re.compile(r"확정\s*주문\s*(?:은|이|수량은|수량)?\s*0\s*개(?=$|[^\w]|입니다|이며|이다)")
 
 
+# Compare explicit, affirmative order statements with role-specific evidence.
+_COUNT_VALUE = r"(?<![\d.,+-])(\d+(?:,\d{3})*)\s*개"
+_ORDER_ROLE = r"(확정\s*주문|신규\s*발주)"
+_ORDER_ASSERTIONS = (
+    re.compile(_COUNT_VALUE + r"(?:는|은|가|이)?\s*" + _ORDER_ROLE + r"\s*(?:입니다|이다)(?=[.!\s]|$)"),
+    re.compile(_ORDER_ROLE + r"(?:은|는|이|가)?\s*" + _COUNT_VALUE + r"\s*(?:입니다|이다)(?=[.!\s]|$)"),
+)
+
+
+def _check_order_summary(text, quote):
+    for index, pattern in enumerate(_ORDER_ASSERTIONS):
+        for match in pattern.finditer(text):
+            count, role = match.groups() if index == 0 else match.groups()[::-1]
+            number = int(count.replace(",", ""))
+            value = rf"(?<![\d.,])(?:{number}|{number:,})\s*개"
+            if role.replace(" ", "") == "확정주문":
+                confirmed = r"확정\s*주문(?:은|는|이|가)?\s*" + value
+                if number and _BARE_ORDER_ZERO.search(quote) and not re.search(confirmed, quote):
+                    raise ValueError("확정 주문 수량과 견적 수량을 구분해 주세요.")
+                denied = value + r"(?:는|은)?\s*(?:구매\s*)?전망이며\s*확정\s*주문(?:/[\w]+)?[이가]?\s*아"
+            else:
+                denied = value + r"\s*신규\s*발주(?:라는\s*뜻)?[이가은는]?\s*아"
+            if re.search(denied, quote):
+                raise ValueError("전망 또는 견적 수량을 확정 주문이나 신규 발주로 바꾸지 마세요.")
+
+
 def _check_summary(text, citations):
     evidence = "\n".join(citation["quote"] for citation in citations)
+    _check_order_summary(text, citations[0]["quote"])
     count_text = text
     if _BARE_ORDER_ZERO.search(evidence):
         count_text = _ORDER_ZERO_WITH_UNIT.sub("", text)
@@ -181,6 +208,15 @@ def _mm_measures(text):
 
 
 def _check_drawing_summary(text, quote):
+    sentences = re.split(r"[.。]\s+|\n+", quote)
+    for move, exclusion in zip(sentences, sentences[1:]):
+        holes = re.findall(r"\bH\d+", move)
+        if (len(holes) == 1 and "장착면" in move and "이동" in move
+                and re.match(r"(?:\w+에\s*)?수직한\s*두께\s*방향\s*이동은\s*아닙니다", exclusion)):
+            feature = re.escape(holes[0])
+            if re.search(rf"\b{feature}(?!\d)(?:(?!\bH\d+)[^.!?。\n])*?두께\s*방향으로\s+"
+                         rf"(?:{_NUMBER}\s*mm\s*)?이동(?:합니다|한다)(?=[.!。\s]|$)", text):
+                raise ValueError("도면의 장착면 내 이동을 두께 방향 이동으로 바꾸지 마세요.")
     claimed, claimed_pairs, _ = _mm_measures(text)
     cited, cited_pairs, standalone = _mm_measures(quote)
     if claimed - cited:

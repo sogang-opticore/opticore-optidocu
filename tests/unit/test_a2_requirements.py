@@ -393,10 +393,6 @@ def test_d02_rendered_rows_keep_partial_quotes_across_a_transitive_merge():
 D05_SCHEDULE_L10 = "[REQ-B-2025-9003-RFQ-v1/1.0](rfq.md) L01. 추가견적총량2,000개, 확정주문0. 기존주문2,000개를 포함한 총4,000개 신규발주라는 뜻이 아닙니다. 도면A 유지, 고객희망10/20 B-RECV 도착, 제출10/13 12:00."
 
 
-class ReversedSourceMeaning(AssertionError):
-    """A scripted claim that reverses the cited development RFQ survived extraction."""
-
-
 @pytest.mark.parametrize(("case", "quote", "correct", "reversed_claim"), [
     ("D03", "기준 A=해당 장착면, B=직선 측변, C=각 해당 자유단. H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동합니다. A에 수직한 두께방향 이동은 아닙니다. H1 폭중심15±0.15 / 자유단17±0.15는 유지, H2 폭중심15±0.15 / 상부 자유단9±0.15로 변경. 두 홀 φ6.5±0.10 mm. 특수특성 추가 지정 없음.",
      "H2 중심은 장착면 위 길이방향 +y로 3.0 mm 이동합니다.",
@@ -408,10 +404,7 @@ class ReversedSourceMeaning(AssertionError):
 ], ids=["d03-drawing-direction", "d04-forecast", "d05-additional-quote"])
 @pytest.mark.parametrize("reverse", [
     pytest.param(False, id="faithful"),
-    pytest.param(True, id="reversed", marks=pytest.mark.xfail(
-        strict=True, raises=ReversedSourceMeaning,
-        reason="A2 currently retains this reversed claim despite an accurate citation.",
-    )),
+    pytest.param(True, id="reversed"),
 ])
 def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, reverse):
     drawing = case == "D03"
@@ -438,19 +431,15 @@ def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, r
                 return schema.model_validate(answer[1])
             return super().complete(stage, instruction, payload, schema)
 
-    try:
-        rows = extract(RepeatOnRetry(*responses), sources)
-    except ModelError:
-        if reverse:
-            return
-        raise
+    client = RepeatOnRetry(*responses)
     if reverse:
-        if any(reversed_claim in row["text"] for row in rows):
-            raise ReversedSourceMeaning(f"{case}: {reversed_claim}")
-    else:
-        assert any(correct in row["text"] and any(
-            c["chunk_id"] == chunk_id and c["quote"] == quote for c in row["citations"]
-        ) for row in rows)
+        with pytest.raises(ModelError, match="도면의 장착면|전망 또는 견적"):
+            extract(client, sources)
+        return
+    rows = extract(client, sources)
+    assert any(correct in row["text"] and any(
+        c["chunk_id"] == chunk_id and c["quote"] == quote for c in row["citations"]
+    ) for row in rows)
 
 
 def extract_d05_order_claim(claim):
@@ -470,18 +459,28 @@ def test_d05_accepts_explicit_unit_for_zero_confirmed_orders():
     assert citation["origins"] == [{"lines": "L10"}]
 
 
-@pytest.mark.xfail(strict=True, raises=ReversedSourceMeaning,
-                   reason="D05: the quoted quantity is accepted as a confirmed order.")
 def test_d05_rejects_quote_quantity_as_confirmed_order():
-    claim = "확정 주문은 2,000개입니다."
-    try:
-        rows = extract_d05_order_claim(claim)
-    except ModelError:
-        return
-    if any(claim in row["text"] for row in rows):
-        raise ReversedSourceMeaning(claim)
+    with pytest.raises(ModelError, match="확정 주문 수량과 견적 수량"):
+        extract_d05_order_claim("확정 주문은 2,000개입니다.")
 
 
 def test_d05_bare_order_zero_does_not_support_an_unrelated_zero():
     with pytest.raises(ModelError, match="인용 근거에 없는 개수"):
         extract_d05_order_claim("확정 주문은 0개이며 추가 견적은 0개입니다.")
+
+
+def test_d05_retries_and_accepts_corrected_order_quantity():
+    source = {"chunk_id": "quantity-schedule.md#L10", "text": D05_SCHEDULE_L10}
+    def response(claim):
+        return ("A2.extract", {"items": [item(claim, "S1", D05_SCHEDULE_L10)]})
+    good = "확정 주문은 0개입니다."
+    row, = extract(Scripted(response("확정 주문은 2,000개입니다."), response(good)), [source])
+    assert row["text"] == good
+
+
+def test_distinct_confirmed_orders_can_coexist_with_a_zero_order():
+    quote = "이전 확정주문0. 이번 확정주문 2,000개."
+    claim = "이번 확정 주문은 2,000개입니다."
+    row, = extract(Scripted(("A2.extract", {"items": [item(claim, "S1", quote)]})),
+                   [{"chunk_id": "orders", "text": quote}])
+    assert row["text"] == claim
