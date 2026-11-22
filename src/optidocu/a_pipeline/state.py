@@ -58,6 +58,10 @@ class WorkflowStore:
             row = db.execute("SELECT data FROM workflow WHERE id=?", (key,)).fetchone()
         return json.loads(row[0]) if row else None
 
+    def read_all(self):
+        with closing(self.connect()) as db:
+            return [json.loads(row[0]) for row in db.execute("SELECT data FROM workflow")]
+
     def mutate(self, key, expected, action, actor, inputs, authorize, run, trace):
         signature = hashlib.sha256(json.dumps([action, actor, inputs], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         with self.lock(key):

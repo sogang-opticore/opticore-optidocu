@@ -9,6 +9,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
@@ -66,6 +67,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="OptiDocu Backend", version="0.1.0", lifespan=lifespan,
                   description="개발 패킷 실행 및 업로드 RFQ의 회사별 A 파이프라인 API.")
+    if settings.cors_origins:
+        # Credentials travel in headers, not cookies; downloads expose their filename to the page.
+        app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
+                           allow_methods=["GET", "POST", "PATCH"],
+                           allow_headers=["Authorization", "Content-Type", "X-A-Actor-Key"],
+                           expose_headers=["Content-Disposition", "ETag"])
 
     def backend(request: Request) -> Backend:
         return request.app.state.backend

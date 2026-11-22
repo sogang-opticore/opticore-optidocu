@@ -2585,6 +2585,158 @@
           }
         }
       }
+    },
+    "/api/v1/a-pipeline/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_api_v1_a_pipeline_me_get",
+        "parameters": [
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid workflow input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/a-pipeline/workflows": {
+      "get": {
+        "summary": "Workflows",
+        "operationId": "workflows_api_v1_a_pipeline_workflows_get",
+        "parameters": [
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workflows"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid workflow input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4266,6 +4418,28 @@
         "title": "LineSpan",
         "description": "원문 위치 — 줄 범위. PDF 쪽 · Excel 시트/셀(1.1.3)은 kind 를 더한 갈래로 같은 자리(Chunk.locator)에 넣는다."
       },
+      "Me": {
+        "properties": {
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ScopeAccess"
+            },
+            "type": "array",
+            "title": "Scopes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "actor",
+          "scopes"
+        ],
+        "title": "Me"
+      },
       "OpenItem": {
         "properties": {
           "reason": {
@@ -4608,6 +4782,40 @@
         ],
         "title": "PacketResult",
         "description": "패킷(사례 · 시점) 하나의 결과."
+      },
+      "PendingReply": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "title": "Question Id"
+          },
+          "point_id": {
+            "type": "string",
+            "title": "Point Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "requery_open": {
+            "type": "boolean",
+            "title": "Requery Open"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question_id",
+          "point_id",
+          "kind",
+          "department",
+          "requery_open"
+        ],
+        "title": "PendingReply"
       },
       "Provenance": {
         "properties": {
@@ -5636,6 +5844,46 @@
         ],
         "title": "SaveReview"
       },
+      "ScopeAccess": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "division": {
+            "type": "string",
+            "title": "Division"
+          },
+          "is_owner": {
+            "type": "boolean",
+            "title": "Is Owner"
+          },
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Departments"
+          },
+          "my_departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "My Departments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company",
+          "division",
+          "is_owner",
+          "departments",
+          "my_departments"
+        ],
+        "title": "ScopeAccess"
+      },
       "SourceOrigin": {
         "properties": {
           "kind": {
@@ -5963,6 +6211,112 @@
           "answer"
         ],
         "title": "Submission"
+      },
+      "WorkflowSummary": {
+        "properties": {
+          "intake_id": {
+            "type": "string",
+            "title": "Intake Id"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "division": {
+            "type": "string",
+            "title": "Division"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "is_owner": {
+            "type": "boolean",
+            "title": "Is Owner"
+          },
+          "my_departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "My Departments"
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed"
+          },
+          "report_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Status"
+          },
+          "owner_decision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Decision"
+          },
+          "pending_replies": {
+            "items": {
+              "$ref": "#/components/schemas/PendingReply"
+            },
+            "type": "array",
+            "title": "Pending Replies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intake_id",
+          "company",
+          "division",
+          "revision",
+          "stage",
+          "updated_at",
+          "is_owner",
+          "my_departments",
+          "closed",
+          "report_status",
+          "owner_decision",
+          "pending_replies"
+        ],
+        "title": "WorkflowSummary"
+      },
+      "Workflows": {
+        "properties": {
+          "workflows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowSummary"
+            },
+            "type": "array",
+            "title": "Workflows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workflows"
+        ],
+        "title": "Workflows"
       }
     }
   }
