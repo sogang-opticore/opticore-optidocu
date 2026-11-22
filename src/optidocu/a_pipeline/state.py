@@ -58,6 +58,10 @@ class WorkflowStore:
             row = db.execute("SELECT data FROM workflow WHERE id=?", (key,)).fetchone()
         return json.loads(row[0]) if row else None
 
+    def read_all(self):
+        with closing(self.connect()) as db:
+            return [json.loads(row[0]) for row in db.execute("SELECT data FROM workflow")]
+
     def mutate(self, key, expected, action, actor, inputs, authorize, run, trace):
         signature = hashlib.sha256(json.dumps([action, actor, inputs], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         with self.lock(key):
@@ -100,6 +104,10 @@ def directory():
     try:
         config = json.loads(Path(path).read_text())
         if not isinstance(config["scopes"], list) or not isinstance(config["actor_tokens"], dict):
+            raise ValueError()
+        # One entry per company and division: every route must find the same owner and departments.
+        pairs = [(row["company"], row["division"]) for row in config["scopes"]]
+        if len(set(pairs)) != len(pairs):
             raise ValueError()
         return config
     except (OSError, ValueError, TypeError, KeyError):

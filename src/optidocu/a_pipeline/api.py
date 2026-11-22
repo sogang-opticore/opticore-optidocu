@@ -82,6 +82,93 @@ class OwnerView(DepartmentView):
     report: dict | None
 
 
+class ScopeAccess(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    company: str
+    division: str
+    is_owner: bool
+    departments: list[str]      # The owner gets every department of the scope (A3 choices); others their own.
+    my_departments: list[str]
+
+
+class Me(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    actor: str
+    scopes: list[ScopeAccess]
+
+
+class PendingReply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question_id: str
+    point_id: str
+    kind: str
+    department: str
+    requery_open: bool
+
+
+class WorkflowSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intake_id: str
+    company: str
+    division: str
+    revision: int
+    stage: str
+    updated_at: str
+    is_owner: bool
+    my_departments: list[str]
+    closed: bool                # The owner approved the final reply; every command is refused from here.
+    report_status: str | None   # Owner only, like the report itself.
+    owner_decision: str | None
+    pending_replies: list[PendingReply]
+
+
+class Workflows(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    workflows: list[WorkflowSummary]
+
+
+def _access(scope, actor):
+    return actor == scope["owner"], [d for d, members in scope["departments"].items() if actor in members]
+
+
+def _pending_replies(state, departments):
+    """Confirmed review points still waiting for a reply from one of these departments."""
+    rows = []
+    for question in state["questions"]:
+        if question["status"] != "confirmed":
+            continue
+        qid = question["question_id"]
+        assigned = [question["primary_department"], *question["support_departments"]]
+        for dept in dict.fromkeys(d for d in assigned if d in departments):
+            points = [p for p in a3.review_points_for(question, state["requirements"])
+                      if dept in p.get("responsible_departments", assigned)]
+            ids = [p["point_id"] for p in points]
+            for point in points:
+                pid = point["point_id"]
+                if any(_pair(s, qid, dept) and pid in s.get("target_point_ids", ids) for s in state["submissions"]):
+                    continue
+                rows.append({"question_id": qid, "point_id": pid, "kind": point["kind"], "department": dept,
+                             "requery_open": any(_pair(r, qid, dept) and r.get("point_id") == pid
+                                                 and r.get("status") == "open" for r in state["requeries"])})
+    return rows
+
+
+def _summary(state, scope, actor):
+    """One row of the actor's workflow list, or None when the RFQ is not the actor's work."""
+    owner, mine = _access(scope, actor)
+    if not owner and not any(q["status"] == "confirmed" and set(mine) & {q["primary_department"], *q["support_departments"]}
+                             for q in state["questions"]):
+        return None
+    report = state["report"] or {}
+    decision = (report.get("owner_decision") or {}).get("decision")
+    closed = decision == "approve_final"
+    return {**{key: state[key] for key in ("intake_id", "company", "division", "revision", "stage", "updated_at")},
+            "is_owner": owner, "my_departments": mine, "closed": closed,
+            "report_status": report.get("status") if owner else None,
+            "owner_decision": decision if owner else None,
+            "pending_replies": [] if closed else _pending_replies(state, list(scope["departments"]) if owner else mine)}
+
+
 def _scope(configuration, company, division):
     for row in configuration["scopes"]:
         if row["company"] == company and row["division"] == division:
@@ -416,4 +503,35 @@ def make_router(auth):
                           ("a5/decision", Decision), ("a5/requery", Requery)):
         router.add_api_route("/" + action, endpoint(action, model), methods=["POST"], name=action.replace("/", "_"),
                              response_model=OwnerView | DepartmentView)
-    return router
+
+    # Reads across intakes for the screens: who the actor is, and which RFQs are the actor's work.
+    overview = APIRouter(prefix="/api/v1/a-pipeline", dependencies=auth,
+                         responses={k: {"model": ErrorEnvelope, "description": errors[k]} for k in (401, 422, 500, 503)})
+
+    @overview.get("/me", response_model=Me)
+    def me(identity=Depends(identity)):
+        config, actor = identity
+        scopes = []
+        for scope in config["scopes"]:
+            owner, mine = _access(scope, actor)
+            if owner or mine:
+                scopes.append({"company": scope["company"], "division": scope["division"], "is_owner": owner,
+                               "departments": list(scope["departments"]) if owner else mine, "my_departments": mine})
+        return {"actor": actor, "scopes": scopes}
+
+    @overview.get("/workflows", response_model=Workflows)
+    def workflows(request: Request, identity=Depends(identity)):
+        config, actor = identity
+        scopes = {(s["company"], s["division"]): s for s in config["scopes"]}
+        rows = []
+        for state in WorkflowStore(request.app.state.backend.settings.storage_root).read_all():
+            scope = scopes.get((state["company"], state["division"]))
+            row = scope and _summary(state, scope, actor)
+            if row:
+                rows.append(row)
+        return {"workflows": sorted(rows, key=lambda r: r["updated_at"], reverse=True)}
+
+    combined = APIRouter()
+    combined.include_router(router)
+    combined.include_router(overview)
+    return combined

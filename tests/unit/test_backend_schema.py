@@ -34,6 +34,8 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
         ("/api/v1/runs/{run_id}/documents", "get", 200, "RunDocumentsResponse"),
         ("/api/v1/runs/{run_id}/review", "get", 200, "ReviewResponse"),
         ("/api/v1/runs/{run_id}/review", "patch", 200, "ReviewResponse"),
+        ("/api/v1/a-pipeline/me", "get", 200, "Me"),
+        ("/api/v1/a-pipeline/workflows", "get", 200, "Workflows"),
     ]
     for path, method, status, model in expected:
         assert response_ref(schema, path, method, status) == f"#/components/schemas/{model}"

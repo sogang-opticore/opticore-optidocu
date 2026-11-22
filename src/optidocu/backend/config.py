@@ -16,6 +16,8 @@ class Settings:
     # One new RFQ intake: the RFQ itself plus attachments, and their combined bytes.
     max_intake_files: int = 20
     max_intake_bytes: int = 50 * 1024 * 1024
+    # Browser origins allowed to call the API from another host or port (a separate frontend server).
+    cors_origins: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -29,6 +31,7 @@ class Settings:
             api_token=os.getenv("OPTIDOCU_API_TOKEN") or None,
             max_intake_files=int(os.getenv("OPTIDOCU_MAX_INTAKE_FILES", "20")),
             max_intake_bytes=int(os.getenv("OPTIDOCU_MAX_INTAKE_BYTES", str(50 * 1024 * 1024))),
+            cors_origins=tuple(o.strip() for o in os.getenv("OPTIDOCU_CORS_ORIGINS", "").split(",") if o.strip()),
         )
 
     def __post_init__(self) -> None:

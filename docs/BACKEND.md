@@ -134,6 +134,7 @@ DB 테이블은 `documents`, `runs`, `run_documents`, `stage_executions`, `revie
 | `OPTIDOCU_MAX_INTAKE_FILES` | 20 — 신규 RFQ 접수 한 건의 파일 수(본문 포함) |
 | `OPTIDOCU_MAX_INTAKE_BYTES` | 52428800 — 신규 RFQ 접수 한 건의 전체 크기 |
 | `OPTIDOCU_API_TOKEN` | 설정하면 `/api/v1/` 요청에 `Authorization: Bearer ...` 필요 |
+| `OPTIDOCU_CORS_ORIGINS` | 비어 있음 — 다른 주소·포트의 화면을 허용할 출처 목록(쉼표 구분, 예: `http://localhost:5173`) |
 
 설정은 환경변수로 읽으며 `.env`를 자동 로드하지 않는다. API와 워커는 동일한 DB·저장 폴더·데이터셋을 사용해야 한다. PostgreSQL 사용 시 `pip install -e '.[backend,postgres]'`와 `postgresql+psycopg://...` URL을 지정한다.
 
@@ -169,6 +170,14 @@ python -m pytest -q tests/unit/test_backend_*.py \
 ```
 
 새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
+
+### 2026-11-22 화면용 조회·CORS 검증
+
+- 화면 첫 진입에 필요한 조회 2개를 추가했다: 담당자 권한 `GET /api/v1/a-pipeline/me`, 담당자별 RFQ 목록 `GET /api/v1/a-pipeline/workflows`. 응답 형식은 [A 파이프라인 문서](A_PIPELINE.md#화면-첫-진입-내-권한과-작업-목록)에 있다. 단계별 명령과 RFQ별 조회는 바꾸지 않았다.
+- `OPTIDOCU_CORS_ORIGINS`를 설정하면 그 출처의 화면에서 API를 호출할 수 있다. 비어 있으면 이전과 같이 CORS 헤더를 보내지 않는다.
+- 로컬(Python 3.13.7)에서 `python -m pytest -q`가 **629개 통과·1개 xfail·17개 하위 검사**였다. 기준 브랜치의 625개에 권한 조회·목록 범위·CORS 시험 4개를 더했다. 서버에서는 아직 실행하지 않았다.
+- `docs/openapi.json`을 다시 생성했다. 경로 2개와 응답 스키마 5개가 추가됐고 기존 경로·스키마는 바뀌지 않았다.
+- 리뷰 반영(11/23): 조직 설정에 같은 회사·사업부가 두 번 있으면 `directory_invalid`(503)로 거부한다. 목록은 마지막 항목을, RFQ 조회는 첫 항목을 써서 권한이 엇갈릴 수 있었다. 회귀 시험을 더해 전체 **630개 통과·1개 xfail**이다.
 
 ### 2026-11-19 접수 파일 조각 검증
 

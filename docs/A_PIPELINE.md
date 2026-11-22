@@ -33,6 +33,8 @@ python -m pip install -r requirements-a-search.txt
 }
 ```
 
+`scopes`에는 회사·사업부 조합마다 한 항목만 둔다. 같은 조합이 두 번 있으면 주관 담당·부서를 하나로 정할 수 없으므로 설정 전체를 거부하고 모든 A 파이프라인 요청이 503 `directory_invalid`로 응답한다.
+
 ## 회사 이력 등록
 
 새 회사의 원문은 명세 파일과 상대 경로의 문서로 준비한다. 기존 RFQ 번호 형식이나 고정 부서 목록에 맞출 필요가 없다. `assignment`는 실제 배정 기록, `historical_reply`는 과거 확정 회신, `company_document`는 사내 기준 문서다.
@@ -161,6 +163,19 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $LAB
 메일과 첨부의 적용 조건이 엇갈리면 `customer_items[].status`가 `source_conflict`인 항목을 확인한다. `report.customer_clarifications`에는 영향을 받는 `affected_requirement_ids`, 상충한 `source_requirement_ids`, 양쪽 원문 인용 `citations`가 담긴다. 이 항목은 주관 담당이 어떤 원문이 유효한지 고객에게 확인할 대상이다. 부서가 같은 값으로 회신해도 원문 상충은 계속 보류되며, 독립적으로 검증된 다른 고객 항목은 중간 초안에 넣을 수 있다.
 
 `GET`으로 워크플로 경로를 조회하면 주관 담당은 전체 상태를, 부서 담당자는 자신의 배정과 회신을 확인할 수 있다. 동일 명령을 같은 리비전에서 재전송하면 저장된 최신 상태를 돌려준다. 리비전 충돌이 발생하면 상태를 다시 조회한다.
+
+## 화면 첫 진입: 내 권한과 작업 목록
+
+두 조회는 RFQ 하나가 아니라 로그인한 담당자를 기준으로 한다. 인증 헤더는 단계별 명령과 같다(`Authorization`, `X-A-Actor-Key`).
+
+| 조회 | 응답과 용도 |
+|---|---|
+| `GET /api/v1/a-pipeline/me` | `actor`와 `scopes[]`. 각 범위의 `company`, `division`, `is_owner`, `departments`, `my_departments`를 준다. 주관 담당의 `departments`는 그 사업부의 전체 부서명으로, A1 시작 폼과 A3 확정 폼의 선택지다. 부서 담당은 자기 부서만 받는다. 토큰 해시와 담당자 명단은 내보내지 않는다. 범위가 없는 담당자는 빈 목록을 받는다. |
+| `GET /api/v1/a-pipeline/workflows` | 이 담당자의 RFQ 목록 `workflows[]`. 최근 변경 순이다. 주관 담당은 자기 사업부의 시작된 RFQ를 모두 받는다. 부서 담당은 자기 부서에 확정 배정된 질문이 있는 RFQ만 받는다. 각 행에는 `stage`, `revision`, `closed`(최종 승인 후 명령 불가), `pending_replies[]`가 있다. `pending_replies[]`는 아직 회신이 없는 확정 검토 항목으로 `question_id`, `point_id`, `kind`, `department`, `requery_open`을 담는다. 주관 담당은 모든 부서의 남은 항목을, 부서 담당은 자기 부서 것만 받는다. `report_status`·`owner_decision`은 주관 담당에게만 채워진다. |
+
+`pending_replies`는 제출 기록의 `target_point_ids`로 회신 여부를 판정한다. 재질의로 다시 열린 항목은 `requery_open`이 참이다. 시작하지 않은 RFQ는 이 목록에 없으므로 `GET /api/v1/rfqs`의 접수 목록과 비교해 '검토 시작' 대상을 고른다.
+
+화면을 API와 다른 주소·포트에서 띄우면 `OPTIDOCU_CORS_ORIGINS`에 화면 주소를 쉼표로 구분해 넣는다(예: `http://localhost:5173`). 설정하지 않으면 CORS 응답 헤더를 보내지 않는다. 인증은 쿠키가 아니라 헤더로 보내므로 자격 증명 쿠키는 허용하지 않는다.
 
 ## 화면 연동 시 배정 근거와 초안 인용 표시
 
