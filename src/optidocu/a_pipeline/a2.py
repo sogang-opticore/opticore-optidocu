@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections import defaultdict
 from collections.abc import Iterable
@@ -12,6 +13,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from .provider import ModelClient, ModelError
+
+LOG = logging.getLogger(__name__)
 
 Text = Annotated[str, Field(min_length=1)]
 Kind = Literal["requirement", "drawing_identity", "drawing_review", "source_condition"]
@@ -378,11 +381,18 @@ def _consolidate(client, candidates, table_rows):
             merge(first_id, second_id)
         conflicts.extend((p.left, p.right) for p in output.conflicting)
         for link in output.dependencies:
-            if (link.requirement_id not in ids or link.condition_id not in ids
-                    or rows[link.requirement_id]["kind"] in _CONTEXT_KINDS
-                    or rows[link.condition_id]["kind"] not in _CONTEXT_KINDS):
-                raise ModelError("A2 적용 조건의 출처 또는 고객 요구 ID가 잘못되었습니다.")
-            dependencies.append((link.requirement_id, link.condition_id))
+            demand, condition = link.requirement_id, link.condition_id
+            # A link written the other way round still names one demand and one condition.
+            if (demand in ids and condition in ids and rows[demand]["kind"] in _CONTEXT_KINDS
+                    and rows[condition]["kind"] not in _CONTEXT_KINDS):
+                demand, condition = condition, demand
+            if (demand not in ids or condition not in ids or rows[demand]["kind"] in _CONTEXT_KINDS
+                    or rows[condition]["kind"] not in _CONTEXT_KINDS):
+                # Links are optional and the prompt asks to omit uncertain ones; keep the rest of the comparison.
+                LOG.warning("A2 dropped a dependency that is not a demand-condition pair: %s -> %s",
+                            link.requirement_id, link.condition_id)
+                continue
+            dependencies.append((demand, condition))
 
     # A drawing review can repeat the exact mail action while adding a drawing value.
     # The semantic comparison may correctly hesitate because the short request lacks that value.

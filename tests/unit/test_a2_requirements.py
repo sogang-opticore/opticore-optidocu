@@ -164,6 +164,22 @@ def test_context_conflict_applies_only_to_demand_that_uses_that_source_condition
     assert revision_c["citations"][0]["chunk_id"] == "sheet"
 
 
+def test_reversed_dependency_is_read_and_invalid_ones_are_dropped():
+    # A real DeepSeek run (D04, 2026-11-23) stopped the whole A2 step on one malformed dependency link.
+    rows = [item("외경 공차 확인", "S1", "외경 공차 확인"),
+            item("포장 수량 회신", "S1", "포장 수량 회신"),
+            item("검사 도면 Rev.B", "S1", "검사 도면 Rev.B", "source_condition")]
+    compare = {"equivalent": [], "conflicting": [],
+               "dependencies": [{"requirement_id": "R003", "condition_id": "R001"},   # written the other way round
+                                {"requirement_id": "R001", "condition_id": "R002"},   # two demands
+                                {"requirement_id": "R002", "condition_id": "R099"}]}  # unknown id
+    measure, packing, revision = extract(Scripted(("A2.extract", {"items": rows}), ("A2.consolidate", compare)),
+                                         [{"chunk_id": "mail", "text": "외경 공차 확인\n포장 수량 회신\n검사 도면 Rev.B"}])
+    assert measure["source_requirement_ids"] == ["R001", "R003"]
+    assert packing["source_requirement_ids"] == ["R002"]
+    assert revision["source_requirement_ids"] == ["R003"]
+
+
 # Source wording from the existing AWS completeness verification (mail and Excel).
 SAMPLE_REQUEST = "초도 출하검사 지정 시편 수량은 정확히 13개입니다. 이 수량으로 검사 가능 여부를 회신해 주세요."
 CERTIFICATE_REQUEST = "초도 납품 시 국문 재질성적서 PDF의 제공 가능 여부를 회신해 주세요."
