@@ -52,6 +52,31 @@ def test_drawings_require_traceable_explicit_review_request():
     assert [c["chunk_id"] for c in result[1]["citations"]] == ["drawing", "mail"]
 
 
+def test_drawing_pass_skips_requests_repeated_from_its_context():
+    # A real DeepSeek run (D04, 2026-11-23) answered the drawing pass by re-extracting every mail request it got
+    # as context; those repeats cited ids outside the drawing batch and failed the whole A2 step twice.
+    request = {"source_id": "S1", "quote": "홀 직경 검토 부탁"}
+    repeated = [item("홀 직경 검토", "S1", "홀 직경 검토 부탁"), item("검토 범위", "S1", "홀 직경 검토 부탁", "source_condition")]
+    client = Scripted(
+        ("A2.extract", {"items": [item("홀 직경 검토", "S1", "홀 직경 검토 부탁")]}),
+        ("A2.extract", {"items": [*repeated, item("홀 5 mm 검토", "S2", "홀 5 mm", "drawing_review", request)]}),
+        ("A2.consolidate", {"equivalent": [], "conflicting": []}),
+    )
+    result = extract(client, [{"chunk_id": "mail", "text": "홀 직경 검토 부탁드립니다."},
+                              {"chunk_id": "drawing", "text": "홀 5 mm, 가장자리 10 mm", "is_drawing": True}])
+    assert [r["kind"] for r in result] == ["requirement", "drawing_review"]
+    assert [c["chunk_id"] for c in result[1]["citations"]] == ["drawing", "mail"]
+
+
+def test_a_drawing_finding_cited_to_context_is_still_refused():
+    request = {"source_id": "S1", "quote": "홀 직경 검토 부탁"}
+    wrong = ("A2.extract", {"items": [item("홀 5 mm 검토", "S1", "홀 직경 검토 부탁", "drawing_review", request)]})
+    client = Scripted(("A2.extract", {"items": [item("홀 직경 검토", "S1", "홀 직경 검토 부탁")]}), wrong, wrong)
+    with pytest.raises(ModelError, match="검증 실패"):
+        extract(client, [{"chunk_id": "mail", "text": "홀 직경 검토 부탁드립니다."},
+                         {"chunk_id": "drawing", "text": "홀 5 mm, 가장자리 10 mm", "is_drawing": True}])
+
+
 @pytest.mark.parametrize("candidate", [
     item("납품", "S1", "가짜 인용"),
     item("홀 검토", "S1", "홀 5 mm", "drawing_review"),
