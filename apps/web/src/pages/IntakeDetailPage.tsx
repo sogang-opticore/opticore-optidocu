@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { downloadDocument, getIntake, getWorkflow, startWorkflow } from '../api/endpoints'
 import type { Intake, Me, WorkflowView } from '../api/types'
@@ -136,9 +136,9 @@ function StartForm({ intake, me, onStarted }: { intake: Intake; me: Me; onStarte
 }
 
 function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
+  const navigate = useNavigate()
   const load = useLoad(() => getWorkflow(intake.id), intake.id)
-  const [started, setStarted] = useState<WorkflowView | null>(null)
-  const view = started ?? load.data
+  const view = load.data
   const denied = load.error instanceof ApiError && load.error.status === 403
 
   let body
@@ -149,13 +149,13 @@ function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
     body = ownerScopes(me).length ? (
       <>
         <p className="muted">아직 A 파이프라인 검토를 시작하지 않았습니다.</p>
-        <StartForm intake={intake} me={me} onStarted={setStarted} />
+        <StartForm intake={intake} me={me} onStarted={() => navigate(`/rfqs/${intake.id}/review`)} />
       </>
     ) : (
       <p className="muted">아직 주관 담당이 검토를 시작하지 않았습니다.</p>
     )
   else {
-    const decision = (view.report?.owner_decision as { decision?: string } | null | undefined)?.decision
+    const decision = view.report?.owner_decision?.decision
     body = (
       <>
         <StageSteps stage={view.stage} closed={decision === 'approve_final'} />
@@ -177,7 +177,11 @@ function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
             {view.drafts.length} · {view.submissions.length}
           </dd>
         </dl>
-        <p className="hint">단계별 검토 화면(A2 요구표, A3 배정 확정, A4 회신, A5 취합)은 다음 작업에서 연결합니다.</p>
+        <div className="actions">
+          <Link className="button" to={`/rfqs/${intake.id}/review`}>
+            검토 화면 열기
+          </Link>
+        </div>
       </>
     )
   }

@@ -66,7 +66,220 @@ export interface WorkflowSummary {
   pending_replies: PendingReply[]
 }
 
-// The per-RFQ workflow state. Owners receive the extra fields; stage screens add detailed types later.
+// ── A pipeline state (docs/A_PIPELINE.md). Owners receive OwnerView; department members a filtered view.
+
+export interface SourceOrigin {
+  kind: 'lines' | 'page' | 'cells' | 'paragraph' | 'table' | 'svg_node'
+  lines?: string
+  page?: number
+  bbox?: number[]
+  sheet?: string
+  cells?: string
+  paragraph?: number
+  table?: number
+  row?: number
+  ordinal?: number
+}
+
+export interface Citation {
+  chunk_id: string
+  quote: string
+  filename?: string
+  section?: string[]
+  origins?: SourceOrigin[]
+}
+
+export type RequirementKind = 'requirement' | 'drawing_identity' | 'drawing_review' | 'source_condition'
+
+export interface Requirement {
+  requirement_id: string
+  text: string
+  kind: RequirementKind
+  response_required?: boolean
+  citations: Citation[]
+  conflict_ids: string[]
+  source_requirement_ids?: string[]
+}
+
+export type PointKind = 'customer' | 'prerequisite' | 'advisory'
+
+export interface ReviewPoint {
+  point_id: string
+  requirement_id: string
+  kind: PointKind
+  text: string
+  reason: string
+  source_requirement_ids?: string[]
+  responsible_departments?: string[]
+}
+
+export interface RetrievedCase {
+  evidence_id: string
+  case_id: string
+  text: string
+  department?: string
+  kind?: string
+  doc_id?: string
+  revision?: string
+  locator?: string
+}
+
+export interface Question {
+  question_id: string
+  requirement_id: string
+  question: string
+  status: 'proposed' | 'confirmed'
+  primary_department: string | null
+  support_departments: string[]
+  review_points: ReviewPoint[]
+  rationale?: string // owner only
+  evidence_ids?: string[]
+  retrieved_cases?: RetrievedCase[]
+  confirmed_by?: string
+}
+
+export interface DraftSource {
+  source_id: string
+  kind: 'current_rfq' | 'company_document' | 'historical_reply' | string
+  text?: string
+  filename?: string
+  origins?: SourceOrigin[]
+  case_id?: string
+  doc_id?: string
+  revision?: string
+  locator?: string
+  title?: string
+  current_use?: 'eligible' | 'reference_only'
+  use_label?: string
+}
+
+export interface Statement {
+  text: string
+  basis: 'customer_requirement' | 'company_document' | 'precedent'
+  citations: { source_id: string; quote: string }[]
+}
+
+export interface Draft {
+  question_id: string
+  requirement_id: string
+  question: string
+  department: string
+  status: 'draft'
+  draft_text: string
+  statements: Statement[]
+  open_questions: string[]
+  sources: DraftSource[]
+  target_point_ids?: string[]
+  point_id?: string
+}
+
+export interface Submission {
+  question_id: string
+  requirement_id: string
+  department: string
+  submitted_by: string
+  submitted_at: string
+  status: 'submitted'
+  answer_status: 'answered' | 'needs_clarification'
+  answer: string
+  evidence_ids: string[]
+  selected_sources: { source_id: string; use_label: string }[]
+  target_point_ids?: string[]
+}
+
+export interface Requery {
+  question_id: string
+  department: string
+  message: string
+  requested_by: string
+  at: string
+  point_id?: string
+  requirement_id?: string
+  status?: 'open' | 'answered'
+}
+
+export type ItemStatus = 'verified' | 'pending' | 'needs_review' | 'conflict' | 'source_conflict' | 'unassigned'
+
+export interface CustomerItem {
+  requirement_id: string
+  text: string
+  status: ItemStatus
+  question_ids: string[]
+  point_ids: string[]
+  source_conflict_ids: string[]
+  released_claims: { claim_id: string; text: string; department: string }[]
+}
+
+export interface Reviewer {
+  department: string
+  status: 'answered' | 'partial' | 'unanswered' | 'uncertain' | 'pending'
+  reason?: string
+}
+
+export interface ReportPoint {
+  point_id: string
+  question_id: string
+  requirement_id: string
+  kind: PointKind
+  text: string
+  status: string
+  reviewers: Reviewer[]
+  missing_departments: string[]
+}
+
+export interface RequeryTarget {
+  requirement_id: string
+  point_id: string
+  question_id: string
+  department: string
+  message: string
+  reason: string
+}
+
+export interface Clarification {
+  requirement_id: string
+  affected_requirement_ids: string[]
+  source_requirement_ids: string[]
+  citations: Record<string, Citation[]>
+  message: string
+}
+
+export type OwnerOption = 'send_interim' | 'wait_for_replies' | 'approve_final'
+
+export interface Report {
+  status: 'interim' | 'ready_for_review'
+  customer_draft: string
+  owner_options: OwnerOption[]
+  owner_decision: { actor: string; decision: OwnerOption; at: string } | null
+  customer_items?: CustomerItem[] // missing on reports made before the coverage review
+  review_points?: ReportPoint[]
+  requery_targets?: RequeryTarget[]
+  customer_clarifications?: Clarification[]
+  generated_revision?: number
+}
+
+export interface WorkflowEvent {
+  revision: number
+  action: string
+  actor: string
+  at: string
+}
+
+export interface ModelTrace {
+  stage: string
+  status: string
+  attempt?: number
+  duration_ms?: number
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
+}
+
+export interface SourceWarning {
+  document_id: string
+  reason?: string
+  code?: string
+  detail?: string
+}
+
 export interface WorkflowView {
   intake_id: string
   company: string
@@ -74,12 +287,18 @@ export interface WorkflowView {
   revision: number
   stage: Stage
   updated_at: string
-  questions: unknown[]
-  requirements: unknown[]
-  drafts: unknown[]
-  submissions: unknown[]
-  requeries: unknown[]
+  questions: Question[]
+  requirements: Requirement[]
+  drafts: Draft[]
+  submissions: Submission[]
+  requeries: Requery[]
+  // Owner only
   owner?: string
   drawing_ids?: string[]
-  report?: Record<string, unknown> | null
+  warnings?: SourceWarning[]
+  events?: WorkflowEvent[]
+  trace?: ModelTrace[]
+  previous_reports?: Report[]
+  submission_history?: Submission[]
+  report?: Report | null
 }

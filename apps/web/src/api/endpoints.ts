@@ -54,3 +54,17 @@ export async function getWorkflow(intakeId: string): Promise<WorkflowView | null
 
 export const startWorkflow = (intakeId: string, body: { company: string; division: string; drawing_ids: string[] }) =>
   postJson<WorkflowView>(workflowPath(intakeId), body)
+
+export type WorkflowAction =
+  | 'a2'
+  | 'a3/propose'
+  | 'a3/confirm'
+  | 'a4/draft'
+  | 'a4/submit'
+  | 'a5'
+  | 'a5/requery'
+  | 'a5/decision'
+
+/** One step of the workflow. The server checks `expected_revision` and answers with the new state. */
+export const runStep = (intakeId: string, action: WorkflowAction, revision: number, body: Record<string, unknown> = {}) =>
+  postJson<WorkflowView>(`${workflowPath(intakeId)}/${action}`, { expected_revision: revision, ...body })

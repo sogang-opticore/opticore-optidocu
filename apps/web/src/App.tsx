@@ -4,6 +4,7 @@ import { IntakeDetailPage } from './pages/IntakeDetailPage'
 import { IntakeListPage } from './pages/IntakeListPage'
 import { IntakeNewPage } from './pages/IntakeNewPage'
 import { LoginPage } from './pages/LoginPage'
+import { ReviewPage } from './pages/review/ReviewPage'
 import { SessionProvider } from './session'
 import { useSession } from './sessionContext'
 
@@ -17,6 +18,7 @@ function Gate() {
         <Route index element={<IntakeListPage />} />
         <Route path="rfqs/new" element={<IntakeNewPage />} />
         <Route path="rfqs/:id" element={<IntakeDetailPage />} />
+        <Route path="rfqs/:id/review" element={<ReviewPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
