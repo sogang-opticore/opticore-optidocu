@@ -21,9 +21,15 @@ describe('API client', () => {
     expect([error.status, error.code, error.stage, error.message]).toEqual([409, 'workflow_conflict', 'a3/confirm', '배정 제안 단계가 필요합니다.'])
   })
 
-  it('falls back when a proxy answers with HTML', async () => {
+  it('says the backend is unreachable when a proxy answers instead of the backend', async () => {
     const error = await toApiError(new Response('<html>Bad Gateway</html>', { status: 502 }))
-    expect([error.code, error.message]).toEqual(['http_error', '요청이 실패했습니다 (HTTP 502).'])
+    expect([error.code, error.message]).toEqual([
+      'backend_unreachable',
+      '백엔드 서버에 연결하지 못했습니다(HTTP 502). 백엔드가 실행 중인지 확인하세요.',
+    ])
+    const model = { error: { code: 'model_error', stage: 'a2', message: 'A2 응답 검증 실패' } }
+    expect((await toApiError(new Response(JSON.stringify(model), { status: 502 }))).code).toBe('model_error')
+    expect((await toApiError(new Response('', { status: 500 }))).message).toBe('요청이 실패했습니다 (HTTP 500).')
   })
 })
 

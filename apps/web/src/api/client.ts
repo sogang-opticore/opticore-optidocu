@@ -43,6 +43,13 @@ export async function toApiError(response: Response): Promise<ApiError> {
     // Not JSON: a proxy page or an empty body.
   }
   const error = (body as { error?: { code?: string; message?: string; stage?: string | null } } | null)?.error
+  // A gateway status without the backend's envelope means the dev proxy (or a reverse proxy) found no backend.
+  if (!error && [502, 503, 504].includes(response.status))
+    return new ApiError(
+      response.status,
+      'backend_unreachable',
+      `백엔드 서버에 연결하지 못했습니다(HTTP ${response.status}). 백엔드가 실행 중인지 확인하세요.`,
+    )
   return new ApiError(
     response.status,
     error?.code ?? 'http_error',
