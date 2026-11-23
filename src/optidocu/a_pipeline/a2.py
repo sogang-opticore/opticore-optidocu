@@ -233,6 +233,7 @@ def _extract_batch(client, batch, context, sources):
     requests = {k: list(v) for k, v in body.items()}
     for ref in context:
         requests.setdefault(ref["source_id"], []).append(ref["quote"])
+    context_only = {ref["source_id"] for ref in context} - body.keys()
     payload = {"sources": batch, "context": context}
     for attempt in range(2):
         output = client.complete("A2.extract", _EXTRACT, payload, _Extraction)
@@ -241,6 +242,10 @@ def _extract_batch(client, batch, context, sources):
             for item in output.items:
                 if not item.text.strip():
                     raise ValueError("요구 본문이 비어 있다")
+                # The drawing pass sees earlier requests only as context. A non-drawing item resting on one repeats
+                # what the text pass already extracted; skip it instead of failing the drawing review.
+                if item.citation.source_id in context_only and item.kind not in {"drawing_identity", "drawing_review"}:
+                    continue
                 main = _citation(item.citation, body, sources)
                 if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
                     raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
