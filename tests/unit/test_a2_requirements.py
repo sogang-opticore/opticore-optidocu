@@ -72,7 +72,7 @@ def test_a_drawing_finding_cited_to_context_is_still_refused():
     request = {"source_id": "S1", "quote": "홀 직경 검토 부탁"}
     wrong = ("A2.extract", {"items": [item("홀 5 mm 검토", "S1", "홀 직경 검토 부탁", "drawing_review", request)]})
     client = Scripted(("A2.extract", {"items": [item("홀 직경 검토", "S1", "홀 직경 검토 부탁")]}), wrong, wrong)
-    with pytest.raises(ModelError, match="검증 실패"):
+    with pytest.raises(ModelError, match="인용한 S1는 이번 입력의 sources에 없다"):
         extract(client, [{"chunk_id": "mail", "text": "홀 직경 검토 부탁드립니다."},
                          {"chunk_id": "drawing", "text": "홀 5 mm, 가장자리 10 mm", "is_drawing": True}])
 
