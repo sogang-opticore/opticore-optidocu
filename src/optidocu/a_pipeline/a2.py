@@ -105,8 +105,11 @@ def _model_rows(sources: dict) -> list[dict]:
 
 def _citation(cite: _Quote, allowed: dict[str, list[str]], sources: dict) -> dict:
     text = cite.quote.strip()
-    if not text or cite.source_id not in allowed:
-        raise ValueError("인용은 이번 입력에 존재하는 source_id와 비어 있지 않은 원문이어야 한다")
+    # Name the offending id: the message is both the error and the model's retry feedback.
+    if cite.source_id not in allowed:
+        raise ValueError(f"인용한 {cite.source_id}는 이번 입력의 sources에 없다. sources의 id만 인용한다")
+    if not text:
+        raise ValueError(f"{cite.source_id}의 인용문이 비어 있다")
     pattern = r"\s+".join(re.escape(part) for part in text.split())
     for excerpt in allowed[cite.source_id]:
         if match := re.search(pattern, excerpt):
