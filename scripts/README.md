@@ -11,6 +11,13 @@ python scripts/demo_backend.py
 
 실행마다 `artifacts/backend-demo/run-*/`에 DB·원문 사본·단계 산출물·`demo-report.json`을 새로 저장합니다. 고정 응답 성공은 요구 추출·검색·생성 모델의 성능평가 결과가 아닙니다. API·별도 워커의 실행과 설정은 [백엔드 안내](../docs/BACKEND.md), 개발 서버 배포 명령은 [AWS 안내](../deploy/aws/README.md)를 따릅니다.
 
+`dev_local.sh`는 화면 시연용 A 파이프라인 백엔드를 실제 모델(DeepSeek)로 띄웁니다. 저장소 루트의 `.env`를 명시적으로 읽고(백엔드는 스스로 읽지 않음), 비어 있는 설정은 `artifacts/demo` · `artifacts/models` 아래 로컬 기본값으로 채운 뒤 키 · 조직 설정 · E5 모델 · 이력 색인을 검사합니다. 값은 출력하지 않습니다. 사용법은 [화면 안내](../apps/web/README.md)에 있습니다.
+
+```bash
+scripts/dev_local.sh --check   # 검사만
+scripts/dev_local.sh           # 검사 후 http://127.0.0.1:8000 에서 실행
+```
+
 | 용도 | 향후 명령에서 확인할 것 |
 | --- | --- |
 | 데이터 준비 보조 | 문서·링크·개정·단위·시점 검사, 원본/변환본 연결, 허용 입력 목록과 정답 분리 |

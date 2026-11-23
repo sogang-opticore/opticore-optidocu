@@ -136,7 +136,7 @@ DB 테이블은 `documents`, `runs`, `run_documents`, `stage_executions`, `revie
 | `OPTIDOCU_API_TOKEN` | 설정하면 `/api/v1/` 요청에 `Authorization: Bearer ...` 필요 |
 | `OPTIDOCU_CORS_ORIGINS` | 비어 있음 — 다른 주소·포트의 화면을 허용할 출처 목록(쉼표 구분, 예: `http://localhost:5173`) |
 
-설정은 환경변수로 읽으며 `.env`를 자동 로드하지 않는다. API와 워커는 동일한 DB·저장 폴더·데이터셋을 사용해야 한다. PostgreSQL 사용 시 `pip install -e '.[backend,postgres]'`와 `postgresql+psycopg://...` URL을 지정한다.
+설정은 환경변수로 읽으며 `.env`를 자동 로드하지 않는다. 로컬 화면 시연에서는 `scripts/dev_local.sh`가 `.env`를 명시적으로 읽어 환경변수로 넘긴다. API와 워커는 동일한 DB·저장 폴더·데이터셋을 사용해야 한다. PostgreSQL 사용 시 `pip install -e '.[backend,postgres]'`와 `postgresql+psycopg://...` URL을 지정한다.
 
 `compose.yaml`에는 PostgreSQL·API·워커가 분리돼 있다. 처음 실행할 때 로컬용 암호를 설정한다. 아래처럼 16진수 암호를 사용하면 URL 특수문자 처리가 필요 없다.
 

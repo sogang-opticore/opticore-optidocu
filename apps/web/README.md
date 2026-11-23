@@ -7,15 +7,24 @@ React + Vite + TypeScript. 백엔드 A 파이프라인 API([docs/A_PIPELINE.md](
 Node 20 이상이 필요합니다(개발은 Node 26에서 확인).
 
 ```bash
-# 1) 백엔드 (저장소 루트)
-export OPTIDOCU_A_DIRECTORY=/path/to/directory.json   # 회사·사업부·부서·담당자 키 해시
-export OPTIDOCU_API_TOKEN=web                         # 선택
-python -m optidocu.backend serve                      # http://127.0.0.1:8000
+# 1) 백엔드 (저장소 루트) — 실제 모델(DeepSeek)로 로컬 시연
+scripts/dev_local.sh            # http://127.0.0.1:8000
 
 # 2) 화면 (apps/web)
-npm install
-npm run dev                                           # http://localhost:5173
+npm install                     # 처음 한 번
+npm run dev                     # http://localhost:5173
 ```
+
+`scripts/dev_local.sh`는 백엔드 대신 저장소 루트의 `.env`를 명시적으로 읽습니다. 백엔드는 설계상 `.env`를 스스로 읽지 않습니다. 비어 있는 설정은 `artifacts/`(git 제외) 아래 로컬 기본값으로 채우고, 시작 전에 필요한 것을 검사합니다. 값은 출력하지 않습니다. 검사만 하려면 `scripts/dev_local.sh --check`를 씁니다.
+
+| 필요한 것 | 기본 위치 | 준비 |
+|---|---|---|
+| `DEEPSEEK_API_KEY` | `.env` | `.env.example` 참고. 예전 이름 `LLM_API_KEY`도 받는다 |
+| 조직 설정 | `artifacts/demo/directory.json` | 회사 A · 사업부 금속부품, 부서 `A-ENG/A-QA/A-BUY/A-PLAN`(데이터셋 이력의 부서명과 같게) |
+| E5 검색 모델 | `artifacts/models/multilingual-e5-small` | Hugging Face `Xenova/multilingual-e5-small`의 `onnx/model_quantized.onnx` · `tokenizer.json` |
+| 과거 이력 색인 | `artifacts/demo/a-history.sqlite3` | 없으면 스크립트가 등록 명령을 알려 준다(약 20초) |
+
+로컬 시연용 담당자 키(조직 설정에 해시로 등록): 주관 담당 `sales-demo`, 부서 담당 `eng-demo`(A-ENG) · `qa-demo`(A-QA) · `buy-demo`(A-BUY) · `plan-demo`(A-PLAN). API 토큰은 `web`이다.
 
 개발 서버는 `/api`, `/health` 요청을 백엔드로 넘깁니다(Vite 프록시). 그래서 개발 중에는 CORS 설정이 필요 없습니다.
 
