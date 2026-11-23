@@ -1,6 +1,21 @@
 import { useState, type FormEvent } from 'react'
+import { ApiError } from '../api/client'
 import { ErrorBox } from '../components/ErrorBox'
 import { useSession } from '../sessionContext'
+
+// Say which of the two values was refused, so a failed login points at the field to fix.
+const LOGIN_ERRORS: Record<string, string> = {
+  unauthorized: 'API 토큰이 맞지 않습니다. 서버에 설정한 OPTIDOCU_API_TOKEN 값을 넣으세요(설정하지 않은 서버면 비워 둡니다).',
+  actor_unauthorized: '등록되지 않은 담당자 키입니다. 조직 설정(OPTIDOCU_A_DIRECTORY)에 해시로 등록한 키인지 확인하세요.',
+  directory_missing: '서버에 조직 설정(OPTIDOCU_A_DIRECTORY)이 없습니다. 백엔드 설정을 확인하세요.',
+  directory_invalid: '서버의 조직 설정 파일을 읽을 수 없습니다. 백엔드 설정을 확인하세요.',
+}
+
+function loginError(reason: unknown): unknown {
+  if (reason instanceof ApiError && LOGIN_ERRORS[reason.code])
+    return new ApiError(reason.status, reason.code, LOGIN_ERRORS[reason.code], reason.stage)
+  return reason
+}
 
 export function LoginPage() {
   const { login } = useSession()
@@ -16,7 +31,7 @@ export function LoginPage() {
     try {
       await login({ apiToken: apiToken.trim(), actorKey: actorKey.trim() })
     } catch (reason) {
-      setError(reason)
+      setError(loginError(reason))
     } finally {
       setBusy(false)
     }
