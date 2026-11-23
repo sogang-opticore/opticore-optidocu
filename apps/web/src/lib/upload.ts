@@ -1,6 +1,6 @@
 // Early checks before upload. The server enforces the real limits (OPTIDOCU_MAX_* may differ);
 // these defaults mirror backend/config.py and backend/formats.py.
-export const ACCEPTED = ['.md', '.pdf', '.xlsx', '.svg', '.eml']
+export const ACCEPTED = ['.md', '.pdf', '.docx', '.xlsx', '.svg', '.eml']
 export const LIMITS = { fileBytes: 10 * 1024 * 1024, files: 20, totalBytes: 50 * 1024 * 1024 }
 
 export interface FileLike {

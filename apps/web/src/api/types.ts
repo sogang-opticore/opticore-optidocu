@@ -1,7 +1,7 @@
 // Response shapes of the backend (docs/openapi.json, docs/A_PIPELINE.md).
 
 export type IntakeRole = 'rfq' | 'attachment'
-export type IntakeFormat = 'markdown' | 'pdf' | 'xlsx' | 'svg' | 'email'
+export type IntakeFormat = 'markdown' | 'pdf' | 'docx' | 'xlsx' | 'svg' | 'email'
 
 export interface IntakeDocument {
   id: string

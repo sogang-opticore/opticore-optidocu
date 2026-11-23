@@ -61,14 +61,14 @@ describe('upload checks', () => {
   const file = (name: string, size = 10) => ({ name, size })
 
   it('accepts the supported formats', () => {
-    expect(uploadProblems(file('rfq.md'), [file('도면.svg'), file('mail.EML'), file('표.xlsx'), file('a.pdf')])).toEqual([])
+    expect(uploadProblems(file('rfq.md'), [file('도면.svg'), file('mail.EML'), file('표.xlsx'), file('a.pdf'), file('요청서.DOCX')])).toEqual([])
   })
 
   it('reports missing, unsupported, empty and oversized files', () => {
     expect(uploadProblems(null, [])).toEqual(['고객 요청 원문 파일을 선택하세요.'])
-    const problems = uploadProblems(file('rfq.docx'), [file('logo.png', 0), file('big.pdf', 11 * 1024 * 1024)])
+    const problems = uploadProblems(file('rfq.hwp'), [file('logo.png', 0), file('big.pdf', 11 * 1024 * 1024)])
     expect(problems).toHaveLength(4)
-    expect(problems[0]).toContain('rfq.docx')
+    expect(problems[0]).toContain('rfq.hwp')
     expect(problems.some((p) => p.includes('빈 파일'))).toBe(true)
     expect(problems.some((p) => p.includes('10MB'))).toBe(true)
   })

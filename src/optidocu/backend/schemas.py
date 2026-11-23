@@ -153,7 +153,7 @@ class ReviewResponse(ResponseModel):
 
 
 IntakeRole = Literal["rfq", "attachment"]
-IntakeFormat = Literal["markdown", "pdf", "xlsx", "svg", "email"]  # formats.FORMATS
+IntakeFormat = Literal["markdown", "pdf", "docx", "xlsx", "svg", "email"]  # formats.FORMATS
 
 
 class IntakeDocumentResponse(DocumentResponse):
@@ -182,14 +182,18 @@ class RfqIntakesResponse(ResponseModel):
 
 
 class SourceOrigin(ResponseModel):
-    """Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, or Excel cells."""
+    """Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, Excel cells,
+    or a Word paragraph / table row (Word has no fixed pages, so its position is counted in the body)."""
 
-    kind: Literal["lines", "page", "cells"]
+    kind: Literal["lines", "page", "cells", "paragraph", "table"]
     lines: str | None = None
     page: int | None = Field(default=None, ge=1)
     bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
     sheet: str | None = None
     cells: str | None = None
+    paragraph: int | None = Field(default=None, ge=1)
+    table: int | None = Field(default=None, ge=1)
+    row: int | None = Field(default=None, ge=1)
 
 
 class IntakeChunk(ResponseModel):

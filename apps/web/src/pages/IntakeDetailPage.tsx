@@ -9,7 +9,14 @@ import { formatBytes, formatDateTime, ownerScopes } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../sessionContext'
 
-const FORMAT_LABELS: Record<string, string> = { markdown: 'Markdown', pdf: 'PDF', xlsx: 'Excel', svg: 'SVG 도면', email: '메일' }
+const FORMAT_LABELS: Record<string, string> = {
+  markdown: 'Markdown',
+  pdf: 'PDF',
+  docx: 'Word',
+  xlsx: 'Excel',
+  svg: 'SVG 도면',
+  email: '메일',
+}
 
 async function save(intakeId: string, documentId: string, filename: string) {
   const blob = await downloadDocument(intakeId, documentId)

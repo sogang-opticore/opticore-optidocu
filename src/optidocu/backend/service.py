@@ -39,7 +39,7 @@ from optidocu.pipeline.runner import execute, packet_bytes
 LOG = logging.getLogger(__name__)
 STAGES = ("intake", "collection", "pre_submission")
 INTAKE_NOTICE = "신규 RFQ를 접수 기록으로만 저장합니다. 이 접수로 분석 실행을 시작하는 기능은 아직 없습니다."
-CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Excel 조각의 줄 범위는 변환본 기준이고 원본 위치는 origins에 있습니다. "
+CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Excel·Word 조각의 줄 범위는 변환본 기준이고 원본 위치는 origins에 있습니다. "
                  "분석 실행에는 아직 연결하지 않았습니다.")
 # Tolerated clock difference between the uploader and the server for received_at.
 CLOCK_SKEW = timedelta(minutes=5)

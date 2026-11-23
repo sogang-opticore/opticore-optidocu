@@ -4183,6 +4183,7 @@
             "enum": [
               "markdown",
               "pdf",
+              "docx",
               "xlsx",
               "svg",
               "email"
@@ -4319,6 +4320,7 @@
             "enum": [
               "markdown",
               "pdf",
+              "docx",
               "xlsx",
               "svg",
               "email"
@@ -5891,7 +5893,9 @@
             "enum": [
               "lines",
               "page",
-              "cells"
+              "cells",
+              "paragraph",
+              "table"
             ],
             "title": "Kind"
           },
@@ -5955,6 +5959,42 @@
               }
             ],
             "title": "Cells"
+          },
+          "paragraph": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraph"
+          },
+          "table": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row"
           }
         },
         "additionalProperties": false,
@@ -5963,7 +6003,7 @@
           "kind"
         ],
         "title": "SourceOrigin",
-        "description": "Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, or Excel cells."
+        "description": "Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, Excel cells,\nor a Word paragraph / table row (Word has no fixed pages, so its position is counted in the body)."
       },
       "SourceSpan": {
         "properties": {
