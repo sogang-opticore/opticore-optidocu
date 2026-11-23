@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import type { Submission, WorkflowView } from '../../api/types'
 import { formatDateTime } from '../../lib/format'
-import { assigned, BASIS_LABELS, excerpt, POINT_LABELS, replyTasks, sourceLabel, type ReplyTask } from '../../lib/workflow'
+import {
+  assigned,
+  BASIS_LABELS,
+  excerpt,
+  POINT_LABELS,
+  replyTasks,
+  sourceLabel,
+  type ReplyTask,
+} from '../../lib/workflow'
 import { Badge, Section, SourceLine, StepButton, type StepRunner } from './common'
 
 function SubmissionCard({ submission, sources }: { submission: Submission; sources?: Map<string, string> }) {
@@ -20,7 +28,9 @@ function SubmissionCard({ submission, sources }: { submission: Submission; sourc
       {submission.selected_sources.length > 0 && (
         <p className="muted">
           근거:{' '}
-          {submission.selected_sources.map((s) => `${sources?.get(s.source_id) ?? s.source_id} (${s.use_label})`).join(' · ')}
+          {submission.selected_sources
+            .map((s) => `${sources?.get(s.source_id) ?? s.source_id} (${s.use_label})`)
+            .join(' · ')}
         </p>
       )}
     </div>
@@ -32,7 +42,9 @@ function DraftEditor({ task, runner }: { task: ReplyTask; runner: StepRunner }) 
   const cited = new Set(draft.statements.flatMap((s) => s.citations.map((c) => c.source_id)))
   const [answer, setAnswer] = useState(draft.draft_text)
   const [status, setStatus] = useState<'answered' | 'needs_clarification'>('answered')
-  const [evidence, setEvidence] = useState<string[]>(draft.sources.filter((s) => cited.has(s.source_id)).map((s) => s.source_id))
+  const [evidence, setEvidence] = useState<string[]>(
+    draft.sources.filter((s) => cited.has(s.source_id)).map((s) => s.source_id),
+  )
   const byId = new Map(draft.sources.map((s) => [s.source_id, s]))
   const body = {
     question_id: task.question.question_id,
@@ -56,7 +68,10 @@ function DraftEditor({ task, runner }: { task: ReplyTask; runner: StepRunner }) 
                   {s.citations.map((c, j) => (
                     <blockquote key={j}>
                       {c.quote}
-                      <span className="muted"> — {byId.get(c.source_id) ? <SourceLine source={byId.get(c.source_id)!} /> : c.source_id}</span>
+                      <span className="muted">
+                        {' '}
+                        — {byId.get(c.source_id) ? <SourceLine source={byId.get(c.source_id)!} /> : c.source_id}
+                      </span>
                     </blockquote>
                   ))}
                 </li>
@@ -86,7 +101,11 @@ function DraftEditor({ task, runner }: { task: ReplyTask; runner: StepRunner }) 
             답변 완료
           </label>
           <label className="check">
-            <input type="radio" checked={status === 'needs_clarification'} onChange={() => setStatus('needs_clarification')} />
+            <input
+              type="radio"
+              checked={status === 'needs_clarification'}
+              onChange={() => setStatus('needs_clarification')}
+            />
             추가 확인 필요
           </label>
         </div>
@@ -107,13 +126,17 @@ function DraftEditor({ task, runner }: { task: ReplyTask; runner: StepRunner }) 
                   type="checkbox"
                   checked={evidence.includes(s.source_id)}
                   onChange={(e) =>
-                    setEvidence((list) => (e.target.checked ? [...list, s.source_id] : list.filter((id) => id !== s.source_id)))
+                    setEvidence((list) =>
+                      e.target.checked ? [...list, s.source_id] : list.filter((id) => id !== s.source_id),
+                    )
                   }
                 />
                 <SourceLine source={s} />
               </label>
               {s.text && <p className="muted small">{excerpt(s.text, 200)}</p>}
-              {s.current_use === 'reference_only' && <p className="hint">적용 범위가 확인되지 않아 초안 작성에는 쓰지 않았습니다.</p>}
+              {s.current_use === 'reference_only' && (
+                <p className="hint">적용 범위가 확인되지 않아 초안 작성에는 쓰지 않았습니다.</p>
+              )}
             </li>
           ))}
         </ul>
@@ -135,49 +158,69 @@ function TaskCard({
 }) {
   const open = task.requeries.filter((r) => r.status === 'open')
   const done = task.pending.length === 0
+  // Work in progress stays open; everything else starts as a one-line summary.
+  const [expanded] = useState(() => !done && (task.draft !== undefined || open.length > 0))
   return (
-    <li className="item">
-      <div className="item-head">
-        <code>{task.question.question_id}</code>
-        <strong>{task.department}</strong>
-        {done ? <Badge tone="done">제출 완료</Badge> : task.draft ? <Badge tone="active">초안 있음</Badge> : <Badge>회신 전</Badge>}
-        {open.length > 0 && <Badge tone="warn">재질의 {open.length}</Badge>}
-      </div>
-      <p className="prewrap">{task.question.question}</p>
-      <ul className="points">
-        {task.points.map((p) => (
-          <li key={p.point_id}>
-            <code>{p.point_id}</code> <Badge tone={p.kind === 'customer' ? 'active' : 'neutral'}>{POINT_LABELS[p.kind]}</Badge> {p.text}{' '}
-            {task.pending.includes(p) ? <span className="muted">— 회신 전</span> : <span className="muted">— 제출됨</span>}
-          </li>
-        ))}
-      </ul>
-      {open.map((r, i) => (
-        <div key={i} className="notice notice-warn">
-          <span>
-            <strong>주관 담당 재질의</strong> {r.point_id && <code>{r.point_id}</code>} {r.message}
-          </span>
+    <li>
+      <details className="toggle" open={expanded}>
+        <summary>
+          <code>{task.question.question_id}</code>
+          <strong>{task.department}</strong>
+          {done ? (
+            <Badge tone="done">제출 완료</Badge>
+          ) : task.draft ? (
+            <Badge tone="active">초안 있음</Badge>
+          ) : (
+            <Badge>회신 전</Badge>
+          )}
+          {open.length > 0 && <Badge tone="warn">재질의 {open.length}</Badge>}
+          <span className="summary-text">{task.question.question}</span>
+        </summary>
+        <div className="toggle-body">
+          <p className="prewrap">{task.question.question}</p>
+          <ul className="points">
+            {task.points.map((p) => (
+              <li key={p.point_id}>
+                <code>{p.point_id}</code>{' '}
+                <Badge tone={p.kind === 'customer' ? 'active' : 'neutral'}>{POINT_LABELS[p.kind]}</Badge> {p.text}{' '}
+                {task.pending.includes(p) ? (
+                  <span className="muted">— 회신 전</span>
+                ) : (
+                  <span className="muted">— 제출됨</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {open.map((r, i) => (
+            <div key={i} className="notice notice-warn">
+              <span>
+                <strong>주관 담당 재질의</strong> {r.point_id && <code>{r.point_id}</code>} {r.message}
+              </span>
+            </div>
+          ))}
+          {task.submissions.map((s, i) => (
+            <SubmissionCard key={i} submission={s} sources={sources} />
+          ))}
+          {canAct && !done && task.draft && (
+            <DraftEditor key={`${task.draft.question}-${task.draft.point_id}`} task={task} runner={runner} />
+          )}
+          {canAct && !done && !task.draft && (
+            <div className="actions">
+              <StepButton
+                runner={runner}
+                action="a4/draft"
+                body={{
+                  question_id: task.question.question_id,
+                  department: task.department,
+                  ...(task.draftPoint ? { point_id: task.draftPoint } : {}),
+                }}
+              >
+                초안 만들기{task.draftPoint ? ` (${task.draftPoint})` : ''}
+              </StepButton>
+            </div>
+          )}
         </div>
-      ))}
-      {task.submissions.map((s, i) => (
-        <SubmissionCard key={i} submission={s} sources={sources} />
-      ))}
-      {canAct && !done && task.draft && <DraftEditor key={`${task.draft.question}-${task.draft.point_id}`} task={task} runner={runner} />}
-      {canAct && !done && !task.draft && (
-        <div className="actions">
-          <StepButton
-            runner={runner}
-            action="a4/draft"
-            body={{
-              question_id: task.question.question_id,
-              department: task.department,
-              ...(task.draftPoint ? { point_id: task.draftPoint } : {}),
-            }}
-          >
-            초안 만들기{task.draftPoint ? ` (${task.draftPoint})` : ''}
-          </StepButton>
-        </div>
-      )}
+      </details>
     </li>
   )
 }
@@ -214,7 +257,13 @@ export function Replies({
           </p>
           <ul className="stack">
             {tasks.map((t) => (
-              <TaskCard key={`${t.question.question_id}-${t.department}`} task={t} runner={runner} canAct={!owner} sources={sources} />
+              <TaskCard
+                key={`${t.question.question_id}-${t.department}`}
+                task={t}
+                runner={runner}
+                canAct={!owner}
+                sources={sources}
+              />
             ))}
           </ul>
         </>

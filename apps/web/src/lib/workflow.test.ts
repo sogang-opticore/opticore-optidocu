@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft, Question, Submission, WorkflowView } from '../api/types'
-import { casesUsed, decisionFor, editProblems, initialEdit, originLabel, replyTasks, sourceLabel, traceSummary } from './workflow'
+import {
+  casesUsed,
+  decisionFor,
+  defaultTab,
+  editProblems,
+  initialEdit,
+  originLabel,
+  replyTasks,
+  sourceLabel,
+  tabStatus,
+  traceSummary,
+} from './workflow'
 
 const proposed: Question = {
   question_id: 'Q001',
@@ -155,5 +166,41 @@ describe('audit', () => {
         { stage: 'A3.route', status: 'error', duration_ms: 4332 },
       ]),
     ).toEqual({ calls: 2, failed: 1, tokens: 1500, seconds: 5.7 })
+  })
+})
+
+describe('review sections', () => {
+  it('opens the section that holds the next action', () => {
+    const stages = ['A1', 'A2', 'A3.proposed', 'A3.confirmed', 'A4', 'A5', 'A5.requery'] as const
+    expect(stages.map((stage) => defaultTab(stage, true))).toEqual([
+      'requirements',
+      'assignment',
+      'assignment',
+      'replies',
+      'replies',
+      'report',
+      'report',
+    ])
+    expect(defaultTab('A5', false)).toBe('replies')
+  })
+
+  it('summarizes each section for the sidebar', () => {
+    const started = view({ questions: [], requirements: [], events: [] } as Partial<WorkflowView>)
+    expect(['requirements', 'assignment', 'replies', 'report', 'history'].map((t) => tabStatus(t as never, started, []))).toEqual([
+      '실행 전',
+      '제안 전',
+      '—',
+      '실행 전',
+      '0',
+    ])
+    const replying = view({
+      requirements: [{ requirement_id: 'R001' }] as WorkflowView['requirements'],
+      submissions: [submission('품질', ['Q001-P01'])],
+      report: { status: 'interim', customer_draft: '', owner_options: [], owner_decision: null },
+    })
+    expect(tabStatus('requirements', replying, [])).toBe('1건')
+    expect(tabStatus('assignment', replying, [])).toBe('확정 1')
+    expect(tabStatus('replies', replying, ['품질', '구매'])).toBe('1/2')
+    expect(tabStatus('report', replying, [])).toBe('중간 회신')
   })
 })

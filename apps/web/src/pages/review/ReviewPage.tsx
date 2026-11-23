@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useState, type ReactNode } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { getIntake, getWorkflow, runStep, type WorkflowAction } from '../../api/endpoints'
 import type { WorkflowView } from '../../api/types'
@@ -7,7 +7,16 @@ import { ErrorBox } from '../../components/ErrorBox'
 import { StageSteps } from '../../components/StageSteps'
 import { formatDateTime } from '../../lib/format'
 import { useLoad } from '../../lib/useLoad'
-import { ACTION_PROGRESS } from '../../lib/workflow'
+import {
+  ACTION_PROGRESS,
+  assigned,
+  defaultTab,
+  DEPARTMENT_TABS,
+  OWNER_TABS,
+  TAB_LABELS,
+  tabStatus,
+  type ReviewTab,
+} from '../../lib/workflow'
 import { useMe } from '../../sessionContext'
 import { Assignment } from './Assignment'
 import { History } from './History'
@@ -23,6 +32,7 @@ const newest = (a: WorkflowView | null | undefined, b: WorkflowView | null | und
 export function ReviewPage() {
   const { id = '' } = useParams()
   const me = useMe()
+  const [params, setParams] = useSearchParams()
   const intake = useLoad(() => getIntake(id), id)
   const loaded = useLoad(() => getWorkflow(id), id)
   const [result, setResult] = useState<WorkflowView | null>(null)
@@ -30,8 +40,32 @@ export function ReviewPage() {
   const [error, setError] = useState<unknown>(null)
   const view = newest(result, loaded.data)
 
+  if (loaded.error) return <ErrorBox error={loaded.error} onRetry={loaded.reload} />
+  if (view === undefined || !intake.data) return <p className="muted">불러오는 중…</p>
+  if (view === null)
+    return (
+      <p>
+        아직 검토를 시작하지 않았습니다. <Link to={`/rfqs/${id}`}>RFQ 상세</Link>에서 시작하세요.
+      </p>
+    )
+
+  const owner = view.owner !== undefined
+  const scope = me.scopes.find((s) => s.company === view.company && s.division === view.division)
+  const decision = view.report?.owner_decision?.decision
+  const closed = decision === 'approve_final'
+  const tabs = owner ? OWNER_TABS : DEPARTMENT_TABS
+  const chosen = params.get('view') as ReviewTab | null
+  const tab = chosen && tabs.includes(chosen) ? chosen : defaultTab(view.stage, owner)
+  const replyDepartments = owner
+    ? [...new Set(view.questions.flatMap((q) => assigned(q)))]
+    : (scope?.my_departments ?? [])
+  const nextTab = defaultTab(view.stage, owner)
+  const show = (next: ReviewTab) => setParams({ view: next }, { replace: true })
+
   async function run(action: WorkflowAction, body: Record<string, unknown> = {}) {
     if (!view) return false
+    // Keep the reader on this section even when the stage (and so the default section) moves on.
+    if (!chosen) show(tab)
     setBusy(action)
     setError(null)
     try {
@@ -48,19 +82,13 @@ export function ReviewPage() {
   }
   const runner: StepRunner = { busy, run }
 
-  if (loaded.error) return <ErrorBox error={loaded.error} onRetry={loaded.reload} />
-  if (view === undefined || !intake.data) return <p className="muted">불러오는 중…</p>
-  if (view === null)
-    return (
-      <p>
-        아직 검토를 시작하지 않았습니다. <Link to={`/rfqs/${id}`}>RFQ 상세</Link>에서 시작하세요.
-      </p>
-    )
-
-  const owner = view.owner !== undefined
-  const scope = me.scopes.find((s) => s.company === view.company && s.division === view.division)
-  const decision = view.report?.owner_decision?.decision
-  const closed = decision === 'approve_final'
+  const sections: Record<ReviewTab, ReactNode> = {
+    requirements: <Requirements view={view} runner={runner} owner={owner} />,
+    assignment: <Assignment view={view} runner={runner} departments={scope?.departments ?? []} />,
+    replies: <Replies view={view} runner={runner} owner={owner} myDepartments={scope?.my_departments ?? []} />,
+    report: <Report view={view} runner={runner} closed={closed} />,
+    history: <History view={view} />,
+  }
 
   return (
     <section>
@@ -78,7 +106,12 @@ export function ReviewPage() {
             {owner ? ' · 주관 담당 화면' : ` · ${scope?.my_departments.join(', ') ?? ''} 화면`}
           </p>
         </div>
-        <button type="button" className="button-ghost" onClick={loaded.reload} disabled={busy !== null || loaded.loading}>
+        <button
+          type="button"
+          className="button-ghost"
+          onClick={loaded.reload}
+          disabled={busy !== null || loaded.loading}
+        >
           새로고침
         </button>
       </div>
@@ -91,22 +124,29 @@ export function ReviewPage() {
       )}
       <ErrorBox error={error} />
       {closed && <div className="notice notice-done">최종 승인된 RFQ입니다. 이제 내용을 볼 수만 있습니다.</div>}
+      {owner && <SourceWarnings view={view} intake={intake.data} />}
 
-      {owner ? (
-        <>
-          <SourceWarnings view={view} intake={intake.data} />
-          <Requirements view={view} runner={runner} owner />
-          <Assignment view={view} runner={runner} departments={scope?.departments ?? []} />
-          <Replies view={view} runner={runner} owner myDepartments={[]} />
-          <Report view={view} runner={runner} closed={closed} />
-          <History view={view} />
-        </>
-      ) : (
-        <>
-          <Replies view={view} runner={runner} owner={false} myDepartments={scope?.my_departments ?? []} />
-          <Requirements view={view} runner={runner} owner={false} />
-        </>
-      )}
+      <div className="review-layout">
+        <nav className="review-nav" aria-label="검토 단계">
+          {tabs.map((key, i) => (
+            <button
+              key={key}
+              type="button"
+              className={`nav-item${key === tab ? ' active' : ''}`}
+              aria-current={key === tab ? 'page' : undefined}
+              onClick={() => show(key)}
+            >
+              <span className="nav-label">
+                {owner && key !== 'history' ? `${i + 1}. ` : ''}
+                {owner || key !== 'replies' ? TAB_LABELS[key] : '내 부서 회신'}
+                {!closed && key === nextTab && <span className="nav-dot" title="지금 단계" />}
+              </span>
+              <span className="nav-count">{tabStatus(key, view, replyDepartments)}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="review-main">{sections[tab]}</div>
+      </div>
     </section>
   )
 }

@@ -48,7 +48,9 @@ export function Requirements({ view, runner, owner }: { view: WorkflowView; runn
     <Section title="1. 고객 요구 (A2)" action={action}>
       {!rows.length ? (
         <p className="muted">
-          {view.stage === 'A1' ? '원문에서 고객 요구를 추출하면 여기에 인용과 함께 표시됩니다.' : '배정된 요구가 없습니다.'}
+          {view.stage === 'A1'
+            ? '원문에서 고객 요구를 추출하면 여기에 인용과 함께 표시됩니다.'
+            : '배정된 요구가 없습니다.'}
         </p>
       ) : (
         <>
@@ -60,7 +62,9 @@ export function Requirements({ view, runner, owner }: { view: WorkflowView; runn
               <li key={r.requirement_id} className="item">
                 <div className="item-head">
                   <code>{r.requirement_id}</code>
-                  <Badge tone={r.kind === 'source_condition' ? 'neutral' : 'active'}>{KIND_LABELS[r.kind] ?? r.kind}</Badge>
+                  <Badge tone={r.kind === 'source_condition' ? 'neutral' : 'active'}>
+                    {KIND_LABELS[r.kind] ?? r.kind}
+                  </Badge>
                   {(r.response_required ?? r.kind !== 'source_condition') ? (
                     <Badge tone="active">회신 필요</Badge>
                   ) : (
@@ -69,7 +73,12 @@ export function Requirements({ view, runner, owner }: { view: WorkflowView; runn
                   {r.conflict_ids.length > 0 && <Badge tone="review">상충: {r.conflict_ids.join(', ')}</Badge>}
                 </div>
                 <p className="prewrap">{r.text}</p>
-                <Citations citations={r.citations} />
+                {r.citations.length > 0 && (
+                  <details className="mini">
+                    <summary>원문 인용 {r.citations.length}건</summary>
+                    <Citations citations={r.citations} />
+                  </details>
+                )}
               </li>
             ))}
           </ul>

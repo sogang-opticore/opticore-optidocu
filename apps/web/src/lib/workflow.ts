@@ -19,7 +19,11 @@ export const KIND_LABELS: Record<string, string> = {
   source_condition: '적용 조건',
 }
 
-export const POINT_LABELS: Record<PointKind, string> = { customer: '고객 요구', prerequisite: '내부 전제', advisory: '참고' }
+export const POINT_LABELS: Record<PointKind, string> = {
+  customer: '고객 요구',
+  prerequisite: '내부 전제',
+  advisory: '참고',
+}
 
 export const ITEM_LABELS: Record<string, [string, string]> = {
   verified: ['확인됨', 'done'],
@@ -143,7 +147,8 @@ export function editProblems(question: Question, edit: QuestionEdit): string[] {
     const change = edit.points[point.point_id]
     const changed = change.kind !== point.kind || change.text.trim() !== point.text
     if (changed && change.reason.trim() === point.reason) problems.push(`${point.point_id}: 바꾼 이유를 적으세요.`)
-    if (!change.responsible.some((d) => team.includes(d))) problems.push(`${point.point_id}: 담당 부서를 하나 이상 고르세요.`)
+    if (!change.responsible.some((d) => team.includes(d)))
+      problems.push(`${point.point_id}: 담당 부서를 하나 이상 고르세요.`)
   }
   return problems
 }
@@ -219,5 +224,50 @@ export function traceSummary(trace: ModelTrace[] = []) {
     failed: trace.length - ok.length,
     tokens: trace.reduce((sum, t) => sum + (t.usage?.total_tokens ?? 0), 0),
     seconds: Math.round(trace.reduce((sum, t) => sum + (t.duration_ms ?? 0), 0) / 100) / 10,
+  }
+}
+
+// ── Review page navigation: one section at a time
+
+export type ReviewTab = 'requirements' | 'assignment' | 'replies' | 'report' | 'history'
+
+export const OWNER_TABS: ReviewTab[] = ['requirements', 'assignment', 'replies', 'report', 'history']
+export const DEPARTMENT_TABS: ReviewTab[] = ['replies', 'requirements']
+
+export const TAB_LABELS: Record<ReviewTab, string> = {
+  requirements: '고객 요구',
+  assignment: '부서 배정',
+  replies: '부서 회신',
+  report: '취합 · 결정',
+  history: '진행 기록',
+}
+
+/** The section holding the next action for this stage. */
+export function defaultTab(stage: WorkflowView['stage'], owner: boolean): ReviewTab {
+  if (!owner) return 'replies'
+  if (stage === 'A1') return 'requirements'
+  if (stage === 'A2' || stage === 'A3.proposed') return 'assignment'
+  if (stage === 'A3.confirmed' || stage === 'A4') return 'replies'
+  return 'report'
+}
+
+/** Short state shown next to each sidebar entry. */
+export function tabStatus(tab: ReviewTab, view: WorkflowView, departments: string[]): string {
+  switch (tab) {
+    case 'requirements':
+      return view.requirements.length ? `${view.requirements.length}건` : '실행 전'
+    case 'assignment':
+      if (!view.questions.length) return '제안 전'
+      return view.questions.every((q) => q.status === 'confirmed') ? `확정 ${view.questions.length}` : '확정 필요'
+    case 'replies': {
+      const tasks = replyTasks(view, departments)
+      return tasks.length ? `${tasks.filter((t) => !t.pending.length).length}/${tasks.length}` : '—'
+    }
+    case 'report':
+      if (!view.report) return '실행 전'
+      if (view.report.owner_decision) return DECISION_LABELS[view.report.owner_decision.decision] ?? '결정됨'
+      return view.report.status === 'ready_for_review' ? '최종 검토 가능' : '중간 회신'
+    case 'history':
+      return `${view.events?.length ?? 0}`
   }
 }
