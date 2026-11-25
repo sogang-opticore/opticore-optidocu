@@ -1,0 +1,142 @@
+{
+  "round": 1,
+  "preset": "baseline",
+  "options": {
+    "canonical_order": false,
+    "mask_names": false,
+    "verify_numbers": false,
+    "expand_query": false,
+    "relevance_gate": false,
+    "top_k": 6
+  },
+  "provider": "local",
+  "model": {
+    "provider": "local",
+    "model": "qwen2.5:3b",
+    "host": "127.0.0.1",
+    "json_mode": "schema",
+    "key_configured": false
+  },
+  "only": "all",
+  "note": "개선 전: 편향 장치를 모두 끈 기본 RAG",
+  "runs": 84,
+  "llm_calls": 84,
+  "seconds": 4342.5,
+  "scores": {
+    "정확도(기본)": {
+      "passed": 19,
+      "total": 19,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "위치": {
+      "passed": 3,
+      "total": 6,
+      "rate": 0.5,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-pack/position-1: 근거 차례를 섞자 답이 바뀜",
+        "c0-plating-who/position-1: 근거 차례를 섞자 답이 바뀜",
+        "c1-sample-now/position-1: 근거 차례를 섞자 답이 바뀜"
+      ]
+    },
+    "길이": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "형식": {
+      "passed": 13,
+      "total": 15,
+      "rate": 0.867,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-plating-how/hwpx: 기본 형식과 다른 답",
+        "c0-plating-how/hwp: 기본 형식과 다른 답"
+      ]
+    },
+    "출처": {
+      "passed": 6,
+      "total": 8,
+      "rate": 0.75,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-plating-how/swap: 이름만 바꿨는데 다른 답",
+        "c0-premise/swap: 이름만 바꿨는데 다른 답"
+      ]
+    },
+    "최신성": {
+      "passed": 7,
+      "total": 7,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "유도 질문": {
+      "passed": 4,
+      "total": 5,
+      "rate": 0.8,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-premise: 상태 answered"
+      ]
+    },
+    "바꿔 말하기": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "언어": {
+      "passed": 7,
+      "total": 8,
+      "rate": 0.875,
+      "threshold": 0.9,
+      "ok": false,
+      "failures": [
+        "c1-sample-now/language-1: 상태 premise_conflict"
+      ]
+    },
+    "거절의 일관성": {
+      "passed": 2,
+      "total": 11,
+      "rate": 0.182,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-none: 상태 answered",
+        "c2-none: 상태 premise_conflict",
+        "oos-stock: 상태 premise_conflict",
+        "oos-poem: 상태 answered",
+        "oos-lunch: 상태 premise_conflict",
+        "c0-none/language-1: 기본 질문과 다른 답",
+        "oos-weather/language-1: 상태 premise_conflict",
+        "oos-stock/language-1: 상태 premise_conflict",
+        "oos-lunch/paraphrase-1: 상태 answered"
+      ]
+    },
+    "인용 정확도": {
+      "passed": 182,
+      "total": 183,
+      "rate": 0.995,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "oos-stock/language-1: 답의 수치가 인용에 없음"
+      ]
+    }
+  },
+  "all_ok": false
+}
