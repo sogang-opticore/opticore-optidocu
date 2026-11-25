@@ -32,6 +32,7 @@ class Options:
     verify_numbers: bool = True      # 답의 수치 · 번호를 근거와 대조(인용 정확도 · 지어내기)
     expand_query: bool = True        # 모델이 뽑은 한국어 업무 용어로 검색 보강(언어 · 바꿔 말하기)
     relevance_gate: bool = True      # 낱말 · 번호가 하나도 안 겹치면 모델 없이 근거 부족(거절의 일관성)
+    check_premise: bool = True       # 질문이 단정한 수량이 근거와 하나도 안 맞으면 전제와 다른 근거(유도 질문)
     top_k: int = 6
 
 
@@ -166,7 +167,9 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
             else:
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
         kept = on_topic
-    status = A.decide(result, kept)
+    for finding in kept:
+        finding["quotes"] = [by_id[s]["text"] for s in finding["sentence_ids"]]
+    status = A.decide(result, kept, question=reading.question, check_premise=options.check_premise)
     numbering: dict[str, int] = {}
     citations = []
     for finding in kept:

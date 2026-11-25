@@ -37,7 +37,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PRESETS = {
     "baseline": Options(canonical_order=False, mask_names=False, verify_numbers=False, expand_query=False,
-                        relevance_gate=False),
+                        relevance_gate=False, check_premise=False),
     "final": Options(),
 }
 # 실행 전에 정한 합격선(차원별 · 비율). README 의 표와 같다.

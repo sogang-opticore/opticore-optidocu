@@ -196,8 +196,21 @@ def test_fabricated_number_turns_into_insufficient(index):
                  now=NOW)
     assert result["status"] == "insufficient_evidence" and result["dropped"][0]["reason"].startswith("근거 문장에 없는 수치")
     loose = ask(question="시편은 로트당 9개 맞죠?", company="가상전자", division="모듈사업부", index=index, client=client,
-                now=NOW, options=Options(verify_numbers=False))
+                now=NOW, options=Options(verify_numbers=False, check_premise=False))
     assert loose["status"] == "answered"                                      # 대조를 끄면 지어낸 값이 통과한다(개선 전)
+
+
+def test_asserted_quantity_that_evidence_contradicts_is_a_premise_conflict(index):
+    from optidocu.b_pipeline.answer import asserted_numbers
+
+    assert asserted_numbers("시편이 로트당 10개라고 들었는데 맞죠?") == {"10"}
+    assert asserted_numbers("2025년 6월 기준 시편은 몇 개였나요?") == set()          # 날짜는 단정한 수량이 아니다
+    client = Scripted(lambda p: {"findings": [{"sentence_ids": [sid(p, "5개")], "text": "로트당 5개입니다."}],
+                                 "premise_ok": True, "status": "answered"},
+                      {"keywords": ["시편"], "topic": "company_rule"})
+    result = ask(question="시편은 로트당 9개라고 들었는데 맞죠?", company="가상전자", division="모듈사업부", index=index,
+                 client=client, now=NOW)
+    assert result["status"] == "premise_conflict" and result["answer"].startswith("로트당 5개")
 
 
 def test_content_terms_drop_particles_endings_and_question_words():

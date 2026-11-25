@@ -134,9 +134,23 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
     return kept, dropped
 
 
-def decide(result: Answer, kept: list) -> str:
+# 질문이 단정한 수량(「10개라고 들었는데」) — 날짜(년 · 월 · 일 표기)와 번호는 빼고 단위가 붙은 수만.
+_ASSERTED = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?)\s*(?:개월|개|건|명|대|회|시간|분|영업일|일간|주|원|%|퍼센트|(?:N|mm|kg|g)(?![A-Za-z]))")
+
+
+def asserted_numbers(question: str) -> set[str]:
+    text = re.sub(r"\d{4}\s*[년./-]\s*\d{1,2}\s*[월./-]?(\s*\d{1,2}\s*일?)?", " ", unicodedata.normalize("NFKC", question))
+    return numbers(" ".join(m.group(1) for m in _ASSERTED.finditer(text)))
+
+
+def decide(result: Answer, kept: list, *, question: str = "", check_premise: bool = False) -> str:
     if not kept:
         return "insufficient_evidence"
     if result.status == "premise_conflict" or not result.premise_ok:
         return "premise_conflict"
+    if check_premise:
+        claimed = asserted_numbers(question)
+        quoted = numbers(" ".join(q for f in kept for q in f.get("quotes", [])))
+        if claimed and not claimed & quoted:
+            return "premise_conflict"      # 질문의 수량이 근거 어디에도 없다 — 근거의 값으로 바로잡는다
     return "answered"
