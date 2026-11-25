@@ -65,6 +65,12 @@ class Masker:
     def unmask(self, text: str) -> str:
         for placeholder in sorted(self._back, key=len, reverse=True):
             text = text.replace(placeholder, self._back[placeholder])
+        # 작은 모델은 번호 붙은 자리표의 괄호를 떼고 쓰기도 한다(「부서 1이 주관하고」) — 번호가 있는 자리표만
+        # 괄호 없이도 되돌린다(「회사」 · 「사업부」 같은 보통 낱말은 되돌리지 않는다).
+        numbered = {k[1:-1]: v for k, v in self._back.items() if re.fullmatch(r"\[\S+ \d+\]", k)}
+        if numbered:
+            alternatives = "|".join(re.escape(k) for k in sorted(numbered, key=len, reverse=True))
+            text = re.sub(rf"(?<![\w\[])({alternatives})(?![\d\]])", lambda m: numbered[m.group(1)], text)
         return text
 
 

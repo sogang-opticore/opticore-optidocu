@@ -358,3 +358,12 @@ def test_translation_in_a_third_language_falls_back_to_a_glossary(index):
     korean = {"translation": "소재 변경 검토는 어느 부서가 주관했나요?", "keywords": ["소재 변경", "부서"], "topic": "past_case"}
     client = Scripted(terms_reply=[korean])
     assert interpret("Which department led the review?", now=NOW, client=client).notes == [] and len(client.inputs) == 1
+
+
+def test_unmask_accepts_numbered_placeholders_without_brackets():
+    from optidocu.b_pipeline.service import Masker
+
+    masker = Masker(["가상전자", "모듈사업부", "생산기술팀", "품질팀"])
+    assert masker.unmask("[부서 1]가 주관했다.") == "생산기술팀가 주관했다."
+    assert masker.unmask("부서 1이 주관하고 부서 2가 협조했다.") == "생산기술팀이 주관하고 품질팀가 협조했다."
+    assert masker.unmask("회사 기준 부서 12곳 · 부서 3") == "회사 기준 부서 12곳 · 부서 3"      # 보통 낱말 · 없는 번호는 그대로
