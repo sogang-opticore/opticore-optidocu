@@ -177,6 +177,60 @@ class HistoryIndex:
         return selected
 
 
+    KINDS = ("assignment", "historical_reply", "company_document")
+
+    def passages(self, company: str, division: str, question: str, *, as_of: datetime | str, limit: int = 8,
+                 codes: list[str] | tuple = (), kinds: tuple[str, ...] = KINDS, department: str | None = None,
+                 per_document: int = 2) -> list[dict]:
+        """B 질의응답(1.2.2)용 검색 — A3 · A4 의 search 와 같은 색인 · 같은 결합 순위(E5 + BM25 + 번호).
+
+        세 종류(과거 배정 · 과거 회신 · 사내 문서)를 함께 찾고, 기준 시각에 열람 가능했고 효력이 있는 자료만 남긴다.
+        한 문서(사례 · 문서 · 개정)에서 per_document 조각까지. 결과마다 의미 유사도 · 낱말 겹침 · 번호 일치를 단다.
+        department 를 주면 그 부서가 쓴 과거 기록과 사내 문서만(사내 문서는 부서와 무관하게 남긴다).
+        """
+        if not question.strip() or limit < 1 or not set(kinds) <= set(self.KINDS) or not kinds:
+            raise ValueError("Passage search requires a question, known kinds and a positive limit.")
+        instant = _utc(as_of)
+        marks = ",".join("?" * len(kinds))
+        with closing(self._connect()) as db:
+            rows = db.execute(f"""SELECT id, case_id, doc_id, rev, model, payload, passage, vector FROM history
+                WHERE company=? AND division=? AND kind IN ({marks}) AND available<=?
+                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?)))
+                ORDER BY id""", (company, division, *kinds, instant, instant, instant)).fetchall()
+        records = [json.loads(r["payload"]) for r in rows]
+        if department:
+            keep = [i for i, rec in enumerate(records) if rec["kind"] == "company_document"
+                    or rec.get("department", "") == department]
+            rows, records = [rows[i] for i in keep], [records[i] for i in keep]
+        if not rows:
+            return []
+        model = self._model()
+        if any(r["model"] != model.signature for r in rows):
+            raise ValueError("Embedding model changed. Re-register history with the configured model.")
+        query_vector, = model.encode([question], query=True)
+        import numpy as np
+        vectors = np.stack([np.frombuffer(r["vector"], dtype=np.float32) for r in rows])
+        similarities = (vectors @ np.asarray(query_vector, dtype=np.float32)).tolist()
+        extra = {"codes": list(codes)} if codes else {}
+        ranking = fusion(question, [r["passage"] for r in rows], similarities, **extra)
+        query_terms = {t for t in terms(question) if len(t) > 2}
+        hits, count = [], {}
+        for rank, index in enumerate(ranking, 1):
+            row, record = rows[index], records[index]
+            key = (row["case_id"], row["doc_id"], row["rev"])
+            if count.get(key, 0) >= per_document:
+                continue
+            count[key] = count.get(key, 0) + 1
+            record.setdefault("scope_kind", "unspecified")
+            lowered = row["passage"].casefold()
+            hits.append({**record, "evidence_id": row["id"], "rank": rank, "similarity": round(similarities[index], 4),
+                         "lexical": len(query_terms & set(terms(row["passage"]))),
+                         "code_match": [c for c in codes if c in lowered]})
+            if len(hits) == limit:
+                break
+        return hits
+
+
 def load_dataset_history(dataset_root: Path | str, case_key: str | None = None) -> list[HistoryRecord]:
     """Load the explicit company snapshot, optionally restricted to an intake allowlist."""
     from optidocu.a_pipeline.history_sources import load_frozen_history

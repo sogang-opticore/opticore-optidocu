@@ -16,6 +16,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
 from optidocu.a_pipeline.api import make_router
+from optidocu.b_pipeline.api import make_router as make_qa_router
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
 from optidocu.backend.inputs import InputError
@@ -255,4 +256,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return service.save_review(str(run_id), body)
 
     app.include_router(make_router(auth))
+    app.include_router(make_qa_router(auth))
     return app

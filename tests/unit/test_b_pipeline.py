@@ -1,0 +1,200 @@
+"""B 파이프라인(질의응답) — 해석 · 근거 문장 · 검증 · 상태 판정. 모델과 임베딩은 가짜다."""
+import hashlib
+import math
+import random
+from datetime import datetime, timezone
+
+import pytest
+
+from optidocu.a_pipeline.history import HistoryIndex
+from optidocu.a_pipeline.retrieval import terms
+from optidocu.b_pipeline import answer as A
+from optidocu.b_pipeline.interpret import date_in_question, interpret, language
+from optidocu.b_pipeline.service import Masker, Options, ask
+from optidocu.llm import LLMConfig, ModelError
+
+NOW = datetime(2026, 11, 25, 3, 0, tzinfo=timezone.utc)
+
+
+class HashEmbedder:
+    """낱말 해시로 만든 384 차원 벡터 — 같은 낱말이 많을수록 가깝다(시험용)."""
+    signature = "hash-embedder-1"
+
+    def encode(self, texts, *, query=False):
+        out = []
+        for text in texts:
+            vector = [0.0] * 384
+            for term, count in terms(text).items():
+                vector[int(hashlib.md5(term.encode()).hexdigest(), 16) % 384] += count
+            norm = math.sqrt(sum(v * v for v in vector)) or 1.0
+            out.append([v / norm for v in vector])
+        return out
+
+
+def record(doc_id, text, *, kind="company_document", revision="1", case_id="", department="", title="",
+           available="2026-01-01T00:00:00+09:00", start=None, end=None, locator="L1"):
+    row = {"kind": kind, "doc_id": doc_id, "revision": revision, "source": f"{doc_id}.md", "locator": locator,
+           "text": text, "title": title or doc_id, "department": department, "case_id": case_id,
+           "available_at": available}
+    if kind == "company_document":
+        row["scope_kind"] = "company_wide"
+        row["effective_from"] = start
+        row["effective_until"] = end
+    return row
+
+
+@pytest.fixture
+def index(tmp_path):
+    idx = HistoryIndex(tmp_path / "h.sqlite3", embedder=HashEmbedder())
+    idx.register("가상전자", "모듈사업부", [
+        record("QS-12", "초도품 치수검사 시편은 로트당 3개로 한다.", revision="B", start="2025-01-01T00:00:00+09:00",
+               end="2026-03-01T00:00:00+09:00", available="2025-01-01T00:00:00+09:00"),
+        record("QS-12", "초도품 치수검사 시편은 로트당 5개로 한다. 검사 성적서는 출하 3영업일 전까지 제출한다.",
+               revision="C", start="2026-03-01T00:00:00+09:00", available="2026-02-15T00:00:00+09:00"),
+        record("H07-ENG", "생산기술팀은 도금 공정을 외주로 처리하며 사내 도금 설비는 없다고 회신했다.",
+               kind="historical_reply", case_id="H07", department="생산기술팀", available="2025-06-01T00:00:00+09:00"),
+        record("H07-ASSIGN", "H07 도금 사양 검토는 생산기술팀이 주관하고 품질팀이 협조했다.", kind="assignment",
+               case_id="H07", department="생산기술팀", available="2025-06-01T00:00:00+09:00"),
+    ])
+    return idx
+
+
+class Scripted:
+    """단계마다 정해 둔 답을 내는 가짜 모델. 받은 입력을 기록한다."""
+
+    def __init__(self, answer=None, terms_reply=None, fail=()):
+        self.config = LLMConfig("local", "http://127.0.0.1:9/v1", "fake")
+        self.trace, self.inputs = [], []
+        self.answer, self.terms_reply, self.fail = answer, terms_reply, set(fail)
+
+    def complete(self, stage, instruction, payload, schema, *, preamble=""):
+        self.inputs.append((stage, payload))
+        if stage in self.fail:
+            self.trace.append({"stage": stage, "status": "error"})
+            raise ModelError("가짜 모델 오류")
+        self.trace.append({"stage": stage, "status": "ok"})
+        if stage == "B.interpret":
+            return schema.model_validate(self.terms_reply or {"keywords": [], "topic": "other"})
+        reply = self.answer(payload) if callable(self.answer) else self.answer
+        return schema.model_validate(reply)
+
+
+def sid(payload, needle):
+    return next(s["id"] for s in payload["sentences"] if needle in s["text"])
+
+
+def test_language_dates_and_codes():
+    assert language("초도품 시편은 몇 개?") == "ko"
+    assert language("How many samples per lot?") == "en"
+    assert language("QS-12 기준의 sample 수량 requirement 는?") == "mixed"
+    assert date_in_question("2025년 6월 기준 시편 수는?").date().isoformat() == "2025-06-30"
+    assert date_in_question("2025-02-10 에 적용된 기준").date().isoformat() == "2025-02-10"
+    assert date_in_question("현재 2025년 기준") is None                # 「현재」가 있으면 지금
+    reading = interpret("QS-12/C 개정의 시편 수는? 2026년 2월 기준", now=NOW)
+    assert reading.as_of_source == "question" and reading.as_of.startswith("2026-02-28")
+    assert "qs-12" in reading.codes
+
+
+def test_keywords_drop_invented_numbers_and_survive_model_failure():
+    client = Scripted(terms_reply={"keywords": ["초도품 검사", "시편 7개", "샘플"], "topic": "company_rule"})
+    reading = interpret("How many first-article samples?", now=NOW, client=client)
+    assert reading.keywords == ["초도품 검사", "샘플"] and reading.topic == "company_rule"
+    failed = interpret("시편 수는?", now=NOW, client=Scripted(fail={"B.interpret"}))
+    assert failed.keywords == [] and failed.notes
+
+
+def test_masker_keeps_identity_and_word_boundaries():
+    masker = Masker(["가상전자", "품질팀", "A"])                 # 한 글자 이름은 가리지 않는다
+    masked = masker.mask("가상전자 품질팀이 A-ENG 와 품질팀장에게")
+    assert masked == "[조직 1] [조직 2]이 A-ENG 와 [조직 2]장에게"        # 긴 이름부터 번호
+    assert masker.unmask(masked) == "가상전자 품질팀이 A-ENG 와 품질팀장에게"
+    assert Masker(["QA"]).mask("QA-12 QA팀") == "QA-12 [조직 1]팀"   # 번호 안의 같은 글자는 그대로
+
+
+def test_sentence_numbering_ignores_retrieval_order():
+    passages = [{"evidence_id": f"E{i}", "kind": "company_document", "doc_id": d, "revision": "1", "case_id": "",
+                 "locator": "L1", "title": d, "text": t}
+                for i, (d, t) in enumerate([("B", "시편은 5개다. 성적서를 낸다."), ("A", "시편 검사는 품질이 한다."),
+                                            ("C", "포장은 50개 단위다.")])]
+    base = A.sentences(passages, "시편 검사", [])
+    for seed in range(5):
+        shuffled = passages[:]
+        random.Random(seed).shuffle(shuffled)
+        assert [(s["id"], s["text"]) for s in A.sentences(shuffled, "시편 검사", [])] == [(s["id"], s["text"]) for s in base]
+
+
+def test_verify_drops_values_absent_from_the_cited_sentence():
+    provided = {"S1": {"text": "시편은 로트당 5개로 한다.", "source": "사내 문서 · QS-12 · 개정 C"},
+                "S2": {"text": "성적서는 출하 3영업일 전까지 제출한다.", "source": "사내 문서 · QS-12"}}
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="로트당 5개입니다."),
+                              A.Finding(sentence_ids=["S1"], text="로트당 7개입니다."),
+                              A.Finding(sentence_ids=["S9"], text="없는 근거"),
+                              A.Finding(sentence_ids=["S2"], text="QS-3 에 따라 3영업일 전입니다.")], provided)
+    assert [k["text"] for k in kept] == ["로트당 5개입니다."]
+    reasons = [d["reason"] for d in dropped]
+    assert reasons[0].startswith("근거 문장에 없는 수치") and reasons[1].startswith("없는 근거 문장")
+    assert reasons[2].startswith("근거 문장에 없는 번호")
+    assert A.numbers("2,000개 · 03월 · 1.50") == {"2000", "3", "1.5"}
+
+
+def test_answer_uses_only_effective_revision_and_quotes_verbatim(index):
+    def reply(payload):
+        return {"findings": [{"sentence_ids": [sid(payload, "5개")], "text": "로트당 5개입니다."}],
+                "premise_ok": True, "status": "answered"}
+    client = Scripted(reply, {"keywords": ["초도품", "치수검사", "시편"], "topic": "company_rule"})
+    result = ask(question="초도품 치수검사 시편은 몇 개인가요?", company="가상전자", division="모듈사업부", index=index,
+                 client=client, now=NOW, names=["가상전자", "모듈사업부", "생산기술팀", "품질팀"])
+    assert result["status"] == "answered" and result["answer"] == "로트당 5개입니다. [1]"
+    citation = result["citations"][0]
+    assert citation["revision"] == "C" and citation["quotes"] == ["초도품 치수검사 시편은 로트당 5개로 한다."]
+    sent = client.inputs[-1][1]
+    assert not any("3개로" in s["text"] for s in sent["sentences"])          # 만료된 개정 B 는 보내지 않는다
+    # 2026년 2월 기준이면 그때 효력이 있던 개정 B
+    past = ask(question="2026년 2월 기준 초도품 치수검사 시편은 몇 개였나요?", company="가상전자", division="모듈사업부",
+               index=index, now=NOW, client=Scripted(lambda p: {"findings": [{"sentence_ids": [sid(p, "3개")],
+                                                                              "text": "로트당 3개였습니다."}],
+                                                                "premise_ok": True, "status": "answered"}))
+    assert past["citations"][0]["revision"] == "B"
+
+
+def test_names_are_masked_before_the_model(index):
+    client = Scripted({"findings": [], "premise_ok": True, "status": "insufficient_evidence"},
+                      {"keywords": ["도금", "검토"], "topic": "past_case"})
+    ask(question="생산기술팀이 도금 검토를 주관했나요?", company="가상전자", division="모듈사업부", index=index, client=client,
+        now=NOW, names=["가상전자", "모듈사업부", "생산기술팀", "품질팀"])
+    sent = str(client.inputs)
+    assert "생산기술팀" not in sent and "품질팀" not in sent and "[조직" in sent
+
+
+def test_false_premise_and_unanswerable_questions(index):
+    def contradict(payload):
+        return {"findings": [{"sentence_ids": [sid(payload, "외주")], "text": "도금은 외주로 처리하며 사내 설비가 없습니다."}],
+                "premise_ok": False, "status": "premise_conflict"}
+    result = ask(question="사내 도금 설비는 어떤 것을 쓰나요?", company="가상전자", division="모듈사업부", index=index,
+                 client=Scripted(contradict, {"keywords": ["도금", "설비"], "topic": "company_rule"}), now=NOW)
+    assert result["status"] == "premise_conflict" and "전제" in result["notice"]
+    assert "과거 회신" in result["notice"]                                   # 과거 사례는 확약이 아님을 붙인다
+    unanswerable = Scripted({"findings": [], "premise_ok": True, "status": "insufficient_evidence"},
+                            {"keywords": ["점심", "메뉴"], "topic": "other"})
+    gated = ask(question="오늘 점심 메뉴는 뭐예요?", company="가상전자", division="모듈사업부", index=index,
+                client=unanswerable, now=NOW)
+    assert gated["status"] == "insufficient_evidence" and gated["answer"] == ""
+    assert [stage for stage, _ in unanswerable.inputs] == ["B.interpret"]      # 겹치는 낱말이 없으면 답 모델을 부르지 않는다
+
+
+def test_model_failure_returns_evidence_only(index):
+    client = Scripted(fail={"B.answer"}, terms_reply={"keywords": ["시편"], "topic": "company_rule"})
+    result = ask(question="시편 수는?", company="가상전자", division="모듈사업부", index=index, client=client, now=NOW)
+    assert result["status"] == "evidence_only" and result["retrieved"] and not result["citations"]
+
+
+def test_fabricated_number_turns_into_insufficient(index):
+    client = Scripted(lambda p: {"findings": [{"sentence_ids": [sid(p, "5개")], "text": "로트당 9개입니다."}],
+                                 "premise_ok": True, "status": "answered"},
+                      {"keywords": ["시편"], "topic": "company_rule"})
+    result = ask(question="시편은 로트당 9개 맞죠?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW)
+    assert result["status"] == "insufficient_evidence" and result["dropped"][0]["reason"].startswith("근거 문장에 없는 수치")
+    loose = ask(question="시편은 로트당 9개 맞죠?", company="가상전자", division="모듈사업부", index=index, client=client,
+                now=NOW, options=Options(verify_numbers=False))
+    assert loose["status"] == "answered"                                      # 대조를 끄면 지어낸 값이 통과한다(개선 전)
