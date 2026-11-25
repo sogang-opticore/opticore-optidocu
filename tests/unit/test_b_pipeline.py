@@ -321,3 +321,14 @@ def test_case_number_digits_do_not_back_an_answer_value():
     assert not kept                                                    # H07 의 7 은 근거가 아니다
     ok, _ = A.verify([A.Finding(sentence_ids=["S1"], text="H07 사례(개정 1)에서 외주로 처리했다.")], provided)
     assert ok                                                          # 사례 · 개정 번호를 부르는 것은 괜찮다
+
+
+def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
+    provided = {"S1": {"text": "도금 공정을 외주로 처리한다.", "source": ""},
+                "S2": {"text": "외주 도금 리드타임은 7일이다.", "source": ""},
+                "S3": {"text": "포장은 박스당 50개다.", "source": ""}}
+    kept, _ = A.verify([A.Finding(sentence_ids=["S1"], text="외주로 처리하고 리드타임은 7일이다.")], provided)
+    assert kept[0]["sentence_ids"] == ["S1", "S2"]
+    twice = {**provided, "S4": {"text": "검사 성적서는 7일 안에 낸다.", "source": ""}}
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="리드타임은 7일이다.")], twice)
+    assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다

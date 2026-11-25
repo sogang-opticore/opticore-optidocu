@@ -140,6 +140,15 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         if check_numbers:
             extra = numbers(bare) - numbers(evidence)
             if extra:
+                # 인용 보정 — 빠진 수치를 모두 가진 다른 근거 문장이 딱 하나면 그 문장을 인용에 보탠다
+                # (모델이 한 답에 두 문장의 사실을 묶고 번호 하나를 빠뜨린 경우). 여럿이거나 없으면 버린다.
+                holders = [i for i, s in provided.items() if i not in ids and extra <= numbers(s["text"])]
+                if len(holders) == 1:
+                    ids = [*ids, holders[0]]
+                    evidence = " ".join(provided[i]["text"] for i in ids)
+                    idents += " " + provided[holders[0]]["text"]
+                    extra = numbers(bare) - numbers(evidence)
+            if extra:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 수치: " + ", ".join(sorted(extra))})
                 continue
             unknown = [c for c in identifiers(text) if c not in idents.casefold()]
