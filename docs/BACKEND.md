@@ -171,6 +171,14 @@ python -m pytest -q tests/unit/test_backend_*.py \
 
 새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
 
+### 2026-11-25 B 파이프라인 질의응답
+
+- `POST /api/v1/qa/ask` · `GET /api/v1/qa/model`을 더했다(A 파이프라인과 같은 담당자 인증 · 회사/사업부 범위). 흐름 · 상태 · 편향 장치는 [B 파이프라인](B_PIPELINE.md).
+- 이력 색인에 `HistoryIndex.passages`(과거 배정 · 회신 · 사내 문서 함께 · 드문 낱말 · BM25)를, 검색 모듈에 `bm25_scores`를 더했다. A3 · A4 의 `search` · `fusion` 결과는 바뀌지 않는다.
+- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **696개 통과·4개 건너뜀·17개 하위 검사**였다. A 가지의 679개에 B 단위 시험 · 질의응답 HTTP 시험을 더했다.
+- 편향 자가 평가 묶음은 `experiments/qa-bias/`(자가 모델 실호출 · 회차별 점수).
+- `docs/openapi.json`을 다시 생성했다. 경로 2개와 스키마 3개가 추가됐고 기존 경로의 명세는 바뀌지 않았다.
+
 ### 2026-11-25 LLM 공급자 · 한글 로더 · 도면 미리보기 · 대응표 내보내기
 
 - LLM 호출부를 `optidocu.llm`으로 옮겨 자가 모델(키 없음 · OpenAI 호환) · OpenAI 호환 외부 API · Anthropic · DeepSeek를 설정으로 고른다([LLM 공급자](LLM.md)). `DEEPSEEK_API_KEY`만 둔 기존 설정은 그대로 DeepSeek로 간다.
