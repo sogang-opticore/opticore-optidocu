@@ -175,8 +175,8 @@ python -m pytest -q tests/unit/test_backend_*.py \
 
 - `POST /api/v1/qa/ask` · `GET /api/v1/qa/model`을 더했다(A 파이프라인과 같은 담당자 인증 · 회사/사업부 범위). 흐름 · 상태 · 편향 장치는 [B 파이프라인](B_PIPELINE.md).
 - 이력 색인에 `HistoryIndex.passages`(과거 배정 · 회신 · 사내 문서 함께 · 드문 낱말 · BM25)를, 검색 모듈에 `bm25_scores`를 더했다. A3 · A4 의 `search` · `fusion` 결과는 바뀌지 않는다.
-- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **696개 통과·4개 건너뜀·17개 하위 검사**였다. A 가지의 679개에 B 단위 시험 · 질의응답 HTTP 시험을 더했다.
-- 편향 자가 평가 묶음은 `experiments/qa-bias/`(자가 모델 실호출 · 회차별 점수).
+- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **707개 통과·4개 건너뜀·17개 하위 검사**였다. A 가지의 680개에 B 단위 시험 24개 · 질의응답 HTTP 시험 3개를 더했다.
+- 편향 자가 평가 묶음은 `experiments/qa-bias/`(자가 모델 실호출 · 회차별 점수). 10회차에서 13개 차원(검증용 질문 둘 포함)이 모두 합격선을 넘었다.
 - `docs/openapi.json`을 다시 생성했다. 경로 2개와 스키마 3개가 추가됐고 기존 경로의 명세는 바뀌지 않았다.
 
 ### 2026-11-25 LLM 공급자 · 한글 로더 · 도면 미리보기 · 대응표 내보내기
