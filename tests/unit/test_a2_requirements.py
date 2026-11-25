@@ -545,3 +545,60 @@ def test_comparison_pairs_outside_the_input_are_dropped_not_fatal():
     first, second = result
     assert [c["chunk_id"] for c in first["citations"]] == ["email", "excel"]
     assert first["conflict_ids"] == [second["requirement_id"]]
+
+
+@pytest.mark.parametrize(("quote", "summary", "accepted"), [
+    ("샘플60, 연30,000 예상·양산2,500/로트.", "샘플 60개, 연 30,000개 예상·양산 2,500개/로트.", True),
+    ("확정주문0.", "확정주문은 0개이고, 진행 전입니다.", True),
+    ("전량2,000개1회 공급", "전량 2,000개 1회 공급", True),
+    ("샘플60, 양산2,500/로트.", "샘플 2,500개를 공급한다.", False),
+    ("샘플60 mm", "샘플 60개가 필요합니다.", False),
+    ("확정주문0.", "검사시편은 0개입니다.", False),
+])
+def test_quantity_notation_preserves_role(quote, summary, accepted):
+    issues = []
+    rows = extract(Scripted(("A2.extract", {"items": [item(summary, "S1", quote)]})),
+                   [{"chunk_id": "mail", "text": quote}], pending=issues)
+    assert bool(rows) is accepted
+    assert bool(issues) is not accepted
+
+
+@pytest.mark.parametrize(("summary", "accepted"), [
+    ("x방향 62±0.20 mm", True),
+    ("x방향 62±0.12 mm", False),
+    ("x방향 63±0.20 mm", False),
+])
+def test_axis_list_with_trailing_unit(summary, accepted):
+    from optidocu.a_pipeline.a2 import _check_drawing_summary
+    quote = "x방향 62±0.20, y방향 28±0.12, x=0 쪽 한쪽 플랜지 높이 z방향 12±0.20 mm."
+    if accepted:
+        _check_drawing_summary(summary, quote)
+    else:
+        with pytest.raises(ValueError, match="치수"):
+            _check_drawing_summary(summary, quote)
+
+
+def test_bad_drawing_item_and_bad_schema_do_not_erase_the_valid_sibling():
+    quote = "도면 B, 홀 5 mm"
+    valid = item("도면 B", "S1", "도면 B", "drawing_identity")
+    invalid = item("홀 5 mm를 검사", "S1", "홀 5 mm", "requirement")
+    issues = []
+    rows = extract(Scripted(("A2.extract", {"items": [invalid, {"kind": 42}, valid]})),
+                   [{"chunk_id": "page1", "document_id": "doc", "filename": "drawing.md",
+                     "origins": [{"lines": "L9"}], "text": quote, "is_drawing": True}], pending=issues)
+    assert [r["text"] for r in rows] == ["도면 B"]
+    assert len(issues) == 2
+    assert issues[0]["proposed_citation"]["quote"] == "홀 5 mm"
+    assert issues[0]["origins"] == [{"lines": "L9"}]
+    assert all(w["status"] == "pending_review" for w in issues)
+
+
+def test_bad_equivalence_is_quarantined_by_group():
+    quotes = ["샘플 수량 13개.", "샘플 수량 29개.", "검사 방법 회신"]
+    candidates = [item(q, f"S{i}", q) for i, q in enumerate(quotes, 1)]
+    client = Scripted(("A2.extract", {"items": candidates}), ("A2.consolidate", {
+        "equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}))
+    issues = []
+    rows = extract(client, [{"text": q, "chunk_id": str(i)} for i, q in enumerate(quotes)], pending=issues)
+    assert [r["text"] for r in rows] == [quotes[2]]
+    assert [w["text"] for w in issues] == quotes[:2]

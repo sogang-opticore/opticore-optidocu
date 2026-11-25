@@ -408,11 +408,14 @@ def _apply(action, state, data, scope, actor, backend, client):
         _require(state["stage"] == "A1", "등록된 새 RFQ에서 A2를 시작하세요.")
         sources, warnings = collect(backend, state["intake_id"], state["drawing_ids"])
         state["sources"], state["warnings"] = sources, warnings
-        state["requirements"] = a2.extract(client, sources)
-        _require(bool(state["requirements"]), "원문에서 검토 가능한 요구를 추출하지 못했습니다.")
+        pending = []
+        state["requirements"] = a2.extract(client, sources, pending=pending)
+        warnings.extend(pending)
+        _require(bool(state["requirements"] or pending), "원문에서 검토 가능한 요구를 추출하지 못했습니다.")
         state["stage"] = "A2"
     elif action == "a3/propose":
         _require(state["stage"] == "A2", "요구 추출을 먼저 완료하세요.")
+        _require(bool(state["requirements"]), "검증된 요구가 없습니다. A2 검토 대기 항목을 확인하세요.")
         index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
         codes = rfq_codes(state)
         def routing(question):

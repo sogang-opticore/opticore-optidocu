@@ -274,7 +274,10 @@ export interface ModelTrace {
 }
 
 export interface SourceWarning {
-  document_id: string
+  document_id?: string | null
+  filename?: string
+  text?: string
+  proposed_citation?: { quote?: string }
   reason?: string
   code?: string
   detail?: string
