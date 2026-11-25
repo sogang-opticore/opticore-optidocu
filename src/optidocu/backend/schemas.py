@@ -153,7 +153,7 @@ class ReviewResponse(ResponseModel):
 
 
 IntakeRole = Literal["rfq", "attachment"]
-IntakeFormat = Literal["markdown", "pdf", "xlsx", "svg"]  # formats.FORMATS
+IntakeFormat = Literal["markdown", "pdf", "docx", "xlsx", "svg", "email", "hwp", "hwpx"]  # formats.FORMATS
 
 
 class IntakeDocumentResponse(DocumentResponse):
@@ -182,14 +182,18 @@ class RfqIntakesResponse(ResponseModel):
 
 
 class SourceOrigin(ResponseModel):
-    """Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, or Excel cells."""
+    """Where a chunk came from in the uploaded file: Markdown lines, a PDF page box, Excel cells,
+    or a Word paragraph / table row (Word has no fixed pages, so its position is counted in the body)."""
 
-    kind: Literal["lines", "page", "cells"]
+    kind: Literal["lines", "page", "cells", "paragraph", "table"]
     lines: str | None = None
     page: int | None = Field(default=None, ge=1)
     bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
     sheet: str | None = None
     cells: str | None = None
+    paragraph: int | None = Field(default=None, ge=1)
+    table: int | None = Field(default=None, ge=1)
+    row: int | None = Field(default=None, ge=1)
 
 
 class IntakeChunk(ResponseModel):
@@ -227,6 +231,28 @@ class IntakeDiagnostic(ResponseModel):
     code: str
     origin: SourceOrigin | None
     detail: str
+
+
+class DrawingTextNode(ResponseModel):
+    ordinal: int = Field(ge=1)          # A1 의 `#svg-<n>` 조각 ID 와 같은 번호
+    tag: Literal["title", "text", "desc"]
+    text: str
+    x: float | None
+    y: float | None
+
+
+class IntakeDrawingResponse(ResponseModel):
+    """SVG 도면의 PNG 미리보기 정보와 글자 노드 좌표 — 미리보기 바이트는 `.../drawing.png`."""
+
+    document_id: UUID
+    filename: str
+    source_sha256: str
+    renderer: str
+    width: int = Field(ge=1)
+    height: int = Field(ge=1)
+    png_sha256: str
+    png_path: str
+    text_nodes: list[DrawingTextNode]
 
 
 class IntakeChunksResponse(ResponseModel):

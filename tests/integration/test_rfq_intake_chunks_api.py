@@ -150,3 +150,43 @@ def test_overwide_sheet_preserves_original_and_sibling_chunks(client, make_xlsx,
     assert (quote["status"], quote["reason"]) == ("failed", "xlsx_limit_exceeded")
     assert "2열" in quote["detail"]
     assert client.get(f"{url}/documents/{quote['document_id']}").content == workbook
+
+
+WORD_BODY = (
+    '<w:p><w:pPr><w:pStyle w:val="1"/></w:pPr><w:r><w:t>요구 사항</w:t></w:r></w:p>'
+    '<w:p><w:r><w:t>첨부 drawing-B110.pdf 기준으로 견적을 회신해 주십시오.</w:t></w:r></w:p>'
+    '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>품번</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>수량</w:t></w:r></w:p></w:tc></w:tr>'
+    '<w:tr><w:tc><w:p><w:r><w:t>B-MP120</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>2,000</w:t></w:r></w:p></w:tc></w:tr>'
+    '</w:tbl>'
+)
+WORD_STYLES = '<w:style w:type="paragraph" w:styleId="1"><w:name w:val="heading 1"/></w:style>'
+
+
+def test_word_upload_gives_paragraph_and_table_row_locations(client, make_docx):
+    from email.message import EmailMessage
+
+    word = make_docx(WORD_BODY, WORD_STYLES)
+    response = client.post("/api/v1/rfqs", files=[("rfq", ("요청서.docx", word, "application/octet-stream"))])
+    assert response.status_code == 201, response.text
+    [document] = response.json()["documents"]
+    assert (document["file_format"], document["media_type"]) == (
+        "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    packet = client.get(f"/api/v1/rfqs/{response.json()['id']}/chunks").json()
+    assert packet["documents"][0]["status"] == "processed"
+    located = {c["chunk"]["text"]: compact(c["origins"]) for c in packet["chunks"]}
+    assert located["첨부 drawing-B110.pdf 기준으로 견적을 회신해 주십시오."] == [{"kind": "paragraph", "paragraph": 2}]
+    assert located["품번: B-MP120 · 수량: 2,000"] == [{"kind": "table", "table": 1, "row": 2}]
+    assert [(r["kind"], r["matched"]) for r in packet["relations"]] == [("mentioned_not_uploaded", "drawing-B110.pdf")]
+    rendered = client.get(f"/api/v1/rfqs/{response.json()['id']}/documents/{document['id']}/rendered")
+    assert rendered.status_code == 200 and "| B-MP120 | 2,000 |" in rendered.text
+
+    # A Word file attached to a mail becomes its own document of the intake.
+    mail = EmailMessage()
+    mail["Subject"], mail["From"] = "[견적요청] B-MP120", "buyer@example.com"
+    mail.set_content("첨부한 요청서.docx를 확인해 주십시오.")
+    mail.add_attachment(word, maintype="application", subtype="vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        filename="요청서.docx")
+    created = client.post("/api/v1/rfqs", files={"rfq": ("inquiry.eml", mail.as_bytes(), "message/rfc822")})
+    assert created.status_code == 201, created.text
+    assert [(d["filename"], d["file_format"]) for d in created.json()["documents"]] == [
+        ("inquiry.eml", "email"), ("요청서.docx", "docx")]

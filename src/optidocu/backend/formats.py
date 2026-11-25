@@ -1,7 +1,7 @@
 """File formats accepted for a new RFQ intake: the extension and the leading bytes must agree.
 
 Which formats the product finally supports is still open (T6). This list decides only
-what intake stores; reading PDF or XLSX content belongs to the multi-format loader (1.1.3).
+what intake stores; reading PDF, XLSX or DOCX content belongs to the multi-format loader (1.1.3).
 Keep `IntakeFormat` in schemas.py in step with this table.
 """
 from __future__ import annotations
@@ -19,10 +19,14 @@ class Format:
 
 
 FORMATS = {
+    ".eml": Format("email", "message/rfc822"),
     ".md": Format("markdown", "text/markdown"),
     ".pdf": Format("pdf", "application/pdf"),
+    ".docx": Format("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
     ".xlsx": Format("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
     ".svg": Format("svg", "image/svg+xml"),
+    ".hwp": Format("hwp", "application/x-hwp"),
+    ".hwpx": Format("hwpx", "application/hwp+zip"),
 }
 SUPPORTED = ", ".join(FORMATS)
 
@@ -41,21 +45,36 @@ def _text(content: bytes) -> str | None:
     return None if "\x00" in text else text
 
 
-def _is_xlsx(content: bytes) -> bool:
+def _zip_has(content: bytes, *parts: str) -> bool:
     # Only the zip directory is read; members are never extracted.
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             names = set(archive.namelist())
     except (zipfile.BadZipFile, OSError, ValueError):
         return False
-    return {"[Content_Types].xml", "xl/workbook.xml"} <= names
+    return {"[Content_Types].xml", *parts} <= names
 
 
 def _matches(format_name: str, content: bytes) -> bool:
+    if format_name == "email":
+        from email.parser import BytesHeaderParser
+        headers = BytesHeaderParser().parsebytes(content)
+        return any(headers.get(name) for name in ("Subject", "From", "To", "Message-ID"))
     if format_name == "pdf":
         return content.startswith(b"%PDF-")
     if format_name == "xlsx":
-        return _is_xlsx(content)
+        return _zip_has(content, "xl/workbook.xml")
+    if format_name == "docx":
+        return _zip_has(content, "word/document.xml")
+    if format_name == "hwp":      # 한글 5.0 = OLE 복합 문서
+        return content.startswith(b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1")
+    if format_name == "hwpx":     # OWPML zip — [Content_Types].xml 대신 mimetype · 본문 구역
+        try:
+            with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                names = set(archive.namelist())
+        except (zipfile.BadZipFile, OSError, ValueError):
+            return False
+        return "Contents/section0.xml" in names
     text = _text(content)
     if format_name == "svg":
         return text is not None and "<svg" in text.lower()

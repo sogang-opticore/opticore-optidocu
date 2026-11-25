@@ -1,0 +1,129 @@
+import pytest
+
+from optidocu.a_pipeline.a4 import draft_reply, submit_reply
+
+
+class Model:
+    def __init__(self, statements, questions=()):
+        self.statements = statements
+        self.questions = list(questions)
+
+    def complete(self, stage, prompt, payload, schema):
+        assert stage == "A4.draft"
+        return schema(statements=self.statements, open_questions=self.questions)
+
+
+QUESTION = {"question_id": "Q1", "requirement_id": "R1", "question": "현재 검사 가능 범위는?",
+            "status": "confirmed", "primary_department": "시험실", "support_departments": ["개발"]}
+HIT = {"evidence_id": "hist:23", "text": "지난 시험에서는 12개를 검사했다.", "kind": "historical_reply",
+       "case_id": "case23", "revision": "B", "locator": "L14", "target": "다른 부품"}
+
+
+def statement(basis, quote):
+    return {"basis": basis, "text": "기존 시험에서 검사한 수량은 12개입니다.",
+            "citations": [{"source_id": HIT["evidence_id"], "quote": quote}]}
+
+
+def draft(model):
+    return draft_reply(model, question=QUESTION, department="시험실", rfq_chunks=[], evidence=[HIT])
+
+
+def test_history_is_draft_precedent_and_retains_original_evidence():
+    answer = draft(Model([statement("precedent", "12개를 검사했다.")]))
+    assert answer["status"] == "draft" and answer["open_questions"]
+    citation, = answer["statements"][0]["citations"]
+    source, = [s for s in answer["sources"] if s["source_id"] == citation["source_id"]]
+    assert (source["case_id"], source["revision"], source["locator"]) == ("case23", "B", "L14")
+    assert citation["quote"] == "12개를 검사했다." and citation["quote"] in source["text"]
+    assert source["use_label"] == "참고한 자료"
+    assert answer["statements"][0]["basis"] == "precedent"
+    assert "[과거 사례]" in answer["draft_text"]
+
+
+@pytest.mark.parametrize("basis, quote", [
+    ("company_document", "12개를 검사했다."), ("precedent", "20개를 검사했다.")])
+def test_rejects_unattributable_or_upgraded_statement(basis, quote):
+    result = draft(Model([statement(basis, quote)]))
+    assert not result["statements"] and result["open_questions"]
+
+
+def test_precedent_quote_cannot_support_a_current_capability_claim():
+    row = statement("precedent", "12개를 검사했다.")
+    row["text"] = "이번에도 12개를 검사할 수 있습니다."
+
+    answer = draft(Model([row]))
+    fact, = answer["statements"]
+    assert fact["basis"] == "precedent" and fact["citations"] == row["citations"]
+    assert "case23 · L14" in fact["text"] and row["citations"][0]["quote"] in fact["text"]
+    assert row["text"] not in answer["draft_text"]
+    question, = answer["open_questions"]
+    assert "시험실" in question and "12개" in question and "검토안" in question
+    assert answer["status"] == "draft" and "[확인 필요]" in answer["draft_text"]
+
+
+def test_submission_is_explicit_department_response_and_evidence_selection():
+    preview = draft(Model([]))
+    with pytest.raises(ValueError):
+        submit_reply(preview, department="타부서", submitted_by="a", answer="검토 완료")
+    with pytest.raises(ValueError):
+        submit_reply(preview, department="시험실", submitted_by=" ", answer="검토 완료")
+    with pytest.raises(ValueError):
+        submit_reply(preview, department="시험실", submitted_by="a", answer="검토 완료", evidence_ids=["unknown"])
+    submitted = submit_reply(preview, department="시험실", submitted_by="tester", answer="추가 시료가 필요합니다.",
+                             status="needs_clarification", evidence_ids=["hist:23"])
+    assert submitted["answer_status"] == "needs_clarification"
+    assert submitted["submitted_by"] == "tester"
+    assert preview["status"] == "draft" and submitted["status"] == "submitted"
+
+
+def test_unconfirmed_assignment_cannot_produce_reply():
+    with pytest.raises(ValueError):
+        draft_reply(Model([]), question={**QUESTION, "status": "proposed"}, department="시험실",
+                    rfq_chunks=[], evidence=[])
+
+
+@pytest.mark.parametrize(("scope", "target", "rfq_target", "cite_rfq", "eligible", "usable"), [
+    ("company_wide", "", "AL-230", False, True, True),
+    ("specific", "AL-230", "AL-230", True, True, True),
+    ("specific", "AL-230", "AL-230", False, True, False),
+    ("specific", "AL-230", "AL-230-A", True, False, False),
+    ("specific", "AL-230", "AL-230.B", True, False, False),
+    ("specific", "AL-230", "UQ-201", True, False, False),
+    ("specific", "가공 부품", "가공 부품", True, False, False),
+    ("specific", "", "AL-230", True, False, False),
+    (None, "AL-230", "AL-230", True, False, False),
+])
+def test_company_document_scope_requires_a_declared_evidenced_target(scope, target, rfq_target, cite_rfq, eligible, usable):
+    src = {"chunk_id": "new", "text": f"검사 대상: {rfq_target}."}
+    hit = {**HIT, "kind": "company_document", "scope_kind": scope, "target": target, "title": "검사 기준"}
+    row = statement("company_document", "12개를 검사했다.")
+    if cite_rfq:
+        row["citations"].append({"source_id": "new", "quote": src["text"]})
+
+    class Inspect(Model):
+        def complete(self, stage, prompt, payload, schema):
+            sent = next(s for s in payload["sources"] if s["source_id"] == hit["evidence_id"])
+            assert ("text" in sent) == eligible
+            assert sent["title"] == "검사 기준"
+            return super().complete(stage, prompt, payload, schema)
+
+    draft = draft_reply(Inspect([row]), question=QUESTION, department="시험실", rfq_chunks=[src], evidence=[hit])
+    assert bool(draft["statements"]) == usable
+    if not usable:
+        assert draft["open_questions"] and "12개" not in draft["draft_text"]
+
+def test_submission_preserves_selected_sources_and_labels_their_use():
+    rfq = {"chunk_id": "rfq", "text": "검사 대상: UQ-201."}
+    standard = {**HIT, "kind": "company_document", "scope_kind": "specific"}
+    sources = [HIT, {**standard, "evidence_id": "other", "target": "AL-230"},
+               {**standard, "evidence_id": "match", "target": "UQ-201"}]
+    preview = draft_reply(Model([]), question=QUESTION, department="시험실",
+                          rfq_chunks=[rfq], evidence=sources)
+    keys = ["other", "hist:23", "rfq", "match"]
+    reply = submit_reply(preview, department="시험실", submitted_by="tester",
+                         answer="추가 시료가 필요합니다.", evidence_ids=keys + ["other"])
+    expected = ["참고한 자료", "참고한 자료", "이번 회신의 근거", "이번 회신의 근거"]
+    assert reply["evidence_ids"] == keys
+    assert reply["selected_sources"] == [dict(source_id=k, use_label=v) for k, v in zip(keys, expected)]
+    draft_labels = {s["source_id"]: s["use_label"] for s in preview["sources"]}
+    assert [draft_labels[k] for k in keys] == expected

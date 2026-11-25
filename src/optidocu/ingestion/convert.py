@@ -10,6 +10,11 @@
 - Excel(openpyxl): 시트마다 `## <시트 이름>` 아래 Markdown 표 하나. 값이 있는 범위의 첫 행이 머리행이고, 빈 머리 칸은
   열 문자(C)로 부른다. 병합 셀은 범위 전체에 값을 채운다. 수식은 저장된 값을 쓰고, 저장된 값이 없으면 수식 글을 두고
   진단 formula_without_value. 숨긴 시트는 진단 hidden_sheet, 값이 없는 시트는 진단 empty_sheet.
+- Word(.docx, 표준 라이브러리 zip · XML): 본문의 문단 · 표를 차례대로 읽는다. 쪽은 글꼴 · 프로그램마다 달라지므로 원본 위치는
+  쪽이 아니라 **몇 번째 문단**(빈 문단은 세지 않는다) · **몇 번째 표의 몇 번째 행**이다. 제목 스타일(heading N · Title ·
+  개요 수준)은 `#` 제목, 자동 번호 · 글머리표 문단은 목록 항목(`- 1.2. 글`, 번호는 글에 남긴다), 표는 Markdown 표(가로
+  병합은 칸마다, 세로 병합은 위 칸 값으로 채운다). 머리글 · 바닥글 · 각주 · 메모는 본문이 아니라 읽지 않고, 지운 변경
+  내용은 빼고 넣은 변경 내용은 넣는다. 그림은 읽지 않고 진단 image_not_read 를 남긴다.
 - 표 칸 안의 `|` 는 `\\|`, 줄바꿈은 빈칸 — 한 행 = 한 줄. 문단 줄이 Markdown 제목 · 표 표시로 읽히면 앞에 `\\` 를 붙인다.
 - 같은 바이트면 같은 변환본이 나온다(시각 · 무작위 값을 넣지 않는다).
 """
@@ -18,9 +23,11 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+import re
 import zipfile
 from contextlib import closing
 from dataclasses import dataclass, field
+from xml.etree import ElementTree
 
 from optidocu.ingestion.splitter import HEADING
 
@@ -29,10 +36,15 @@ MAX_SHEET_COLUMNS = 256
 MAX_WORKBOOK_CELLS = 200_000
 MAX_WORKBOOK_BYTES = 32 * 1024 * 1024
 MAX_WORKBOOK_TEXT = 8_000_000
+MAX_DOCX_PART_BYTES = 32 * 1024 * 1024     # 압축을 푼 document.xml · styles.xml · numbering.xml 한 부분의 상한
 
 
 class WorkbookLimitError(ValueError):
     """The original is retained, but this workbook exceeds the conversion budget."""
+
+
+class DocxLimitError(ValueError):
+    """The original is retained, but a part of this Word file is too large to convert."""
 
 
 @dataclass
@@ -47,12 +59,15 @@ class _WorkbookBudget:
 class Origin:
     """변환본 한 줄(또는 조각)이 온 원본 위치."""
 
-    kind: str                                         # "lines"(Markdown 원문) · "page"(PDF) · "cells"(Excel)
+    kind: str           # "lines"(Markdown 원문) · "page"(PDF) · "cells"(Excel) · "paragraph" · "table"(Word)
     lines: str | None = None                          # Markdown 원문 줄 범위(L3 · L3-L5)
     page: int | None = None                           # PDF 쪽(1부터)
     bbox: tuple[float, float, float, float] | None = None   # PDF 쪽 안의 상자(x0, top, x1, bottom · pt)
     sheet: str | None = None                          # Excel 시트 이름
     cells: str | None = None                          # Excel 셀 범위(A3:F3)
+    paragraph: int | None = None                      # Word 본문의 몇 번째 문단(1부터, 빈 문단은 세지 않는다)
+    table: int | None = None                          # Word 본문의 몇 번째 표(1부터)
+    row: int | None = None                            # 그 표의 몇 번째 행(1부터, 머리행이 1)
 
 
 @dataclass
@@ -270,5 +285,259 @@ def render_xlsx(content: bytes) -> Rendered:
                 # Read-only worksheets expose no public merge metadata. Use the resolved OOXML part.
                 with archive.open(sheet._worksheet_path) as source:
                     _render_sheet(sheet, formulas[sheet.title], source, budget, out)
+    out.blank()
+    return out
+
+
+# Word (.docx) ─ WordprocessingML read with the standard library; no part is executed or fetched.
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_PICTURES = ("{http://schemas.openxmlformats.org/drawingml/2006/picture}pic", "{urn:schemas-microsoft-com:vml}imagedata")
+_REMOVED = {f"{W}del", f"{W}moveFrom"}                 # tracked deletions are not the document's current text
+_SPACES = {f"{W}tab", f"{W}br", f"{W}cr"}
+_GANADA = "가나다라마바사아자차카타파하"
+_CHOSUNG = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
+_ROMAN = ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+          (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i"))
+
+
+def _val(element) -> str:
+    return "" if element is None else element.get(f"{W}val", "")
+
+
+def _docx_part(archive: zipfile.ZipFile, name: str):
+    try:
+        info = archive.getinfo(name)
+    except KeyError:
+        return None
+    if info.file_size > MAX_DOCX_PART_BYTES:
+        raise DocxLimitError(f"Word 파일의 {name} 압축 해제 크기가 {MAX_DOCX_PART_BYTES // 1024**2} MiB를 초과했다")
+    data = archive.read(info)
+    if b"<!DOCTYPE" in data:      # OOXML parts never declare a DTD; refuse entity tricks instead of parsing them
+        raise ValueError(f"{name} 에 DTD 선언이 있다")
+    return ElementTree.fromstring(data)
+
+
+def _number(value: int, fmt: str) -> str:
+    if fmt in ("upperRoman", "lowerRoman"):
+        text, rest = "", value
+        for size, letters in _ROMAN:
+            count, rest = divmod(rest, size)
+            text += letters * count
+        return text.upper() if fmt == "upperRoman" else text
+    if fmt in ("upperLetter", "lowerLetter"):
+        letter = chr(ord("a") + (value - 1) % 26) * ((value - 1) // 26 + 1)
+        return letter.upper() if fmt == "upperLetter" else letter
+    if fmt == "ganada":
+        return _GANADA[(value - 1) % len(_GANADA)]
+    if fmt == "chosung":
+        return _CHOSUNG[(value - 1) % len(_CHOSUNG)]
+    if fmt == "decimalEnclosedCircle" and 1 <= value <= 20:
+        return chr(0x245F + value)
+    if fmt == "decimalZero":
+        return f"{value:02d}"
+    return str(value)
+
+
+def _style_id(paragraph) -> str:
+    return _val(paragraph.find(f"{W}pPr/{W}pStyle"))
+
+
+class _DocxStyles:
+    """Heading levels and list numbering that a paragraph takes from its style (following basedOn)."""
+
+    def __init__(self, root):
+        self.based: dict[str, str] = {}
+        self.levels: dict[str, int] = {}
+        self.numbers: dict[str, tuple[str, str]] = {}
+        for style in root.iter(f"{W}style") if root is not None else ():
+            if style.get(f"{W}type") != "paragraph":
+                continue
+            sid = style.get(f"{W}styleId", "")
+            name = _val(style.find(f"{W}name")).lower()
+            if style.find(f"{W}basedOn") is not None:
+                self.based[sid] = _val(style.find(f"{W}basedOn"))
+            heading = re.fullmatch(r"heading\s*([1-9])", name)
+            outline = _val(style.find(f"{W}pPr/{W}outlineLvl"))
+            if heading:
+                self.levels[sid] = int(heading[1])
+            elif name == "title":
+                self.levels[sid] = 1
+            elif outline.isdigit() and int(outline) < 9:
+                self.levels[sid] = int(outline) + 1
+            numbered = style.find(f"{W}pPr/{W}numPr")
+            if numbered is not None:
+                self.numbers[sid] = (_val(numbered.find(f"{W}numId")), _val(numbered.find(f"{W}ilvl")))
+
+    def _inherited(self, sid: str, table: dict):
+        for _ in range(10):
+            if sid in table:
+                return table[sid]
+            if sid not in self.based:
+                return None
+            sid = self.based[sid]
+        return None
+
+    def heading(self, paragraph) -> int | None:
+        outline = _val(paragraph.find(f"{W}pPr/{W}outlineLvl"))
+        if outline.isdigit():
+            return int(outline) + 1 if int(outline) < 9 else None      # 9 = body text
+        return self._inherited(_style_id(paragraph), self.levels)
+
+    def numbering(self, paragraph) -> tuple[str, str] | None:
+        direct = paragraph.find(f"{W}pPr/{W}numPr")
+        if direct is not None and direct.find(f"{W}numId") is not None:
+            return _val(direct.find(f"{W}numId")), _val(direct.find(f"{W}ilvl"))
+        return self._inherited(_style_id(paragraph), self.numbers)
+
+
+class _DocxNumbering:
+    """Word computes list numbers at display time; replay the counters so clause numbers stay in the text."""
+
+    def __init__(self, root):
+        self.levels: dict[str, dict[int, tuple[int, str, str, str]]] = {}   # abstractNumId → ilvl → (start, fmt, text, style)
+        self.nums: dict[str, tuple[str, dict[int, int]]] = {}               # numId → (abstractNumId, start overrides)
+        self.counts: dict[str, list[int | None]] = {}
+        self.restarted: set[tuple[str, int]] = set()
+        for abstract in root.iter(f"{W}abstractNum") if root is not None else ():
+            levels = {}
+            for level in abstract.findall(f"{W}lvl"):
+                i = int(level.get(f"{W}ilvl", "0"))
+                start = _val(level.find(f"{W}start"))
+                text = level.find(f"{W}lvlText")
+                levels[i] = (int(start) if start.isdigit() else 1, _val(level.find(f"{W}numFmt")) or "decimal",
+                             _val(text) if text is not None else f"%{i + 1}.", _val(level.find(f"{W}pStyle")))
+            self.levels[abstract.get(f"{W}abstractNumId", "")] = levels
+        for num in root.iter(f"{W}num") if root is not None else ():
+            overrides = {int(o.get(f"{W}ilvl", "0")): int(_val(o.find(f"{W}startOverride")))
+                         for o in num.findall(f"{W}lvlOverride") if _val(o.find(f"{W}startOverride")).isdigit()}
+            self.nums[num.get(f"{W}numId", "")] = (_val(num.find(f"{W}abstractNumId")), overrides)
+
+    def label(self, num_id: str, ilvl: str, style_id: str) -> tuple[str, bool] | None:
+        """Advance the list counter; (label, is_bullet), or None when the paragraph carries no list number."""
+        abstract, overrides = self.nums.get(num_id, ("", {}))
+        levels = self.levels.get(abstract)
+        if not levels:                                      # numId 0 switches numbering off
+            return None
+        level = int(ilvl) if ilvl.isdigit() else next((i for i, v in levels.items() if v[3] and v[3] == style_id), 0)
+        if level not in levels or level > 8:
+            return None
+        counts = self.counts.setdefault(abstract, [None] * 9)
+        if level in overrides and (num_id, level) not in self.restarted:
+            self.restarted.add((num_id, level))
+            counts[level] = overrides[level] - 1
+        counts[level] = levels[level][0] if counts[level] is None else counts[level] + 1
+        counts[level + 1:] = [None] * (8 - level)
+        start, fmt, text, _style = levels[level]
+        if fmt in ("bullet", "none"):
+            return "", True
+
+        def value(match) -> str:
+            k = int(match[1]) - 1
+            known = levels.get(k, (1, "decimal", "", ""))
+            return _number(counts[k] if counts[k] is not None else known[0], known[1])
+
+        return re.sub(r"%([1-9])", value, text).strip(), False
+
+
+def _docx_blocks(container):
+    """Top-level paragraphs and tables in reading order, looking inside content controls."""
+    for child in container:
+        if child.tag in (f"{W}p", f"{W}tbl"):
+            yield child
+        elif child.tag in (f"{W}sdt", f"{W}customXml"):
+            yield from _docx_blocks(child.find(f"{W}sdtContent") if child.tag == f"{W}sdt" else child)
+
+
+def _docx_text(node, parts: list[str]) -> None:
+    for child in node:
+        if child.tag in _REMOVED:
+            continue
+        if child.tag == f"{W}t":
+            parts.append(child.text or "")
+        elif child.tag in _SPACES:
+            parts.append(" ")
+        _docx_text(child, parts)
+
+
+def _paragraph_text(paragraph) -> str:
+    parts: list[str] = []
+    _docx_text(paragraph, parts)
+    return " ".join("".join(parts).split())
+
+
+def _docx_rows(table) -> list[list[str]]:
+    rows, above = [], {}
+    for tr in table.findall(f"{W}tr"):
+        before = _val(tr.find(f"{W}trPr/{W}gridBefore"))
+        row = [""] * (int(before) if before.isdigit() else 0)
+        for tc in tr.findall(f"{W}tc"):
+            span = _val(tc.find(f"{W}tcPr/{W}gridSpan"))
+            merge = tc.find(f"{W}tcPr/{W}vMerge")
+            column = len(row)
+            if merge is not None and _val(merge) != "restart":     # continues the cell above
+                text = above.get(column, "")
+            else:
+                text = " ".join(t for t in (_paragraph_text(p) for p in tc.iter(f"{W}p")) if t)
+            for i in range(int(span) if span.isdigit() else 1):
+                row.append(text)
+                above[column + i] = text
+        rows.append([_cell(v) for v in row])
+    return rows
+
+
+def render_docx(content: bytes) -> Rendered:
+    out = Rendered()
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        document = _docx_part(archive, "word/document.xml")
+        styles = _DocxStyles(_docx_part(archive, "word/styles.xml"))
+        numbering = _DocxNumbering(_docx_part(archive, "word/numbering.xml"))
+    body = document.find(f"{W}body") if document is not None else None
+    if body is None:
+        raise ValueError("word/document.xml 에 본문이 없다")
+    paragraphs = tables = 0
+    in_list = False
+    for block in _docx_blocks(body):
+        if block.tag == f"{W}tbl":
+            tables += 1
+            rows = [r for r in _docx_rows(block) if any(r)]
+            if not rows:
+                continue
+            width = max(len(r) for r in rows)
+            rows = [r + [""] * (width - len(r)) for r in rows]
+            origins = [Origin("table", table=tables, row=i) for i in range(1, len(rows) + 1)]
+            out.blank()
+            if len(rows) < 2:
+                out.add(_paragraph_line(" ".join(v for v in rows[0] if v)), origins[0])
+            else:
+                _table(out, rows, origins, lambda i: f"열 {i + 1}")
+            out.blank()
+            in_list = False
+            continue
+        numbered = styles.numbering(block)
+        label = numbering.label(*numbered, _style_id(block)) if numbered else None   # empty items still count
+        text = _paragraph_text(block)
+        if not text:
+            continue
+        paragraphs += 1
+        origin = Origin("paragraph", paragraph=paragraphs)
+        level = styles.heading(block)
+        if level:
+            out.blank()
+            out.add("#" * min(level, 6) + " " + (f"{label[0]} {text}" if label and label[0] else text), origin)
+            out.blank()
+            in_list = False
+        elif label is not None:
+            if not in_list:
+                out.blank()
+            out.add("- " + (f"{label[0]} {text}" if label[0] else text), origin)
+            in_list = True
+        else:
+            out.blank()
+            out.add(_paragraph_line(text), origin)
+            out.blank()
+            in_list = False
+    pictures = sum(1 for tag in _PICTURES for _ in body.iter(tag))
+    if pictures:
+        out.notes.append(("image_not_read", None, f"그림 {pictures}개는 읽지 않았다(글만 변환)"))
     out.blank()
     return out

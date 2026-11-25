@@ -1,0 +1,70 @@
+import { ApiError, getBlob, getJson, postForm, postJson } from './client'
+import type { Intake, Me, WorkflowSummary, WorkflowView } from './types'
+
+export const getMe = () => getJson<Me>('/api/v1/a-pipeline/me')
+
+export const listWorkflows = async () =>
+  (await getJson<{ workflows: WorkflowSummary[] }>('/api/v1/a-pipeline/workflows')).workflows
+
+export const listIntakes = async (limit = 100) =>
+  (await getJson<{ intakes: Intake[] }>(`/api/v1/rfqs?limit=${limit}`)).intakes
+
+export const getIntake = (id: string) => getJson<Intake>(`/api/v1/rfqs/${id}`)
+
+export interface NewIntake {
+  rfq: File
+  attachments: File[]
+  customer: string
+  customerRequestId: string
+  customerRequestRev: string
+  receivedAt: string // datetime-local value; empty means the server's current time
+  note: string
+}
+
+export function createIntake(input: NewIntake) {
+  const form = new FormData()
+  form.append('rfq', input.rfq)
+  for (const file of input.attachments) form.append('attachments', file)
+  const fields: [string, string][] = [
+    ['customer', input.customer],
+    ['customer_request_id', input.customerRequestId],
+    ['customer_request_rev', input.customerRequestRev],
+    ['note', input.note],
+  ]
+  // The server needs a timezone; a datetime-local value is the browser's local time.
+  if (input.receivedAt) fields.push(['received_at', new Date(input.receivedAt).toISOString()])
+  for (const [key, value] of fields) if (value.trim()) form.append(key, value.trim())
+  return postForm<Intake>('/api/v1/rfqs', form)
+}
+
+export const downloadDocument = (intakeId: string, documentId: string) =>
+  getBlob(`/api/v1/rfqs/${intakeId}/documents/${documentId}`)
+
+const workflowPath = (intakeId: string) => `/api/v1/rfqs/${intakeId}/a-pipeline`
+
+/** The workflow of one RFQ, or null when its A pipeline has not been started. */
+export async function getWorkflow(intakeId: string): Promise<WorkflowView | null> {
+  try {
+    return await getJson<WorkflowView>(workflowPath(intakeId))
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'workflow_missing') return null
+    throw error
+  }
+}
+
+export const startWorkflow = (intakeId: string, body: { company: string; division: string; drawing_ids: string[] }) =>
+  postJson<WorkflowView>(workflowPath(intakeId), body)
+
+export type WorkflowAction =
+  | 'a2'
+  | 'a3/propose'
+  | 'a3/confirm'
+  | 'a4/draft'
+  | 'a4/submit'
+  | 'a5'
+  | 'a5/requery'
+  | 'a5/decision'
+
+/** One step of the workflow. The server checks `expected_revision` and answers with the new state. */
+export const runStep = (intakeId: string, action: WorkflowAction, revision: number, body: Record<string, unknown> = {}) =>
+  postJson<WorkflowView>(`${workflowPath(intakeId)}/${action}`, { expected_revision: revision, ...body })

@@ -1,4 +1,4 @@
-"""PDF · Excel 시험 파일을 시험 시점에 짓는다 — 원본 형식 파일은 저장소에 두지 않는다(.gitignore · 자료 관리 기준)."""
+"""PDF · Excel · Word 시험 파일을 시험 시점에 짓는다 — 원본 형식 파일은 저장소에 두지 않는다(.gitignore · 자료 관리 기준)."""
 
 import io
 
@@ -67,6 +67,34 @@ def make_xlsx():
         edit(book)
         buffer = io.BytesIO()
         book.save(buffer)
+        return buffer.getvalue()
+
+    return build
+
+
+WORD_NAMESPACES = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+                   'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" '
+                   'xmlns:v="urn:schemas-microsoft-com:vml"')
+
+
+@pytest.fixture
+def make_docx():
+    """본문 XML(<w:body> 안쪽) → .docx 바이트. styles · numbering(각 부분의 안쪽 XML)과 그 밖의 부분(머리글 등)은 선택."""
+    import zipfile
+
+    def build(body: str, styles: str = "", numbering: str = "", parts: dict[str, str] | None = None) -> bytes:
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?>'
+                             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+            archive.writestr("word/document.xml", f'<?xml version="1.0" encoding="UTF-8"?>'
+                             f'<w:document {WORD_NAMESPACES}><w:body>{body}</w:body></w:document>')
+            if styles:
+                archive.writestr("word/styles.xml", f"<w:styles {WORD_NAMESPACES}>{styles}</w:styles>")
+            if numbering:
+                archive.writestr("word/numbering.xml", f"<w:numbering {WORD_NAMESPACES}>{numbering}</w:numbering>")
+            for name, xml in (parts or {}).items():
+                archive.writestr(name, xml)
         return buffer.getvalue()
 
     return build

@@ -9,11 +9,13 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
+from optidocu.a_pipeline.api import make_router
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
 from optidocu.backend.inputs import InputError
@@ -24,6 +26,7 @@ from optidocu.backend.schemas import (
     ErrorEnvelope,
     HealthResponse,
     IntakeChunksResponse,
+    IntakeDrawingResponse,
     ResultResponse,
     ReviewResponse,
     RfqIntakeResponse,
@@ -64,7 +67,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise ServiceError("unauthorized", "API 인증이 필요합니다.", 401)
 
     app = FastAPI(title="OptiDocu Backend", version="0.1.0", lifespan=lifespan,
-                  description="개발 패킷과 고정 응답을 사용하는 API·저장·실행기 검증 버전. 실제 AI 분석 아님.")
+                  description="개발 패킷 실행 및 업로드 RFQ의 회사별 A 파이프라인 API.")
+    if settings.cors_origins:
+        # Credentials travel in headers, not cookies; downloads expose their filename to the page.
+        app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
+                           allow_methods=["GET", "POST", "PATCH"],
+                           allow_headers=["Authorization", "Content-Type", "X-A-Actor-Key"],
+                           expose_headers=["Content-Disposition", "ETag"])
 
     def backend(request: Request) -> Backend:
         return request.app.state.backend
@@ -195,6 +204,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return PlainTextResponse(service.intake_rendered(str(intake_id), str(document_id)),
                                  headers={"X-Content-Type-Options": "nosniff"})
 
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing", dependencies=auth,
+             response_model=IntakeDrawingResponse, responses=errors(401, 404, 409, 422, 500))
+    def intake_drawing(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        return service.intake_drawing(str(intake_id), str(document_id))[0]
+
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing.png", dependencies=auth,
+             response_class=Response, responses={**errors(401, 404, 409, 422, 500), 200: {
+                 "description": "PNG preview of an SVG drawing (external resources are never fetched)",
+                 "content": {"image/png": {"schema": {"type": "string", "format": "binary"}}}}})
+    def intake_drawing_png(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        meta, png = service.intake_drawing(str(intake_id), str(document_id))
+        return Response(content=png, media_type="image/png",
+                        headers={"X-Content-Type-Options": "nosniff", "ETag": f'"{meta["png_sha256"]}"',
+                                 "X-Source-SHA256": meta["source_sha256"]})
+
     @app.post("/api/v1/runs", status_code=202, dependencies=auth, response_model=RunResponse,
               responses=errors(400, 401, 404, 409, 422, 500))
     def create_run(body: CreateRun, service: Backend = Depends(backend)):
@@ -230,4 +254,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def save_review(run_id: UUID, body: SaveReview, service: Backend = Depends(backend)):
         return service.save_review(str(run_id), body)
 
+    app.include_router(make_router(auth))
     return app

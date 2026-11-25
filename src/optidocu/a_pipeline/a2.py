@@ -1,0 +1,488 @@
+"""Extract a sourced RFQ checklist and consolidate equivalent requirements across documents."""
+from __future__ import annotations
+
+import json
+import logging
+import re
+from collections import defaultdict
+from collections.abc import Iterable
+from decimal import Decimal
+from itertools import combinations_with_replacement
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
+
+from .provider import ModelClient, ModelError
+
+LOG = logging.getLogger(__name__)
+
+Text = Annotated[str, Field(min_length=1)]
+Kind = Literal["requirement", "drawing_identity", "drawing_review", "source_condition"]
+_CONTEXT_KINDS = {"source_condition", "drawing_identity"}
+
+
+class _Quote(BaseModel):
+    source_id: Text
+    quote: Text
+
+
+class _Item(BaseModel):
+    text: Text
+    kind: Kind
+    citation: _Quote
+    review_request: _Quote | None = None
+
+
+class _Extraction(BaseModel):
+    items: list[_Item]
+
+
+class _Pair(BaseModel):
+    left: Text
+    right: Text
+
+
+class _Dependency(BaseModel):
+    requirement_id: Text
+    condition_id: Text
+
+
+class _Comparison(BaseModel):
+    equivalent: list[_Pair]
+    conflicting: list[_Pair]
+    dependencies: list[_Dependency] = Field(default_factory=list)
+
+
+_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 메일 본문, 표의 각 행과 첨부에서
+고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
+정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
+답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
+한 의무에 명시된 한정 조건은 그 의무와 함께 기록한다. 별도 행이나 문장에 개정, 적용 대상, 검사 조건
+등 중요한 적용 기준만 명시되고 그 자체에 대한 회신 요청이 없으면 source_condition으로 분리한다.
+단순 인사·목차·파일명·내부 설명은 제외한다. text는 자립적인 요구 문장, citation.quote는 이를
+뒷받침하는 source_id 한 개의 연속된 원문 그대로다(요약, 줄임표, 따옴표 추가 금지).
+도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review)만
+허용한다. 도면의 모든 단순 기재 치수를 요구로 해석하지 않는다. drawing_review라면 review_request에
+명시적 요청 문구의 source_id와 연속 인용을 반드시 제시한다. 다른 항목의 review_request는 null.
+context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. context만으로 새 항목을 만들지 말고
+해당 sources에서만 citation을 선택한다. 근거가 없으면 items 빈 목록이 가능하다."""
+
+_COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·개정·대상·수량·단위·기한·적용 조건·산출물
+모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 서로 다른 산출물 또는 조건을
+한 항목으로 합치지 않는다. 동일 대상·속성·시점에 양립할 수 없는 조건을 지시하면 conflicting에
+넣는다. 메일과 첨부 중 우선순위를 임의로 정하지 않는다. 서로 다른 기준이 같은 대상의 동일한 검토에
+적용될 수 없으면 conflicting에 두 원문 항목을 모두 연결한다. dependencies에는 고객 회신 요구의
+requirement_id와 이에 실제 영향을 주는 별도 source_condition 또는 drawing_identity의 condition_id를
+기록한다. 같은 파일·품번에 있다는 이유로 무관한 납기나 산출물에 연결하지 않는다.
+확실하지 않은 쌍은 생략한다. ID는 이번 입력에 있는 값을 사용한다."""
+
+
+def _batches(rows: Iterable[dict], budget: int):
+    batch, size = [], 0
+    for row in rows:
+        cost = len(json.dumps(row, ensure_ascii=False))
+        if batch and size + cost > budget:
+            yield batch
+            batch, size = [], 0
+        batch.append(row)
+        size += cost
+    if batch:
+        yield batch
+
+
+def _model_rows(sources: dict) -> list[dict]:
+    rows = []
+    for key, source in sources.items():
+        # Long individual customer table rows or parsed email paragraphs can exceed the chunk target.
+        content = source["text"]
+        for start in range(0, len(content), 7000):
+            rows.append({
+                "id": key, "filename": source.get("filename", ""), "section": source.get("section", []),
+                "drawing": bool(source.get("is_drawing")), "text": content[max(start - 300, 0):start + 7000],
+            })
+    return rows
+
+
+def _citation(cite: _Quote, allowed: dict[str, list[str]], sources: dict) -> dict:
+    text = cite.quote.strip()
+    # Name the offending id: the message is both the error and the model's retry feedback.
+    if cite.source_id not in allowed:
+        raise ValueError(f"인용한 {cite.source_id}는 이번 입력의 sources에 없다. sources의 id만 인용한다")
+    if not text:
+        raise ValueError(f"{cite.source_id}의 인용문이 비어 있다")
+    pattern = r"\s+".join(re.escape(part) for part in text.split())
+    for excerpt in allowed[cite.source_id]:
+        if match := re.search(pattern, excerpt):
+            source = sources[cite.source_id]
+            return {"chunk_id": source["chunk_id"], "quote": match.group(), "filename": source.get("filename", ""),
+                    "section": source.get("section", []), "origins": source.get("origins", [])}
+    raise ValueError(f"{cite.source_id}에서 quote의 연속 원문을 찾을 수 없다")
+
+
+# Check explicit item counts; a part number or a duration such as "13개월" is not a count.
+_ITEM_COUNT = re.compile(r"(?<![0-9A-Za-z_.,+-])([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*개"
+    r"(?=$|[^\w]|입니다|이다|이며|이고|까지|씩|만|로|가|를|는|의|와|에|당)")
+_FEASIBILITY = re.compile(r"가능\s*여부|할\s*수\s*있는지")
+_ASSERTED_ACTION = re.compile(
+    r"(?:제공|제출|납품|검사|측정)(?:을|를)?\s*"
+    r"(?:확약|완료|가능합니다|가능하다|할\s*수\s*(?:있습니다|있다)|하겠습니다|합니다|한다|완료했습니다)"
+    r"(?=\s*(?:[.!?。]|$))"
+)
+
+
+def _item_counts(text):
+    return {Decimal(value.replace(",", "")) for value in _ITEM_COUNT.findall(text)}
+
+
+# A bare zero in an explicitly labelled order count can carry 개 in prose.
+_BARE_ORDER_ZERO = re.compile(r"확정\s*주문\s*(?:은|이|수량은|수량)?\s*0(?=\s*(?:$|[.,](?!\d)|[;\n]))")
+_ORDER_ZERO_WITH_UNIT = re.compile(r"확정\s*주문\s*(?:은|이|수량은|수량)?\s*0\s*개(?=$|[^\w]|입니다|이며|이다)")
+
+
+# Compare explicit, affirmative order statements with role-specific evidence.
+_COUNT_VALUE = r"(?<![\d.,+-])(\d+(?:,\d{3})*)\s*개"
+_ORDER_ROLE = r"(확정\s*주문|신규\s*발주)"
+_ORDER_ASSERTIONS = (
+    re.compile(_COUNT_VALUE + r"(?:는|은|가|이)?\s*" + _ORDER_ROLE + r"\s*(?:입니다|이다)(?=[.!\s]|$)"),
+    re.compile(_ORDER_ROLE + r"(?:은|는|이|가)?\s*" + _COUNT_VALUE + r"\s*(?:입니다|이다)(?=[.!\s]|$)"),
+)
+
+
+def _check_order_summary(text, quote):
+    for index, pattern in enumerate(_ORDER_ASSERTIONS):
+        for match in pattern.finditer(text):
+            count, role = match.groups() if index == 0 else match.groups()[::-1]
+            number = int(count.replace(",", ""))
+            value = rf"(?<![\d.,])(?:{number}|{number:,})\s*개"
+            if role.replace(" ", "") == "확정주문":
+                confirmed = r"확정\s*주문(?:은|는|이|가)?\s*" + value
+                if number and _BARE_ORDER_ZERO.search(quote) and not re.search(confirmed, quote):
+                    raise ValueError("확정 주문 수량과 견적 수량을 구분해 주세요.")
+                denied = value + r"(?:는|은)?\s*(?:구매\s*)?전망이며\s*확정\s*주문(?:/[\w]+)?[이가]?\s*아"
+            else:
+                denied = value + r"\s*신규\s*발주(?:라는\s*뜻)?[이가은는]?\s*아"
+            if re.search(denied, quote):
+                raise ValueError("전망 또는 견적 수량을 확정 주문이나 신규 발주로 바꾸지 마세요.")
+
+
+def _check_summary(text, citations):
+    evidence = "\n".join(citation["quote"] for citation in citations)
+    _check_order_summary(text, citations[0]["quote"])
+    count_text = text
+    if _BARE_ORDER_ZERO.search(evidence):
+        count_text = _ORDER_ZERO_WITH_UNIT.sub("", text)
+    unsupported = _item_counts(count_text) - _item_counts(evidence)
+    if unsupported:
+        raise ValueError("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
+    if _FEASIBILITY.search(evidence) and _ASSERTED_ACTION.search(text) and not _ASSERTED_ACTION.search(evidence):
+        raise ValueError("원문은 가능 여부를 묻습니다. 확약이나 완료 사실로 바꾸지 마세요.")
+
+
+# Either side of a metric dimension may carry the shared unit, e.g. "8.4±0.03 mm".
+_NUMBER = r"[0-9]+(?:\.[0-9]+)?"
+_MM = r"mm(?![A-Za-z])"
+_MM_MEASURE = re.compile(
+    rf"(?<![0-9A-Za-z_.,])(?:"
+    rf"(?P<nominal>[+-]?{_NUMBER})\s*(?:{_MM}\s*±\s*(?P<tol>{_NUMBER})(?:\s*{_MM})?"
+    rf"|±\s*(?P<shared_tol>{_NUMBER})\s*{_MM})"
+    rf"|(?:(?P<sign>±)\s*)?(?P<single>[+-]?{_NUMBER})\s*{_MM})",
+    re.IGNORECASE,
+)
+
+
+def _mm_measures(text):
+    values = set()
+    pairs = defaultdict(set)
+    standalone = set()
+    for match in _MM_MEASURE.finditer(text):
+        if match["nominal"] is None:
+            role = "tolerance" if match["sign"] else "nominal"
+            value = Decimal(match["single"])
+            values.add((role, value))
+            if role == "nominal":
+                standalone.add(value)
+        else:
+            nominal = Decimal(match["nominal"])
+            tolerance = Decimal(match["tol"] or match["shared_tol"])
+            values.update({("nominal", nominal), ("tolerance", tolerance)})
+            # A line or cell boundary doesn't establish a dimension/tolerance pair.
+            if re.search(r"[\r\n\t]", match.group()):
+                standalone.add(nominal)
+            else:
+                pairs[nominal].add(tolerance)
+    return values, pairs, standalone
+
+
+def _check_drawing_summary(text, quote):
+    sentences = re.split(r"[.。]\s+|\n+", quote)
+    for move, exclusion in zip(sentences, sentences[1:]):
+        holes = re.findall(r"\bH\d+", move)
+        if (len(holes) == 1 and "장착면" in move and "이동" in move
+                and re.match(r"(?:\w+에\s*)?수직한\s*두께\s*방향\s*이동은\s*아닙니다", exclusion)):
+            feature = re.escape(holes[0])
+            if re.search(rf"\b{feature}(?!\d)(?:(?!\bH\d+)[^.!?。\n])*?두께\s*방향으로\s+"
+                         rf"(?:{_NUMBER}\s*mm\s*)?이동(?:합니다|한다)(?=[.!。\s]|$)", text):
+                raise ValueError("도면의 장착면 내 이동을 두께 방향 이동으로 바꾸지 마세요.")
+    claimed, claimed_pairs, _ = _mm_measures(text)
+    cited, cited_pairs, standalone = _mm_measures(quote)
+    if claimed - cited:
+        raise ValueError("도면 요약의 mm 치수 또는 공차가 인용 원문과 다릅니다.")
+    for nominal, tolerances in claimed_pairs.items():
+        if nominal in cited_pairs and nominal not in standalone and tolerances - cited_pairs[nominal]:
+            raise ValueError("도면 요약의 치수와 공차의 조합이 인용 원문과 다릅니다.")
+
+
+def _extract_batch(client, batch, context, sources):
+    body = {}
+    for row in batch:
+        body.setdefault(row["id"], []).append(row["text"])
+    requests = {k: list(v) for k, v in body.items()}
+    for ref in context:
+        requests.setdefault(ref["source_id"], []).append(ref["quote"])
+    context_only = {ref["source_id"] for ref in context} - body.keys()
+    payload = {"sources": batch, "context": context}
+    for attempt in range(2):
+        output = client.complete("A2.extract", _EXTRACT, payload, _Extraction)
+        rows = []
+        try:
+            for item in output.items:
+                if not item.text.strip():
+                    raise ValueError("요구 본문이 비어 있다")
+                # The drawing pass sees earlier requests only as context. A non-drawing item resting on one repeats
+                # what the text pass already extracted; skip it instead of failing the drawing review.
+                if item.citation.source_id in context_only and item.kind not in {"drawing_identity", "drawing_review"}:
+                    continue
+                main = _citation(item.citation, body, sources)
+                if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
+                    raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
+                citations = [main]
+                if item.kind == "drawing_review":
+                    if not item.review_request:
+                        raise ValueError("drawing_review는 고객의 명시적 검토 요청 원문이 필요하다")
+                    explicit = _citation(item.review_request, requests, sources)
+                    if explicit != main:
+                        citations.append(explicit)
+                _check_summary(item.text, citations)
+                # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
+                details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
+                if details:
+                    _check_drawing_summary(item.text, main["quote"])
+                rows.append({"text": item.text.strip(), "kind": item.kind, "citations": citations,
+                             "drawing_conditions": details})
+            return rows
+        except ValueError as exc:
+            if attempt:
+                raise ModelError(f"A2 추출 원문 검증 실패: {exc}") from None
+            payload = {**payload, "validation_feedback": str(exc)}
+
+
+def _table_row_keys(sources):
+    """Index only rows with an explicit first-cell R-number, using source table boundaries."""
+    keys = {}
+    table = None
+    previous = None
+    for source in sources:
+        chunk = source["chunk_id"]
+        if source.get("kind") == "table_row":
+            span = source.get("locator") or {}
+            start = span.get("start")
+            signature = (source.get("document_id"), tuple(source.get("table_header") or ()))
+            if not start or not signature[0] or not signature[1]:
+                previous = None
+                continue
+            if previous != (signature, start - 1):
+                table = (chunk, 0)
+            previous = (signature, span["end"])
+            first = source["text"].partition(" · ")[0]
+            match = re.fullmatch(re.escape(signature[1][0]) + r":\s*(R[0-9]+)", first)
+            if match:
+                keys[chunk] = [(source["text"], table, match[1])]
+            continue
+        previous = None
+        block = 0
+        for line in source["text"].splitlines():
+            if not line.lstrip().startswith("|"):
+                block += 1
+                continue
+            match = re.match(r"^\s*\|\s*(R[0-9]+)\s*\|", line)
+            if match:
+                keys.setdefault(chunk, []).append((line, (chunk, block), match[1]))
+    return keys
+
+
+def extract(client: ModelClient, sources: list[dict]) -> list[dict]:
+    """Each source has chunk_id, text, optional filename, origins, section and is_drawing."""
+    if len({s["chunk_id"] for s in sources}) != len(sources):
+        raise ValueError("A2 입력의 chunk_id가 겹친다")
+    known = {f"S{i}": s for i, s in enumerate(sources, 1) if s["text"].strip()}
+    rows = _model_rows(known)
+    candidates = []
+    for batch in _batches((r for r in rows if not r["drawing"]), 14000):
+        candidates.extend(_extract_batch(client, batch, [], known))
+    by_chunk = {s["chunk_id"]: k for k, s in known.items()}
+    request_context = [{"source_id": by_chunk[c["chunk_id"]], "quote": c["quote"]}
+                       for item in candidates for c in item["citations"]]
+    for batch in _batches((r for r in rows if r["drawing"]), 12000):
+        # Every explicit request remains eligible to qualify a drawing review, including across batches.
+        for context in list(_batches(request_context, 8000)) or [[]]:
+            candidates.extend(_extract_batch(client, batch, context, known))
+    return _consolidate(client, candidates, _table_row_keys(known.values()))
+
+
+def _consolidate(client, candidates, table_rows):
+    # Repeated input windows and drawing contexts may produce exact copies.
+    unique = {}
+    for row in candidates:
+        key = (row["kind"], row["text"], row["citations"][0]["chunk_id"], row["citations"][0]["quote"])
+        if key in unique:
+            _extend_citations(unique[key]["citations"], row["citations"])
+            _extend_citations(unique[key]["drawing_conditions"], row["drawing_conditions"])
+        else:
+            unique[key] = row
+    rows = {f"R{i:03d}": item for i, item in enumerate(unique.values(), 1)}
+    # Compare bounded blocks pairwise so candidates in distant attachments can still meet.
+    compact = [{"id": k, "text": r["text"], "kind": r["kind"],
+                "source": r["citations"][0]["filename"], "section": r["citations"][0]["section"],
+                "quote": r["citations"][0]["quote"]} for k, r in rows.items()]
+    blocks = list(_batches(compact, 6500))
+    parents = {key: key for key in rows}
+    def root(key):
+        while parents[key] != key:
+            key = parents[key]
+        return key
+
+    # A partial quote can still identify its row if it occurs in just one labelled row.
+    labels = {}
+    for key, row in rows.items():
+        cite = row["citations"][0]
+        matches = {(table, label) for line, table, label in table_rows.get(cite["chunk_id"], ())
+                   if cite["quote"] in line}
+        labels[key] = dict(matches) if len(matches) == 1 else {}
+
+    def merge(left, right):
+        if any(table in labels[left] and labels[left][table] != label
+               for table, label in labels[right].items()):
+            return
+        parents[right] = left
+        labels[left].update(labels[right])
+
+    conflicts, dependencies = [], []
+    for first, second in combinations_with_replacement(blocks, 2):
+        items = first if first is second else first + second
+        if len(items) < 2:
+            continue
+        ids = {r["id"] for r in items}
+        output = client.complete("A2.consolidate", _COMPARE, {"items": items}, _Comparison)
+        # 이번 입력에 없는 ID 나 같은 ID 끼리의 쌍은 해석할 정보가 없다 — 그 쌍만 버리고 나머지 비교는 살린다
+        # (아래 dependencies 와 같은 처리 · 작은 자가 모델이 가끔 이런 쌍을 낸다). 버린 쌍은 경고로 남긴다.
+        def valid(pair):
+            ok = pair.left != pair.right and pair.left in ids and pair.right in ids
+            if not ok:
+                LOG.warning("A2 dropped a comparison pair outside this input: %s / %s", pair.left, pair.right)
+            return ok
+        output.equivalent = [p for p in output.equivalent if valid(p)]
+        output.conflicting = [p for p in output.conflicting if valid(p)]
+        for pair in output.equivalent:
+            if (rows[pair.left]["kind"] in _CONTEXT_KINDS) != (rows[pair.right]["kind"] in _CONTEXT_KINDS):
+                continue  # An applicability condition cannot replace the requested customer deliverable.
+            lroot, rroot = root(pair.left), root(pair.right)
+            first_id, second_id = sorted((lroot, rroot), key=lambda k: int(k[1:]))
+            merge(first_id, second_id)
+        conflicts.extend((p.left, p.right) for p in output.conflicting)
+        for link in output.dependencies:
+            demand, condition = link.requirement_id, link.condition_id
+            # A link written the other way round still names one demand and one condition.
+            if (demand in ids and condition in ids and rows[demand]["kind"] in _CONTEXT_KINDS
+                    and rows[condition]["kind"] not in _CONTEXT_KINDS):
+                demand, condition = condition, demand
+            if (demand not in ids or condition not in ids or rows[demand]["kind"] in _CONTEXT_KINDS
+                    or rows[condition]["kind"] not in _CONTEXT_KINDS):
+                # Links are optional and the prompt asks to omit uncertain ones; keep the rest of the comparison.
+                LOG.warning("A2 dropped a dependency that is not a demand-condition pair: %s -> %s",
+                            link.requirement_id, link.condition_id)
+                continue
+            dependencies.append((demand, condition))
+
+    # A drawing review can repeat the exact mail action while adding a drawing value.
+    # The semantic comparison may correctly hesitate because the short request lacks that value.
+    groups = defaultdict(list)
+    for key, row in rows.items():
+        groups[root(key)].append(row)
+    explicit_reviews = defaultdict(set)
+    for gid, members in groups.items():
+        for row in members:
+            if row["kind"] != "drawing_review" or not row["drawing_conditions"]:
+                continue
+            request_refs = [c for c in row["citations"] if c not in row["drawing_conditions"]]
+            if len(request_refs) == 1:
+                explicit_reviews[_action_anchor(row, request_refs[0])].add(gid)
+    incompatible = {frozenset((root(a), root(b))) for a, b in conflicts}
+    for gid, members in groups.items():
+        if len(members) != 1:
+            continue
+        generic = members[0]
+        if generic["kind"] != "requirement" or len(generic["citations"]) != 1:
+            continue
+        matches = explicit_reviews.get(_action_anchor(generic, generic["citations"][0]), set())
+        if len(matches) == 1:
+            enriched, = matches
+            if frozenset((gid, enriched)) not in incompatible:
+                merge(root(enriched), root(gid))
+
+    _check_merged_counts(rows, root)
+    result = {}
+    for key, row in rows.items():
+        canonical = root(key)
+        if canonical not in result:
+            result[canonical] = {**rows[canonical], "requirement_id": canonical, "conflict_ids": []}
+        _extend_citations(result[canonical]["citations"], row["citations"])
+        _extend_citations(result[canonical]["drawing_conditions"], row["drawing_conditions"])
+    for row in result.values():
+        row["response_required"] = row["kind"] not in _CONTEXT_KINDS
+        row["source_requirement_ids"] = [row["requirement_id"]]
+        if row["drawing_conditions"]:
+            row["kind"] = "drawing_review"
+            # Preserve the explicit customer action as well as every directly cited, requested drawing condition.
+            # Downstream question generation reads this text even when the earlier email is the canonical member.
+            detail = list(dict.fromkeys(c["quote"] for c in row["drawing_conditions"] if c["quote"] not in row["text"]))
+            if detail:
+                row["text"] += "\n도면 명시 조건: " + " / ".join(detail)
+    for left, right in conflicts:
+        a, b = root(left), root(right)
+        if a == b:
+            raise ModelError("A2 중복과 상충 판정이 양립하지 않는다")
+        if b not in result[a]["conflict_ids"]:
+            result[a]["conflict_ids"].append(b)
+            result[b]["conflict_ids"].append(a)
+    for demand, condition in dependencies:
+        linked = result[root(demand)]["source_requirement_ids"]
+        if root(condition) not in linked:
+            linked.append(root(condition))
+    return list(result.values())
+
+
+def _check_merged_counts(rows, root):
+    # Compare primary citations within the final group, including indirect merges.
+    counts = {}
+    for key, row in rows.items():
+        quote = row["citations"][0]["quote"]
+        matches = list(_ITEM_COUNT.finditer(quote))
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        # Keep all surrounding words: a lot size and a sample size are different facts.
+        context = " ".join((quote[:match.start()] + "{개수}" + quote[match.end():]).split())
+        group = (root(key), context)
+        value = Decimal(match[1].replace(",", ""))
+        if counts.setdefault(group, value) != value:
+            raise ModelError("A2 중복 병합 후보의 동일 원문 조건에서 수량이 다릅니다.")
+
+
+def _action_anchor(row, citation):
+    return (" ".join(row["text"].split()), citation["chunk_id"], citation["quote"])
+
+
+def _extend_citations(target, citations):
+    for citation in citations:
+        if citation not in target:
+            target.append(citation)
