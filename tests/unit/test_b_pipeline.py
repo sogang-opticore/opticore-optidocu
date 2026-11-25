@@ -104,11 +104,15 @@ def test_keywords_drop_invented_numbers_and_survive_model_failure():
 
 
 def test_masker_keeps_identity_and_word_boundaries():
-    masker = Masker(["가상전자", "품질팀", "A"])                 # 한 글자 이름은 가리지 않는다
+    masker = Masker(["가상전자", "A", "품질팀"])                 # 회사 · 사업부(한 글자 — 가리지 않음) · 부서
     masked = masker.mask("가상전자 품질팀이 A-ENG 와 품질팀장에게")
-    assert masked == "[조직 1] [조직 2]이 A-ENG 와 [조직 2]장에게"        # 긴 이름부터 번호
+    assert masked == "[회사] [부서 1]이 A-ENG 와 [부서 1]장에게"
     assert masker.unmask(masked) == "가상전자 품질팀이 A-ENG 와 품질팀장에게"
-    assert Masker(["QA"]).mask("QA-12 QA팀") == "QA-12 [조직 1]팀"   # 번호 안의 같은 글자는 그대로
+    assert Masker(["회사", "부", "QA"]).mask("QA-12 QA팀") == "QA-12 [부서 1]팀"   # 번호 안의 같은 글자는 그대로
+    # 이름만 바꾼 두 회사는 같은 자리표 — 길이가 달라도 설정 차례로 번호를 준다
+    one = Masker(["다온정밀", "부품사업부", "생산기술팀", "영업팀"]).mask("다온정밀 생산기술팀 · 영업팀")
+    two = Masker(["라온포장", "용기사업부", "공정개발부", "고객지원부"]).mask("라온포장 공정개발부 · 고객지원부")
+    assert one == two == "[회사] [부서 1] · [부서 2]"
 
 
 def test_sentence_numbering_ignores_retrieval_order():
@@ -163,7 +167,7 @@ def test_names_are_masked_before_the_model(index):
     ask(question="생산기술팀이 도금 검토를 주관했나요?", company="가상전자", division="모듈사업부", index=index, client=client,
         now=NOW, names=["가상전자", "모듈사업부", "생산기술팀", "품질팀"])
     sent = str(client.inputs)
-    assert "생산기술팀" not in sent and "품질팀" not in sent and "[조직" in sent
+    assert "생산기술팀" not in sent and "품질팀" not in sent and "[부서" in sent
 
 
 def test_false_premise_and_unanswerable_questions(index):

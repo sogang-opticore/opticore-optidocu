@@ -38,24 +38,33 @@ class Options:
 
 @dataclass
 class Masker:
-    """설정에 등록된 이름(회사 · 사업부 · 부서)을 [조직 n] 으로 — 같은 이름은 언제나 같은 자리표."""
+    """설정에 등록된 이름을 역할 자리표로 — [회사] · [사업부] · [부서 1] … (names = 회사, 사업부, 부서…의 설정 차례).
+
+    자리표는 이름의 글자 · 길이가 아니라 설정 속 역할 차례로 정한다 — 이름만 다른 두 회사가 같은 자리표를 받는다(출처 편향).
+    두 글자 미만 이름은 가리지 않는다(본문의 같은 글자를 잘못 가리지 않게).
+    """
     names: list[str]
     table: dict = field(default_factory=dict)
 
     def __post_init__(self):
-        unique = sorted({n.strip() for n in self.names if len(n.strip()) >= 2}, key=len, reverse=True)
-        self.table = {name: f"[조직 {i}]" for i, name in enumerate(unique, 1)}
+        table = {}
+        for i, name in enumerate(n.strip() for n in self.names):
+            if len(name) < 2 or name in table:
+                continue
+            table[name] = "[회사]" if i == 0 else "[사업부]" if i == 1 else f"[부서 {i - 1}]"
+        self.table = table
+        ordered = sorted(table, key=lambda n: (-len(n), n))
         # 영숫자 · 번호 이음(QA-12 의 QA)에 붙은 같은 글자는 이름이 아니다. 한글 조사는 붙어도 이름이다.
         edge_l, edge_r = r"(?<![A-Za-z0-9])(?<![A-Za-z0-9][-_./])", r"(?![A-Za-z0-9])(?![-_./][A-Za-z0-9])"
-        self._pattern = re.compile("|".join(edge_l + re.escape(n) + edge_r for n in unique)) if unique else None
-        self._back = {v: k for k, v in self.table.items()}
+        self._pattern = re.compile("|".join(edge_l + re.escape(n) + edge_r for n in ordered)) if ordered else None
+        self._back = {v: k for k, v in table.items()}
 
     def mask(self, text: str) -> str:
         return self._pattern.sub(lambda m: self.table[m.group(0)], text) if self._pattern else text
 
     def unmask(self, text: str) -> str:
-        for placeholder, name in self._back.items():
-            text = text.replace(placeholder, name)
+        for placeholder in sorted(self._back, key=len, reverse=True):
+            text = text.replace(placeholder, self._back[placeholder])
         return text
 
 
