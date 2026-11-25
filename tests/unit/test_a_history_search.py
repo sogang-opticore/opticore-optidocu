@@ -66,7 +66,7 @@ def test_one_import_does_not_partially_replace_existing_document(tmp_path):
 
 def test_company_files_create_physical_citations_without_routing_labels(tmp_path):
     text = "# 생산 전 준비\n\n측정기 교정 이력을 확인해 주세요.\n"
-    (tmp_path / "작업 표준.md").write_text(text)
+    (tmp_path / "작업 표준.md").write_text(text, encoding="utf-8")
     metadata = {"source": "작업 표준.md", "doc_id": "작업 표준 007", "kind": "company_document",
                 "revision": "A-4", "available_at": "2026-01-29T00:00:00Z"}
     item, = load_company_files(tmp_path, [metadata])
@@ -98,7 +98,7 @@ def test_pruned_mount_uses_pinned_metadata_and_reads_business_bytes_only_from_mo
     from optidocu.backend.inputs import InputError
 
     checkout = Path(__file__).resolve().parents[2]
-    selected = json.loads((checkout / "configs/a-pipeline/company-history.json").read_text())
+    selected = json.loads((checkout / "configs/a-pipeline/company-history.json").read_text(encoding="utf-8"))
     (tmp_path / "manifests").mkdir()
     (tmp_path / "manifests/stage-input-index.json").touch()
     for names in selected["sources"].values():
@@ -116,7 +116,7 @@ def test_pruned_mount_uses_pinned_metadata_and_reads_business_bytes_only_from_mo
 
 
 def test_applicability_comes_from_declared_scope_and_never_from_document_identity(tmp_path):
-    (tmp_path / "DWG-99-policy.md").write_text("# 검토 기준\n\n보관 시료 5개.\n")
+    (tmp_path / "DWG-99-policy.md").write_text("# 검토 기준\n\n보관 시료 5개.\n", encoding="utf-8")
     meta = {"source": "DWG-99-policy.md", "doc_id": "DWG-99", "kind": "company_document",
             "revision": "A", "available_at": "2026-01-01T00:00:00Z"}
     unspecified, = load_company_files(tmp_path, [meta])
