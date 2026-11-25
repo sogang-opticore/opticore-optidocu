@@ -1,6 +1,7 @@
 """Consolidate submitted department replies and produce a source-locked customer draft."""
 from __future__ import annotations
 
+import logging
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -10,6 +11,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from optidocu.a_pipeline.provider import ModelClient
+
+LOG = logging.getLogger(__name__)
 
 
 class MappedClaim(BaseModel):
@@ -267,7 +270,11 @@ def assess_claims(client: ModelClient, questions: dict, submissions: list[dict])
         if len(set(ids)) != len(ids) or not set(ids) <= atoms.keys():
             raise ValueError("A5 compared an invalid cross-question source.")
         related = sorted({atoms[cid]["question_id"] for cid in ids})
-        if len(related) < 2 or group.question_id not in related:
+        if len(related) < 2:
+            # Answers to one question are already compared in that question's own group; nothing crosses here.
+            LOG.warning("A5 skipped a cross-question check that covers only %s", related)
+            continue
+        if group.question_id not in related:
             raise ValueError("A cross-question check requires multiple related questions.")
         reviewers = {atoms[cid]["department"] for cid in ids}
         scope = _review_scope(client, group, atoms, questions)
