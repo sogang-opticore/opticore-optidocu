@@ -35,7 +35,8 @@ class Answer(BaseModel):
 
 INSTRUCTION = """너는 회사 문서 근거로만 답하는 업무 도우미다. 입력 sentences 의 문장만 근거로 쓴다.
 1) findings: 질문에 답이 되는 내용마다 근거 문장 ID(sentence_ids)와, 그 문장으로 말할 수 있는 짧은 답(text)을 적는다.
-   text 는 질문과 같은 언어로 쓴다. 답이 되는 문장이 없으면 빈 배열이다.
+   text 는 질문과 같은 언어로, 질문을 되풀이하지 말고 답만 쓴다. 근거 문장이 질문이 묻는 주제와 직접 관계가 없으면
+   findings 는 빈 배열이다(관계없는 문장을 억지로 쓰지 않는다).
 2) premise_ok: 질문이 깔고 있는 사실이 근거 문장과 어긋나면 false 이고, 어긋남을 보여 주는 문장을 findings 에 넣는다.
 3) status: premise_ok 가 false 면 premise_conflict, findings 가 있으면 answered, 없으면 insufficient_evidence.
 - 근거 문장에 없는 수치 · 날짜 · 이름 · 번호를 만들지 않는다. 계산하거나 추측하지 않는다.

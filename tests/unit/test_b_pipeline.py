@@ -198,3 +198,33 @@ def test_fabricated_number_turns_into_insufficient(index):
     loose = ask(question="시편은 로트당 9개 맞죠?", company="가상전자", division="모듈사업부", index=index, client=client,
                 now=NOW, options=Options(verify_numbers=False))
     assert loose["status"] == "answered"                                      # 대조를 끄면 지어낸 값이 통과한다(개선 전)
+
+
+def test_content_terms_drop_particles_endings_and_question_words():
+    from optidocu.b_pipeline.interpret import content_terms
+
+    assert content_terms("회사 주차장에는 차를 몇 대까지 세울 수 있나요?") == {"~회사", "~주차", "~차장", "~세울"}
+    assert content_terms("과거에 뚜껑 인쇄는 어떻게 처리했나요?") == {"~뚜껑", "~인쇄", "~처리"}
+    assert "qs-12/c" in content_terms("QS-12/C 기준") and "~기준" not in content_terms("QS-12/C 기준")
+
+
+def test_rare_terms_decide_relevance_not_common_endings(index):
+    hits = index.passages("가상전자", "모듈사업부", "회사 주차장에는 차를 몇 대까지 세울 수 있나요?",
+                          as_of=NOW, lexical_terms={"~회사", "~주차", "~차장", "~세울"})
+    assert all(not h["salient"] for h in hits)
+    hits = index.passages("가상전자", "모듈사업부", "도금은 어떻게 처리했나요?", as_of=NOW, lexical_terms={"~도금", "~처리"})
+    assert any("~도금" in h["salient"] for h in hits)
+
+
+def test_answer_citing_an_unrelated_sentence_is_dropped(index):
+    # 근거 있음 판정은 통과(「도금」)했지만, 모델이 질문과 관계없는 문장(시편 기준)을 고른 경우
+    client = Scripted(lambda p: {"findings": [{"sentence_ids": [s["id"] for s in p["sentences"] if "시편" in s["text"]][:1]
+                                               or [p["sentences"][0]["id"]], "text": "관계없는 답"}],
+                                 "premise_ok": True, "status": "answered"},
+                      {"keywords": ["도금"], "topic": "past_case"})
+    result = ask(question="도금은 어떻게 처리했나요?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW)
+    sent = client.inputs[-1][1]["sentences"]
+    if any("시편" in s["text"] for s in sent):
+        assert result["status"] == "insufficient_evidence"
+        assert result["dropped"][-1]["reason"] == "질문과 관계없는 근거 문장입니다."

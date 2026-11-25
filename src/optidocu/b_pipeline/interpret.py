@@ -81,6 +81,30 @@ def date_in_question(text: str) -> datetime | None:
     return None
 
 
+# 낱말 끝의 조사 · 어미(한국어 문법) — 「까지 · 에서 · 했나요」 같은 조각이 근거 있음 판정에 잡히지 않게 뗀다.
+_SUFFIXES = sorted("""은 는 이 가 을 를 에 의 로 으로 에서 에게 께 한테 까지 부터 와 과 도 만 처럼 보다 이나 나 랑 이랑
+에는 에도 에서는 으로는 로는 과는 와는 이란 란 이라 라 이면 면 이고 고 인가요 인가 인지 일까요 나요 니까 습니까 합니까 입니까
+했나요 하나요 했어요 해요 해 줘 줘 주세요 세요 하죠 죠 이죠 였나요 었나요 있나요 없나요 되나요 될까요 할까요 했는지 하는지
+인데 는데 은데 지만 해서 하여 하고 된 되는 하는 했던 할 한 될""".split(), key=len, reverse=True)
+_GENERIC = {"무엇", "어디", "언제", "누가", "어떻", "떻게", "얼마", "어느", "몇개", "현재", "지금", "요즘", "최근", "과거", "예전", "기준"}
+
+
+def content_terms(text: str) -> set[str]:
+    """근거 있음 판정용 낱말 — 한글 낱말은 조사 · 어미를 떼고 두 글자 조각, 영문 · 번호는 세 글자 이상 그대로."""
+    out = set()
+    for word in re.findall(r"[가-힣]+|[A-Za-z][A-Za-z0-9\-./_]*|\d[\d\-./_A-Za-z]*", normalize(text)):
+        if re.fullmatch(r"[가-힣]+", word):
+            suffix = next((x for x in _SUFFIXES if word.endswith(x)), "")
+            if suffix:
+                word = word[: -len(suffix)]        # 「대까지 · 있나요 · 차를」 처럼 떼고 한 글자 이하면 낱말이 아니다
+            if len(word) < 2:
+                continue
+            out.update("~" + word[i:i + 2] for i in range(len(word) - 1) if word[i:i + 2] not in _GENERIC)
+        elif len(word) >= 3:
+            out.add(word.casefold())
+    return out
+
+
 class Terms(BaseModel):
     keywords: list[str] = Field(description="검색에 쓸 핵심 낱말 3~8개. 질문이 영어이거나 섞여 있으면 같은 뜻의 한국어 업무 용어")
     topic: Literal["past_case", "company_rule", "current_rfq", "other"]
@@ -88,6 +112,7 @@ class Terms(BaseModel):
 
 _TERMS = """직원 질문에서 사내 문서 · 과거 업무 기록을 검색할 핵심 낱말을 뽑는다.
 - 낱말은 질문에 나온 업무 개념이다. 질문이 영어이거나 영어가 섞여 있으면 같은 뜻의 한국어 업무 용어를 함께 넣는다.
+  예: "Who approved the travel budget last year?" → ["출장", "예산", "승인", "담당 부서", "travel budget"]
 - 질문에 없는 수치 · 날짜 · 이름 · 사실을 만들지 않는다. 대괄호로 가린 이름([조직 1] 등)은 그대로 둔다.
 - topic: 과거에 어떻게 처리했는지 묻는가(past_case), 회사 기준 · 규정을 묻는가(company_rule),
   지금 검토 중인 RFQ 의 요구를 묻는가(current_rfq), 그 밖(other)."""

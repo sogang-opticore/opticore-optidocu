@@ -12,7 +12,7 @@ from typing import Iterable, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from optidocu.a_pipeline.retrieval import contains_target, fusion, local_embedder, terms
+from optidocu.a_pipeline.retrieval import bm25_scores, contains_target, fusion, local_embedder, terms
 
 
 def _utc(value: datetime | str) -> str:
@@ -181,7 +181,7 @@ class HistoryIndex:
 
     def passages(self, company: str, division: str, question: str, *, as_of: datetime | str, limit: int = 8,
                  codes: list[str] | tuple = (), kinds: tuple[str, ...] = KINDS, department: str | None = None,
-                 per_document: int = 2) -> list[dict]:
+                 per_document: int = 2, lexical_terms: set[str] | None = None) -> list[dict]:
         """B 질의응답(1.2.2)용 검색 — A3 · A4 의 search 와 같은 색인 · 같은 결합 순위(E5 + BM25 + 번호).
 
         세 종류(과거 배정 · 과거 회신 · 사내 문서)를 함께 찾고, 기준 시각에 열람 가능했고 효력이 있는 자료만 남긴다.
@@ -213,7 +213,16 @@ class HistoryIndex:
         similarities = (vectors @ np.asarray(query_vector, dtype=np.float32)).tolist()
         extra = {"codes": list(codes)} if codes else {}
         ranking = fusion(question, [r["passage"] for r in rows], similarities, **extra)
-        query_terms = {t for t in terms(question) if len(t) > 2}
+        # 근거 있음 판정 낱말: 부르는 쪽이 조사 · 어미를 뗀 낱말을 주면 그것, 아니면 질문의 낱말.
+        query_terms = set(lexical_terms) if lexical_terms is not None else {t for t in terms(question) if len(t) > 2}
+        sparse = bm25_scores(question, [r["passage"] for r in rows])
+        passage_terms = [set(terms(r["passage"])) for r in rows]
+        frequency: dict[str, int] = {}
+        for found in passage_terms:
+            for term in query_terms & found:
+                frequency[term] = frequency.get(term, 0) + 1
+        # 드문 낱말 — 회사 자료의 20%(작은 자료는 3조각) 이하에만 나오는 질문 낱말(어디에나 있는 낱말은 근거가 아니다)
+        rare = {t for t, n in frequency.items() if n <= max(3, 0.2 * len(rows))}
         hits, count = [], {}
         for rank, index in enumerate(ranking, 1):
             row, record = rows[index], records[index]
@@ -224,7 +233,9 @@ class HistoryIndex:
             record.setdefault("scope_kind", "unspecified")
             lowered = row["passage"].casefold()
             hits.append({**record, "evidence_id": row["id"], "rank": rank, "similarity": round(similarities[index], 4),
-                         "lexical": len(query_terms & set(terms(row["passage"]))),
+                         "bm25": round(sparse[index], 3),
+                         "lexical": len(query_terms & passage_terms[index]),
+                         "salient": sorted(rare & passage_terms[index]),
                          "code_match": [c for c in codes if c in lowered]})
             if len(hits) == limit:
                 break

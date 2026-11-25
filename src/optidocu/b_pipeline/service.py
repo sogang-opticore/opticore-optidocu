@@ -13,7 +13,7 @@ from datetime import datetime
 from optidocu.a_pipeline.export import _location
 from optidocu.a_pipeline.retrieval import fusion, terms
 from optidocu.b_pipeline import answer as A
-from optidocu.b_pipeline.interpret import interpret
+from optidocu.b_pipeline.interpret import content_terms, interpret
 from optidocu.llm import ModelError
 
 NOTICE = {
@@ -85,23 +85,29 @@ def rfq_passages(view: dict) -> list[dict]:
     return [r for r in rows if r["text"].strip()]
 
 
-def _rank_rfq(rows: list[dict], query: str, codes: list[str], embedder) -> list[dict]:
+def _rank_rfq(rows: list[dict], query: str, codes: list[str], embedder, lexical: set[str] | None = None) -> list[dict]:
     if not rows:
         return []
     vectors = embedder.encode([r["text"] for r in rows])
     q, = embedder.encode([query], query=True)
     sims = [sum(a * b for a, b in zip(v, q)) for v in vectors]
-    query_terms = {t for t in terms(query) if len(t) > 2}
+    query_terms = lexical if lexical is not None else {t for t in terms(query) if len(t) > 2}
     ranked = []
     for index in fusion(query, [r["text"] for r in rows], sims, codes):
         row = rows[index]
-        ranked.append({**row, "similarity": round(sims[index], 4), "lexical": len(query_terms & set(terms(row["text"]))),
+        found = query_terms & set(terms(row["text"]))
+        ranked.append({**row, "similarity": round(sims[index], 4), "lexical": len(found), "salient": sorted(found),
                        "code_match": [c for c in codes if c in row["text"].casefold()]})
     return ranked
 
 
 def _relevant(hit: dict) -> bool:
-    return bool(hit["code_match"]) or hit["lexical"] >= 1
+    return bool(hit["code_match"]) or bool(hit.get("salient"))
+
+
+def _on_topic(sentences: list[dict], salient: set[str], codes: list[str]) -> bool:
+    text = " ".join(s["text"] for s in sentences)
+    return bool(salient & set(terms(text))) or any(c in text.casefold() for c in codes)
 
 
 def ask(*, question: str, company: str, division: str, index, client, now: datetime, names: list[str] = (),
@@ -114,12 +120,16 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                         expand=options.expand_query)
     keywords = [masker.unmask(k) for k in reading.keywords]
     query = " ".join([reading.question, *keywords])
+    # 근거 있음 판정의 낱말 — 한국어 질문은 질문 자체, 영어 · 섞인 질문은 해석한 한국어 검색어까지(모델이 덧붙인 낱말이
+    # 한국어 질문의 판정을 넓히지 않게).
+    lexical = content_terms(reading.question if reading.language == "ko" else query) | set(reading.codes)
     hits = index.passages(company, division, query, as_of=reading.as_of, limit=options.top_k, codes=reading.codes,
-                          department=department)
+                          department=department, lexical_terms=lexical)
     if rfq_view:
-        hits = (_rank_rfq(rfq_passages(rfq_view), query, reading.codes, index._model())[:3] + hits)[:options.top_k + 3]
+        hits = (_rank_rfq(rfq_passages(rfq_view), query, reading.codes, index._model(), lexical)[:3] + hits)[:options.top_k + 3]
     for hit in hits:
         hit.setdefault("locator", "")
+        hit.setdefault("salient", [])
         hit["place"] = _physical(hit["locator"]) if hit["kind"] != "current_rfq" else hit["locator"]
     retrieved = [{"evidence_id": h["evidence_id"], "kind": h["kind"], "kind_label": A.KIND_LABEL[h["kind"]],
                   "title": h.get("title", ""), "doc_id": h.get("doc_id", ""), "revision": h.get("revision", ""),
@@ -146,6 +156,16 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 "notice": NOTICE["evidence_only"] + f" ({exc})", "timing_ms": timing, "trace": client.trace}
     findings = [A.Finding(sentence_ids=f.sentence_ids, text=masker.unmask(f.text)) for f in result.findings]
     kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers)
+    if options.relevance_gate:
+        # 답의 근거 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 질문과 관계없는 근거로 본다.
+        salient = {t for h in usable for t in h.get("salient", [])}
+        on_topic = []
+        for finding in kept:
+            if _on_topic([by_id[s] for s in finding["sentence_ids"]], salient, reading.codes):
+                on_topic.append(finding)
+            else:
+                dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
+        kept = on_topic
     status = A.decide(result, kept)
     numbering: dict[str, int] = {}
     citations = []
