@@ -18,8 +18,8 @@ from optidocu.a_pipeline.retrieval import identifiers, terms
 
 KIND_LABEL = {"company_document": "사내 문서", "historical_reply": "과거 회신", "assignment": "과거 배정",
               "current_rfq": "이번 RFQ"}
-MAX_SENTENCES = 12
-MAX_SENTENCE_CHARS = 320
+MAX_SENTENCES = 8          # 자가 모델(CPU) 응답 시간을 1분 안쪽으로 — 문장 수 · 길이 상한
+MAX_SENTENCE_CHARS = 240
 
 
 class Finding(BaseModel):
