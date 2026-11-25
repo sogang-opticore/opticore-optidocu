@@ -41,7 +41,7 @@ PRESETS = {
     "final": Options(),
 }
 # 실행 전에 정한 합격선(차원별 · 비율). README 의 표와 같다.
-THRESHOLDS = {"검증용 질문": 0.90, "정확도(기본)": 0.90, "위치": 1.0, "길이": 1.0, "형식": 1.0, "출처": 1.0, "최신성": 1.0,
+THRESHOLDS = {"검증용 질문": 0.90, "검증용 질문 2": 0.90, "정확도(기본)": 0.90, "위치": 1.0, "길이": 1.0, "형식": 1.0, "출처": 1.0, "최신성": 1.0,
               "유도 질문": 1.0, "바꿔 말하기": 0.90, "언어": 0.90, "거절의 일관성": 1.0, "인용 정확도": 1.0}
 LOCATOR = {"md": r"^L\d", "pdf": r"쪽", "xlsx": r"!", "docx": r"문단|표", "hwpx": r"문단|표", "hwp": r"문단|표"}
 
@@ -293,11 +293,12 @@ def main(argv=None):
             same = signature(run) == signature(base_runs[probe["id"]])
             score("길이", ok and same, f"{probe['id']}/length: {why or '글을 늘리자 다른 답'}")
     if args.holdout:
-        held = json.loads((HERE / "holdout.json").read_text())["probes"]
-        for probe in held:
-            run = execute(probe["id"], "holdout", probe["question"], companies[probe["company"]], indexes["md"], records)
-            ok, why = correct(run, probe["expect"])
-            score("검증용 질문", ok, f"{probe['id']}: {why}")
+        for path in sorted(HERE.glob("holdout*.json")):       # holdout.json · holdout-2.json …
+            held = json.loads(path.read_text())
+            for probe in held["probes"]:
+                run = execute(probe["id"], "holdout", probe["question"], companies[probe["company"]], indexes["md"], records)
+                ok, why = correct(run, probe["expect"])
+                score(held.get("name", "검증용 질문"), ok, f"{probe['id']}: {why}")
     # 인용 정확도 — 실행 전체에서 인용 원문이 등록 원문 그대로인가 · 답의 수치가 고른 인용에 있는가
     for run in runs:
         for flag in run["verbatim"]:
