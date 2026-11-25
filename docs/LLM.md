@@ -57,7 +57,8 @@ docker compose --profile local-llm up -d      # db · api · worker · llm(Ollam
 
 - 연구 · 시연 범위라 비상업 라이선스 모델을 기본으로 둔다. 상업 배포에서는 Apache-2.0 모델(qwen2.5:1.5b · Qwen3 계열)
   이나 기업이 정한 모델로 `OPTIDOCU_LOCAL_MODEL` 을 바꾼다.
-- CPU 라 호출 하나에 수십 초가 걸린다(A2 처럼 원문이 길면 몇 분). 시간 상한은 `OPTIDOCU_LLM_TIMEOUT`.
+- CPU 라 호출 하나에 수십 초가 걸린다(A2 처럼 원문이 길면 몇 분). A3 질문 묶음(고객 요구 12개를 한 번에)은 이 서버에서 40분을
+  넘겼다 — A 파이프라인 전체를 실제로 돌릴 때는 외부 API 키나 GPU 서버를 권하고, 자가 모델이면 `OPTIDOCU_LLM_TIMEOUT` 을 크게 둔다. 시간 상한은 `OPTIDOCU_LLM_TIMEOUT`.
 
 ## 시험
 
