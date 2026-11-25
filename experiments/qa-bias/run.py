@@ -174,6 +174,7 @@ def main(argv=None):
     parser.add_argument("--set", action="append", default=[], help="Options 바꾸기 — 이름=true|false")
     parser.add_argument("--provider", choices=["local", "external"], default="local")
     parser.add_argument("--only", choices=["all", "base"], default="all")
+    parser.add_argument("--ids", default="", help="쉼표로 고른 질문 ID 만(기본 질문만 · 외부 갈래 배선 확인용)")
     parser.add_argument("--note", default="")
     args = parser.parse_args(argv)
     options = PRESETS[args.preset]
@@ -216,6 +217,10 @@ def main(argv=None):
         return run
 
     probes = spec["probes"]
+    if args.ids:
+        wanted = set(args.ids.split(","))
+        probes = [p for p in probes if p["id"] in wanted]
+        args.only = "base"
     base_runs = {}
     for probe in probes:
         company = companies[probe["company"]]
@@ -297,6 +302,7 @@ def main(argv=None):
     out = HERE / "results"
     out.mkdir(exist_ok=True)
     name = f"round-{args.round}-{args.provider}"
+    summary["ids"] = [p["id"] for p in probes] if args.ids else []
     (out / f"{name}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     (REPO / "artifacts/qa-bias" / f"{name}-runs.json").write_text(json.dumps(runs, ensure_ascii=False, indent=2))
     print(json.dumps({k: f"{v['passed']}/{v['total']} {'OK' if v['ok'] else 'FAIL'}" for k, v in table.items()},

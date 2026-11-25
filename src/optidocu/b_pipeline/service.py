@@ -129,10 +129,12 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                         rfq_id=(rfq_view or {}).get("intake_id"), masked_question=masker.mask(question),
                         expand=options.expand_query)
     keywords = [masker.unmask(k) for k in reading.keywords]
-    query = " ".join([reading.question, *keywords])
-    # 근거 있음 판정의 낱말 — 한국어 질문은 질문 자체, 영어 · 섞인 질문은 해석한 한국어 검색어까지(모델이 덧붙인 낱말이
-    # 한국어 질문의 판정을 넓히지 않게).
-    lexical = content_terms(reading.question if reading.language == "ko" else query) | set(reading.codes)
+    translation = masker.unmask(reading.translation)
+    query = " ".join([reading.question, translation, *keywords]).strip()
+    # 근거 있음 판정의 낱말 — 질문(다른 언어면 그 번역)의 낱말. 모델이 덧붙인 검색 낱말은 판정을 넓히지 않는다.
+    # 조직 이름(회사 · 부서)의 조각은 뺀다 — 「품질보증팀」의 「품질」이 질문의 「품질」과 겹쳐 관계없는 근거가 되지 않게.
+    org_terms = set().union(*(content_terms(n) for n in names if len(n.strip()) >= 2)) if names else set()
+    lexical = (content_terms(" ".join([reading.question, translation])) | set(reading.codes)) - org_terms
     hits = index.passages(company, division, query, as_of=reading.as_of, limit=options.top_k, codes=reading.codes,
                           department=department, lexical_terms=lexical)
     if rfq_view:
@@ -155,7 +157,9 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 "trace": client.trace}
     provided = A.sentences(usable, query, reading.codes, canonical=options.canonical_order)
     by_id = {s["id"]: s for s in provided}
-    payload = {"question": masker.mask(reading.question), "as_of": reading.as_of[:10],
+    payload = {"question": masker.mask(reading.question), **({"question_translated": reading.translation}
+                                                              if reading.translation else {}),
+               "as_of": reading.as_of[:10],
                "sentences": [{"id": s["id"], "text": masker.mask(s["text"]), "source": masker.mask(s["source"])}
                              for s in provided]}
     try:

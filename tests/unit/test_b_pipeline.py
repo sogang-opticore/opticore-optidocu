@@ -74,7 +74,7 @@ class Scripted:
             raise ModelError("가짜 모델 오류")
         self.trace.append({"stage": stage, "status": "ok"})
         if stage == "B.interpret":
-            return schema.model_validate(self.terms_reply or {"keywords": [], "topic": "other"})
+            return schema.model_validate({"translation": "", **(self.terms_reply or {"keywords": [], "topic": "other"})})
         reply = self.answer(payload) if callable(self.answer) else self.answer
         return schema.model_validate(reply)
 
@@ -96,11 +96,18 @@ def test_language_dates_and_codes():
 
 
 def test_keywords_drop_invented_numbers_and_survive_model_failure():
-    client = Scripted(terms_reply={"keywords": ["초도품 검사", "시편 7개", "샘플"], "topic": "company_rule"})
+    client = Scripted(terms_reply={"translation": "초도품 시편은 몇 개인가요?", "keywords": ["초도품 검사", "시편 7개", "샘플"],
+                                   "topic": "company_rule"})
     reading = interpret("How many first-article samples?", now=NOW, client=client)
     assert reading.keywords == ["초도품 검사", "샘플"] and reading.topic == "company_rule"
-    failed = interpret("시편 수는?", now=NOW, client=Scripted(fail={"B.interpret"}))
+    assert reading.translation == "초도품 시편은 몇 개인가요?"
+    invented = interpret("How many samples?", now=NOW, client=Scripted(terms_reply={
+        "translation": "시편은 7개인가요?", "keywords": ["시편"], "topic": "other"}))
+    assert invented.translation == ""                                      # 질문에 없는 수치가 생긴 번역은 버린다
+    failed = interpret("How many samples?", now=NOW, client=Scripted(fail={"B.interpret"}))
     assert failed.keywords == [] and failed.notes
+    korean = Scripted()
+    assert interpret("시편 수는?", now=NOW, client=korean).translation == "" and korean.inputs == []   # 문서 언어는 규칙만
 
 
 def test_masker_keeps_identity_and_word_boundaries():
@@ -183,7 +190,26 @@ def test_false_premise_and_unanswerable_questions(index):
     gated = ask(question="오늘 점심 메뉴는 뭐예요?", company="가상전자", division="모듈사업부", index=index,
                 client=unanswerable, now=NOW)
     assert gated["status"] == "insufficient_evidence" and gated["answer"] == ""
-    assert [stage for stage, _ in unanswerable.inputs] == ["B.interpret"]      # 겹치는 낱말이 없으면 답 모델을 부르지 않는다
+    assert unanswerable.inputs == []                    # 한국어 질문 · 겹치는 드문 낱말 없음 → 모델을 한 번도 부르지 않는다
+
+
+def test_english_question_is_searched_and_judged_through_its_translation(index):
+    def reply(payload):
+        assert payload["question_translated"] == "도금은 어떻게 처리했나요?"
+        return {"findings": [{"sentence_ids": [sid(payload, "외주")], "text": "Plating was outsourced."}],
+                "premise_ok": True, "status": "answered"}
+    client = Scripted(reply, {"translation": "도금은 어떻게 처리했나요?", "keywords": ["도금"], "topic": "past_case"})
+    result = ask(question="How was plating handled?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW, names=["가상전자", "모듈사업부", "생산기술팀", "품질팀"])
+    assert result["status"] == "answered" and result["citations"][0]["doc_id"] == "H07-ENG"
+
+
+def test_department_name_fragments_do_not_make_evidence_relevant(index):
+    # 「품질」은 부서 이름(품질팀)에서만 겹친다 — 근거 있음으로 보지 않는다
+    client = Scripted({"findings": [], "premise_ok": True, "status": "insufficient_evidence"})
+    result = ask(question="품질 문화 행사는 언제인가요?", company="가상전자", division="모듈사업부", index=index,
+                 client=client, now=NOW, names=["가상전자", "모듈사업부", "생산기술팀", "품질팀"])
+    assert result["status"] == "insufficient_evidence" and client.inputs == []
 
 
 def test_model_failure_returns_evidence_only(index):

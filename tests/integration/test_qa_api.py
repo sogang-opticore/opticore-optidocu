@@ -86,7 +86,7 @@ def test_answer_with_verbatim_citation_and_masked_names(service):
     result = response.json()
     assert result["status"] == "answered" and result["answer"].endswith("[1]")
     assert result["citations"][0]["quotes"] == ["초도품 치수검사 시편은 로트당 5개로 한다."]
-    assert result["interpretation"]["keywords"] and result["calls"][-1]["stage"] == "B.answer"
+    assert result["interpretation"]["translation"] == "" and [c["stage"] for c in result["calls"]] == ["B.answer"]
     assert result["model"]["provider"] == "local" and result["model"]["key_configured"] is False
     assert all("품질팀" not in json.dumps(payload, ensure_ascii=False) for _, payload in seen)
 
