@@ -49,6 +49,9 @@ API는 `src/optidocu/backend/`에서 실행합니다. Swagger로 API를 확인�
 
 ## 개발 환경 준비
 
+- [AI팀 인계 · A2 개발 8건 결과와 후속 작업](docs/AI_HANDOFF.md)
+- [개발 RFQ 8건 개인 복사·테스트](docs/DEV8.md)
+
 Python 3.11 이상과 `src` 패키징을 사용합니다. 코어만 설치하려면 아래 절차를 사용합니다.
 
 ```bash
