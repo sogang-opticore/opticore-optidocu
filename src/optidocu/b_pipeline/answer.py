@@ -124,7 +124,9 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         if not text or not ids or any(i not in provided for i in ids):
             dropped.append({"text": text, "reason": "없는 근거 문장을 골랐습니다."})
             continue
-        evidence = " ".join(provided[i]["text"] + " " + provided[i]["source"] for i in ids)
+        # 수치 · 번호는 문장 글과 문서 번호 · 개정 · 사례 번호에서만 찾는다(출처 표기의 날짜를 근거로 치지 않는다).
+        evidence = " ".join(" ".join([provided[i]["text"], *(str(provided[i].get("passage", {}).get(k) or "")
+                                                          for k in ("doc_id", "revision", "case_id"))]) for i in ids)
         if check_numbers:
             extra = numbers(text) - numbers(evidence)
             if extra:
@@ -145,6 +147,25 @@ _ASSERTED = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?)\s*(?:개월|개|건|명
 def asserted_numbers(question: str) -> set[str]:
     text = re.sub(r"\d{4}\s*[년./-]\s*\d{1,2}\s*[월./-]?(\s*\d{1,2}\s*일?)?", " ", unicodedata.normalize("NFKC", question))
     return numbers(" ".join(m.group(1) for m in _ASSERTED.finditer(text)))
+
+
+_NEGATED = re.compile(r"([가-힣A-Za-z0-9][가-힣A-Za-z0-9 ]{1,30}?)\s*(?:은|는|이|가)\s*없(?:다|음|었|습니다)")
+
+
+def negated_premise(question: str, sentences: list[dict]) -> dict | None:
+    """근거 문장이 「X 은/는 없다」고 하는데 질문이 X 를 전제하면 그 문장(질문의 전제를 바로잡는 근거).
+
+    한국어 부정 표현의 문법 규칙이다(특정 회사 · 문서의 낱말 규칙이 아니다). X 의 낱말 대부분이 질문에 있어야 한다.
+    """
+    from optidocu.b_pipeline.interpret import content_terms
+
+    asked = content_terms(question)
+    for sentence in sentences:
+        for match in _NEGATED.finditer(sentence["text"]):
+            phrase = content_terms(" ".join(match.group(1).split()[-3:]))   # 「없다」 바로 앞 세 낱말까지가 X
+            if len(phrase) >= 2 and len(phrase & asked) >= max(2, round(0.6 * len(phrase))):
+                return sentence
+    return None
 
 
 def decide(result: Answer, kept: list, *, question: str = "", check_premise: bool = False) -> str:

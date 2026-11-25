@@ -278,3 +278,23 @@ def test_title_only_sentence_is_not_evidence():
                "locator": "L1", "title": "도금 사양 검토 회신", "text": "도금 사양 검토 회신"}
     body = {**passage, "evidence_id": "E2", "text": "도금은 외주로 처리한다."}
     assert [s["text"] for s in A.sentences([passage, body], "도금 사양", [])] == ["도금은 외주로 처리한다."]
+
+
+def test_negated_premise_and_date_in_source_label():
+    sentences = [{"id": "S1", "text": "생산기술팀은 도금 공정을 외주로 처리하며 사내 도금 설비는 없다고 회신했다.", "source": "과거 회신"},
+                 {"id": "S2", "text": "외주 도금 리드타임은 7일이다.", "source": "과거 회신"}]
+    assert A.negated_premise("사내 도금 설비로 도금할 때 리드타임은 며칠인가요?", sentences)["id"] == "S1"
+    assert A.negated_premise("외주 도금 리드타임은 며칠인가요?", sentences) is None
+    provided = {"S1": {"text": "외주 인쇄를 맡긴다.", "source": "과거 회신 · 2025-05-20",
+                       "passage": {"doc_id": "C04-REPLY", "revision": "1", "case_id": "C04"}}}
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="리드타임은 5일이다.")], provided)
+    assert not kept and dropped[0]["reason"].startswith("근거 문장에 없는 수치")      # 출처의 날짜(05)는 근거가 아니다
+
+
+def test_false_premise_is_reported_even_when_the_model_answers(index):
+    client = Scripted(lambda p: {"findings": [{"sentence_ids": [sid(p, "외주로")], "text": "외주로 처리합니다."}],
+                                 "premise_ok": True, "status": "answered"})
+    result = ask(question="사내 도금 설비로 처리할 때 담당은 누구인가요?", company="가상전자", division="모듈사업부",
+                 index=index, client=client, now=NOW)
+    assert result["status"] == "premise_conflict"
+    assert any("사내 도금 설비는 없다" in q for c in result["citations"] for q in c["quotes"])   # 바로잡는 근거가 인용에

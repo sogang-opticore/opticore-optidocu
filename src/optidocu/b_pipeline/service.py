@@ -180,9 +180,36 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
             else:
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
         kept = on_topic
+    if options.relevance_gate and kept:
+        # 같은 질문의 답 안에서 질문 낱말을 가장 많이 담은 근거 문장의 절반에 못 미치는 문장은 덜 관련된 근거 —
+        # 인용에서 뺀다(형식 · 길이에 따라 곁가지 문서가 붙었다 말았다 하는 흔들림을 줄인다).
+        def relevance(sid):
+            text = by_id[sid]["text"]
+            return len(lexical & content_terms(text)) + sum(2 for c in reading.codes if c in text.casefold())
+        best = max(relevance(s) for f in kept for s in f["sentence_ids"])
+        trimmed = []
+        for finding in kept:
+            ids = [s for s in finding["sentence_ids"] if relevance(s) * 2 >= best]
+            if not ids:
+                dropped.append({"text": finding["text"], "reason": "같은 답의 다른 근거보다 질문과 관계가 약합니다."})
+                continue
+            again, lost = A.verify([A.Finding(sentence_ids=ids, text=finding["text"])], by_id,
+                                   check_numbers=options.verify_numbers)
+            if again:
+                trimmed.append(again[0])
+            else:
+                dropped.extend(lost)
+        kept = trimmed
     for finding in kept:
         finding["quotes"] = [by_id[s]["text"] for s in finding["sentence_ids"]]
     status = A.decide(result, kept, question=reading.question, check_premise=options.check_premise)
+    if options.check_premise:
+        negation = A.negated_premise(reading.question, provided)
+        if negation is not None:
+            # 근거가 질문의 전제(「사내 X 로」)를 부정한다 — 전제와 다른 근거로 바꾸고 그 문장을 맨 앞에 인용한다.
+            status = "premise_conflict"
+            if not any(negation["id"] in f["sentence_ids"] for f in kept):
+                kept.insert(0, {"text": negation["text"], "sentence_ids": [negation["id"]], "quotes": [negation["text"]]})
     numbering: dict[str, int] = {}
     citations = []
     for finding in kept:
