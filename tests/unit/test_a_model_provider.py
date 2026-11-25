@@ -56,6 +56,11 @@ def test_provider_selection_from_environment():
     assert (openai.base_url, openai.model, openai.json_mode) == ("https://llm.example/v1", "m1", "schema")
     assert "secret-value" not in repr(openai) and "secret-value" not in json.dumps(openai.describe())
     assert load_config({"OPTIDOCU_LLM_PROVIDER": "anthropic"}).json_mode == "tool"
+    # compose 의 자가 모델 주소 · 모델은 자가 모델일 때만 — DeepSeek 키를 넣으면 DeepSeek 주소로 간다
+    compose = {"OPTIDOCU_LOCAL_LLM_URL": "http://llm:11434/v1", "OPTIDOCU_LOCAL_MODEL": "exaone3.5:2.4b"}
+    assert (load_config(compose).base_url, load_config(compose).model) == ("http://llm:11434/v1", "exaone3.5:2.4b")
+    assert load_config({**compose, "DEEPSEEK_API_KEY": "k"}).base_url == "https://api.deepseek.com"
+    assert load_config({**compose, "DEEPSEEK_API_KEY": "k"}).model == "deepseek-flash"
     with pytest.raises(ModelError):
         load_config({"OPTIDOCU_LLM_PROVIDER": "unknown"})
     with pytest.raises(ModelError):

@@ -171,6 +171,16 @@ python -m pytest -q tests/unit/test_backend_*.py \
 
 새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
 
+### 2026-11-25 LLM 공급자 · 한글 로더 · 도면 미리보기 · 대응표 내보내기
+
+- LLM 호출부를 `optidocu.llm`으로 옮겨 자가 모델(키 없음 · OpenAI 호환) · OpenAI 호환 외부 API · Anthropic · DeepSeek를 설정으로 고른다([LLM 공급자](LLM.md)). `DEEPSEEK_API_KEY`만 둔 기존 설정은 그대로 DeepSeek로 간다.
+- 신규 RFQ 접수가 `.hwp` · `.hwpx`를 받는다. `IntakeFormat`에 `hwp` · `hwpx`를 더했고 `LOADER_VERSION`은 `upload-5`다. 기존 형식의 결과는 바뀌지 않았다.
+- SVG 도면 미리보기 `GET /api/v1/rfqs/{id}/documents/{문서}/drawing` · `.../drawing.png`를 더했다. 그림은 접수 저장소에 원본 해시 · 그리기 도구 판 이름으로 한 번만 저장한다.
+- A5 뒤 `POST .../a5/edit` · `GET .../a5/matrix` · `GET .../a5/export`를 더했다([A 파이프라인](A_PIPELINE.md)).
+- Compose에 자가 모델 프로필 `local-llm`(Ollama `llm` · 모델 받기 `llm-pull`)을 더했다. 이미지는 `libcairo2`와 검색 런타임(`requirements-a-search.txt`)을 함께 설치한다.
+- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **679개 통과·4개 건너뜀·17개 하위 검사**였다. 기준 가지(`feature/web-frontend`)의 651개에 공급자 배선 9개 · 한글 로더 7개 · 도면 9개 · 한글/도면 HTTP 3개 · A1→A5→승인→내보내기 1개를 더했다.
+- `docs/openapi.json`을 다시 생성했다. 경로 5개와 응답 스키마 5개가 추가됐고 기존 경로의 명세는 바뀌지 않았다(`IntakeFormat` 값 두 개 추가).
+
 ### 2026-11-23 Word(.docx) 로더
 
 - 신규 RFQ 접수가 `.docx`를 받는다. 메일에 붙은 `.docx`도 접수 문서로 분리된다. 표준 라이브러리(zip·XML)로 읽어 새 패키지·서버 설치가 필요 없다.

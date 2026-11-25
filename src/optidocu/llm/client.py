@@ -79,12 +79,16 @@ def load_config(env: Mapping[str, str] | None = None) -> LLMConfig:
         provider = "deepseek" if env.get("DEEPSEEK_API_KEY") else "local"
     if provider not in PROVIDERS:
         raise ModelError(f"OPTIDOCU_LLM_PROVIDER 는 {', '.join(PROVIDERS)} 중 하나여야 합니다.")
-    base_url = (env.get("OPTIDOCU_LLM_BASE_URL") or DEFAULT_BASE_URL[provider]).rstrip("/")
+    # 자가 모델은 compose 안의 주소(OPTIDOCU_LOCAL_LLM_URL)를 따로 받는다 — 외부 공급자 설정과 섞이지 않게.
+    local_url = env.get("OPTIDOCU_LOCAL_LLM_URL") if provider == "local" else None
+    base_url = (env.get("OPTIDOCU_LLM_BASE_URL") or local_url or DEFAULT_BASE_URL[provider]).rstrip("/")
     if urlsplit(base_url).scheme not in {"http", "https"} or not urlsplit(base_url).hostname:
         raise ModelError("OPTIDOCU_LLM_BASE_URL 은 http(s) 주소여야 합니다.")
     model = (env.get("OPTIDOCU_LLM_MODEL") or "").strip()
     if not model and provider == "deepseek":
         model = (env.get("OPTIDOCU_CHAT_MODEL") or "").strip()     # 옛 설정 이름
+    if not model and provider == "local":
+        model = (env.get("OPTIDOCU_LOCAL_MODEL") or "").strip()
     model = model or DEFAULT_MODEL.get(provider, "")
     key = env.get("OPTIDOCU_LLM_API_KEY") or None
     if provider == "deepseek":

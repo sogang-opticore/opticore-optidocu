@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local demo backend with the real model.
+# Local demo backend with a real model (a provider key, or the self-hosted model when no key is set).
 #
 # The backend never reads .env on its own (docs/BACKEND.md). This script loads ./.env explicitly,
 # fills local defaults under artifacts/demo (git-ignored), checks what the A pipeline needs, and starts
@@ -36,7 +36,22 @@ check() {      # check <label> <test...>
   if "$@"; then echo "  ok      $label"; else echo "  missing $label"; problems=$((problems + 1)); fi
 }
 echo "A pipeline local setup (storage: $OPTIDOCU_STORAGE_ROOT)"
-check "DEEPSEEK_API_KEY" test -n "${DEEPSEEK_API_KEY:-}"
+# LLM: a provider key (docs/LLM.md), or a self-hosted OpenAI-compatible server when no key is set.
+llm_ready() {
+  "$PYTHON" - <<'PY'
+import sys, urllib.request
+from optidocu.llm import load_config
+c = load_config()
+if c.provider == "local":
+    try:
+        urllib.request.urlopen(c.base_url + "/models", timeout=3).read()
+    except Exception:
+        sys.exit(1)
+elif not c.api_key:
+    sys.exit(1)
+PY
+}
+check "LLM ($(OPTIDOCU_LLM_PROVIDER="${OPTIDOCU_LLM_PROVIDER:-}" "$PYTHON" -c 'from optidocu.llm import load_config as l; c=l(); print(c.provider, c.model)' 2>/dev/null || echo unknown))" llm_ready
 check "organization file ($OPTIDOCU_A_DIRECTORY)" test -f "$OPTIDOCU_A_DIRECTORY"
 check "E5 model ($OPTIDOCU_E5_DIR)" test -f "$OPTIDOCU_E5_DIR/model_quantized.onnx" -a -f "$OPTIDOCU_E5_DIR/tokenizer.json"
 check "history index ($OPTIDOCU_STORAGE_ROOT/a-history.sqlite3)" test -f "$OPTIDOCU_STORAGE_ROOT/a-history.sqlite3"

@@ -1,6 +1,6 @@
 # 회사 이력 등록과 RFQ 검토
 
-이력 등록과 검색은 서버 내에서 수행한다. 새 RFQ에서 요구를 추출하거나 배정을 제안하고, 부서 회신 초안을 만들거나 제출된 회신을 비교할 때 DeepSeek를 호출한다. RFQ 주관 담당은 회사·사업부 설정에서 정한다.
+이력 등록과 검색은 서버 내에서 수행한다. 새 RFQ에서 요구를 추출하거나 배정을 제안하고, 부서 회신 초안을 만들거나 제출된 회신을 비교할 때 LLM을 호출한다. 키가 없으면 서버의 자가 모델, 키를 넣으면 그 외부 API다([LLM 공급자](LLM.md)). RFQ 주관 담당은 회사·사업부 설정에서 정한다.
 
 ## 실행 환경
 
@@ -15,7 +15,7 @@ python -m pip install -r requirements-a-search.txt
 |---|---|
 | `OPTIDOCU_STORAGE_ROOT` | 백엔드 저장소. 이력 등록 CLI와 API 프로세스가 같은 경로를 사용한다. |
 | `OPTIDOCU_E5_DIR` | 다국어 E5-small의 양자화 ONNX 파일 `model_quantized.onnx`와 `tokenizer.json`이 있는 디렉터리. 최초 준비 후 임베딩과 BM25 검색은 오프라인에서 실행한다. |
-| `DEEPSEEK_API_KEY`, `OPTIDOCU_CHAT_MODEL` | API 프로세스에 주입할 키와 모델 이름. 코드 기본 모델은 `deepseek-flash`다. |
+| `OPTIDOCU_LLM_PROVIDER` · `_MODEL` · `_API_KEY` · `_BASE_URL` | 모델 공급자와 키. 모두 비우면 자가 모델(`OPTIDOCU_LOCAL_LLM_URL` · `OPTIDOCU_LOCAL_MODEL`, 기본 `qwen2.5:3b`), `DEEPSEEK_API_KEY`만 있으면 예전처럼 DeepSeek(`OPTIDOCU_CHAT_MODEL`, 기본 `deepseek-flash`). 표는 [LLM 공급자](LLM.md). |
 | `OPTIDOCU_A_DIRECTORY` | 회사·사업부, 주관 담당, 부서별 담당자와 인증 토큰의 해시를 정의한 JSON 파일 경로. |
 | `OPTIDOCU_API_TOKEN` | 기존 백엔드의 Bearer 토큰. 단계별 명령에는 개인별 인증 헤더도 필요하다. |
 
@@ -76,7 +76,7 @@ python -m optidocu.a_pipeline register-history \
 
 ## A1부터 A5까지 실행
 
-`POST /api/v1/rfqs`로 본문 파일 `rfq`와 추가 파일 `attachments`를 multipart 업로드한다. A1은 EML, Markdown, PDF, XLSX, SVG를 받는다. 기본 업로드 제한은 파일당 10 MiB, 접수당 20개·총 50 MiB다. PDF는 텍스트 레이어, SVG는 텍스트 요소를 읽는다. 스캔 이미지나 기하 형상만 담긴 도면은 담당자가 원본을 검토해야 한다.
+`POST /api/v1/rfqs`로 본문 파일 `rfq`와 추가 파일 `attachments`를 multipart 업로드한다. A1은 EML, Markdown, PDF, XLSX, DOCX, HWP(한글 5.0), HWPX, SVG를 받는다. 기본 업로드 제한은 파일당 10 MiB, 접수당 20개·총 50 MiB다. PDF는 텍스트 레이어, SVG는 텍스트 요소를 읽는다. 한글 문서의 원본 위치는 Word와 같이 몇 번째 문단 · 몇 번째 표의 몇 번째 행이다(암호 · 배포용 문서는 `hwp_protected` 진단). 스캔 이미지나 기하 형상만 담긴 도면은 담당자가 원본을 검토해야 한다. SVG 도면은 `GET /api/v1/rfqs/{id}/documents/{문서}/drawing`(원본 SHA-256 · 크기 · 글자 노드 좌표)과 `.../drawing.png`(미리보기)로 연다. A1의 도면 글자 조각에는 노드 차례와 도면 좌표(`x` · `y`)가 붙고, 글자가 없는 도면 경고에는 미리보기 주소가 붙는다. 외부 파일 · DTD가 든 SVG는 그리지 않는다.
 
 메일 안의 파일은 접수를 막지 않는다.
 - **첨부 분리:** 지원 형식의 첨부는 별도 문서로 나눈다.
@@ -111,7 +111,10 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $OWN
 | `POST /a4/submit` | 배정된 부서 | 같은 질문·부서·항목 범위에 대해 `answer`를 제출한다. `status`는 `answered` 또는 `needs_clarification`, `evidence_ids`는 선택한 전체 출처 ID 목록이다. 초안의 `sources[].use_label`과 제출 기록의 `selected_sources[]`는 현재 RFQ 원문·적용 가능한 사내 기준을 ‘이번 회신의 근거’, 과거 회신·적용 미확인 자료를 ‘참고한 자료’로 표시한다. 이 표시는 출처의 용도를 나타내며 부서의 답변 확정 여부는 제출 상태에서 확인한다. 구버전 제출의 선택 출처는 ‘용도 미기록’으로 표시한다. 제출 기록의 `target_point_ids`는 서버가 저장한다. |
 | `POST /a5` | 주관 담당 | `report.customer_items`에서 고객 요구별 상태와 공개할 근거 문장(`released_claims`)을, `report.review_points`에서 점검 항목별 담당자 응답 판정을 읽는다. |
 | `POST /a5/requery` | 주관 담당 | 최신 A5 결과의 `requery_targets`에서 `question_id`, `point_id`, `department`를 선택하고 확인할 `message`를 지정한다. |
-| `POST /a5/decision` | 주관 담당 | 중간 초안이면 `send_interim` 또는 `wait_for_replies`, 최종 검토 가능 상태이면 `approve_final`을 `decision`에 넣는다. 이 호출은 주관 담당의 선택을 기록한다. 실제 고객 발송은 주관 담당의 별도 업무다. |
+| `POST /a5/edit` | 주관 담당 | 결정 전 회신 초안을 `customer_draft`로 고쳐 저장한다(`report.owner_edit`). 부서 회신 · 원문에 없는 수치나 빠진 확인 문장은 `warnings`로 남고 저장은 막지 않는다. |
+| `POST /a5/decision` | 주관 담당 | 중간 초안이면 `send_interim` 또는 `wait_for_replies`, 최종 검토 가능 상태이면 `approve_final`을 `decision`에 넣는다. 이 호출은 주관 담당의 선택을 기록한다. `approve_final`은 승인한 글(고친 글 우선)을 SHA-256과 함께 `report.final_reply`로 고정한다. 실제 고객 발송은 주관 담당의 별도 업무다. |
+| `GET /a5/matrix` | 주관 담당 | 요구사항 대응표 — 고객 요구마다 원문 인용(파일 · 위치) · 담당 부서 · 부서 회신 · 고객 회신 문장 · 상태 · 남은 확인. |
+| `GET /a5/export?format=xlsx\|docx` | 주관 담당 | 대응표와 회신 초안(승인 뒤에는 고정본)을 Excel · Word 파일로 내려받는다. |
 
 ### 고객 요구와 내부 질문 확정
 

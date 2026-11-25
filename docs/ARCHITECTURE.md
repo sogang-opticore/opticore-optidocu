@@ -69,6 +69,7 @@ flowchart LR
 | `src/optidocu/generation` | 요구별 부서 회신·담당·근거·상태를 취합한 대응표와, 일정 전제·가정·제외범위·미확인 항목·인용을 담은 RFQ 응답 초안 작성 | 설명용 패키지, 생성 기능 미구현 |
 | `src/optidocu/validation` | 요구별 미회신 담당·상충 회신·미해결 질의, 초안의 누락·모호 응답, 적용 개정·승인·인용의 불일치와 납기·보증 등 위험 문구 표시 | 설명용 패키지, 점검 기능 미구현 |
 | `src/optidocu/evaluation` | 분리된 정답과 실행 결과를 받아 요구사항·검색·응답·근거 지표와 검토 결과 집계 | 설명용 패키지, 평가 기능 미구현. 지표는 [EVALUATION](EVALUATION.md)에서 관리 |
+| `src/optidocu/llm` | 자가 모델 · OpenAI 호환 · Anthropic · DeepSeek 를 설정으로 고르는 공통 LLM 호출부 | 구현. A 파이프라인이 쓴다. [LLM 공급자](LLM.md) |
 | `src/optidocu/pipeline` | `(PacketResult, ChunkSet) -> PacketResult` 단계 호출·검증·산출물·이벤트 연결 | 실행기와 extraction/retrieval/assessment/draft/validation 고정 응답 구현. 실제 AI 단계는 주입할 함수로 교체 필요 |
 | `src/optidocu/backend` | 업로드·신규 RFQ 접수 기록·개발 패킷 작업 등록·결과/원문 조회·사람 수정본 저장, DB와 워커 연결 | FastAPI·SQLAlchemy·Alembic·SQLite/PostgreSQL 구성 구현. 서비스는 stub 모드만 허용 |
 | `apps/web` | 업로드부터 요구사항·초안·근거·점검 결과 확인까지 사람이 검토할 화면 제공 | React·Vite. 로그인·RFQ 목록·접수·상세와 A2~A5 검토 화면(요구·배정 확정·부서 회신·취합·결정) 구현 |
