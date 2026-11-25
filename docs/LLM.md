@@ -1,7 +1,7 @@
 # LLM 공급자 — 자가 모델과 외부 API
 
-A 파이프라인(A2 요구 추출 · A3 배정 · A4 부서 초안 · A5 취합)은 공통 호출부
-`optidocu.llm.ModelClient` 로 모델을 부른다(다른 단계도 같은 호출부를 쓴다). 어느 모델로 갈지는 환경 변수로만 정한다. 키가 없으면 서버에서 도는
+A 파이프라인(A2 요구 추출 · A3 배정 · A4 부서 초안 · A5 취합)과 B 파이프라인(질의응답 — 검색어 해석 · 답)은 같은
+호출부 `optidocu.llm.ModelClient` 로 모델을 부른다. 어느 모델로 갈지는 환경 변수로만 정한다. 키가 없으면 서버에서 도는
 자가 모델로 끝까지 동작한다.
 
 ## 갈래
@@ -57,7 +57,10 @@ docker compose --profile local-llm up -d      # db · api · worker · llm(Ollam
 
 - 연구 · 시연 범위라 비상업 라이선스 모델을 기본으로 둔다. 상업 배포에서는 Apache-2.0 모델(qwen2.5:1.5b · Qwen3 계열)
   이나 기업이 정한 모델로 `OPTIDOCU_LOCAL_MODEL` 을 바꾼다.
-- CPU 라 호출 하나에 수십 초가 걸린다(A2 처럼 원문이 길면 몇 분). 시간 상한은 `OPTIDOCU_LLM_TIMEOUT`.
+- CPU 라 호출 하나에 수십 초가 걸린다(A2 처럼 원문이 길면 몇 분). 시간 상한은 `OPTIDOCU_LLM_TIMEOUT`, 질의응답만
+  따로 `OPTIDOCU_QA_TIMEOUT` — 넘으면 질의응답은 찾은 근거만 보인다.
+- 작은 모델의 약점(긴 지시 · 전제 판단)은 모델 밖에서 막는다 — 근거 선택 · 효력 기간 · 인용 대조 · 근거 부족 판정은
+  프로그램이 한다([B 파이프라인](B_PIPELINE.md)).
 
 ## 시험
 

@@ -1,6 +1,6 @@
 # OptiDocu 검토 화면 (`apps/web`)
 
-React + Vite + TypeScript. 백엔드 A 파이프라인 API([docs/A_PIPELINE.md](../../docs/A_PIPELINE.md))를 쓰는 RFQ 검토 화면입니다.
+React + Vite + TypeScript. 백엔드 A 파이프라인 API([docs/A_PIPELINE.md](../../docs/A_PIPELINE.md))를 쓰는 RFQ 검토 화면과 B 파이프라인 질의응답 화면([docs/B_PIPELINE.md](../../docs/B_PIPELINE.md))입니다.
 
 ## 실행
 
@@ -59,7 +59,7 @@ src/
   sessionContext.ts  useSession · useMe
   lib/               표시 형식, 업로드 사전 검사, useLoad(읽기 훅)
   components/        Layout, ErrorBox, StageBadge, StageSteps
-  pages/             로그인, RFQ 목록, 새 RFQ 접수, RFQ 상세
+  pages/             로그인, RFQ 목록, 새 RFQ 접수, RFQ 상세, 질의응답(QaPage)
 ```
 
 ## 지금 되는 화면
@@ -71,6 +71,7 @@ src/
 | 새 RFQ 접수 | 원문·첨부 업로드(형식·크기 사전 검사), 고객·요청번호·접수 시각·메모 | 메뉴 없음 |
 | RFQ 상세 | 문서 목록·원본 받기, 진행 단계, **검토 시작**(회사·사업부, 도면 선택) → 검토 화면 | 문서 목록, 진행 단계 |
 | **검토 화면** `/rfqs/:id/review` | 아래 단계 전체 | 내 부서 회신 + 관련 고객 요구 |
+| **질의응답** `/qa` | 질문 → 근거 번호가 달린 답 · 원문 인용 · 근거 부족 · 검색 조건. 이번 RFQ(선택)는 접수 RFQ 전체 | 같음. 이번 RFQ 는 내 부서에 배정된 범위만 |
 
 검토 화면은 왼쪽 사이드바에서 단계를 하나씩 골라 봅니다. 항목마다 건수·상태가 붙고, 처음 열면 지금 할 일이 있는 단계가 선택됩니다(주소의 `?view=`로 유지). 좁은 화면에서는 위쪽 가로 탭이 됩니다. 질문(Q) 카드는 한 줄 요약으로 접혀 있고 누르면 세부 내용이 열립니다. 작성 중인 초안이 있는 카드는 열린 채로 시작합니다. 요구의 원문 인용도 접어 둡니다.
 
