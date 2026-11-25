@@ -525,3 +525,23 @@ def test_distinct_confirmed_orders_can_coexist_with_a_zero_order():
     row, = extract(Scripted(("A2.extract", {"items": [item(claim, "S1", quote)]})),
                    [{"chunk_id": "orders", "text": quote}])
     assert row["text"] == claim
+
+
+def test_comparison_pairs_outside_the_input_are_dropped_not_fatal():
+    # 작은 자가 모델이 없는 ID · 같은 ID 쌍을 섞어 내도 나머지 비교(R001 = R002, R002 ↔ R003)는 살린다.
+    client = Scripted(
+        ("A2.extract", {"items": [item("7일까지 회신", "S1", "7일까지 회신"),
+                                  item("회신 기한 7일", "S2", "기한은 7일"),
+                                  item("9일까지 회신", "S3", "9일까지 회신")]}),
+        ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}, {"left": "R009", "right": "R001"},
+                                           {"left": "R003", "right": "R003"}],
+                            "conflicting": [{"left": "R002", "right": "R003"}, {"left": "R002", "right": "S9"}]}),
+    )
+    result = extract(client, [
+        {"chunk_id": "email", "text": "7일까지 회신 바랍니다.", "origins": [{"lines": "L3"}]},
+        {"chunk_id": "excel", "text": "답변 기한은 7일", "origins": [{"cells": "C5"}]},
+        {"chunk_id": "attachment", "text": "9일까지 회신 바랍니다."},
+    ])
+    first, second = result
+    assert [c["chunk_id"] for c in first["citations"]] == ["email", "excel"]
+    assert first["conflict_ids"] == [second["requirement_id"]]

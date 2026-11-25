@@ -373,9 +373,15 @@ def _consolidate(client, candidates, table_rows):
             continue
         ids = {r["id"] for r in items}
         output = client.complete("A2.consolidate", _COMPARE, {"items": items}, _Comparison)
-        for pair in [*output.equivalent, *output.conflicting]:
-            if pair.left == pair.right or pair.left not in ids or pair.right not in ids:
-                raise ModelError("A2 중복·상충 비교에 잘못된 후보 ID가 있다")
+        # 이번 입력에 없는 ID 나 같은 ID 끼리의 쌍은 해석할 정보가 없다 — 그 쌍만 버리고 나머지 비교는 살린다
+        # (아래 dependencies 와 같은 처리 · 작은 자가 모델이 가끔 이런 쌍을 낸다). 버린 쌍은 경고로 남긴다.
+        def valid(pair):
+            ok = pair.left != pair.right and pair.left in ids and pair.right in ids
+            if not ok:
+                LOG.warning("A2 dropped a comparison pair outside this input: %s / %s", pair.left, pair.right)
+            return ok
+        output.equivalent = [p for p in output.equivalent if valid(p)]
+        output.conflicting = [p for p in output.conflicting if valid(p)]
         for pair in output.equivalent:
             if (rows[pair.left]["kind"] in _CONTEXT_KINDS) != (rows[pair.right]["kind"] in _CONTEXT_KINDS):
                 continue  # An applicability condition cannot replace the requested customer deliverable.
