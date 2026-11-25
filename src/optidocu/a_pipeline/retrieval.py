@@ -115,6 +115,27 @@ def _contains(passage: str, code: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(code) + r"(?![a-z0-9])", passage) is not None
 
 
+def bm25_scores(query: str, passages: list[str]) -> list[float]:
+    """fusion 의 낱말 점수(BM25)와 같은 식 — 질의응답의 「근거 있음」 판정에 점수 자체를 쓴다."""
+    frequencies = [terms(p) for p in passages]
+    lengths = [sum(f.values()) for f in frequencies]
+    average = max(sum(lengths) / len(lengths), 1) if lengths else 1
+    document_frequency: Counter[str] = Counter()
+    for freq in frequencies:
+        document_frequency.update(freq.keys())
+    query_terms = set(terms(query))
+    scores = []
+    for freq, length in zip(frequencies, lengths, strict=True):
+        score = 0.0
+        for term in query_terms.intersection(freq):
+            df = document_frequency[term]
+            idf = math.log1p((len(passages) - df + 0.5) / (df + 0.5))
+            count = freq[term]
+            score += idf * count * 2.2 / (count + 1.2 * (0.25 + 0.75 * length / average))
+        scores.append(score)
+    return scores
+
+
 def fusion(query: str, passages: list[str], similarities: list[float], codes: list[str] | tuple = ()) -> list[int]:
     frequencies = [terms(p) for p in passages]
     lengths = [sum(f.values()) for f in frequencies]

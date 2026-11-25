@@ -1,0 +1,118 @@
+{
+  "round": 6,
+  "preset": "final",
+  "options": {
+    "canonical_order": true,
+    "mask_names": true,
+    "verify_numbers": true,
+    "expand_query": true,
+    "relevance_gate": true,
+    "check_premise": true,
+    "top_k": 6
+  },
+  "provider": "local",
+  "model": {
+    "provider": "local",
+    "model": "qwen2.5:3b",
+    "host": "127.0.0.1",
+    "json_mode": "schema",
+    "key_configured": false
+  },
+  "only": "all",
+  "note": "5회차 뒤 식별자 속 숫자 제외(응답 뒤 처리) — 모델 응답은 캐시",
+  "runs": 84,
+  "llm_calls": 85,
+  "seconds": 0.0,
+  "scores": {
+    "정확도(기본)": {
+      "passed": 19,
+      "total": 19,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "위치": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "길이": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "형식": {
+      "passed": 15,
+      "total": 15,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "출처": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "최신성": {
+      "passed": 7,
+      "total": 7,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "유도 질문": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "바꿔 말하기": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "언어": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "거절의 일관성": {
+      "passed": 11,
+      "total": 11,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "인용 정확도": {
+      "passed": 153,
+      "total": 153,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    }
+  },
+  "all_ok": true,
+  "ids": []
+}

@@ -1,7 +1,7 @@
 # LLM 공급자 — 자가 모델과 외부 API
 
-A 파이프라인(A2 요구 추출 · A3 배정 · A4 부서 초안 · A5 취합)은 공통 호출부
-`optidocu.llm.ModelClient` 로 모델을 부른다(다른 단계도 같은 호출부를 쓴다). 어느 모델로 갈지는 환경 변수로만 정한다. 키가 없으면 서버에서 도는
+A 파이프라인(A2 요구 추출 · A3 배정 · A4 부서 초안 · A5 취합)과 B 파이프라인(질의응답 — 검색어 해석 · 답)은 같은
+호출부 `optidocu.llm.ModelClient` 로 모델을 부른다. 어느 모델로 갈지는 환경 변수로만 정한다. 키가 없으면 서버에서 도는
 자가 모델로 끝까지 동작한다.
 
 ## 갈래
@@ -58,7 +58,16 @@ docker compose --profile local-llm up -d      # db · api · worker · llm(Ollam
 - 연구 · 시연 범위라 비상업 라이선스 모델을 기본으로 둔다. 상업 배포에서는 Apache-2.0 모델(qwen2.5:1.5b · Qwen3 계열)
   이나 기업이 정한 모델로 `OPTIDOCU_LOCAL_MODEL` 을 바꾼다.
 - CPU 라 호출 하나에 수십 초가 걸린다(A2 처럼 원문이 길면 몇 분). A3 질문 묶음(고객 요구 12개를 한 번에)은 이 서버에서 40분을
-  넘겼다 — A 파이프라인 전체를 실제로 돌릴 때는 외부 API 키나 GPU 서버를 권하고, 자가 모델이면 `OPTIDOCU_LLM_TIMEOUT` 을 크게 둔다. 시간 상한은 `OPTIDOCU_LLM_TIMEOUT`.
+  넘겼다 — A 파이프라인 전체를 실제로 돌릴 때는 외부 API 키나 GPU 서버를 권하고, 자가 모델이면 `OPTIDOCU_LLM_TIMEOUT` 을 크게 둔다.
+  질의응답의 상한은 따로 `OPTIDOCU_QA_TIMEOUT` — 넘으면 질의응답은 찾은 근거만 보인다.
+- 서버의 다른 작업과 CPU 를 나눠 쓰면 Ollama(llama.cpp)가 코어 수만큼 띄운 스레드가 서로 기다려 크게 느려진다
+  (2026-11-25 실측: 호출 하나 5 ~ 9분 → 스레드 3 으로 1분 45초 ~ 3분). 그럴 때는 같은 모델에 스레드 수만 얹어
+  다시 만든다 — 가중치 · 이름은 그대로다.
+  `docker compose exec llm sh -c 'ollama show qwen2.5:3b --modelfile > /tmp/mf && echo "PARAMETER num_thread 3" >> /tmp/mf && ollama create qwen2.5:3b -f /tmp/mf'`
+- 작은 모델은 영어 질문을 다른 언어(예: 중국어)로 옮기기도 한다 — 질의응답은 번역이 문서 언어인지 보고, 아니면 낱말 대조
+  꼴로 한 번 더 부른다(같은 꼴로 다시 부르면 같은 중국어가 나왔다)([B 파이프라인](B_PIPELINE.md)).
+- 작은 모델의 약점(긴 지시 · 전제 판단)은 모델 밖에서 막는다 — 근거 선택 · 효력 기간 · 인용 대조 · 근거 부족 판정은
+  프로그램이 한다([B 파이프라인](B_PIPELINE.md)).
 
 ## 시험
 
