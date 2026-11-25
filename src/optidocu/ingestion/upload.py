@@ -24,11 +24,12 @@ from optidocu.contracts.documents import Chunk, DocRef, LineSpan
 from optidocu.ingestion.build import doc_lines
 from optidocu.ingestion.convert import (DocxLimitError, Origin, Rendered, WorkbookLimitError, render_docx, render_pdf,
                                         render_xlsx)
+from optidocu.ingestion.hwp import HwpUnreadable, render_hwp, render_hwpx
 from optidocu.ingestion.mail import render_mail
 from optidocu.ingestion.header import parse_header
 from optidocu.ingestion.splitter import MAX_CHARS, Piece, split_body
 
-LOADER_VERSION = "upload-4"     # 결과가 달라지는 변경이면 올린다(접수 조각 캐시의 이름에 들어간다) · 3: 메일 첨부 진단 · 4: Word
+LOADER_VERSION = "upload-5"     # 결과가 달라지는 변경이면 올린다(접수 조각 캐시의 이름에 들어간다) · 3: 메일 첨부 진단 · 4: Word · 5: 한글
 WORLD = "INTAKE"
 REVISION = "1"
 # 확장자가 붙은 파일 이름. 빈칸 없는 이름만 잡고, 확장자 뒤에 한글 조사가 붙어도 된다(drawing.pdf와).
@@ -44,7 +45,7 @@ FILE_NAME = re.compile(
 class UploadFile:
     document_id: str
     filename: str
-    file_format: str          # markdown · pdf · docx · xlsx · svg · email (backend.formats 가 확인한 형식)
+    file_format: str          # markdown · pdf · docx · xlsx · svg · email · hwp · hwpx (backend.formats 가 확인한 형식)
     content: bytes
 
 
@@ -123,7 +124,8 @@ def load_upload(item: UploadFile, max_chars: int = MAX_CHARS) -> LoadedUpload:
         out.located = _located(doc, pieces, lambda p: (_lines(p.start, p.end),))
         out.notes = [(code, _lines(s, e) if s else None, detail) for code, s, e, detail in [*header.notes, *stats.notes]]
         return out
-    render = {"pdf": render_pdf, "docx": render_docx, "xlsx": render_xlsx, "email": render_mail}.get(item.file_format)
+    render = {"pdf": render_pdf, "docx": render_docx, "xlsx": render_xlsx, "email": render_mail,
+              "hwp": render_hwp, "hwpx": render_hwpx}.get(item.file_format)
     if render is None:
         out.status, out.reason, out.detail = "failed", "unsupported_format", f"{item.file_format} 로더가 없다"
         return out
@@ -135,8 +137,11 @@ def load_upload(item: UploadFile, max_chars: int = MAX_CHARS) -> LoadedUpload:
     except DocxLimitError as exc:
         out.status, out.reason, out.detail = "failed", "docx_limit_exceeded", str(exc)
         return out
+    except HwpUnreadable as exc:
+        out.status, out.reason, out.detail = "failed", "hwp_protected", str(exc)
+        return out
     except ImportError:
-        out.status, out.reason, out.detail = "failed", "loader_unavailable", "PDF · Excel 로더 패키지가 설치되지 않았다"
+        out.status, out.reason, out.detail = "failed", "loader_unavailable", "PDF · Excel · 한글 로더 패키지가 설치되지 않았다"
         return out
     except Exception as exc:      # A damaged or encrypted file fails alone; the rest of the intake is still read.
         out.status, out.reason = "failed", "unreadable"

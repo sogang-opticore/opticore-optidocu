@@ -32,7 +32,7 @@ def test_matching_extension_and_content_are_accepted(filename, content, expected
     assert check(filename, content).name == expected
 
 
-@pytest.mark.parametrize("filename", ["rfq.hwp", "rfq.doc", "rfq.pptx", "rfq.xls", "rfq.csv", "rfq", "rfq.pdf.exe"])
+@pytest.mark.parametrize("filename", ["rfq.hwt", "rfq.doc", "rfq.pptx", "rfq.xls", "rfq.csv", "rfq", "rfq.pdf.exe"])
 def test_unsupported_extensions_are_rejected(filename):
     with pytest.raises(FormatError) as raised:
         check(filename, b"%PDF-1.7\n")

@@ -25,6 +25,8 @@ FORMATS = {
     ".docx": Format("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
     ".xlsx": Format("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
     ".svg": Format("svg", "image/svg+xml"),
+    ".hwp": Format("hwp", "application/x-hwp"),
+    ".hwpx": Format("hwpx", "application/hwp+zip"),
 }
 SUPPORTED = ", ".join(FORMATS)
 
@@ -64,6 +66,15 @@ def _matches(format_name: str, content: bytes) -> bool:
         return _zip_has(content, "xl/workbook.xml")
     if format_name == "docx":
         return _zip_has(content, "word/document.xml")
+    if format_name == "hwp":      # 한글 5.0 = OLE 복합 문서
+        return content.startswith(b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1")
+    if format_name == "hwpx":     # OWPML zip — [Content_Types].xml 대신 mimetype · 본문 구역
+        try:
+            with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                names = set(archive.namelist())
+        except (zipfile.BadZipFile, OSError, ValueError):
+            return False
+        return "Contents/section0.xml" in names
     text = _text(content)
     if format_name == "svg":
         return text is not None and "<svg" in text.lower()
