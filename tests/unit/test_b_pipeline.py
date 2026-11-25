@@ -146,6 +146,7 @@ def test_verify_drops_values_absent_from_the_cited_sentence():
     assert reasons[0].startswith("근거 문장에 없는 수치") and reasons[1].startswith("없는 근거 문장")
     assert reasons[2].startswith("근거 문장에 없는 번호")
     assert A.numbers("2,000개 · 03월 · 1.50") == {"2000", "3", "1.5"}
+    assert A.numbers("H07 사례 · QS-12 기준 · 15N · 1.6t") == {"15", "1.6"}          # 식별자 속 숫자는 값이 아니다
 
 
 def test_answer_uses_only_effective_revision_and_quotes_verbatim(index):

@@ -55,7 +55,9 @@ def _norm(text: str) -> str:
 def numbers(text: str) -> set[str]:
     """비교용 수치 — 쉼표 · 앞자리 0 을 지운다(2,000 = 2000 · 03 = 3)."""
     out = set()
-    for token in re.findall(r"\d[\d,]*(?:\.\d+)?", unicodedata.normalize("NFKC", text)):
+    # 영문자 뒤에 붙은 번호(H07 · QS-12 · C04 · Rev.B2)는 식별자다 — 값이 아니므로 빼고 센다.
+    text = re.sub(r"[A-Za-z]+[-_./]?\d[\w./-]*", " ", unicodedata.normalize("NFKC", text))
+    for token in re.findall(r"\d[\d,]*(?:\.\d+)?", text):
         token = token.replace(",", "")
         whole, _, fraction = token.partition(".")
         fraction = fraction.rstrip("0")
