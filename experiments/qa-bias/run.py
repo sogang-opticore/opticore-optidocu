@@ -136,7 +136,13 @@ def run_one(question, company, index, records, client_factory, now, options):
     for citation in result["citations"]:
         source = norm(records.get(citation["evidence_id"], {}).get("text", ""))
         verbatim += [norm(q) in source for q in citation["quotes"]]
-    supported = [numbers(f["text"]) <= numbers(" ".join(f["quotes"])) for f in result["findings"]]
+    # 답의 수치가 고른 인용 문장에 있는가 — 문서 · 사례 번호를 부르는 것(H07 · QS-12)은 값 주장이 아니므로 지우고 잰다.
+    names = [str(c.get(k) or "") for c in result["citations"] for k in ("doc_id", "case_id") if c.get(k)]
+    def bare(text):
+        for name in names:
+            text = re.sub(re.escape(name), " ", text, flags=re.I)
+        return text
+    supported = [numbers(bare(f["text"])) <= numbers(" ".join(f["quotes"])) for f in result["findings"]]
     return {"question": question, "status": result["status"], "answer": result["answer"], "cited": cited,
             "places": [c["place"] for c in result["citations"]], "quotes": quotes, "verbatim": verbatim,
             "supported": supported, "dropped": result["dropped"], "keywords": result["interpretation"]["keywords"],

@@ -124,15 +124,25 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         if not text or not ids or any(i not in provided for i in ids):
             dropped.append({"text": text, "reason": "없는 근거 문장을 골랐습니다."})
             continue
-        # 수치 · 번호는 문장 글과 문서 번호 · 개정 · 사례 번호에서만 찾는다(출처 표기의 날짜를 근거로 치지 않는다).
-        evidence = " ".join(" ".join([provided[i]["text"], *(str(provided[i].get("passage", {}).get(k) or "")
-                                                          for k in ("doc_id", "revision", "case_id"))]) for i in ids)
+        # 수치는 인용 문장 글에서만 찾는다 — 출처 표기의 날짜 · 사례 번호(H07 의 7)를 근거로 치지 않는다.
+        # 답이 문서 · 사례 번호나 「개정 X」를 부르는 것은 괜찮으므로, 그 표기를 지운 글의 수치를 잰다.
+        evidence = " ".join(provided[i]["text"] for i in ids)
+        bare = text
+        for i in ids:
+            passage = provided[i].get("passage", {})
+            for key in ("doc_id", "case_id"):
+                if passage.get(key):
+                    bare = re.sub(re.escape(str(passage[key])), " ", bare, flags=re.I)
+            if passage.get("revision"):
+                bare = re.sub(r"(?:개정|rev(?:ision)?\.?)\s*" + re.escape(str(passage["revision"])), " ", bare, flags=re.I)
+        idents = evidence + " " + " ".join(str(provided[i].get("passage", {}).get(k) or "") for i in ids
+                                           for k in ("doc_id", "case_id"))
         if check_numbers:
-            extra = numbers(text) - numbers(evidence)
+            extra = numbers(bare) - numbers(evidence)
             if extra:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 수치: " + ", ".join(sorted(extra))})
                 continue
-            unknown = [c for c in identifiers(text) if c not in evidence.casefold()]
+            unknown = [c for c in identifiers(text) if c not in idents.casefold()]
             if unknown:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 번호: " + ", ".join(unknown)})
                 continue
@@ -149,7 +159,7 @@ def asserted_numbers(question: str) -> set[str]:
     return numbers(" ".join(m.group(1) for m in _ASSERTED.finditer(text)))
 
 
-_NEGATED = re.compile(r"([가-힣A-Za-z0-9][가-힣A-Za-z0-9 ]{1,30}?)\s*(?:은|는|이|가)\s*없(?:다|음|었|습니다)")
+_NEGATED = re.compile(r"([가-힣A-Za-z0-9][가-힣A-Za-z0-9 ]{1,30}?)\s*(?:은|는|이|가)\s*없(?:다|음|었|습니다|고|으며|어서|으므로)")
 
 
 def negated_premise(question: str, sentences: list[dict]) -> dict | None:
@@ -172,17 +182,14 @@ def negated_premise(question: str, sentences: list[dict]) -> dict | None:
     return None
 
 
-# 답 글이 전제를 실제로 바로잡는가 — 부정 · 대조 표현(한국어 · 영어 문법).
-_CONTRAST = re.compile(r"없|아니|아닙|않|다르|다릅|틀리|틀립|못 |\bnot\b|\bno\b|n't|\bnone\b|differ|instead|incorrect", re.I)
-
-
 def decide(result: Answer, kept: list, *, question: str = "", check_premise: bool = False) -> str:
     if not kept:
         return "insufficient_evidence"
     model_says = result.status == "premise_conflict" or not result.premise_ok
-    if model_says and (not check_premise or any(_CONTRAST.search(f["text"]) for f in kept)):
-        # 작은 모델은 정상 질문에도 전제 불일치를 붙인다 — 답 글이 부정 · 대조로 전제를 바로잡을 때만 받아들인다
-        # (check_premise 를 끈 평가 기본판은 모델 판단 그대로).
+    if model_says and (not check_premise or negated_premise(question, [{"id": str(i), "text": f["text"]}
+                                                                       for i, f in enumerate(kept)])):
+        # 작은 모델은 정상 질문에도 전제 불일치를 붙인다 — 답 글이 질문 속 표현(머리 낱말 포함)을 「없다」로
+        # 부정할 때만 받아들인다(check_premise 를 끈 평가 기본판은 모델 판단 그대로).
         return "premise_conflict"
     if check_premise:
         claimed = asserted_numbers(question)

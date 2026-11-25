@@ -202,9 +202,10 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         kept = trimmed
     for finding in kept:
         finding["quotes"] = [by_id[s]["text"] for s in finding["sentence_ids"]]
-    status = A.decide(result, kept, question=reading.question, check_premise=options.check_premise)
+    asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제를 읽는다
+    status = A.decide(result, kept, question=asked, check_premise=options.check_premise)
     if options.check_premise:
-        negation = A.negated_premise(reading.question, provided)
+        negation = A.negated_premise(asked, provided)
         if negation is not None:
             # 근거가 질문의 전제(「사내 X 로」)를 부정한다 — 전제와 다른 근거로 바꾸고 그 문장을 맨 앞에 인용한다.
             status = "premise_conflict"

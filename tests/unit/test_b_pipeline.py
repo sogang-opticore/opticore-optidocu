@@ -307,6 +307,17 @@ def test_model_premise_flag_needs_a_contradicting_answer():
     kept = [{"text": "인수 시험은 회귀 시험 120건을 수행한다.", "sentence_ids": ["S1"], "quotes": ["회귀 시험 120건"]}]
     flagged = A.Answer(findings=[], premise_ok=False, status="premise_conflict")
     assert A.decide(flagged, kept, question="회귀 시험은 몇 건인가요?", check_premise=True) == "answered"
-    corrected = [{"text": "사내 설비는 없고 외주로 처리한다.", "sentence_ids": ["S1"], "quotes": ["사내 설비는 없다"]}]
-    assert A.decide(flagged, corrected, question="사내 설비로 하나요?", check_premise=True) == "premise_conflict"
+    corrected = [{"text": "사내 도금 설비는 없고 외주로 처리한다.", "sentence_ids": ["S1"], "quotes": ["사내 설비는 없다"]}]
+    assert A.decide(flagged, corrected, question="사내 도금 설비로 하나요?", check_premise=True) == "premise_conflict"
+    unrelated = [{"text": "외주로 처리하며 사내 도금 설비는 없다.", "sentence_ids": ["S1"], "quotes": [""]}]
+    assert A.decide(flagged, unrelated, question="도금 공정은 어떻게 처리했나요?", check_premise=True) == "answered"
     assert A.decide(flagged, kept, question="회귀 시험은 몇 건인가요?", check_premise=False) == "premise_conflict"
+
+
+def test_case_number_digits_do_not_back_an_answer_value():
+    provided = {"S1": {"text": "도금 공정을 외주로 처리한다.", "source": "",
+                       "passage": {"doc_id": "H07-REPLY", "revision": "1", "case_id": "H07"}}}
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="리드타임은 7일이다.")], provided)
+    assert not kept                                                    # H07 의 7 은 근거가 아니다
+    ok, _ = A.verify([A.Finding(sentence_ids=["S1"], text="H07 사례(개정 1)에서 외주로 처리했다.")], provided)
+    assert ok                                                          # 사례 · 개정 번호를 부르는 것은 괜찮다
