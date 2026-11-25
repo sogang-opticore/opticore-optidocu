@@ -63,8 +63,8 @@ docker compose --profile local-llm up -d      # db · api · worker · llm(Ollam
   (2026-11-25 실측: 호출 하나 5 ~ 9분 → 스레드 3 으로 1분 45초 ~ 3분). 그럴 때는 같은 모델에 스레드 수만 얹어
   다시 만든다 — 가중치 · 이름은 그대로다.
   `docker compose exec llm sh -c 'ollama show qwen2.5:3b --modelfile > /tmp/mf && echo "PARAMETER num_thread 3" >> /tmp/mf && ollama create qwen2.5:3b -f /tmp/mf'`
-- 작은 모델은 영어 질문을 다른 언어(예: 중국어)로 옮기기도 한다 — 질의응답은 번역이 문서 언어인지 보고 한 번 다시
-  부른다([B 파이프라인](B_PIPELINE.md)).
+- 작은 모델은 영어 질문을 다른 언어(예: 중국어)로 옮기기도 한다 — 질의응답은 번역이 문서 언어인지 보고, 아니면 낱말 대조
+  꼴로 한 번 더 부른다(같은 꼴로 다시 부르면 같은 중국어가 나왔다)([B 파이프라인](B_PIPELINE.md)).
 - 작은 모델의 약점(긴 지시 · 전제 판단)은 모델 밖에서 막는다 — 근거 선택 · 효력 기간 · 인용 대조 · 근거 부족 판정은
   프로그램이 한다([B 파이프라인](B_PIPELINE.md)).
 

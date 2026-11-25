@@ -338,18 +338,23 @@ def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
     assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다
 
 
-def test_translation_in_a_third_language_is_retried_once_then_dropped(index):
-    from optidocu.b_pipeline.interpret import fits, interpret
+def test_translation_in_a_third_language_falls_back_to_a_glossary(index):
+    from optidocu.b_pipeline.interpret import fits, interpret, keep_scripts
 
     assert fits("도금은 어떻게 처리했나요?", "ko") and fits("RFQ 담당 부서는?", "ko")
     assert not fits("哪个部门负责?", "ko") and not fits("Which department?", "ko") and not fits("도금 部门", "ko")
+    assert keep_scripts("urgency 사고의 応答 시간", "ko", "en") == "urgency 사고의 시간"
     chinese = {"translation": "哪个部门负责材料变更审查?", "keywords": ["材料变更", "material change", "부서"], "topic": "past_case"}
+    gloss = {"terms": [{"source": "material change", "target": "소재 변경"}, {"source": "review", "target": "검토"},
+                       {"source": "lead", "target": "主管"}]}
+    client = Scripted(terms_reply=[chinese, gloss])
+    found = interpret("Which department led the material change review?", now=NOW, client=client)
+    assert found.translation == "소재 변경 검토" and len(client.inputs) == 2 and found.notes
+    assert found.keywords == ["material change", "부서", "소재 변경", "검토"]          # 한자 낱말은 검색어로 안 씀
+    half = {"translation": "urgency incident의 첫 응답 시간은 quanto?", "keywords": ["응답 시간"], "topic": "company_rule"}
+    client = Scripted(terms_reply=[half, {"terms": [{"source": "urgent incident", "target": "긴급 장애"}]}])
+    found = interpret("What is the first response time for an urgent incident?", now=NOW, client=client)
+    assert found.translation == "urgency incident의 첫 응답 시간은 quanto? 긴급 장애"   # 반쯤 옮긴 문장도 버리지 않는다
     korean = {"translation": "소재 변경 검토는 어느 부서가 주관했나요?", "keywords": ["소재 변경", "부서"], "topic": "past_case"}
-    client = Scripted(terms_reply=[chinese, korean])
-    found = interpret("Which department led the material change review?", now=NOW, client=client)
-    assert found.translation == korean["translation"] and len(client.inputs) == 2 and found.notes
-    client = Scripted(terms_reply=[chinese, chinese])
-    found = interpret("Which department led the material change review?", now=NOW, client=client)
-    assert found.translation == "" and found.keywords == ["material change", "부서"]   # 한자 낱말은 검색어로 안 씀
     client = Scripted(terms_reply=[korean])
     assert interpret("Which department led the review?", now=NOW, client=client).notes == [] and len(client.inputs) == 1
