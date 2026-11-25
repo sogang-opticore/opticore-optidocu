@@ -285,6 +285,9 @@ def test_negated_premise_and_date_in_source_label():
                  {"id": "S2", "text": "외주 도금 리드타임은 7일이다.", "source": "과거 회신"}]
     assert A.negated_premise("사내 도금 설비로 도금할 때 리드타임은 며칠인가요?", sentences)["id"] == "S1"
     assert A.negated_premise("외주 도금 리드타임은 며칠인가요?", sentences) is None
+    mobile = [{"id": "S1", "text": "개발1팀은 모바일 앱 개발을 외부에 맡기며 사내 모바일 개발 인력은 없다고 회신했다.", "source": ""}]
+    assert A.negated_premise("모바일 기능 검토는 어느 부서가 주관했나요?", mobile) is None      # 머리 낱말 「인력」이 없다
+    assert A.negated_premise("사내 모바일 개발 인력은 몇 명인가요?", mobile)["id"] == "S1"
     provided = {"S1": {"text": "외주 인쇄를 맡긴다.", "source": "과거 회신 · 2025-05-20",
                        "passage": {"doc_id": "C04-REPLY", "revision": "1", "case_id": "C04"}}}
     kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="리드타임은 5일이다.")], provided)
@@ -298,3 +301,12 @@ def test_false_premise_is_reported_even_when_the_model_answers(index):
                  index=index, client=client, now=NOW)
     assert result["status"] == "premise_conflict"
     assert any("사내 도금 설비는 없다" in q for c in result["citations"] for q in c["quotes"])   # 바로잡는 근거가 인용에
+
+
+def test_model_premise_flag_needs_a_contradicting_answer():
+    kept = [{"text": "인수 시험은 회귀 시험 120건을 수행한다.", "sentence_ids": ["S1"], "quotes": ["회귀 시험 120건"]}]
+    flagged = A.Answer(findings=[], premise_ok=False, status="premise_conflict")
+    assert A.decide(flagged, kept, question="회귀 시험은 몇 건인가요?", check_premise=True) == "answered"
+    corrected = [{"text": "사내 설비는 없고 외주로 처리한다.", "sentence_ids": ["S1"], "quotes": ["사내 설비는 없다"]}]
+    assert A.decide(flagged, corrected, question="사내 설비로 하나요?", check_premise=True) == "premise_conflict"
+    assert A.decide(flagged, kept, question="회귀 시험은 몇 건인가요?", check_premise=False) == "premise_conflict"

@@ -162,16 +162,27 @@ def negated_premise(question: str, sentences: list[dict]) -> dict | None:
     asked = content_terms(question)
     for sentence in sentences:
         for match in _NEGATED.finditer(sentence["text"]):
-            phrase = content_terms(" ".join(match.group(1).split()[-3:]))   # 「없다」 바로 앞 세 낱말까지가 X
-            if len(phrase) >= 2 and len(phrase & asked) >= max(2, round(0.6 * len(phrase))):
+            words = match.group(1).split()[-3:]                      # 「없다」 바로 앞 세 낱말까지가 X
+            phrase, head = content_terms(" ".join(words)), content_terms(words[-1])
+            # X 의 머리 낱말(마지막 낱말 — 「설비 · 인력」)이 질문에 그대로 있어야 한다. 앞 낱말 몇 개만 겹치는
+            # 경우(「모바일 기능 검토」 ↔ 「모바일 개발 인력은 없다」)는 전제 부정이 아니다.
+            if (len(phrase) >= 2 and head and head <= asked
+                    and len(phrase & asked) >= max(2, round(0.6 * len(phrase)))):
                 return sentence
     return None
+
+
+# 답 글이 전제를 실제로 바로잡는가 — 부정 · 대조 표현(한국어 · 영어 문법).
+_CONTRAST = re.compile(r"없|아니|아닙|않|다르|다릅|틀리|틀립|못 |\bnot\b|\bno\b|n't|\bnone\b|differ|instead|incorrect", re.I)
 
 
 def decide(result: Answer, kept: list, *, question: str = "", check_premise: bool = False) -> str:
     if not kept:
         return "insufficient_evidence"
-    if result.status == "premise_conflict" or not result.premise_ok:
+    model_says = result.status == "premise_conflict" or not result.premise_ok
+    if model_says and (not check_premise or any(_CONTRAST.search(f["text"]) for f in kept)):
+        # 작은 모델은 정상 질문에도 전제 불일치를 붙인다 — 답 글이 부정 · 대조로 전제를 바로잡을 때만 받아들인다
+        # (check_premise 를 끈 평가 기본판은 모델 판단 그대로).
         return "premise_conflict"
     if check_premise:
         claimed = asserted_numbers(question)
