@@ -74,7 +74,8 @@ class Scripted:
             raise ModelError("가짜 모델 오류")
         self.trace.append({"stage": stage, "status": "ok"})
         if stage == "B.interpret":
-            return schema.model_validate({"translation": "", **(self.terms_reply or {"keywords": [], "topic": "other"})})
+            reply = self.terms_reply.pop(0) if isinstance(self.terms_reply, list) else self.terms_reply
+            return schema.model_validate({"translation": "", **(reply or {"keywords": [], "topic": "other"})})
         reply = self.answer(payload) if callable(self.answer) else self.answer
         return schema.model_validate(reply)
 
@@ -236,6 +237,8 @@ def test_asserted_quantity_that_evidence_contradicts_is_a_premise_conflict(index
 
     assert asserted_numbers("시편이 로트당 10개라고 들었는데 맞죠?") == {"10"}
     assert asserted_numbers("2025년 6월 기준 시편은 몇 개였나요?") == set()          # 날짜는 단정한 수량이 아니다
+    assert asserted_numbers("리드타임이 30일이라고 들었는데 맞죠?") == {"30"}          # 기간(일)도 수량이다
+    assert asserted_numbers("11월 30일까지 내나요? 3일자 공문 기준") == set()           # 달 · 날짜 · 「N일자」는 아니다
     client = Scripted(lambda p: {"findings": [{"sentence_ids": [sid(p, "5개")], "text": "로트당 5개입니다."}],
                                  "premise_ok": True, "status": "answered"},
                       {"keywords": ["시편"], "topic": "company_rule"})
@@ -333,3 +336,20 @@ def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
     twice = {**provided, "S4": {"text": "검사 성적서는 7일 안에 낸다.", "source": ""}}
     kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="리드타임은 7일이다.")], twice)
     assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다
+
+
+def test_translation_in_a_third_language_is_retried_once_then_dropped(index):
+    from optidocu.b_pipeline.interpret import fits, interpret
+
+    assert fits("도금은 어떻게 처리했나요?", "ko") and fits("RFQ 담당 부서는?", "ko")
+    assert not fits("哪个部门负责?", "ko") and not fits("Which department?", "ko") and not fits("도금 部门", "ko")
+    chinese = {"translation": "哪个部门负责材料变更审查?", "keywords": ["材料变更", "material change", "부서"], "topic": "past_case"}
+    korean = {"translation": "소재 변경 검토는 어느 부서가 주관했나요?", "keywords": ["소재 변경", "부서"], "topic": "past_case"}
+    client = Scripted(terms_reply=[chinese, korean])
+    found = interpret("Which department led the material change review?", now=NOW, client=client)
+    assert found.translation == korean["translation"] and len(client.inputs) == 2 and found.notes
+    client = Scripted(terms_reply=[chinese, chinese])
+    found = interpret("Which department led the material change review?", now=NOW, client=client)
+    assert found.translation == "" and found.keywords == ["material change", "부서"]   # 한자 낱말은 검색어로 안 씀
+    client = Scripted(terms_reply=[korean])
+    assert interpret("Which department led the review?", now=NOW, client=client).notes == [] and len(client.inputs) == 1

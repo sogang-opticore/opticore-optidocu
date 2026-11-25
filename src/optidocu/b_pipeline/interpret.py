@@ -49,6 +49,27 @@ def language(text: str) -> Literal["ko", "en", "mixed"]:
     return "mixed"
 
 
+_SCRIPTS = {"ko": r"[가-힣ㄱ-ㅎㅏ-ㅣ]", "en": r"[A-Za-z]", "han": r"[\u3400-\u4dbf\u4e00-\u9fff]",
+            "kana": r"[\u3040-\u30ff]"}
+
+
+def foreign_script(text: str, *allowed: str) -> bool:
+    """허용한 언어(문서 언어 · 질문 언어)에 없는 문자 체계(한자 · 가나 등)가 섞였는가 — 번역 결과 점검용."""
+    for name, pattern in _SCRIPTS.items():
+        if name not in allowed and re.search(pattern, text):
+            return True
+    return False
+
+
+def fits(text: str, lang: str) -> bool:
+    """번역 글이 그 언어로 쓰였는가(낱자 대부분이 그 문자 체계 · 다른 문자 체계 없음). 번호 · 영문 업무 약어는 봐준다."""
+    if lang not in _SCRIPTS or foreign_script(text, lang, "en"):
+        return False
+    own = len(re.findall(_SCRIPTS[lang], text))
+    letters = sum(len(re.findall(p, text)) for p in _SCRIPTS.values())
+    return own > 0 and own >= 0.6 * letters
+
+
 def _end_of(year: int, month: int | None = None, day: int | None = None, tz=None) -> datetime | None:
     tz = tz or business_tz()
     try:
@@ -157,16 +178,28 @@ def interpret(question: str, *, now: datetime, client=None, as_of: datetime | No
     # 근거 부족이 되거나 엉뚱한 근거로 가는 언어 편향을 막는다.
     if expand and client is not None and language(text) != document_language:
         try:
-            instruction = _TERMS.replace("{language}", DOCUMENT_LANGUAGE.get(document_language, document_language))
+            name = DOCUMENT_LANGUAGE.get(document_language, document_language)
+            instruction = _TERMS.replace("{language}", name)
             terms = client.complete("B.interpret", instruction, {"question": masked_question or text}, Terms,
                                     preamble=PREAMBLE)
+            if not fits(normalize(terms.translation), document_language):
+                # 작은 모델은 다른 언어(예: 중국어)로 옮기기도 한다 — 한 번만 다시 부르고, 그래도 문서 언어가
+                # 아니면 번역을 쓰지 않는다(아래). 어느 언어 쌍에도 같은 점검이다.
+                notes.append(f"질문 번역이 {name}가 아니어서 한 번 다시 옮겼습니다.")
+                terms = client.complete("B.interpret", instruction + f"\n- 앞 응답의 translation 이 {name}가 아니었다. "
+                                        f"translation 과 keywords 를 반드시 {name}로 쓴다.",
+                                        {"question": masked_question or text}, Terms, preamble=PREAMBLE)
             translation = normalize(terms.translation)[:400]
+            if not fits(translation, document_language):
+                translation = ""
             digits = set(re.findall(r"\d+", text))
             seen = set()
             for word in terms.keywords:
                 word = normalize(word)[:30]
                 if not word or word.casefold() in seen or (set(re.findall(r"\d+", word)) - digits):
                     continue      # 질문에 없는 수치가 든 낱말은 검색어로 쓰지 않는다
+                if foreign_script(word, document_language, language(text) if language(text) != "mixed" else "en", "en"):
+                    continue      # 질문 · 문서 어느 쪽에도 없는 문자 체계로 쓴 낱말은 검색어로 쓰지 않는다
                 seen.add(word.casefold())
                 keywords.append(word)
             keywords, topic = keywords[:8], terms.topic

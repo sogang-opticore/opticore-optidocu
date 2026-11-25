@@ -162,11 +162,13 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
 
 
 # 질문이 단정한 수량(「10개라고 들었는데」) — 날짜(년 · 월 · 일 표기)와 번호는 빼고 단위가 붙은 수만.
-_ASSERTED = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?)\s*(?:개월|개|건|명|대|회|시간|분|영업일|일간|주|원|%|퍼센트|(?:N|mm|kg|g)(?![A-Za-z]))")
+_ASSERTED = re.compile(r"(?<![\w.-])(\d[\d,]*(?:\.\d+)?)\s*(?:개월|개|건|명|대|회|시간|분|영업일|일간|일(?!자|부|요일)|주|원|%|퍼센트|"
+                       r"(?:N|mm|kg|g)(?![A-Za-z]))")
 
 
 def asserted_numbers(question: str) -> set[str]:
     text = re.sub(r"\d{4}\s*[년./-]\s*\d{1,2}\s*[월./-]?(\s*\d{1,2}\s*일?)?", " ", unicodedata.normalize("NFKC", question))
+    text = re.sub(r"\d{1,2}\s*월\s*\d{1,2}\s*일", " ", text)          # 「11월 30일」은 날짜 — 기간(「30일」)이 아니다
     return numbers(" ".join(m.group(1) for m in _ASSERTED.finditer(text)))
 
 
