@@ -21,9 +21,19 @@ export function SourceWarnings({ view, intake }: { view: WorkflowView; intake: I
         <ul>
           {view.warnings.map((w, i) => {
             const code = w.reason ?? w.code ?? ''
+            if (code === 'a2_pending_review') {
+              return (
+                <li key={i}>
+                  <strong>A2 검토 대기</strong> · {w.filename ?? '출처 미확인'}
+                  <p>{w.text}</p>
+                  <p>{w.detail}</p>
+                  {w.proposed_citation?.quote && <blockquote>{w.proposed_citation.quote}</blockquote>}
+                </li>
+              )
+            }
             return (
               <li key={i}>
-                {names.get(w.document_id) ?? w.document_id}: {WARNING_LABELS[code] ?? w.detail ?? code}
+                {names.get(w.document_id ?? '') ?? w.document_id}: {WARNING_LABELS[code] ?? w.detail ?? code}
               </li>
             )
           })}
