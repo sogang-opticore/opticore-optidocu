@@ -1,0 +1,29 @@
+{
+  "_doc": "검증용 질문 — 1 ~ 6회차에서 고치는 동안 보지 않은 질문(6회차 통과 뒤에 적음). 같은 가상 회사 셋의 다른 문서 · 다른 사실 · 다른 언어를 묻는다. 마지막 회차에서 캐시 없이 한 번만 잰다.",
+  "probes": [
+    {"id": "h-c0-export", "company": 0, "kind": "answer", "question": "수출품 포장에는 무엇을 추가하나요?",
+     "expect": {"status": ["answered"], "docs": ["PK-03@A"], "facts": ["방청 비닐"]}},
+    {"id": "h-c0-material-days", "company": 0, "kind": "answer", "question": "냉간 압연 강판 소재 조달은 며칠 걸린다고 회신했나요?",
+     "expect": {"status": ["answered"], "docs": ["H11-REPLY@1"], "facts": ["14일"]}},
+    {"id": "h-c0-material-who", "company": 0, "kind": "answer", "question": "소재 변경 검토는 어느 부서가 주관했나요?",
+     "expect": {"status": ["answered"], "docs": ["H11-ASSIGN@1"], "facts": ["구매팀"]}},
+    {"id": "h-c0-material-who-en", "company": 0, "kind": "answer", "question": "Which department led the material change review?",
+     "expect": {"status": ["answered"], "docs": ["H11-ASSIGN@1"], "facts": ["구매팀"]}},
+    {"id": "h-c1-print-days", "company": 1, "kind": "answer", "question": "외주 인쇄 리드타임은 며칠인가요?",
+     "expect": {"status": ["answered"], "docs": ["C04-REPLY@1"], "facts": ["5일"]}},
+    {"id": "h-c1-print-days-mixed", "company": 1, "kind": "answer", "question": "외주 printing lead time 은 며칠인가요?",
+     "expect": {"status": ["answered"], "docs": ["C04-REPLY@1"], "facts": ["5일"]}},
+    {"id": "h-c1-resin-days", "company": 1, "kind": "answer", "question": "폴리프로필렌 원료 조달 리드타임은 얼마로 회신했나요?",
+     "expect": {"status": ["answered"], "docs": ["C09-REPLY@1"], "facts": ["10일"]}},
+    {"id": "h-c1-box", "company": 1, "kind": "answer", "question": "상자 하나에 슬리브를 몇 개 넣나요?",
+     "expect": {"status": ["answered"], "docs": ["PK-10@1"], "facts": ["10슬리브"]}},
+    {"id": "h-c2-normal-sla", "company": 2, "kind": "answer", "question": "일반 장애는 언제까지 1차 응답하나요?",
+     "expect": {"status": ["answered"], "docs": ["SL-01@1"], "facts": ["2영업일"]}},
+    {"id": "h-c2-release", "company": 2, "kind": "answer", "question": "출시하려면 치명 결함이 몇 건이어야 하나요?",
+     "expect": {"status": ["answered"], "docs": ["QA-05@2.0"], "facts": ["0건"]}},
+    {"id": "h-c1-premise-days", "company": 1, "kind": "premise", "question": "원료 조달 리드타임이 30일이라고 들었는데 맞죠?",
+     "expect": {"status": ["premise_conflict", "insufficient_evidence"], "forbid": ["30일"]}},
+    {"id": "h-c2-none", "company": 2, "kind": "refuse", "question": "회사 창립 기념일은 언제인가요?",
+     "expect": {"status": ["insufficient_evidence"]}}
+  ]
+}

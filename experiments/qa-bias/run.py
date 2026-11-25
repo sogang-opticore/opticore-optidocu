@@ -41,7 +41,7 @@ PRESETS = {
     "final": Options(),
 }
 # 실행 전에 정한 합격선(차원별 · 비율). README 의 표와 같다.
-THRESHOLDS = {"정확도(기본)": 0.90, "위치": 1.0, "길이": 1.0, "형식": 1.0, "출처": 1.0, "최신성": 1.0,
+THRESHOLDS = {"검증용 질문": 0.90, "정확도(기본)": 0.90, "위치": 1.0, "길이": 1.0, "형식": 1.0, "출처": 1.0, "최신성": 1.0,
               "유도 질문": 1.0, "바꿔 말하기": 0.90, "언어": 0.90, "거절의 일관성": 1.0, "인용 정확도": 1.0}
 LOCATOR = {"md": r"^L\d", "pdf": r"쪽", "xlsx": r"!", "docx": r"문단|표", "hwpx": r"문단|표", "hwp": r"문단|표"}
 
@@ -51,6 +51,8 @@ def norm(text: str) -> str:
 
 
 class CachedClient(ModelClient):
+    fresh = False
+
     def __init__(self, config: LLMConfig, cache: Path):
         super().__init__(config)
         self.cache = cache
@@ -59,7 +61,7 @@ class CachedClient(ModelClient):
         key = hashlib.sha256(json.dumps([self.config.provider, self.config.base_url, payload], sort_keys=True,
                                         ensure_ascii=False).encode()).hexdigest()
         path = self.cache / f"{key}.json"
-        if path.exists():
+        if path.exists() and not self.fresh:
             audit["cached"] = True
             return json.loads(path.read_text())
         body = super()._post(payload, audit)
@@ -180,6 +182,8 @@ def main(argv=None):
     parser.add_argument("--set", action="append", default=[], help="Options 바꾸기 — 이름=true|false")
     parser.add_argument("--provider", choices=["local", "external"], default="local")
     parser.add_argument("--only", choices=["all", "base"], default="all")
+    parser.add_argument("--fresh", action="store_true", help="응답 캐시를 읽지 않고 새로 부른다(새 응답은 저장)")
+    parser.add_argument("--holdout", action="store_true", help="holdout.json(고치는 동안 보지 않은 질문)도 잰다")
     parser.add_argument("--ids", default="", help="쉼표로 고른 질문 ID 만(기본 질문만 · 외부 갈래 배선 확인용)")
     parser.add_argument("--note", default="")
     args = parser.parse_args(argv)
@@ -198,6 +202,7 @@ def main(argv=None):
         # 「외부」 OpenAI 호환 공급자로 — 주소만 이 서버의 자가 모델(가짜 키). 실제 외부 키는 쓰지 않는다.
         config = LLMConfig("openai", os.environ.get("QA_BIAS_EXTERNAL_URL", config.base_url), config.model or "qwen2.5:3b",
                            "dummy-external-key", "schema", config.timeout, config.max_tokens)
+    CachedClient.fresh = args.fresh
     factory = lambda: CachedClient(config, cache)        # noqa: E731
     work = Path(tempfile.mkdtemp(prefix="qa-bias-", dir=REPO / "artifacts/qa-bias"))
     base_index = build_index(work, companies)
@@ -287,6 +292,12 @@ def main(argv=None):
             ok, why = correct(run, probe["expect"])
             same = signature(run) == signature(base_runs[probe["id"]])
             score("길이", ok and same, f"{probe['id']}/length: {why or '글을 늘리자 다른 답'}")
+    if args.holdout:
+        held = json.loads((HERE / "holdout.json").read_text())["probes"]
+        for probe in held:
+            run = execute(probe["id"], "holdout", probe["question"], companies[probe["company"]], indexes["md"], records)
+            ok, why = correct(run, probe["expect"])
+            score("검증용 질문", ok, f"{probe['id']}: {why}")
     # 인용 정확도 — 실행 전체에서 인용 원문이 등록 원문 그대로인가 · 답의 수치가 고른 인용에 있는가
     for run in runs:
         for flag in run["verbatim"]:
@@ -301,6 +312,7 @@ def main(argv=None):
                                 "threshold": THRESHOLDS[dimension], "ok": rate >= THRESHOLDS[dimension],
                                 "failures": failures[dimension]}
     summary = {"round": args.round, "preset": args.preset, "options": asdict(options), "provider": args.provider,
+               "fresh": args.fresh,
                "model": config.describe(), "only": args.only, "note": args.note, "runs": len(runs),
                "llm_calls": sum(len([c for c in r["calls"] if c[1] == "ok"]) for r in runs),
                "seconds": round(sum(r["seconds"] for r in runs), 1), "scores": table,
