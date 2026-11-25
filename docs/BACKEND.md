@@ -178,7 +178,8 @@ python -m pytest -q tests/unit/test_backend_*.py \
 - SVG 도면 미리보기 `GET /api/v1/rfqs/{id}/documents/{문서}/drawing` · `.../drawing.png`를 더했다. 그림은 접수 저장소에 원본 해시 · 그리기 도구 판 이름으로 한 번만 저장한다.
 - A5 뒤 `POST .../a5/edit` · `GET .../a5/matrix` · `GET .../a5/export`를 더했다([A 파이프라인](A_PIPELINE.md)).
 - Compose에 자가 모델 프로필 `local-llm`(Ollama `llm` · 모델 받기 `llm-pull`)을 더했다. 이미지는 `libcairo2`와 검색 런타임(`requirements-a-search.txt`)을 함께 설치한다.
-- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **679개 통과·4개 건너뜀·17개 하위 검사**였다. 기준 가지(`feature/web-frontend`)의 651개에 공급자 배선 9개 · 한글 로더 7개 · 도면 9개 · 한글/도면 HTTP 3개 · A1→A5→승인→내보내기 1개를 더했다.
+- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **680개 통과·4개 건너뜀·17개 하위 검사**였다. 기준 가지(`feature/web-frontend`)의 651개에 공급자 배선 9개 · 한글 로더 7개 · 도면 9개 · 한글/도면 HTTP 3개 · A1→A5→승인→내보내기 1개 · A2 비교의 입력 밖 ID 쌍 1개를 더했다.
+- 키 없이 자가 모델(qwen2.5:3b)로 개발 RFQ D01(본문)의 A2 를 돌려 요구 13개를 추출했다(약 16분 · CPU). 처음에는 비교 응답의 입력 밖 ID 쌍 하나로 A2 전체가 멈춰, 그 쌍만 버리게 고쳤다.
 - `docs/openapi.json`을 다시 생성했다. 경로 5개와 응답 스키마 5개가 추가됐고 기존 경로의 명세는 바뀌지 않았다(`IntakeFormat` 값 두 개 추가).
 
 ### 2026-11-23 Word(.docx) 로더
