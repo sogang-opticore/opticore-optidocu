@@ -245,3 +245,10 @@ def test_answer_citing_an_unrelated_sentence_is_dropped(index):
     if any("시편" in s["text"] for s in sent):
         assert result["status"] == "insufficient_evidence"
         assert result["dropped"][-1]["reason"] == "질문과 관계없는 근거 문장입니다."
+
+
+def test_title_only_sentence_is_not_evidence():
+    passage = {"evidence_id": "E1", "kind": "historical_reply", "doc_id": "R", "revision": "1", "case_id": "",
+               "locator": "L1", "title": "도금 사양 검토 회신", "text": "도금 사양 검토 회신"}
+    body = {**passage, "evidence_id": "E2", "text": "도금은 외주로 처리한다."}
+    assert [s["text"] for s in A.sentences([passage, body], "도금 사양", [])] == ["도금은 외주로 처리한다."]

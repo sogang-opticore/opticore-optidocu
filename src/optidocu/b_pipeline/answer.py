@@ -92,9 +92,12 @@ def sentences(passages: list[dict], query_text: str, codes: list[str], *, canoni
     for p_index, passage in enumerate(order):
         text = passage["text"]
         spans = list(sentence_spans(text)) or [(0, len(text))]
+        # 문서 제목 · 절 제목만 든 문장은 근거가 아니다 — 출처 표기에 이미 있고, 형식에 따라(한글 · PDF 는 제목이 본문
+        # 문단으로, Markdown 은 머리말로) 있다가 없다가 해 형식 편향을 만든다.
+        titles = {_norm(t) for t in (passage.get("title") or "").split(" / ") if t.strip()}
         for s_index, (start, end) in enumerate(spans):
             sentence = _norm(text[start:end])[:MAX_SENTENCE_CHARS]
-            if len(sentence) < 2:
+            if len(sentence) < 2 or sentence in titles or _norm(sentence.lstrip("#").strip()) in titles:
                 continue
             overlap = len(query & set(terms(sentence)))
             code = sum(1 for c in lowered_codes if c in sentence.casefold())
