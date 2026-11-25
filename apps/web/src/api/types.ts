@@ -302,3 +302,79 @@ export interface WorkflowView {
   submission_history?: Submission[]
   report?: Report | null
 }
+
+// B 파이프라인 · 질의응답 (POST /api/v1/qa/ask)
+
+export type QaStatus = 'answered' | 'premise_conflict' | 'insufficient_evidence' | 'evidence_only'
+export type EvidenceKind = 'company_document' | 'historical_reply' | 'assignment' | 'current_rfq'
+
+export interface QaCitation {
+  n: number
+  evidence_id: string
+  kind: EvidenceKind
+  kind_label: string
+  title: string
+  doc_id: string
+  revision: string
+  case_id: string
+  department: string
+  place: string
+  available_at: string
+  effective_from: string | null
+  effective_until: string | null
+  quotes: string[]
+}
+
+export interface QaFinding {
+  text: string
+  sentence_ids: string[]
+  citations: number[]
+  quotes: string[]
+}
+
+export interface QaRetrieved {
+  evidence_id: string
+  kind: EvidenceKind
+  kind_label: string
+  title: string
+  doc_id: string
+  revision: string
+  case_id: string
+  place: string
+  similarity: number | null
+  text: string
+}
+
+export interface QaAnswer {
+  question: string
+  status: QaStatus
+  answer: string
+  findings: QaFinding[]
+  citations: QaCitation[]
+  notice: string | null
+  interpretation: {
+    language: 'ko' | 'en' | 'mixed'
+    codes: string[]
+    keywords: string[]
+    topic: string
+    as_of: string
+    as_of_source: 'request' | 'question' | 'now'
+    department: string | null
+    rfq_id: string | null
+    notes: string[]
+  }
+  retrieved: QaRetrieved[]
+  dropped: { text: string; reason: string }[]
+  model: { provider: string; model: string; host: string; key_configured: boolean; calls: number }
+  calls: { stage: string; status: string; duration_ms: number | null }[]
+  timing_ms: { search_ms?: number; total_ms?: number }
+}
+
+export interface QaModel {
+  provider: string
+  model: string
+  host: string
+  json_mode: string
+  key_configured: boolean
+  external: boolean
+}

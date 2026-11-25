@@ -15,6 +15,7 @@ export function Layout() {
               RFQ 목록
             </NavLink>
             {isOwner(me) && <NavLink to="/rfqs/new">새 RFQ 접수</NavLink>}
+            <NavLink to="/qa">질의응답</NavLink>
           </nav>
           <div className="who">
             <strong>{me.actor}</strong>

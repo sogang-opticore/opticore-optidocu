@@ -1,5 +1,5 @@
 import { ApiError, getBlob, getJson, postForm, postJson } from './client'
-import type { Intake, Me, WorkflowSummary, WorkflowView } from './types'
+import type { Intake, Me, QaAnswer, QaModel, WorkflowSummary, WorkflowView } from './types'
 
 export const getMe = () => getJson<Me>('/api/v1/a-pipeline/me')
 
@@ -68,3 +68,17 @@ export type WorkflowAction =
 /** One step of the workflow. The server checks `expected_revision` and answers with the new state. */
 export const runStep = (intakeId: string, action: WorkflowAction, revision: number, body: Record<string, unknown> = {}) =>
   postJson<WorkflowView>(`${workflowPath(intakeId)}/${action}`, { expected_revision: revision, ...body })
+
+export interface Question {
+  company: string
+  division: string
+  question: string
+  rfq_id?: string
+  as_of?: string // ISO with timezone; empty means now (or a date written in the question)
+  department?: string
+}
+
+/** 질의응답 — 근거 문장 번호로만 답하고, 근거가 없으면 status 가 insufficient_evidence 다. */
+export const askQuestion = (body: Question) => postJson<QaAnswer>('/api/v1/qa/ask', body)
+
+export const getQaModel = () => getJson<QaModel>('/api/v1/qa/model')
