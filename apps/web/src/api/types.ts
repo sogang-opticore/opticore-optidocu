@@ -104,6 +104,7 @@ export interface Requirement {
 export type PointKind = 'customer' | 'prerequisite' | 'advisory'
 
 export interface ReviewPoint {
+  customer_inquiry_contacts?: (Citation & { departments: string[] })[]
   point_id: string
   requirement_id: string
   kind: PointKind

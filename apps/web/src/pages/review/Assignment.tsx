@@ -10,7 +10,7 @@ import {
   excerpt,
   type QuestionEdit,
 } from '../../lib/workflow'
-import { Badge, Section, StepButton, type StepRunner } from './common'
+import { Badge, InquiryContacts, Section, StepButton, type StepRunner } from './common'
 
 function toggle(list: string[], value: string, on: boolean) {
   return on ? [...list, value] : list.filter((v) => v !== value)
@@ -152,6 +152,7 @@ function QuestionForm({
                     )}
                     <span className="muted">요구 {point.requirement_id}</span>
                   </div>
+                  <InquiryContacts point={point} />
                   {customer ? (
                     <p className="prewrap">{point.text}</p>
                   ) : (
@@ -258,6 +259,7 @@ function Confirmed({ questions }: { questions: Question[] }) {
                   <li key={p.point_id}>
                     <code>{p.point_id}</code>{' '}
                     <Badge tone={p.kind === 'customer' ? 'active' : 'neutral'}>{POINT_LABELS[p.kind]}</Badge> {p.text}{' '}
+                  <InquiryContacts point={p} />
                     <span className="muted">— {(p.responsible_departments ?? assigned(q)).join(', ')}</span>
                   </li>
                 ))}

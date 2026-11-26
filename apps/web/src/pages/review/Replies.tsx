@@ -10,7 +10,7 @@ import {
   sourceLabel,
   type ReplyTask,
 } from '../../lib/workflow'
-import { Badge, Section, SourceLine, StepButton, type StepRunner } from './common'
+import { Badge, InquiryContacts, Section, SourceLine, StepButton, type StepRunner } from './common'
 
 function SubmissionCard({ submission, sources }: { submission: Submission; sources?: Map<string, string> }) {
   return (
@@ -183,6 +183,7 @@ function TaskCard({
               <li key={p.point_id}>
                 <code>{p.point_id}</code>{' '}
                 <Badge tone={p.kind === 'customer' ? 'active' : 'neutral'}>{POINT_LABELS[p.kind]}</Badge> {p.text}{' '}
+                  <InquiryContacts point={p} />
                 {task.pending.includes(p) ? (
                   <span className="muted">— 회신 전</span>
                 ) : (

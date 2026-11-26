@@ -229,7 +229,7 @@ def _history_for_question(search, question):
 
 
 def propose(client: ModelClient, requirements: list[dict], departments: list[str],
-            search: Callable[[str], list[dict]]) -> list[dict]:
+            search: Callable[[str], list[dict]], *, inquiry_contacts=None) -> list[dict]:
     """Caller binds search to this company, division, as-of time and routing history."""
     directory = set(departments)
     if not directory or len(directory) != len(departments) or any(not d.strip() for d in departments):
@@ -238,6 +238,10 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         raise ValueError("검토할 요구 ID가 겹친다")
     questions = []
     for req_id, question, points in _questions(client, requirements):
+        for point in points:
+            contacts = (inquiry_contacts or {}).get(point["requirement_id"])
+            if contacts:
+                point["customer_inquiry_contacts"] = contacts
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
         for attempt in range(2):

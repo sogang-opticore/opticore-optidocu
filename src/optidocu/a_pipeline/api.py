@@ -10,6 +10,7 @@ from optidocu.backend.schemas import ErrorEnvelope
 from optidocu.backend.service import ServiceError
 
 from . import a2, a3, a4, a5, export
+from .contacts import draft_contact_context, link_inquiry_contacts
 from .history import HistoryIndex
 from .retrieval import identifiers
 from .provider import ModelClient, ModelError
@@ -370,7 +371,7 @@ def _department_action(action, state, data, actor, backend, client):
         if not selected:
             sources.add(question["requirement_id"])
         ids = {c["chunk_id"] for r in state["requirements"] if r["requirement_id"] in sources for c in r["citations"]}
-        excerpts = [s for s in state["sources"] if s["chunk_id"] in ids]
+        selected, excerpts = draft_contact_context(selected, state["requirements"], state["sources"], ids)
         question = {**question, "review_points": selected}
         if point_id:
             question = {**question, "requirement_id": points[point_id]["requirement_id"],
@@ -421,7 +422,8 @@ def _apply(action, state, data, scope, actor, backend, client):
         def routing(question):
             return index.search(state["company"], state["division"], question, purpose="routing",
                                 as_of=state["as_of"], codes=codes)
-        state["questions"] = a3.propose(client, state["requirements"], departments, routing)
+        contacts = link_inquiry_contacts(state["requirements"], state["sources"])
+        state["questions"] = a3.propose(client, state["requirements"], departments, routing, inquiry_contacts=contacts)
         state["stage"] = "A3.proposed"
     elif action == "a3/confirm":
         _require(state["stage"] == "A3.proposed", "배정 제안 단계가 필요합니다.")
