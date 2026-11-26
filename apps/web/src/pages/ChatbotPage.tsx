@@ -260,10 +260,7 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
         </header>
       ) : (
         <div className="page-head">
-          <div>
-            <h1>CHATBOT</h1>
-            <p className="muted">사내 문서 · 과거 RFQ 처리 이력에서 근거를 찾아 답합니다. 근거가 없으면 답을 지어내지 않습니다.</p>
-          </div>
+          <h1>CHATBOT</h1>
           {badge}
         </div>
       )}
