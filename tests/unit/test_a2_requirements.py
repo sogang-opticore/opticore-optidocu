@@ -59,6 +59,22 @@ def test_unspecified_timing_is_not_added():
     assert row["text"] == source and not pending
 
 
+def test_multiple_drawings_link_matching_spec_without_assuming_applicability():
+    spec = "도금 후 도면 치수를 판정합니다."
+    drawing = "치수는 도금 후, 두께는 처리 전 판정한다."
+    client = Scripted(("A2.extract", {"items": [item(spec, "S1", spec)]}),
+                      ("A2.extract", {"items": []}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "spec", "text": spec},
+                            {"chunk_id": "d", "filename": "part.md", "text": drawing, "is_drawing": True},
+                            {"chunk_id": "v", "filename": "view.svg", "text": "정면도", "is_drawing": True}],
+                   pending=pending)
+    warning, = pending
+    assert row["requirement_id"] in warning["detail"]
+    assert "통과 요약에서 확인 필요: 두께(처리 전)" in warning["detail"]
+    assert "적용 도면 확인 필요: 치수(도금 후)" in warning["detail"]
+
+
 def test_semantic_duplicates_keep_both_origins_and_conflicting_request():
     client = Scripted(
         ("A2.extract", {"items": [item("7일까지 회신", "S1", "7일까지 회신"),

@@ -357,23 +357,29 @@ def _review_timing_coverage(rows, sources, pending):
     drawings = {s.get("document_id") or s.get("filename") for s in sources.values() if s.get("is_drawing")}
     for sid, src in sources.items():
         for sentence, pairs in _timing_conditions(src["text"]):
-            related, missing = set(), []
+            related, missing, cross_document = set(), [], []
             for subject, step, when in pairs:
                 covered = False
+                reference = False
                 for row in rows:
                     if not _mentions_timing(row["text"], subject, step, when):
                         continue
                     for cite in row["citations"]:
                         same_source = cite["chunk_id"] == src["chunk_id"]
-                        drawing_ref = src.get("is_drawing") and len(drawings) == 1 and "도면" in cite["quote"]
+                        drawing_ref = src.get("is_drawing") and "도면" in cite["quote"]
                         if (same_source or drawing_ref) and _mentions_timing(cite["quote"], subject, step, when):
                             related.add(row["requirement_id"])
-                            covered = True
+                            reference = True
+                            covered |= same_source or len(drawings) == 1
                 if not covered:
-                    missing.append(f"{subject}({step} {when})")
-            if not missing:
+                    (cross_document if reference else missing).append(f"{subject}({step} {when})")
+            if not missing and not cross_document:
                 continue
-            detail = "같은 원문에서 대상별 판정 시점 보존 확인 필요: " + ", ".join(missing)
+            detail = "대상별 판정 시점 대조"
+            if missing:
+                detail += ". 통과 요약에서 확인 필요: " + ", ".join(missing)
+            if cross_document:
+                detail += ". 다른 자료에서 같은 표현 확인, 적용 도면 확인 필요: " + ", ".join(cross_document)
             if related:
                 detail += ". 대조할 통과 항목: " + ", ".join(sorted(related))
             if pending is None:
