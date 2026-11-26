@@ -739,3 +739,18 @@ def test_model_cannot_merge_date_request_away():
                       ('A2.consolidate', {'equivalent': [{'left': 'R001', 'right': 'R002'}], 'conflicting': []}))
     rows = extract(client, [{'chunk_id': 'mail', 'text': first}, {'chunk_id': 'table', 'text': second}])
     assert [r['text'] for r in rows] == [first, second]
+
+
+@pytest.mark.parametrize(('quote', 'supported'), [
+    ('구멍 지름 φ9.2', False),
+    ('구멍 지름 φ9.20±0.070', True),
+])
+def test_drawing_label_tolerance_without_unit(quote, supported):
+    from optidocu.a_pipeline.a2 import _check_drawing_summary
+
+    summary = '구멍 지름 φ9.2±0.07'
+    if supported:
+        _check_drawing_summary(summary, quote)
+    else:
+        with pytest.raises(ValueError, match='공차'):
+            _check_drawing_summary(summary, quote)

@@ -81,7 +81,7 @@ context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. con
 _MAINTAINED_DRAWING_CONDITIONS = """이번 sources는 도면뿐이다. kind는 drawing_identity 또는 drawing_review만 허용한다. context의 유지 요청마다 대응하는 도면 조건을 찾아 kind=drawing_review로 기록하고 review_request에 그 요청의 source_id와 quote를 넣는다. 고객이 소재·형상·치수 등 특정 대상을 유지하도록 명시한 경우 해당 요청과 도면을 대조한다.
 요청 대상에 직접 대응하는 기준값·공차·적용 시점이 도면에 있으면 drawing_review의 text에 함께 기록한다.
 citation에는 대응을 보여주는 도면 원문을, review_request에는 유지 요청 원문을 인용한다.
-다른 대상의 조건을 옮기거나 관련 요청이 없는 치수를 새 요구로 만들지 않는다."""
+도면 인용 한 곳에서 확인되는 사실만 한 항목에 쓴다. 개별 형상 행의 위치와 명목치는 단위가 좌표 앞에 적힌 경우를 포함해 도면 행의 표기를 그대로 복사한다. 명시된 각 형상의 위치·명목치를 유지 요청의 조건으로 남기고, 별도 행의 공차는 그 행에 적힌 대상 명칭 그대로 별도 조건으로 추출한다. 다른 대상의 조건을 옮기거나 관련 요청이 없는 치수를 새 요구로 만들지 않는다."""
 
 _SUPPORTING_QUOTES = """일반 요구의 같은 납품·행동에 속한 조건이 서로 다른 원문에 있으면 주된 요청을 citation에, 추가 사실을 직접 뒷받침하는 현재 sources의 원문을 supporting_citations에 넣는다. 예를 들어 희망 일정과 공급자의 가능일 회신 요청을 구분하며, 수량을 함께 쓰면 같은 출하의 수량 근거도 인용한다. 숫자만 같은 다른 대상이나 전망을 연결하지 않는다. 별도 근거가 필요 없으면 빈 목록이다."""
 
@@ -308,6 +308,12 @@ def _check_drawing_summary(text, quote):
             if re.search(rf"\b{feature}(?!\d)(?:(?!\bH\d+)[^.!?。\n])*?두께\s*방향으로\s+"
                          rf"(?:{_NUMBER}\s*mm\s*)?이동(?:합니다|한다)(?=[.!。\s]|$)", text):
                 raise ValueError("도면의 장착면 내 이동을 두께 방향 이동으로 바꾸지 마세요.")
+    # A drawing label may omit the unit after its tolerance.
+    tolerance_pattern = rf"±[ 	]*({_NUMBER})"
+    stated_tolerances = {Decimal(n) for n in re.findall(tolerance_pattern, text)}
+    quoted_tolerances = {Decimal(n) for n in re.findall(tolerance_pattern, quote)}
+    if stated_tolerances - quoted_tolerances:
+        raise ValueError("도면 요약의 공차가 인용 원문에 없습니다.")
     claimed, claimed_pairs, _ = _mm_measures(text)
     cited, cited_pairs, standalone = _mm_measures(quote)
     if claimed - cited:
