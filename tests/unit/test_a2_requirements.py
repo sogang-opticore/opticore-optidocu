@@ -20,6 +20,45 @@ def item(text, ref, quote, kind="requirement", request=None):
     return {"text": text, "kind": kind, "citation": {"source_id": ref, "quote": quote}, "review_request": request}
 
 
+def test_d08_pending_drawing_links_partial_summary_without_duplicate():
+    drawing = "치수는 도금 후, 두께는 처리 전 판정한다."
+    spec = "도금 후 도면 치수를 판정합니다."
+    client = Scripted(("A2.extract", {"items": [item(spec, "S1", spec)]}),
+                      ("A2.extract", {"items": [item(drawing, "S2", drawing, "source_condition")]}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "spec", "text": spec},
+                            {"chunk_id": "drawing", "text": drawing, "is_drawing": True}], pending=pending)
+    warning, = pending
+    assert row["requirement_id"] in warning["detail"]
+    assert "두께(처리 전)" in warning["detail"] and "치수(도금 후)" not in warning["detail"]
+    assert warning["proposed_citation"]["quote"] == drawing
+
+
+@pytest.mark.parametrize("summaries,expected,held", [
+    (["열처리 후 외경을 검사하고 열처리 전 경도를 검사한다."], 1, False),
+    (["외경은 열처리 후 검사한다.", "경도는 열처리 전 검사한다."], 2, False),
+    (["외경은 열처리 후 검사한다."], 1, True),
+    (["외경은 열처리 전, 경도는 열처리 후 검사한다."], 0, True),
+])
+def test_inspection_timing_variants(summaries, expected, held):
+    source = "외경은 열처리 후, 경도는 열처리 전 검사한다."
+    client = Scripted(("A2.extract", {"items": [item(s, "S1", source) for s in summaries]}),
+                      ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+    pending = []
+    rows = extract(client, [{"chunk_id": "spec", "text": source}], pending=pending)
+    assert len(rows) == expected and len(pending) == int(held)
+    if held:
+        assert "경도(열처리 전)" in pending[0]["detail"]
+
+
+def test_unspecified_timing_is_not_added():
+    source = "외경은 열처리 후 검사한다. 경도는 검사한다."
+    pending = []
+    row, = extract(Scripted(("A2.extract", {"items": [item(source, "S1", source)]})),
+                   [{"chunk_id": "spec", "text": source}], pending=pending)
+    assert row["text"] == source and not pending
+
+
 def test_semantic_duplicates_keep_both_origins_and_conflicting_request():
     client = Scripted(
         ("A2.extract", {"items": [item("7일까지 회신", "S1", "7일까지 회신"),

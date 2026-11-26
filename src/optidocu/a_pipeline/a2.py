@@ -59,7 +59,8 @@ _EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추
 고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
 정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
 답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
-한 의무에 명시된 한정 조건은 그 의무와 함께 기록한다. 별도 행이나 문장에 개정, 적용 대상, 검사 조건
+한 의무에 명시된 한정 조건은 그 의무와 함께 기록한다. 대상마다 검사·판정 시점이 다르면 각 대상과
+시점의 대응을 보존한다. 없는 시점은 추측하지 않는다. 별도 행이나 문장에 개정, 적용 대상, 검사 조건
 등 중요한 적용 기준만 명시되고 그 자체에 대한 회신 요청이 없으면 source_condition으로 분리한다.
 단순 인사·목차·파일명·내부 설명은 제외한다. text는 자립적인 요구 문장, citation.quote는 이를
 뒷받침하는 source_id 한 개의 연속된 원문 그대로다(요약, 줄임표, 따옴표 추가 금지).
@@ -332,6 +333,63 @@ def _explicit_statuses(text):
     return statuses
 
 
+_TIMING_PAIR = re.compile(r"(?<![가-힣])([가-힣]+?)(?:은|는)\s+([가-힣]+)\s+(이전|이후|전|후)(?=\s|[,，.]|$)")
+
+
+def _timing_conditions(text):
+    # Use explicit parallel clauses in a single affirmative inspection sentence.
+    for sentence in re.split(r"(?<=[.!?。])\s*|\n", text):
+        pairs = _TIMING_PAIR.findall(sentence)
+        if (len({p[0] for p in pairs}) >= 2 and len({p[1:] for p in pairs}) >= 2
+                and re.search(r"판정|측정|검사", sentence)
+                and not re.search(r"않|아니|제외|여부|\?", sentence)):
+            yield sentence.strip(), pairs
+
+
+def _mentions_timing(text, subject, step, when):
+    direction = "(?:이전|전)" if when.endswith("전") else "(?:이후|후)"
+    timing = rf"(?<![가-힣]){re.escape(step)}\s*{direction}(?=\s|에|[,，.]|$)"
+    target = rf"(?<![가-힣]){re.escape(subject)}(?:은|는|을|를|이|가)?"
+    return re.search(rf"{target}\s+{timing}|{timing}(?:에)?\s+(?:도면\s+)?{target}(?![가-힣])", text)
+
+
+def _review_timing_coverage(rows, sources, pending):
+    drawings = {s.get("document_id") or s.get("filename") for s in sources.values() if s.get("is_drawing")}
+    for sid, src in sources.items():
+        for sentence, pairs in _timing_conditions(src["text"]):
+            related, missing = set(), []
+            for subject, step, when in pairs:
+                covered = False
+                for row in rows:
+                    if not _mentions_timing(row["text"], subject, step, when):
+                        continue
+                    for cite in row["citations"]:
+                        same_source = cite["chunk_id"] == src["chunk_id"]
+                        drawing_ref = src.get("is_drawing") and len(drawings) == 1 and "도면" in cite["quote"]
+                        if (same_source or drawing_ref) and _mentions_timing(cite["quote"], subject, step, when):
+                            related.add(row["requirement_id"])
+                            covered = True
+                if not covered:
+                    missing.append(f"{subject}({step} {when})")
+            if not missing:
+                continue
+            detail = "같은 원문에서 대상별 판정 시점 보존 확인 필요: " + ", ".join(missing)
+            if related:
+                detail += ". 대조할 통과 항목: " + ", ".join(sorted(related))
+            if pending is None:
+                raise ModelError(detail)
+            warning = next((w for w in pending if w.get("chunk_id") == src["chunk_id"]
+                            and sentence.rstrip(".。") in w.get("proposed_citation", {}).get("quote", "")), None)
+            if warning is None:
+                pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                                "text": sentence, "detail": detail, "chunk_id": src["chunk_id"],
+                                "document_id": src.get("document_id"), "filename": src.get("filename"),
+                                "origins": src.get("origins", []),
+                                "proposed_citation": {"source_id": sid, "quote": sentence}})
+            elif detail not in warning["detail"]:
+                warning["detail"] += ". " + detail
+
+
 def _validated_item(item, body, requests, context_only, sources):
     if not item.text.strip():
         raise ValueError("요구 본문이 비어 있다")
@@ -350,6 +408,13 @@ def _validated_item(item, body, requests, context_only, sources):
         if explicit != main:
             citations.append(explicit)
     _check_summary(item.text, citations)
+    for sentence, pairs in _timing_conditions(sources[item.citation.source_id]["text"]):
+        for subject, step, when in pairs:
+            opposite = "후" if when.endswith("전") else "전"
+            if ((sentence in main["quote"] or main["quote"] in sentence)
+                    and not _mentions_timing(sentence, subject, step, opposite)
+                    and _mentions_timing(item.text, subject, step, opposite)):
+                raise ValueError(f"{subject}의 {step} 전후 판정 시점이 원문과 다릅니다.")
     claims = _explicit_statuses(item.text)
     if claims:
         cited = _explicit_statuses(main["quote"])
@@ -461,7 +526,9 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
         # Every explicit request remains eligible to qualify a drawing review, including across batches.
         for context in list(_batches(request_context, 8000)) or [[]]:
             candidates.extend(_extract_batch(client, batch, context, known, pending))
-    return _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    _review_timing_coverage(result, known, pending)
+    return result
 
 
 def _consolidate(client, candidates, table_rows, pending=None):
