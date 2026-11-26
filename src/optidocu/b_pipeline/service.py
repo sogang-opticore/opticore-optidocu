@@ -19,7 +19,7 @@ from optidocu.llm import ModelError
 NOTICE = {
     "answered": None,
     "premise_conflict": "질문의 전제와 다른 근거가 있습니다. 아래 근거를 확인하세요.",
-    "insufficient_evidence": "관련 사내 문서 · 과거 RFQ 이력에서 이 질문에 답할 근거를 찾지 못했습니다. 답을 지어내지 않았습니다.",
+    "insufficient_evidence": "관련 사내 문서 · 과거 RFQ 이력에서 이 질문에 답할 근거를 찾지 못했습니다.",
     "evidence_only": "모델 답변을 받지 못해(오류 또는 시간 초과) 찾은 근거만 보여 드립니다.",
 }
 HISTORY_NOTE = "과거 회신 · 배정은 그때의 사례입니다 — 이번 건의 확약이 아닙니다."
