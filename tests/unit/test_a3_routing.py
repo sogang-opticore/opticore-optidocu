@@ -174,3 +174,16 @@ def test_only_corroborated_internal_restatement_is_removed():
     assert [p["text"] for p in q["review_points"]] == [p["text"] for i, p in enumerate(checks) if i != 1]
     assert [stage for stage, _ in client.calls] == ["A3.questions", "A3.check_distinctness", "A3.route"]
     assert [p["point_id"] for p in q["review_points"]] == [f"Q001-P{i:02}" for i in range(1, 5)]
+
+
+def test_abstention_cites_discussed_but_excluded_history():
+    hits = [{"case_id": case, "evidence_id": key, "text": "검토 기록", "source": "review.md",
+             "locator": "L31"} for case, key in [("H05", "a"), ("H03", "b"), ("H01", "c")]]
+    abstain = {"primary_department": None, "support_departments": [],
+               "rationale": "H05와 H03은 직접 근거가 부족하다. 품번 PRG-C-H01을 확인한다.",
+               "evidence_ids": ["a"]}
+    q, = propose(Scripted([questions, abstain]), requirements, departments, lambda _: hits)
+    assert q["primary_department"] is None and q["support_departments"] == []
+    assert q["evidence_ids"] == ["a", "b"] and q["case_ids"] == ["H05", "H03"]
+    cited = {h["evidence_id"]: h for h in q["retrieved_cases"]}
+    assert (cited["b"]["source"], cited["b"]["locator"]) == ("review.md", "L31")

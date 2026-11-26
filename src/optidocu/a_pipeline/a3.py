@@ -1,6 +1,7 @@
 """Question-level, company-scoped routing suggestions and explicit owner confirmation."""
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Literal
 
@@ -102,7 +103,8 @@ _ROUTE = """제공된 조직 목록과 이 질문에 대해 검색된 복수 과
 부서 참여를 뒷받침하지 않는 사례를 그 부서의 참여 근거로 인용하지 않는다.
 과거 문서에 기록된 부서와 현 조직이 다를 수 있다. 조직 목록의 문자열만 사용한다. 근거를 확인할 수
 없으면 primary_department는 null, support_departments는 빈 배열로 두고 사람이 보완할 사항을 적는다.
-실제 사용한 사례의 evidence_id만 evidence_ids에 넣는다. Rationale은 한국어로 작성한다."""
+판단에 사용한 사례는 직접 근거에서 제외한 이유를 설명할 때도 case_id와 해당 evidence_id를 각각
+rationale과 evidence_ids에 남긴다. 판단에 쓰지 않은 사례는 언급하지 않는다. Rationale은 한국어로 작성한다."""
 
 
 def _needs_response(row):
@@ -263,6 +265,14 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                     raise ModelError(f"A3 배정안 검증 실패: {exc}") from None
                 payload["validation_feedback"] = str(exc)
         evidence = list(dict.fromkeys(decision.evidence_ids))
+        # Routing retrieves one passage per case. Include its source even when the
+        # rationale discusses why that case cannot establish an assignment.
+        for evidence_id, hit in hits.items():
+            case_id = re.escape(hit["case_id"])
+            if evidence_id not in evidence and re.search(
+                rf"(?<![A-Za-z0-9_-]){case_id}(?![A-Za-z0-9_-])", decision.rationale
+            ):
+                evidence.append(evidence_id)
         qid = f"Q{len(questions) + 1:03d}"
         questions.append({
             "question_id": qid, "requirement_id": req_id, "question": question,
