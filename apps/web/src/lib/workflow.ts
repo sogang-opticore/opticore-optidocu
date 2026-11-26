@@ -5,9 +5,11 @@ import type {
   ModelTrace,
   PointKind,
   Question,
+  Report,
   RetrievedCase,
   ReviewPoint,
   SourceOrigin,
+  SourceWarning,
   Submission,
   WorkflowView,
 } from '../api/types'
@@ -64,6 +66,20 @@ export const ACTION_PROGRESS: Record<string, string> = {
   a5: '부서 회신을 고객 요구별로 대조하는 중',
   'a5/requery': '재질의를 등록하는 중',
   'a5/decision': '결정을 기록하는 중',
+  'a5/edit': '회신 수정본을 저장하는 중',
+}
+
+/** The reply as it stands: the frozen text after approval, else the owner's rewrite, else the generated draft. */
+export function replyText(report: Report): { text: string; kind: 'final' | 'edited' | 'generated' } {
+  if (report.final_reply) return { text: report.final_reply.text, kind: 'final' }
+  if (report.owner_edit) return { text: report.owner_edit.text, kind: 'edited' }
+  return { text: report.customer_draft, kind: 'generated' }
+}
+
+/** Warnings that kept an A5 result interim, split into A2 candidates awaiting review and other source warnings. */
+export function warningCounts(warnings: SourceWarning[] = []): { total: number; pendingReview: number } {
+  const pendingReview = warnings.filter((w) => (w.reason ?? w.code) === 'a2_pending_review').length
+  return { total: warnings.length, pendingReview }
 }
 
 export const excerpt = (text = '', size = 160) => (text.length > size ? `${text.slice(0, size)}…` : text)
