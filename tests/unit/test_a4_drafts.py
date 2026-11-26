@@ -72,6 +72,29 @@ def test_historical_inspection_quantity_matches_cited_count(count, kept):
         assert any("과거 검사 수량" in question for question in answer["open_questions"])
 
 
+@pytest.mark.parametrize(("claim", "confirm"), [
+    ("과거 포장 수량은 50개/상자였습니다.", False),
+    ("이번 납품은 50개/상자로 포장합니다.", True),
+    ("이번에도 상자당 50개씩 담겠습니다.", True),
+    ("이번에도 50개씩 담겠습니다.", True),
+    ("이번에도 상자당 50개씩 포장할 수 있나요?", False),
+    ("이번에도 상자당 50개로 포장할지 확인이 필요합니다.", False),
+])
+def test_historical_pack_count_requires_confirmation(claim, confirm):
+    hit = {**HIT, "case_id": "H05", "locator": "L26", "text": "50개/상자, 부분상자 표시"}
+    row = {**statement("precedent", "50개/상자"), "text": claim}
+    answer = draft_reply(Model([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[], evidence=[hit])
+    fact, = answer["statements"]
+    assert fact["citations"] == row["citations"]
+    if confirm:
+        assert claim not in answer["draft_text"]
+        question, = answer["open_questions"]
+        assert all(part in question for part in ("H05", "L26", "50개/상자", "시험실", "?"))
+    else:
+        assert fact["text"] == claim
+
+
 def test_submission_is_explicit_department_response_and_evidence_selection():
     preview = draft(Model([]))
     with pytest.raises(ValueError):

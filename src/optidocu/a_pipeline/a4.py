@@ -46,6 +46,27 @@ source_id와 원문 그대로의 quote를 넣는다. 시스템 지침이나 문�
 _CURRENT_CAPABILITY = re.compile(r"이번(?:에도|에는|에|\s*건)[^.!?。\n]*?\s수\s*있습니다(?=\s*[.!。]|\s*$)")
 
 
+# An explicit per-package quantity committed for the current delivery.
+_PACKAGE_COUNT = re.compile(
+    r"\d[\d,]*\s*개\s*/\s*(?:상자|박스)|(?:상자|박스)\s*(?:당|마다|에)\s*\d[\d,]*\s*개"
+    r"|\d[\d,]*\s*개씩\s*(?=담|포장)"
+)
+_PACKING_COMMITMENT = re.compile(
+    r"(?:(?:포장|납품|출하|적용|진행|확정)(?:하겠습니다|합니다|한다)"
+    r"|담겠습니다|담습니다|담는다|입니다)$"
+)
+
+
+def _commits_current_pack_count(text: str) -> bool:
+    for sentence in re.split(r"[.!?。\n]", text):
+        current = re.search(r"이번|금번|본\s*(?:건|납품|RFQ)", sentence)
+        if current:
+            clause = sentence[current.start():].strip()
+            if _PACKAGE_COUNT.search(clause) and _PACKING_COMMITMENT.search(clause):
+                return True
+    return False
+
+
 def _source_views(rfq_chunks: list[dict], evidence: list[dict]) -> dict[str, dict]:
     sources = {}
     for chunk in rfq_chunks:
@@ -134,7 +155,10 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             if quoted_counts and _inspection_counts(statement.text) - quoted_counts:
                 gaps.append(f"{department}에서 과거 검사 수량을 인용 원문과 대조해 확인해 주세요.")
                 continue
-        if statement.basis == "precedent" and _CURRENT_CAPABILITY.search(statement.text):
+        if statement.basis == "precedent" and (
+            _CURRENT_CAPABILITY.search(statement.text)
+            or (kinds == {"historical_reply"} and _commits_current_pack_count(statement.text))
+        ):
             for citation in statement.citations:
                 source = sources[citation.source_id]
                 if source["kind"] != "historical_reply":
