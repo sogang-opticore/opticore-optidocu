@@ -61,6 +61,17 @@ def test_precedent_quote_cannot_support_a_current_capability_claim():
     assert answer["status"] == "draft" and "[확인 필요]" in answer["draft_text"]
 
 
+@pytest.mark.parametrize(("count", "kept"), [(12, True), (20, False)])
+def test_historical_inspection_quantity_matches_cited_count(count, kept):
+    row = statement("precedent", "12개를 검사했다.")
+    row["text"] = f"기존 시험에서 검사한 수량은 {count}개입니다."
+    answer = draft(Model([row]))
+    assert (row["text"] in answer["draft_text"]) == kept
+    if not kept:
+        assert not answer["statements"]
+        assert any("과거 검사 수량" in question for question in answer["open_questions"])
+
+
 def test_submission_is_explicit_department_response_and_evidence_selection():
     preview = draft(Model([]))
     with pytest.raises(ValueError):

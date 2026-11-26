@@ -76,6 +76,19 @@ def _has_quote(source: str, quote: str) -> bool:
     return bool(literal) and literal in " ".join(source.split())
 
 
+# Count only quantities explicitly attached to an inspection, not order or shipment sizes.
+_INSPECTION_COUNT = re.compile(
+    r"(?:검사(?:한|할)?\s*(?:수량|개수|시료|샘플)?\s*(?:은|는|이|가|:)?\s*"
+    r"(?P<after>(?<![\d.,-])\d+(?:,\d{3})*)\s*개|"
+    r"(?<![\d.,-])(?P<before>\d+(?:,\d{3})*)\s*개(?:를|만|씩)?\s*검사)"
+)
+
+
+def _inspection_counts(text: str) -> set[int]:
+    return {int(match.group(match.lastgroup).replace(",", ""))
+            for match in _INSPECTION_COUNT.finditer(text)}
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -113,6 +126,14 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                 statement.basis != "precedent" and "historical_reply" in kinds):
             gaps.append("인용한 자료가 이번 RFQ에 적용되는지 담당자의 확인이 필요합니다.")
             continue
+        if statement.basis == "precedent":
+            quoted_counts = set()
+            for citation in statement.citations:
+                if sources[citation.source_id]["kind"] == "historical_reply":
+                    quoted_counts.update(_inspection_counts(citation.quote))
+            if quoted_counts and _inspection_counts(statement.text) - quoted_counts:
+                gaps.append(f"{department}에서 과거 검사 수량을 인용 원문과 대조해 확인해 주세요.")
+                continue
         if statement.basis == "precedent" and _CURRENT_CAPABILITY.search(statement.text):
             for citation in statement.citations:
                 source = sources[citation.source_id]
