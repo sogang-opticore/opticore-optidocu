@@ -13,15 +13,17 @@ export const QA_STATUS: Record<QaStatus, { label: string; tone: string }> = {
 
 export const qaStatus = (status: string) => QA_STATUS[status as QaStatus] ?? { label: status, tone: 'neutral' }
 
-/** RFQs of one scope a question can be asked against, labelled by customer and request number. */
-export function rfqChoices(scope: ScopeAccess, workflows: WorkflowSummary[], intakes: Intake[]) {
+/** RFQs a question can be asked against: those of the actor's scopes, labelled by customer and request number. */
+export function rfqChoices(scopes: ScopeAccess[], workflows: WorkflowSummary[], intakes: Intake[]) {
   const byId = new Map(intakes.map((i) => [i.id, i]))
+  const several = scopes.length > 1
   return workflows
-    .filter((w) => w.company === scope.company && w.division === scope.division)
+    .filter((w) => scopes.some((s) => s.company === w.company && s.division === w.division))
     .map((w) => {
       const intake = byId.get(w.intake_id)
       const name = [intake?.customer ?? '고객 미기재', intake?.customer_request_id ?? w.intake_id.slice(0, 8)].join(' · ')
-      return { id: w.intake_id, label: `${name} (${workflowLabel(w)})` }
+      const where = several ? ` · ${w.company} ${w.division}` : ''
+      return { id: w.intake_id, label: `${name} (${workflowLabel(w)}${where})`, company: w.company, division: w.division }
     })
 }
 

@@ -7,12 +7,20 @@ const workflow = (intake_id: string, extra: Partial<WorkflowSummary> = {}) =>
   ({ intake_id, company: 'A', division: '금속부품', stage: 'A4', closed: false, ...extra }) as WorkflowSummary
 
 describe('question answering screen', () => {
-  it('names RFQs of the chosen scope by customer and request number', () => {
+  it("names RFQs of the actor's scopes by customer and request number", () => {
     const intakes = [{ id: 'aaaa1111-x', customer: 'C', customer_request_id: 'REQ-C-2025-9002' }] as Intake[]
     const workflows = [workflow('aaaa1111-x', { closed: true }), workflow('bbbb2222-y'), workflow('cccc', { division: '다른 사업부' })]
-    expect(rfqChoices(scope, workflows, intakes)).toEqual([
-      { id: 'aaaa1111-x', label: 'C · REQ-C-2025-9002 (최종 승인)' },
-      { id: 'bbbb2222-y', label: '고객 미기재 · bbbb2222 (부서 회신 중)' },
+    const place = { company: 'A', division: '금속부품' }
+    expect(rfqChoices([scope], workflows, intakes)).toEqual([
+      { id: 'aaaa1111-x', label: 'C · REQ-C-2025-9002 (최종 승인)', ...place },
+      { id: 'bbbb2222-y', label: '고객 미기재 · bbbb2222 (부서 회신 중)', ...place },
+    ])
+    // With several scopes the label says where the RFQ belongs.
+    const other = { ...scope, division: '다른 사업부' }
+    expect(rfqChoices([scope, other], workflows, intakes).map((r) => r.label)).toEqual([
+      'C · REQ-C-2025-9002 (최종 승인 · A 금속부품)',
+      '고객 미기재 · bbbb2222 (부서 회신 중 · A 금속부품)',
+      '고객 미기재 · cccc (부서 회신 중 · A 다른 사업부)',
     ])
   })
 
