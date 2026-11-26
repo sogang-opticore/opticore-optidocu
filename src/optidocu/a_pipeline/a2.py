@@ -86,7 +86,7 @@ citation에는 대응을 보여주는 도면 원문을, review_request에는 유
 _SUPPORTING_QUOTES = """일반 요구의 같은 납품·행동에 속한 조건이 서로 다른 원문에 있으면 주된 요청을 citation에, 추가 사실을 직접 뒷받침하는 현재 sources의 원문을 supporting_citations에 넣는다. 예를 들어 희망 일정과 공급자의 가능일 회신 요청을 구분하며, 수량을 함께 쓰면 같은 출하의 수량 근거도 인용한다. 숫자만 같은 다른 대상이나 전망을 연결하지 않는다. 별도 근거가 필요 없으면 빈 목록이다."""
 
 _COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·개정·대상·수량·단위·기한·적용 조건·산출물
-모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 서로 다른 산출물 또는 조건을
+모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 후보를 양방향으로 대조한다. 한쪽에만 있는 기재 항목이나 추가 행동이 있으면 두 행을 유지한다. 서로 다른 산출물 또는 조건을
 한 항목으로 합치지 않는다. 동일 대상·속성·시점에 양립할 수 없는 조건을 지시하면 conflicting에
 넣는다. 메일과 첨부 중 우선순위를 임의로 정하지 않는다. 서로 다른 기준이 같은 대상의 동일한 검토에
 적용될 수 없으면 conflicting에 두 원문 항목을 모두 연결한다. dependencies에는 고객 회신 요구의
@@ -605,7 +605,19 @@ def _consolidate(client, candidates, table_rows, pending=None):
 
     date_reply = {key: requests_date_reply(row["text"]) for key, row in rows.items()}
 
+    # Unequal enumerated fields or a separation instruction can add scope.
+    def condition_signature(text):
+        lists = re.findall(r"[가-힣A-Za-z0-9]+(?:[/·][가-힣A-Za-z0-9]+)+", text)
+        members = frozenset(part.strip() for group in lists for part in re.split(r"[/·]", group))
+        separation = bool(re.search(r"분리|구분|나누어|나눠|별도로", text))
+        return members, separation
+
+    condition_signatures = {key: condition_signature(row["text"]) for key, row in rows.items()}
+
     def merge(left, right):
+        if rows[left]["kind"] == rows[right]["kind"] == "requirement":
+            if condition_signatures[left] != condition_signatures[right]:
+                return
         if date_reply[left] != date_reply[right]:
             return
         if any(table in labels[left] and labels[left][table] != label

@@ -754,3 +754,19 @@ def test_drawing_label_tolerance_without_unit(quote, supported):
     else:
         with pytest.raises(ValueError, match='공차'):
             _check_drawing_summary(summary, quote)
+
+
+@pytest.mark.parametrize(('left', 'right', 'count'), [
+    ('기록에 온도·압력을 적는다.', '기록에 온도·압력·습도를 적는다.', 2),
+    ('시험 결과를 회신한다.', '시험 결과를 설비별로 구분하여 회신한다.', 2),
+    ('기록에 온도·압력을 적는다.', '온도·압력을 기록한다.', 1),
+])
+def test_equivalence_keeps_extra_fields_and_actions(left, right, count):
+    candidates = [item(left, 'S1', left), item(right, 'S2', right)]
+    client = Scripted(('A2.extract', {'items': candidates}), ('A2.consolidate', {
+        'equivalent': [{'left': 'R001', 'right': 'R002'}], 'conflicting': [],
+    }))
+    result = extract(client, [{'chunk_id': 'mail', 'text': left}, {'chunk_id': 'spec', 'text': right}])
+    assert len(result) == count
+    if count == 2:
+        assert [row['text'] for row in result] == [left, right]
