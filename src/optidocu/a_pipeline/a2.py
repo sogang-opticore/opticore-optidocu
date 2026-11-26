@@ -30,6 +30,7 @@ class _Item(BaseModel):
     text: Text
     kind: Kind
     citation: _Quote
+    supporting_citations: list[_Quote] = Field(default_factory=list)
     review_request: _Quote | None = None
 
 
@@ -64,6 +65,7 @@ _EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추
 등 중요한 적용 기준만 명시되고 그 자체에 대한 회신 요청이 없으면 source_condition으로 분리한다.
 단순 인사·목차·파일명·내부 설명은 제외한다. text는 자립적인 요구 문장, citation.quote는 이를
 뒷받침하는 source_id 한 개의 연속된 원문 그대로다(요약, 줄임표, 따옴표 추가 금지).
+일반 요구의 같은 납품·행동에 속한 조건이 서로 다른 원문에 있으면 주된 요청을 citation에, 추가 사실을 직접 뒷받침하는 현재 sources의 원문을 supporting_citations에 넣는다. 예를 들어 희망 일정과 공급자의 가능일 회신 요청을 구분하며, 수량을 함께 쓰면 같은 출하의 수량 근거도 인용한다. 숫자만 같은 다른 대상이나 전망을 연결하지 않는다. 별도 근거가 필요 없으면 빈 목록이다.
 도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review)만
 허용한다. 도면의 모든 단순 기재 치수를 요구로 해석하지 않는다. drawing_review라면 review_request에
 명시적 요청 문구의 source_id와 연속 인용을 반드시 제시한다. 다른 항목의 review_request는 null.
@@ -407,6 +409,13 @@ def _validated_item(item, body, requests, context_only, sources):
     if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
         raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
     citations = [main]
+    for ref in item.supporting_citations:
+        extra = _citation(ref, body, sources)
+        if item.kind != "requirement" or sources[ref.source_id].get("is_drawing"):
+            raise ValueError("일반 요구의 보조 근거는 현재 입력의 비도면 원문이어야 합니다.")
+        _check_order_summary(item.text, extra["quote"])
+        if extra not in citations:
+            citations.append(extra)
     if item.kind == "drawing_review":
         if not item.review_request:
             raise ValueError("drawing_review는 고객의 명시적 검토 요청 원문이 필요하다")

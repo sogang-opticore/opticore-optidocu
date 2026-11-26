@@ -712,3 +712,21 @@ def test_bad_equivalence_is_quarantined_by_group():
     rows = extract(client, [{"text": q, "chunk_id": str(i)} for i, q in enumerate(quotes)], pending=issues)
     assert [r["text"] for r in rows] == [quotes[2]]
     assert [w["text"] for w in issues] == quotes[:2]
+
+
+@pytest.mark.parametrize('count, due', [(2400, '11/21'), (375, '03/14')])
+def test_shipment_requires_evidence_for_quantity_and_requested_date(count, due):
+    request = f'{due} 도착 희망, 확약 가능일은 공급자가 회신.'
+    schedule = f'첫 출하 {count:,}개, 도착 희망 {due}.'
+    sources = [{'chunk_id': 'request', 'text': request}, {'chunk_id': 'schedule', 'text': schedule}]
+    claim = item(f'첫 출하 {count:,}개의 {due} 도착을 희망하며 확약 가능일 회신을 요청한다.', 'S1', request)
+    for extra, valid in [([], False), ([{'source_id': 'S2', 'quote': schedule}], True),
+                         ([{'source_id': 'S2', 'quote': '다른 출하 999개'}], False)]:
+        pending = []
+        client = Scripted(('A2.extract', {'items': [dict(claim, supporting_citations=extra)]}))
+        rows = extract(client, sources, pending=pending)
+        if valid:
+            assert not pending
+            assert [c['chunk_id'] for c in rows[0]['citations']] == ['request', 'schedule']
+        else:
+            assert pending and not rows
