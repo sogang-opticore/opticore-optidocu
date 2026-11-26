@@ -78,6 +78,11 @@ _EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추
 context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. context만으로 새 항목을 만들지 말고
 해당 sources에서만 citation을 선택한다. 근거가 없으면 items 빈 목록이 가능하다."""
 
+_MAINTAINED_DRAWING_CONDITIONS = """이번 sources는 도면뿐이다. kind는 drawing_identity 또는 drawing_review만 허용한다. context의 유지 요청마다 대응하는 도면 조건을 찾아 kind=drawing_review로 기록하고 review_request에 그 요청의 source_id와 quote를 넣는다. 고객이 소재·형상·치수 등 특정 대상을 유지하도록 명시한 경우 해당 요청과 도면을 대조한다.
+요청 대상에 직접 대응하는 기준값·공차·적용 시점이 도면에 있으면 drawing_review의 text에 함께 기록한다.
+citation에는 대응을 보여주는 도면 원문을, review_request에는 유지 요청 원문을 인용한다.
+다른 대상의 조건을 옮기거나 관련 요청이 없는 치수를 새 요구로 만들지 않는다."""
+
 _SUPPORTING_QUOTES = """일반 요구의 같은 납품·행동에 속한 조건이 서로 다른 원문에 있으면 주된 요청을 citation에, 추가 사실을 직접 뒷받침하는 현재 sources의 원문을 supporting_citations에 넣는다. 예를 들어 희망 일정과 공급자의 가능일 회신 요청을 구분하며, 수량을 함께 쓰면 같은 출하의 수량 근거도 인용한다. 숫자만 같은 다른 대상이나 전망을 연결하지 않는다. 별도 근거가 필요 없으면 빈 목록이다."""
 
 _COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·개정·대상·수량·단위·기한·적용 조건·산출물
@@ -463,7 +468,7 @@ def _extract_batch(client, batch, context, sources, pending):
     drawing = batch[0]["drawing"]
     schema = _Extraction if drawing else _TextExtraction
     item_type = _Item if drawing else _TextItem
-    instruction = _EXTRACT if drawing else _EXTRACT + "\n" + _SUPPORTING_QUOTES
+    instruction = _EXTRACT + "\n" + (_MAINTAINED_DRAWING_CONDITIONS if drawing else _SUPPORTING_QUOTES)
     payload = {"sources": batch, "context": context}
     for attempt in range(2):
         output = client.complete("A2.extract", instruction, payload, schema)
