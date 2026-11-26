@@ -65,7 +65,7 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $ACT
 응답: `status` · `answer`(답 문장 + `[n]`) · `findings`(답 문장 · 근거 문장 번호 · 인용) · `citations`(번호 · 종류 · 문서 ·
 개정 · 사례 · 부서 · 위치 · 시행일 · 원문 문장) · `notice` · `interpretation`(검색 조건) · `retrieved`(찾은 자료) ·
 `dropped`(검증에서 버린 답과 까닭) · `model`(공급자 · 모델 · 키 유무) · `calls`(단계 · 시간 · 토큰) · `timing_ms`.
-`GET /api/v1/qa/model` 은 지금 답을 만드는 모델(자가 · 외부)을 알려 준다. 웹 화면은 `/qa`(질의응답).
+`GET /api/v1/qa/model` 은 지금 답을 만드는 모델(자가 · 외부)을 알려 준다. 웹 화면은 `/chatbot`(CHATBOT, 옛 `/qa`) · 새 창 `/chatbot/window?rfq=…`.
 
 ## 설정 · 시간
 

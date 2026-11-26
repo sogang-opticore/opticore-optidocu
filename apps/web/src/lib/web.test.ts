@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, authHeaders, toApiError } from '../api/client'
+import { ApiError, authHeaders, filenameFrom, toApiError } from '../api/client'
 import type { Intake, WorkflowSummary } from '../api/types'
 import { intakeRows, roleSummary, workflowLabel } from './format'
 import { uploadProblems } from './upload'
@@ -30,6 +30,14 @@ describe('API client', () => {
     const model = { error: { code: 'model_error', stage: 'a2', message: 'A2 응답 검증 실패' } }
     expect((await toApiError(new Response(JSON.stringify(model), { status: 502 }))).code).toBe('model_error')
     expect((await toApiError(new Response('', { status: 500 }))).message).toBe('요청이 실패했습니다 (HTTP 500).')
+  })
+
+  it('reads the download name the server gives', () => {
+    expect(filenameFrom('attachment; filename="rfq-394b5e85-final.xlsx"')).toBe('rfq-394b5e85-final.xlsx')
+    expect(filenameFrom("attachment; filename*=UTF-8''%ED%9A%8C%EC%8B%A0.docx")).toBe('회신.docx')
+    expect(filenameFrom('attachment; filename=draft.docx')).toBe('draft.docx')
+    expect(filenameFrom('attachment')).toBeNull()
+    expect(filenameFrom(null)).toBeNull()
   })
 })
 
