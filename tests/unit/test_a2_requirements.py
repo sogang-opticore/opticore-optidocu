@@ -508,6 +508,36 @@ def test_drawing_explicit_move_direction(summary, held):
     assert any(summary in row["text"] for row in rows) == (not held)
 
 
+D08_TEST = "XRF 제안 위치는 바닥 상면 (x30,y8), (x48,y21), 플랜지 외측 (y14,z6) mm이며 5개×3지점8~12μm 결과를 요청한다. 하네스 접촉부의 공정·검사는 별도 요구 R03을 함께 검토한다. 이번 요청에는 별도의 염수분무시험을 지정하지 않는다."
+D08_ATTACHMENTS = "R03: “하네스 접촉부 날카로운 모서리 없음.” 조립위치 스케치를 참고해 처리방법·검사법·미정항목을 회신한다. 대상 모서리 번호, 허용 수치, 한도견본은 첨부하지 않았다."
+
+
+@pytest.mark.parametrize(("quote", "claim", "held"), [
+    (D08_TEST, "이번 요청에는 별도의 염수분무시험을 지정한다.", True),
+    (D08_TEST, "이번 RFQ에는 염수분무시험을 따로 요청하지 않았다.", False),
+    (D08_TEST, "염수분무시험 필요 여부를 확인해 주세요.", False),
+    (D08_TEST, "염수분무시험을 지정합니다?", False),
+    (D08_TEST, "이전 요청에는 염수분무시험을 지정했다.", False),
+    (D08_ATTACHMENTS, "대상 모서리 번호, 허용 수치, 한도견본은 첨부했다.", True),
+    (D08_ATTACHMENTS, "고객이 모서리 번호와 허용 수치, 한도견본을 제공하지 않았다.", False),
+    (D08_ATTACHMENTS, "한도견본을 제공했습니다.", True),
+    (D08_ATTACHMENTS, "미첨부 한도견본을 요청합니다.", False),
+    (D08_ATTACHMENTS, "공급사가 한도견본을 제공한다.", False),
+    (D08_ATTACHMENTS, "검사성적서를 첨부했다.", False),
+    ("한도견본을 첨부했다.", "한도견본을 제공하지 않았다.", True),
+])
+def test_explicit_request_and_attachment_status(quote, claim, held):
+    client = Scripted(("A2.extract", {"items": [item(claim, "S1", quote)]}),
+                      ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+    pending = []
+    rows = extract(client, [{"chunk_id": "spec", "text": quote}], pending=pending)
+    if held:
+        assert not rows and len(pending) == 1
+        assert pending[0]["proposed_citation"]["quote"] == quote
+    else:
+        assert not pending and rows[0]["text"] == claim
+
+
 def extract_d05_order_claim(claim):
     chunk_id = "rfqs/D05/quantity-schedule.md#L10"
     response = ("A2.extract", {"items": [item(claim, "S1", D05_SCHEDULE_L10)]})

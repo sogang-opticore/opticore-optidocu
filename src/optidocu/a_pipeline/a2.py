@@ -301,6 +301,37 @@ def _check_drawing_summary(text, quote):
             raise ValueError("도면 요약의 치수와 공차의 조합이 인용 원문과 다릅니다.")
 
 
+_MATERIAL_NAME = r"(?:대상\s*)?모서리\s*번호|허용\s*수치|한도\s*견본"
+_MATERIAL_LIST = rf"(?:{_MATERIAL_NAME})(?:(?:\s*[,·]\s*|\s*(?:와|과|및)\s*)(?:{_MATERIAL_NAME}))*"
+_STATUS_END = (r"(?P<negative>하지\s*(?:않는다|않았다|않습니다|않았습니다))"
+               r"|(?P<positive>한다|했다|합니다|했습니다|하였다|하였습니다)")
+_TEST_STATUS = re.compile(r"(?P<subject>염수\s*분무\s*시험)(?:을|은|이|는)?\s*"
+                          r"(?:(?:별도(?:로)?|따로)\s*)?(?:지정|요청)(?:" + _STATUS_END + r")$")
+_MATERIAL_STATUS = re.compile(rf"(?P<subject>{_MATERIAL_LIST})(?:을|를|은|는)?\s*"
+                              r"(?:첨부|제공)(?:" + _STATUS_END + r")$")
+
+
+def _explicit_statuses(text):
+    statuses = defaultdict(set)
+    for sentence in re.findall(r"[^.!?。？\n]+(?:[.!?。？]|$)", text):
+        if sentence.endswith(("?", "？")):
+            continue
+        statement = sentence.strip().rstrip(".!。").strip()
+        for pattern in (_TEST_STATUS, _MATERIAL_STATUS):
+            match = pattern.search(statement)
+            # Compare only the current customer's statement. A supplier's offer or
+            # an assertion about an earlier RFQ can mention the very same object.
+            if match and re.fullmatch(r"(?:R\d+:\s*)?(?:이번\s*(?:요청|RFQ)(?:에는|에서|에선)?\s*)?"
+                                      r"(?:고객(?:이|은|사에서)\s*)?(?:별도의?\s*)?",
+                                      statement[:match.start()], re.I):
+                subjects = (["염수분무시험"] if pattern is _TEST_STATUS else
+                            re.findall(_MATERIAL_NAME, match["subject"]))
+                for subject in subjects:
+                    name = re.sub(r"\s+", "", subject).removeprefix("대상")
+                    statuses[name].add(bool(match["positive"]))
+    return statuses
+
+
 def _validated_item(item, body, requests, context_only, sources):
     if not item.text.strip():
         raise ValueError("요구 본문이 비어 있다")
@@ -319,6 +350,12 @@ def _validated_item(item, body, requests, context_only, sources):
         if explicit != main:
             citations.append(explicit)
     _check_summary(item.text, citations)
+    claims = _explicit_statuses(item.text)
+    if claims:
+        cited = _explicit_statuses(main["quote"])
+        for subject, values in claims.items():
+            if len(cited[subject]) == 1 and values - cited[subject]:
+                raise ValueError(f"{subject}에 대한 요약이 인용 원문의 명시적 진술과 반대입니다.")
     # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
     details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
     if details:
