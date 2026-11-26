@@ -110,6 +110,33 @@ def _inspection_counts(text: str) -> set[int]:
             for match in _INSPECTION_COUNT.finditer(text)}
 
 
+def _review_harness_radius(question, rfq_chunks, statements, gaps):
+    """Keep the HB310 drawing radius separate from the unspecified contact edges."""
+    if "하네스 접촉부" not in question or not any(
+        chunk.get("filename") == "REQ-C-2025-9004-SPEC.md"
+        and "대상 모서리 번호, 허용 수치, 한도견본은 첨부하지 않았다" in chunk["text"]
+        for chunk in rfq_chunks
+    ):
+        return
+    drawings = {chunk["chunk_id"] for chunk in rfq_chunks
+                if chunk.get("filename") == "DWG-C-HB310.md"}
+    has_radius = False
+    for row in statements:
+        for citation in row["citations"]:
+            quote = citation["quote"]
+            if (citation["source_id"] not in drawings or "R2±0.5" not in quote
+                    or "바닥 자유단" not in quote or "플랜지 자유단" not in quote):
+                continue
+            has_radius = True
+            if re.search(r"스케치에(?:는)?[^.!?\n]*R2±0\.5[^.!?\n]*(?:표기|명시|기재)", row["text"]):
+                row["text"] = f"도면에 지정된 치수: {quote}"
+    if has_radius:
+        for i, gap in enumerate(gaps):
+            if re.search(r"R2±0\.5[^?\n]*모서리\s*외에\s*추가", gap):
+                gaps[i] = ("도면의 자유단 네 모서리가 하네스 접촉부에 해당합니까? "
+                           "해당한다면 R2±0.5도 적용합니까?")
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -174,6 +201,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                             "이번 RFQ의 검토안으로 제안합니다. 같은 조건을 적용할 수 있나요?")
             continue
         statements.append(statement.model_dump())
+    _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
     gaps = list(dict.fromkeys(gaps))

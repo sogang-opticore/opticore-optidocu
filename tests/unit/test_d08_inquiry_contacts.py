@@ -73,10 +73,8 @@ WRONG_SOURCE = "조립위치 스케치에는 바닥 자유단 두 모서리와 �
 
 @pytest.mark.parametrize("source_text,question", [
     ("도면에 지정된 치수: " + RADIUS, GOOD_QUESTION),
-    pytest.param("도면에 지정된 치수: " + RADIUS, ASSUMED_OVERLAP,
-                 marks=pytest.mark.xfail(strict=True, reason="D08: 포함 관계를 전제한 질문이 초안에 남음")),
-    pytest.param(WRONG_SOURCE, GOOD_QUESTION,
-                 marks=pytest.mark.xfail(strict=True, reason="D08: 도면 치수를 별첨 스케치에 귀속한 문장이 남음")),
+    ("도면에 지정된 치수: " + RADIUS, ASSUMED_OVERLAP),
+    (WRONG_SOURCE, GOOD_QUESTION),
 ])
 def test_d08_draft_preserves_radius_scope_and_document(source_text, question):
     model = Model([{"statements": [
@@ -91,5 +89,6 @@ def test_d08_draft_preserves_radius_scope_and_document(source_text, question):
     assert MISSING in result["draft_text"]
     assert WRONG_SOURCE not in result["draft_text"]
     assert ASSUMED_OVERLAP not in result["draft_text"]
-    if question == GOOD_QUESTION and source_text != WRONG_SOURCE:
-        assert GOOD_QUESTION in result["open_questions"] and RADIUS in result["draft_text"]
+    assert GOOD_QUESTION in result["open_questions"]
+    assert result["statements"][0]["text"] == "도면에 지정된 치수: " + RADIUS
+    assert result["statements"][0]["citations"] == [{"source_id": "radius", "quote": RADIUS}]
