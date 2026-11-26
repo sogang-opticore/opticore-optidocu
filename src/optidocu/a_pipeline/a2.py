@@ -250,7 +250,39 @@ def _mm_measures(text):
     return values, pairs, standalone
 
 
+_MOVE_DIRECTION = re.compile(
+    r"(?P<axis>[+−-]\s*[xyz])(?:\s*\(\s*(?P<label>[상하]부)\s*자유단\s*쪽\s*\))?"
+    r"|(?P<edge>[상하]부)\s*자유단\s*쪽", re.I)
+
+
+def _explicit_hole_moves(text):
+    # Compare a direction only when it modifies an affirmative move of one identified hole.
+    for sentence in re.split(r"(?<!\d)[.!?。]|[.!?。](?!\d)|\n", text):
+        holes = list(re.finditer(r"(?<![A-Za-z0-9])H\d+(?![A-Za-z0-9])", sentence, re.I))
+        if len(holes) != 1:
+            continue
+        body = sentence[holes[0].end():]
+        directions = list(_MOVE_DIRECTION.finditer(body))
+        if len(directions) != 1:
+            continue
+        direction = directions[0]
+        if not re.fullmatch(r"\s*(?:으?로)?\s*(?:\d+(?:\.\d+)?\s*mm\s*)?"
+                            r"(?:이동(?:합니다|한다)|옮깁니다)\s*", body[direction.end():]):
+            continue
+        axis = re.sub(r"\s+", "", direction["axis"] or "").lower().replace("−", "-")
+        yield holes[0][0].upper(), axis, direction["edge"] or direction["label"]
+
+
 def _check_drawing_summary(text, quote):
+    cited_moves = defaultdict(set)
+    for hole, axis, edge in _explicit_hole_moves(quote):
+        cited_moves[hole].add((axis, edge))
+    for hole, axis, edge in _explicit_hole_moves(text):
+        if len(cited_moves[hole]) == 1:
+            source_axis, source_edge = next(iter(cited_moves[hole]))
+            if ((axis and source_axis and axis[1:] == source_axis[1:] and axis != source_axis)
+                    or (edge and source_edge and edge != source_edge)):
+                raise ValueError("도면에 명시된 홀 이동 방향이 요약과 반대입니다.")
     sentences = re.split(r"[.。]\s+|\n+", quote)
     for move, exclusion in zip(sentences, sentences[1:]):
         holes = re.findall(r"\bH\d+", move)

@@ -483,6 +483,31 @@ def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, r
     ) for row in rows)
 
 
+@pytest.mark.parametrize(("summary", "held"), [
+    ("H2 중심을 장착면 A 위에서 길이방향 +y로 3.0 mm 이동합니다.", False),
+    ("H2는 장착면 A 위에서 상부 자유단 쪽으로 3.0 mm 옮깁니다.", False),
+    ("H2 중심을 장착면 A 위에서 길이방향 -y로 3.0 mm 이동합니다.", True),
+    ("H2 중심을 장착면 A 위에서 하부 자유단 쪽으로 3.0 mm 이동합니다.", True),
+    ("H2 중심을 장착면 A 위에서 하부 자유단 쪽으로 이동하지 않습니다.", False),
+    ("H1 중심을 장착면 A 위에서 길이방향 -y로 이동합니다.", False),
+])
+def test_drawing_explicit_move_direction(summary, held):
+    asked = "H2 중심 이동에 따른 금형 개조 필요 여부를 검토해 주세요."
+    quote = "H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동합니다."
+    client = Scripted(
+        ("A2.extract", {"items": [item(asked, "S1", asked)]}),
+        ("A2.extract", {"items": [item(summary, "S2", quote, "drawing_review",
+                                       {"source_id": "S1", "quote": asked})]}),
+        ("A2.consolidate", {"equivalent": [], "conflicting": []}),
+    )
+    pending = []
+    rows = extract(client, [{"chunk_id": "mail", "text": asked},
+                            {"chunk_id": "drawing", "text": quote, "is_drawing": True}], pending=pending)
+    assert rows[0]["text"] == asked
+    assert len(pending) == int(held)
+    assert any(summary in row["text"] for row in rows) == (not held)
+
+
 def extract_d05_order_claim(claim):
     chunk_id = "rfqs/D05/quantity-schedule.md#L10"
     response = ("A2.extract", {"items": [item(claim, "S1", D05_SCHEDULE_L10)]})
