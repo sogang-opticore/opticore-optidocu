@@ -770,3 +770,18 @@ def test_equivalence_keeps_extra_fields_and_actions(left, right, count):
     assert len(result) == count
     if count == 2:
         assert [row['text'] for row in result] == [left, right]
+
+
+@pytest.mark.parametrize("embedded,expected", [(["svg-a"], True), (["svg-b"], False)])
+def test_omitted_drawing_use_note_follows_explicit_document_reference(embedded, expected):
+    demand = "홀 치수를 검토하십시오."
+    note = "치수표 우선 · 시험 성공결과 아님"
+    client = Scripted(("A2.extract", {"items": [item(demand, "S1", demand)]}),
+                      ("A2.extract", {"items": []}),
+                      ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+    rows = extract(client, [{"chunk_id": "spec", "document_id": "spec", "text": demand,
+                             "embedded_drawing_ids": embedded},
+                            {"chunk_id": "note", "document_id": "svg-a", "text": note, "is_drawing": True}])
+    request, condition = rows
+    assert condition["text"] == note and not condition["response_required"]
+    assert (condition["requirement_id"] in request["source_requirement_ids"]) == expected

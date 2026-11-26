@@ -72,13 +72,13 @@ _EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추
 등 중요한 적용 기준만 명시되고 그 자체에 대한 회신 요청이 없으면 source_condition으로 분리한다.
 단순 인사·목차·파일명·내부 설명은 제외한다. text는 자립적인 요구 문장, citation.quote는 이를
 뒷받침하는 source_id 한 개의 연속된 원문 그대로다(요약, 줄임표, 따옴표 추가 금지).
-도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review)만
+도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review), 도면 사용 제한(source_condition)만
 허용한다. 도면의 모든 단순 기재 치수를 요구로 해석하지 않는다. drawing_review라면 review_request에
 명시적 요청 문구의 source_id와 연속 인용을 반드시 제시한다. 다른 항목의 review_request는 null.
 context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. context만으로 새 항목을 만들지 말고
 해당 sources에서만 citation을 선택한다. 근거가 없으면 items 빈 목록이 가능하다."""
 
-_MAINTAINED_DRAWING_CONDITIONS = """이번 sources는 도면뿐이다. kind는 drawing_identity 또는 drawing_review만 허용한다. context의 유지 요청마다 대응하는 도면 조건을 찾아 kind=drawing_review로 기록하고 review_request에 그 요청의 source_id와 quote를 넣는다. 고객이 소재·형상·치수 등 특정 대상을 유지하도록 명시한 경우 해당 요청과 도면을 대조한다.
+_MAINTAINED_DRAWING_CONDITIONS = """이번 sources는 도면뿐이다. 일반 도면 항목은 drawing_identity 또는 drawing_review로 기록한다. 도면을 읽을 때 따를 자료 우선순위와 이 도면으로 입증할 수 없는 사항은 source_condition으로 빠짐없이 기록한다. 같은 주석 안에 두 제한이 있으면 양쪽을 함께 인용한다. 독립 회신 요구를 생성하지 않는다. context의 유지 요청마다 대응하는 도면 조건을 찾아 kind=drawing_review로 기록하고 review_request에 그 요청의 source_id와 quote를 넣는다. 고객이 소재·형상·치수 등 특정 대상을 유지하도록 명시한 경우 해당 요청과 도면을 대조한다.
 요청 대상에 직접 대응하는 기준값·공차·적용 시점이 도면에 있으면 drawing_review의 text에 함께 기록한다.
 citation에는 대응을 보여주는 도면 원문을, review_request에는 유지 요청 원문을 인용한다.
 도면 인용 한 곳에서 확인되는 사실만 한 항목에 쓴다. 개별 형상 행의 위치와 명목치는 단위가 좌표 앞에 적힌 경우를 포함해 도면 행의 표기를 그대로 복사한다. 명시된 각 형상의 위치·명목치를 유지 요청의 조건으로 남기고, 별도 행의 공차는 그 행에 적힌 대상 명칭 그대로 별도 조건으로 추출한다. 다른 대상의 조건을 옮기거나 관련 요청이 없는 치수를 새 요구로 만들지 않는다."""
@@ -87,7 +87,7 @@ _SUPPORTING_QUOTES = """일반 요구의 같은 납품·행동에 속한 조건�
 고객이 지정한 사양서가 같은 품번·개정·공정의 요구를 구체화하면 그 원문에 명시된 상세 공정명, 종류·등급·색상, 수치·공차와 예외를 해당 요구의 text에 그대로 보존하고 사양서 구절을 인용한다. requirement를 작성할 때 ‘사양서에 따라 처리’로 끝내지 말고, 그 자리에서 어떤 사양으로 무엇을 해야 하는지 써라. source_condition을 별도로 출력하더라도 requirement.text 자체에 지정 사양을 넣는다. 다른 품목·개정의 조건이나 지정되지 않은 선택안은 옮기지 않는다."""
 
 _COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·개정·대상·수량·단위·기한·적용 조건·산출물
-모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 후보를 양방향으로 대조한다. 한쪽에만 있는 기재 항목이나 추가 행동이 있으면 두 행을 유지한다. 서로 다른 산출물 또는 조건을
+모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 도면 사용 제한(source_condition)은 그 도면을 근거로 치수·공정·시험을 판단하는 요구에 dependencies로 연결하고 무관한 요구에는 연결하지 않는다. 후보를 양방향으로 대조한다. 한쪽에만 있는 기재 항목이나 추가 행동이 있으면 두 행을 유지한다. 서로 다른 산출물 또는 조건을
 한 항목으로 합치지 않는다. 동일 대상·속성·시점에 양립할 수 없는 조건을 지시하면 conflicting에
 넣는다. 메일과 첨부 중 우선순위를 임의로 정하지 않는다. 서로 다른 기준이 같은 대상의 동일한 검토에
 적용될 수 없으면 conflicting에 두 원문 항목을 모두 연결한다. dependencies에는 고객 회신 요구의
@@ -418,6 +418,9 @@ def _review_timing_coverage(rows, sources, pending):
                 warning["detail"] += ". " + detail
 
 
+_DRAWING_USE = re.compile(r"(?:표|도면|사양서|규격서|목록)(?:를|을|가|이)? *우선|(?:입증|증명|보증|의미)하지 *않|(?:결과|근거|증빙)(?:가|이)? *(?:아님|아닙)")
+
+
 def _validated_item(item, body, requests, context_only, sources):
     if not item.text.strip():
         raise ValueError("요구 본문이 비어 있다")
@@ -427,6 +430,10 @@ def _validated_item(item, body, requests, context_only, sources):
         return None
     main = _citation(item.citation, body, sources)
     if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
+        # Only explicit instructions on using evidence qualify as drawing context.
+        quote = main["quote"]
+        if item.kind == "source_condition" and _DRAWING_USE.search(quote):
+            return {"text": quote, "kind": item.kind, "citations": [main], "drawing_conditions": []}
         raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
     citations = [main]
     for ref in (item.supporting_citations if isinstance(item, _TextItem) else ()):
@@ -565,7 +572,34 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
         # Every explicit request remains eligible to qualify a drawing review, including across batches.
         for context in list(_batches(request_context, 8000)) or [[]]:
             candidates.extend(_extract_batch(client, batch, context, known, pending))
+    # Keep explicit drawing-use statements even if the model omits a caption.
+    for sid, source in known.items():
+        if not source.get("is_drawing"):
+            continue
+        for sentence in re.split(r"(?<=[.!?]) +|[\r\n]+", source["text"]):
+            if not _DRAWING_USE.search(sentence):
+                continue
+            if any(r["kind"] == "source_condition" and any(c["chunk_id"] == source["chunk_id"] and sentence in c["quote"] for c in r["citations"]) for r in candidates):
+                continue
+            note = _citation(_Quote(source_id=sid, quote=sentence), {sid: [source["text"]]}, known)
+            candidates.append({"kind": "source_condition", "text": note["quote"], "citations": [note], "drawing_conditions": []})
     result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    by_chunk = {s["chunk_id"]: s for s in known.values()}
+    use_notes = defaultdict(set)
+    for row in result:
+        if row["kind"] == "source_condition":
+            for cite in row["citations"]:
+                source = by_chunk[cite["chunk_id"]]
+                if source.get("document_id") and source.get("is_drawing") and _DRAWING_USE.search(cite["quote"]):
+                    use_notes[source["document_id"]].add(row["requirement_id"])
+    for row in result:
+        if row["response_required"]:
+            for cite in row["citations"]:
+                source = by_chunk[cite["chunk_id"]]
+                for doc in [source.get("document_id"), *source.get("embedded_drawing_ids", [])]:
+                    for rid in sorted(use_notes.get(doc, ())):
+                        if rid not in row["source_requirement_ids"]:
+                            row["source_requirement_ids"].append(rid)
     _review_timing_coverage(result, known, pending)
     return result
 
