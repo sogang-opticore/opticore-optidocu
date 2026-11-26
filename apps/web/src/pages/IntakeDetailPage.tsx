@@ -5,6 +5,7 @@ import { downloadDocument, getIntake, getWorkflow, startWorkflow } from '../api/
 import type { Intake, Me, WorkflowView } from '../api/types'
 import { ErrorBox } from '../components/ErrorBox'
 import { StageSteps } from '../components/StageSteps'
+import { saveBlob } from '../lib/download'
 import { formatBytes, formatDateTime, ownerScopes } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../sessionContext'
@@ -14,20 +15,14 @@ const FORMAT_LABELS: Record<string, string> = {
   pdf: 'PDF',
   docx: 'Word',
   xlsx: 'Excel',
+  hwp: '한글',
+  hwpx: '한글(HWPX)',
   svg: 'SVG 도면',
   email: '메일',
 }
 
 async function save(intakeId: string, documentId: string, filename: string) {
-  const blob = await downloadDocument(intakeId, documentId)
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  saveBlob(await downloadDocument(intakeId, documentId), filename)
 }
 
 function Documents({ intake }: { intake: Intake }) {

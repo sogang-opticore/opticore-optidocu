@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Draft, Question, Submission, WorkflowView } from '../api/types'
+import type { Draft, Question, Report, Submission, WorkflowView } from '../api/types'
 import {
   casesUsed,
   decisionFor,
@@ -8,9 +8,11 @@ import {
   initialEdit,
   originLabel,
   replyTasks,
+  replyText,
   sourceLabel,
   tabStatus,
   traceSummary,
+  warningCounts,
 } from './workflow'
 
 const proposed: Question = {
@@ -202,5 +204,25 @@ describe('review sections', () => {
     expect(tabStatus('assignment', replying, [])).toBe('확정 1')
     expect(tabStatus('replies', replying, ['품질', '구매'])).toBe('1/2')
     expect(tabStatus('report', replying, [])).toBe('중간 회신')
+  })
+})
+
+describe('A5 reply', () => {
+  const generated: Report = { status: 'ready_for_review', customer_draft: '생성 초안', owner_options: ['approve_final'], owner_decision: null }
+  const edited: Report = { ...generated, owner_edit: { text: '고친 회신', edited_by: 'sales', warnings: [], at: '2026-11-27T01:00:00Z' } }
+
+  it('shows the frozen text after approval, else the owner rewrite, else the generated draft', () => {
+    expect(replyText(generated)).toEqual({ text: '생성 초안', kind: 'generated' })
+    expect(replyText(edited)).toEqual({ text: '고친 회신', kind: 'edited' })
+    const final = { text: '고친 회신', sha256: 'ab'.repeat(32), approved_by: 'sales', at: '2026-11-27T02:00:00Z', edited: true }
+    expect(replyText({ ...edited, final_reply: final })).toEqual({ text: '고친 회신', kind: 'final' })
+  })
+
+  it('counts A2 candidates awaiting review among the warnings that keep a result interim', () => {
+    expect(warningCounts(undefined)).toEqual({ total: 0, pendingReview: 0 })
+    expect(warningCounts([{ reason: 'a2_pending_review' }, { code: 'image_not_read' }, { code: 'a2_pending_review' }])).toEqual({
+      total: 3,
+      pendingReview: 2,
+    })
   })
 })

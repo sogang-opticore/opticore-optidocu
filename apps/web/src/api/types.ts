@@ -246,6 +246,23 @@ export interface Clarification {
 
 export type OwnerOption = 'send_interim' | 'wait_for_replies' | 'approve_final'
 
+/** The owner's rewrite of the generated draft (POST a5/edit). Warnings never block saving. */
+export interface OwnerEdit {
+  text: string
+  edited_by: string
+  warnings: string[]
+  at: string
+}
+
+/** The text fixed at approve_final: the owner's rewrite when there is one, else the generated draft. */
+export interface FinalReply {
+  text: string
+  sha256: string
+  approved_by: string
+  at: string
+  edited: boolean
+}
+
 export interface Report {
   status: 'interim' | 'ready_for_review'
   customer_draft: string
@@ -256,6 +273,31 @@ export interface Report {
   requery_targets?: RequeryTarget[]
   customer_clarifications?: Clarification[]
   generated_revision?: number
+  source_warnings?: SourceWarning[] // warnings that kept this result interim
+  owner_edit?: OwnerEdit | null
+  final_reply?: FinalReply
+}
+
+// GET a5/matrix — one row per customer requirement, the same rows the export files use.
+
+export interface MatrixRow {
+  requirement_id: string
+  requirement: string
+  citations: { filename: string; location: string; quote: string }[]
+  departments: string[]
+  replies: { department: string; status: Reviewer['status']; quotes: string[]; point_id: string }[]
+  released: string[]
+  status: ItemStatus
+  status_label: string
+  notes: string[]
+}
+
+export interface Matrix {
+  intake_id: string
+  revision: number
+  report_status: string | null
+  final: boolean
+  rows: MatrixRow[]
 }
 
 export interface WorkflowEvent {

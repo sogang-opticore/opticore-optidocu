@@ -1,5 +1,5 @@
-import { ApiError, getBlob, getJson, postForm, postJson } from './client'
-import type { Intake, Me, QaAnswer, QaModel, WorkflowSummary, WorkflowView } from './types'
+import { ApiError, getBlob, getFile, getJson, postForm, postJson } from './client'
+import type { Intake, Matrix, Me, QaAnswer, QaModel, WorkflowSummary, WorkflowView } from './types'
 
 export const getMe = () => getJson<Me>('/api/v1/a-pipeline/me')
 
@@ -64,10 +64,18 @@ export type WorkflowAction =
   | 'a5'
   | 'a5/requery'
   | 'a5/decision'
+  | 'a5/edit'
 
 /** One step of the workflow. The server checks `expected_revision` and answers with the new state. */
 export const runStep = (intakeId: string, action: WorkflowAction, revision: number, body: Record<string, unknown> = {}) =>
   postJson<WorkflowView>(`${workflowPath(intakeId)}/${action}`, { expected_revision: revision, ...body })
+
+/** Requirement matrix of the latest A5 result (owner only; no model call). */
+export const getMatrix = (intakeId: string) => getJson<Matrix>(`${workflowPath(intakeId)}/a5/matrix`)
+
+/** Matrix and reply as an Excel or Word file; after approve_final the reply is the frozen text. */
+export const exportReply = (intakeId: string, format: 'xlsx' | 'docx') =>
+  getFile(`${workflowPath(intakeId)}/a5/export?format=${format}`)
 
 export interface Question {
   company: string

@@ -89,3 +89,25 @@ export async function postForm<T>(path: string, form: FormData): Promise<T> {
 export async function getBlob(path: string): Promise<Blob> {
   return (await send(path)).blob()
 }
+
+/** The file name of `attachment; filename="…"` (or RFC 5987 `filename*=UTF-8''…`), else null. */
+export function filenameFrom(disposition: string | null): string | null {
+  if (!disposition) return null
+  const encoded = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition)
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1].trim())
+    } catch {
+      // Fall back to the plain name.
+    }
+  }
+  const plain = /filename\s*=\s*"([^"]*)"|filename\s*=\s*([^;]+)/i.exec(disposition)
+  const name = (plain?.[1] ?? plain?.[2] ?? '').trim()
+  return name || null
+}
+
+/** A file download with the name the server gave it. */
+export async function getFile(path: string): Promise<{ blob: Blob; filename: string | null }> {
+  const response = await send(path)
+  return { blob: await response.blob(), filename: filenameFrom(response.headers.get('Content-Disposition')) }
+}
