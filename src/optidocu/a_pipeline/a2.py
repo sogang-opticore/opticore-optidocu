@@ -419,7 +419,7 @@ def _validated_item(item, body, requests, context_only, sources):
     citations = [main]
     for ref in (item.supporting_citations if isinstance(item, _TextItem) else ()):
         extra = _citation(ref, body, sources)
-        if item.kind != "requirement" or sources[ref.source_id].get("is_drawing"):
+        if sources[ref.source_id].get("is_drawing"):
             raise ValueError("일반 요구의 보조 근거는 현재 입력의 비도면 원문이어야 합니다.")
         _check_order_summary(item.text, extra["quote"])
         if extra not in citations:
@@ -588,7 +588,15 @@ def _consolidate(client, candidates, table_rows, pending=None):
                    if cite["quote"] in line}
         labels[key] = dict(matches) if len(matches) == 1 else {}
 
+    # A requested delivery date alone does not contain the duty to confirm a feasible date.
+    def requests_date_reply(text):
+        return bool(re.search(r"(?:확약|가능|확정)\s*(?:가능)?\s*(?:일자?|날짜|일정|납기).{0,32}(?:회신|답변|알려|제시)", text))
+
+    date_reply = {key: requests_date_reply(row["text"]) for key, row in rows.items()}
+
     def merge(left, right):
+        if date_reply[left] != date_reply[right]:
+            return
         if any(table in labels[left] and labels[left][table] != label
                for table, label in labels[right].items()):
             return

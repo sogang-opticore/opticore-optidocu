@@ -730,3 +730,12 @@ def test_shipment_requires_evidence_for_quantity_and_requested_date(count, due):
             assert [c['chunk_id'] for c in rows[0]['citations']] == ['request', 'schedule']
         else:
             assert pending and not rows
+
+
+def test_model_cannot_merge_date_request_away():
+    first = '03/14 도착 희망.'
+    second = '03/14 도착을 희망하며 공급자는 가능일을 회신해야 한다.'
+    client = Scripted(('A2.extract', {'items': [item(first, 'S1', first), item(second, 'S2', second)]}),
+                      ('A2.consolidate', {'equivalent': [{'left': 'R001', 'right': 'R002'}], 'conflicting': []}))
+    rows = extract(client, [{'chunk_id': 'mail', 'text': first}, {'chunk_id': 'table', 'text': second}])
+    assert [r['text'] for r in rows] == [first, second]
