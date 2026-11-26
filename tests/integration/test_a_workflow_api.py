@@ -175,3 +175,30 @@ def test_existing_unsigned_report_must_be_checked_again_before_final_approval(wo
                           json={"expected_revision": state["revision"], "decision": "approve_final"})
     assert blocked.status_code == 409
     assert client.get(url, headers=token("owner")).json()["report"]["owner_decision"] is None
+
+
+def test_a2_review_queue_persists_without_routing_unverified_text(workflow, monkeypatch):
+    class MixedModel(ScriptedModel):
+        def complete(self, stage, prompt, payload, schema):
+            if stage == "A2.extract":
+                sid = next(s["id"] for s in payload["sources"] if "Check" in s["text"])
+                cite = {"source_id": sid, "quote": "Check the samples."}
+                return schema.model_validate({"items": [
+                    {"text": "시편 검토", "kind": "requirement", "citation": cite},
+                    {"text": "시편 123개", "kind": "requirement", "citation": cite}]})
+            return super().complete(stage, prompt, payload, schema)
+
+    monkeypatch.setattr(api, "ModelClient", MixedModel)
+    client, url, _ = workflow
+    def post(action, rev=None, **data):
+        if rev is not None:
+            data["expected_revision"] = rev
+        response = client.post(url + action, json=data, headers=token("owner"))
+        assert response.status_code == 200, response.text
+        return response.json()
+    post("", company="A", division="B")
+    state = post("/a2", 0)
+    assert [r["text"] for r in state["requirements"]] == ["시편 검토"]
+    assert state["warnings"][0]["text"] == "시편 123개"
+    assert client.get(url, headers=token("owner")).json()["warnings"] == state["warnings"]
+    assert post("/a3/propose", 1)["questions"][0]["requirement_id"] == "R001"

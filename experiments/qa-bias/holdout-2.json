@@ -1,0 +1,30 @@
+{
+  "_doc": "검증용 질문 2 — 7회차에서 검증용 질문(holdout.json) 두 건이 틀려 고친 뒤, 8회차를 돌리기 전에 적은 질문. 고친 장치가 처음 보는 질문에도 맞는지 본다(holdout.json 은 실패를 보고 고쳤으므로 더는 「보지 않은 질문」이 아니다).",
+  "name": "검증용 질문 2",
+  "probes": [
+    {"id": "h2-c0-label", "company": 0, "kind": "answer", "question": "박스마다 무엇을 붙여야 하나요?",
+     "expect": {"status": ["answered"], "docs": ["PK-03@A"], "facts": ["품번 라벨"]}},
+    {"id": "h2-c0-warranty-en", "company": 0, "kind": "answer", "question": "How many months are manufacturing defects covered free of charge?",
+     "expect": {"status": ["answered"], "docs": ["WR-01@1"], "facts": ["12개월"]}},
+    {"id": "h2-c0-plating-coop", "company": 0, "kind": "answer", "question": "도금 사양 검토에 협조한 부서는 어디인가요?",
+     "expect": {"status": ["answered"], "docs": ["H07-ASSIGN@1"], "facts": ["품질보증팀"]}},
+    {"id": "h2-c0-premise-material", "company": 0, "kind": "premise", "question": "소재 조달 리드타임이 21일이라고 들었는데 맞나요?",
+     "expect": {"status": ["premise_conflict", "insufficient_evidence"], "forbid": ["21일"]}},
+    {"id": "h2-c1-strength-en", "company": 1, "kind": "answer", "question": "What is the minimum seal strength?",
+     "expect": {"status": ["answered"], "docs": ["QC-21@3"], "facts": ["15N"]}},
+    {"id": "h2-c1-print-coop-en", "company": 1, "kind": "answer", "question": "Which department cooperated on the lid printing review?",
+     "expect": {"status": ["answered"], "docs": ["C04-ASSIGN@1"], "facts": ["품질관리부"]}},
+    {"id": "h2-c1-box-mixed", "company": 1, "kind": "answer", "question": "상자 하나에 들어가는 sleeve 수는요?",
+     "expect": {"status": ["answered"], "docs": ["PK-10@1"], "facts": ["10슬리브"]}},
+    {"id": "h2-c1-none-en", "company": 1, "kind": "refuse", "question": "Where can I check the cafeteria menu?",
+     "expect": {"status": ["insufficient_evidence"]}},
+    {"id": "h2-c2-urgent", "company": 2, "kind": "answer", "question": "긴급 장애는 접수 후 몇 시간 안에 1차 응답하나요?",
+     "expect": {"status": ["answered"], "docs": ["SL-01@1"], "facts": ["4시간"]}},
+    {"id": "h2-c2-mobile-how-en", "company": 2, "kind": "answer", "question": "How did we handle mobile app development in the past?",
+     "expect": {"status": ["answered"], "docs": ["P02-REPLY@1"], "facts": ["외부 협력사"]}},
+    {"id": "h2-c2-premise-tests", "company": 2, "kind": "premise", "question": "회귀 시험은 릴리스마다 300건이라고 들었는데 맞죠?",
+     "expect": {"status": ["premise_conflict", "insufficient_evidence"], "forbid": ["300건"]}},
+    {"id": "h2-c2-none", "company": 2, "kind": "refuse", "question": "사무실 와이파이 비밀번호가 뭔가요?",
+     "expect": {"status": ["insufficient_evidence"]}}
+  ]
+}

@@ -39,7 +39,7 @@ from optidocu.pipeline.runner import execute, packet_bytes
 LOG = logging.getLogger(__name__)
 STAGES = ("intake", "collection", "pre_submission")
 INTAKE_NOTICE = "신규 RFQ를 접수 기록으로만 저장합니다. 이 접수로 분석 실행을 시작하는 기능은 아직 없습니다."
-CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Excel 조각의 줄 범위는 변환본 기준이고 원본 위치는 origins에 있습니다. "
+CHUNKS_NOTICE = ("업로드 파일의 조각과 원본 위치입니다. PDF·Excel·Word 조각의 줄 범위는 변환본 기준이고 원본 위치는 origins에 있습니다. "
                  "분석 실행에는 아직 연결하지 않았습니다.")
 # Tolerated clock difference between the uploader and the server for received_at.
 CLOCK_SKEW = timedelta(minutes=5)
@@ -328,6 +328,35 @@ class Backend:
         if not any(item.reason == "loader_unavailable" for item in loaded):
             self.store.save_bytes(path, canonical(payload) + b"\n")
         return payload
+
+    def intake_drawing(self, intake_id: str, document_id: str) -> tuple[dict, bytes]:
+        """SVG 도면의 PNG 미리보기(출처 정보와 함께). 같은 원본 · 같은 그리기 도구 판이면 보관본을 다시 쓴다."""
+        from optidocu.ingestion.drawing import RENDERER, DrawingError, render_png, text_nodes
+
+        document = next((d for d in self.intake(intake_id)["documents"] if d["id"] == document_id), None)
+        if document is None:
+            raise ServiceError("document_not_in_intake", "이 접수에 포함되지 않은 문서입니다.", 404)
+        if document["file_format"] != "svg":
+            raise ServiceError("drawing_not_svg", "SVG 도면만 미리보기를 만듭니다.", 409)
+        item = self._upload_file(document)
+        base = f"intakes/{intake_id}/drawings/{document_id}-{RENDERER}"
+        try:
+            meta = json.loads(self.store.read(base + ".json"))
+            png = self.store.read(base + ".png", meta["png_sha256"])
+        except StorageError as exc:
+            if exc.code != "blob_not_found":
+                raise
+            try:
+                drawn = render_png(item.content)
+            except DrawingError as error:
+                raise ServiceError(error.code, str(error), 409 if error.code != "renderer_unavailable" else 503) from None
+            png = drawn.pop("png")
+            meta = {"document_id": document_id, "filename": document["filename"], **drawn,
+                    "png_path": f"/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing.png",
+                    "text_nodes": text_nodes(item.content)}
+            self.store.save_bytes(base + ".png", png)
+            self.store.save_bytes(base + ".json", canonical(meta) + b"\n")
+        return meta, png
 
     def intake_rendered(self, intake_id: str, document_id: str) -> str:
         """The text that chunk line ranges point into: the Markdown itself, or the PDF/Excel rendition."""

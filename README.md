@@ -45,9 +45,12 @@ RFQ와 첨부 확인 → 요구사항·담당 기능 정리 → 적용 가능한
 | [experiments/](experiments/README.md) · `tests/` | 실험 재현과 기능 검증의 관리 기준 |
 | [docs/](docs/ARCHITECTURE.md) · `.github/` | 프로젝트 기준 문서와 협업 양식 |
 
-API는 `src/optidocu/backend/`에서 실행합니다. Swagger로 API를 확인할 수 있으며 별도 웹 화면은 아직 구현하지 않았습니다. [백엔드 안내](docs/BACKEND.md)에 입력 범위와 실행 방법, [AWS 배포 안내](deploy/aws/README.md)에 개발 서버 운영 절차를 정리했습니다. 현재 API는 D01–D08의 고정 개발 패킷을 실행합니다. 신규 RFQ는 접수 기록으로 저장만 하며 분석은 아직 지원하지 않습니다.
+API는 `src/optidocu/backend/`에서 실행합니다. Swagger로 API를 확인할 수 있습니다. 검토 화면은 `apps/web/`에서 개발 중입니다([화면 안내](apps/web/README.md)). [백엔드 안내](docs/BACKEND.md)에 입력 범위와 실행 방법, [AWS 배포 안내](deploy/aws/README.md)에 개발 서버 운영 절차를 정리했습니다. 현재 API는 D01–D08의 고정 개발 패킷을 실행합니다. 신규 RFQ는 접수 기록으로 저장만 하며 분석은 아직 지원하지 않습니다.
 
 ## 개발 환경 준비
+
+- [AI팀 인계 · A2 개발 8건 결과와 후속 작업](docs/AI_HANDOFF.md)
+- [개발 RFQ 8건 개인 복사·테스트](docs/DEV8.md)
 
 Python 3.11 이상과 `src` 패키징을 사용합니다. 코어만 설치하려면 아래 절차를 사용합니다.
 

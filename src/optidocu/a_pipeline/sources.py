@@ -1,18 +1,11 @@
 """Build model inputs from one immutable intake, retaining source locators."""
-import xml.etree.ElementTree as ET
-
+from optidocu.ingestion.drawing import text_nodes
 from optidocu.ingestion.header import parse_header
 
 
 def _svg_text(data):
-    if b"<!doctype" in data.lower() or b"<!entity" in data.lower():
-        return []
-    try:
-        root = ET.fromstring(data)
-    except ET.ParseError:
-        return []
-    return [(i, " ".join("".join(node.itertext()).split())) for i, node in enumerate(root.iter(), 1)
-            if node.tag.rsplit("}", 1)[-1] in {"title", "text", "desc"}]
+    """(노드 차례, 글) — 도면 모듈(text_nodes)과 같은 규칙. DTD · 엔티티가 든 SVG 는 읽지 않는다."""
+    return [(node["ordinal"], node["text"]) for node in text_nodes(data)]
 
 
 def collect(backend, intake_id, drawing_ids=()):
@@ -36,11 +29,15 @@ def collect(backend, intake_id, drawing_ids=()):
     for ident, doc in documents.items():
         if doc["file_format"] == "svg":
             _, data = backend.intake_original(intake_id, ident)
-            nodes = [(i, text) for i, text in _svg_text(data) if text]
-            for i, text in nodes:
-                add(doc, f"{ident}#svg-{i}", text, [{"kind": "svg_node", "ordinal": i}])
+            nodes = text_nodes(data)
+            for node in nodes:
+                # 글자 노드의 도면 좌표를 함께 남긴다 — 인용이 도면 어느 자리인지 미리보기(drawing.png)에서 되짚는다.
+                origin = {"kind": "svg_node", "ordinal": node["ordinal"]}
+                origin.update({k: node[k] for k in ("x", "y") if node[k] is not None})
+                add(doc, f"{ident}#svg-{node['ordinal']}", node["text"], [origin])
             if not nodes:
-                warnings.append({"document_id": ident, "reason": "drawing_requires_manual_read"})
+                warnings.append({"document_id": ident, "reason": "drawing_requires_manual_read",
+                                 "preview": f"/api/v1/rfqs/{intake_id}/documents/{ident}/drawing.png"})
         elif doc["status"] != "processed" or not doc["chunk_count"]:
             warnings.append({"document_id": ident, "reason": doc.get("reason") or "no_text"})
         if doc["file_format"] == "markdown" and (doc["header"] or doc["title"]):

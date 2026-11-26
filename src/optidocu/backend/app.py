@@ -16,6 +16,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
 from optidocu.a_pipeline.api import make_router
+from optidocu.b_pipeline.api import make_router as make_qa_router
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
 from optidocu.backend.inputs import InputError
@@ -26,6 +27,7 @@ from optidocu.backend.schemas import (
     ErrorEnvelope,
     HealthResponse,
     IntakeChunksResponse,
+    IntakeDrawingResponse,
     ResultResponse,
     ReviewResponse,
     RfqIntakeResponse,
@@ -203,6 +205,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return PlainTextResponse(service.intake_rendered(str(intake_id), str(document_id)),
                                  headers={"X-Content-Type-Options": "nosniff"})
 
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing", dependencies=auth,
+             response_model=IntakeDrawingResponse, responses=errors(401, 404, 409, 422, 500))
+    def intake_drawing(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        return service.intake_drawing(str(intake_id), str(document_id))[0]
+
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing.png", dependencies=auth,
+             response_class=Response, responses={**errors(401, 404, 409, 422, 500), 200: {
+                 "description": "PNG preview of an SVG drawing (external resources are never fetched)",
+                 "content": {"image/png": {"schema": {"type": "string", "format": "binary"}}}}})
+    def intake_drawing_png(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
+        meta, png = service.intake_drawing(str(intake_id), str(document_id))
+        return Response(content=png, media_type="image/png",
+                        headers={"X-Content-Type-Options": "nosniff", "ETag": f'"{meta["png_sha256"]}"',
+                                 "X-Source-SHA256": meta["source_sha256"]})
+
     @app.post("/api/v1/runs", status_code=202, dependencies=auth, response_model=RunResponse,
               responses=errors(400, 401, 404, 409, 422, 500))
     def create_run(body: CreateRun, service: Backend = Depends(backend)):
@@ -239,4 +256,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return service.save_review(str(run_id), body)
 
     app.include_router(make_router(auth))
+    app.include_router(make_qa_router(auth))
     return app

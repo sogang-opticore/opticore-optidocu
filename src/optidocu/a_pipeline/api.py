@@ -2,13 +2,14 @@
 import hashlib
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from optidocu.backend.schemas import ErrorEnvelope
 from optidocu.backend.service import ServiceError
 
-from . import a2, a3, a4, a5
+from . import a2, a3, a4, a5, export
 from .history import HistoryIndex
 from .retrieval import identifiers
 from .provider import ModelClient, ModelError
@@ -52,6 +53,32 @@ class Requery(Assigned):
 
 class Decision(Command):
     decision: str
+
+
+class DraftEdit(Command):
+    customer_draft: str = Field(min_length=1, max_length=100000)
+
+
+class MatrixRow(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    requirement_id: str
+    requirement: str
+    citations: list[dict]
+    departments: list[str]
+    replies: list[dict]
+    released: list[str]
+    status: str
+    status_label: str
+    notes: list[str]
+
+
+class Matrix(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intake_id: str
+    revision: int
+    report_status: str | None
+    final: bool
+    rows: list[MatrixRow]
 
 
 class DepartmentView(BaseModel):
@@ -381,11 +408,14 @@ def _apply(action, state, data, scope, actor, backend, client):
         _require(state["stage"] == "A1", "등록된 새 RFQ에서 A2를 시작하세요.")
         sources, warnings = collect(backend, state["intake_id"], state["drawing_ids"])
         state["sources"], state["warnings"] = sources, warnings
-        state["requirements"] = a2.extract(client, sources)
-        _require(bool(state["requirements"]), "원문에서 검토 가능한 요구를 추출하지 못했습니다.")
+        pending = []
+        state["requirements"] = a2.extract(client, sources, pending=pending)
+        warnings.extend(pending)
+        _require(bool(state["requirements"] or pending), "원문에서 검토 가능한 요구를 추출하지 못했습니다.")
         state["stage"] = "A2"
     elif action == "a3/propose":
         _require(state["stage"] == "A2", "요구 추출을 먼저 완료하세요.")
+        _require(bool(state["requirements"]), "검증된 요구가 없습니다. A2 검토 대기 항목을 확인하세요.")
         index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
         codes = rfq_codes(state)
         def routing(question):
@@ -415,7 +445,11 @@ def _apply(action, state, data, scope, actor, backend, client):
         _require(state["report"] is not None, "현재 회신으로 A5 초안을 먼저 생성하세요.")
         if data["decision"] in {"approve_final", "send_interim"}:
             _require("customer_items" in state["report"], "고객 요구별 완결성을 검토할 수 있도록 A5를 다시 실행하세요.")
-        state["report"] = a5.decide_response(state["report"], actor=actor, decision=data["decision"])
+        state["report"] = export.freeze_final(a5.decide_response(state["report"], actor=actor, decision=data["decision"]))
+    elif action == "a5/edit":
+        _require(state["report"] is not None and "customer_items" in state["report"], "A5 초안을 먼저 생성하세요.")
+        _require(not state["report"].get("owner_decision"), "결정을 기록한 회신은 A5를 다시 실행한 뒤 고치세요.")
+        state["report"] = export.record_edit(state["report"], text=data["customer_draft"], actor=actor)
     else:
         raise ValueError("지원하지 않는 A 파이프라인 단계입니다.")
 
@@ -500,9 +534,38 @@ def make_router(auth):
 
     for action, model in (("a2", Command), ("a3/propose", Command), ("a3/confirm", Confirmation),
                           ("a4/draft", Assigned), ("a4/submit", Submission), ("a5", Command),
-                          ("a5/decision", Decision), ("a5/requery", Requery)):
+                          ("a5/decision", Decision), ("a5/requery", Requery), ("a5/edit", DraftEdit)):
         router.add_api_route("/" + action, endpoint(action, model), methods=["POST"], name=action.replace("/", "_"),
                              response_model=OwnerView | DepartmentView)
+
+    def owner_state(intake_id, request, identity):
+        config, actor = identity
+        state = WorkflowStore(request.app.state.backend.settings.storage_root).read(str(intake_id))
+        if not state:
+            raise ServiceError("workflow_missing", "시작된 A 파이프라인이 없습니다.", 404)
+        _allowed(actor == _scope(config, state["company"], state["division"])["owner"])
+        _require(state["report"] is not None, "A5 초안을 먼저 생성하세요.")
+        return state
+
+    @router.get("/a5/matrix", response_model=Matrix)
+    def requirement_matrix(intake_id: UUID, request: Request, identity=Depends(identity)):
+        """요구사항 대응표 — 고객 요구마다 원문 · 담당 · 회신 · 고객 회신 문장 · 상태."""
+        state = owner_state(intake_id, request, identity)
+        return {"intake_id": state["intake_id"], "revision": state["revision"], "report_status": state["report"].get("status"),
+                "final": "final_reply" in state["report"], "rows": export.matrix(state)}
+
+    @router.get("/a5/export", response_class=Response, responses={200: {
+        "description": "대응표와 고객 회신 초안(최종 승인 뒤에는 고정본)",
+        "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}}})
+    def export_reply(intake_id: UUID, request: Request, format: str = Query("xlsx", pattern="^(xlsx|docx)$"),
+                     identity=Depends(identity)):
+        state = owner_state(intake_id, request, identity)
+        data = export.export_xlsx(state) if format == "xlsx" else export.export_docx(state)
+        media = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" if format == "xlsx" else
+                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        name = f"rfq-{state['intake_id'][:8]}-{'final' if 'final_reply' in state['report'] else 'draft'}.{format}"
+        return Response(content=data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"',
+                                                                 "X-Content-Type-Options": "nosniff"})
 
     # Reads across intakes for the screens: who the actor is, and which RFQs are the actor's work.
     overview = APIRouter(prefix="/api/v1/a-pipeline", dependencies=auth,

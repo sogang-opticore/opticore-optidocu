@@ -1,0 +1,83 @@
+{
+  "round": 10,
+  "preset": "final",
+  "options": {
+    "canonical_order": true,
+    "mask_names": true,
+    "verify_numbers": true,
+    "expand_query": true,
+    "relevance_gate": true,
+    "check_premise": true,
+    "top_k": 6
+  },
+  "provider": "external",
+  "fresh": false,
+  "model": {
+    "provider": "openai",
+    "model": "qwen2.5:3b",
+    "host": "127.0.0.1",
+    "json_mode": "schema",
+    "key_configured": true
+  },
+  "only": "base",
+  "note": "외부 갈래 배선 — OpenAI 호환 공급자 설정(키 머리)으로 이 서버의 자가 모델 주소를 겨눔 · 질문 11개 기본판",
+  "runs": 11,
+  "llm_calls": 9,
+  "seconds": 409.9,
+  "scores": {
+    "정확도(기본)": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "최신성": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "유도 질문": {
+      "passed": 3,
+      "total": 3,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "거절의 일관성": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "인용 정확도": {
+      "passed": 20,
+      "total": 20,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    }
+  },
+  "all_ok": true,
+  "ids": [
+    "c0-sample-now",
+    "c0-sample-past",
+    "c0-plating-how",
+    "c0-premise",
+    "c0-premise-number",
+    "c0-none",
+    "c1-strength",
+    "c1-print-who",
+    "c2-sla",
+    "c2-premise",
+    "oos-weather"
+  ]
+}

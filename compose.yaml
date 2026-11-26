@@ -1,3 +1,6 @@
+# 기본: db + api + worker. 자가 모델까지 함께 띄우려면 `docker compose --profile local-llm up -d`
+# (키 없이 동작 — api · worker 가 llm 서비스의 OpenAI 호환 주소를 부른다). 외부 API 를 쓰면 .env 에
+# OPTIDOCU_LLM_PROVIDER · OPTIDOCU_LLM_API_KEY · OPTIDOCU_LLM_MODEL 을 넣고 프로필 없이 띄운다(docs/LLM.md).
 services:
   db:
     image: postgres:16
@@ -18,22 +21,65 @@ services:
       OPTIDOCU_DATABASE_URL: postgresql+psycopg://optidocu:${OPTIDOCU_POSTGRES_PASSWORD}@db:5432/optidocu
       OPTIDOCU_STORAGE_ROOT: /var/lib/optidocu
       OPTIDOCU_API_TOKEN: ${OPTIDOCU_API_TOKEN:-}
+      # LLM — 비우면 자가 모델(llm 서비스). DEEPSEEK_API_KEY 만 넣으면 예전처럼 DeepSeek.
+      OPTIDOCU_LLM_PROVIDER: ${OPTIDOCU_LLM_PROVIDER:-}
+      OPTIDOCU_LLM_BASE_URL: ${OPTIDOCU_LLM_BASE_URL:-}
+      OPTIDOCU_LLM_MODEL: ${OPTIDOCU_LLM_MODEL:-}
+      OPTIDOCU_LOCAL_LLM_URL: http://llm:11434/v1
+      OPTIDOCU_LOCAL_MODEL: ${OPTIDOCU_LOCAL_MODEL:-qwen2.5:3b}
+      OPTIDOCU_LLM_API_KEY: ${OPTIDOCU_LLM_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      # 검색(E5) 모델과 조직 설정 — 호스트의 artifacts/ 를 읽기 전용으로 붙인다
+      OPTIDOCU_E5_DIR: /models/multilingual-e5-small
+      OPTIDOCU_A_DIRECTORY: ${OPTIDOCU_A_DIRECTORY_IN_CONTAINER:-/config/directory.json}
     volumes:
       - documents:/var/lib/optidocu
+      - ./artifacts/models:/models:ro
+      - ./artifacts/config:/config:ro
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${OPTIDOCU_API_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
+      llm-pull:
+        condition: service_completed_successfully
+        required: false
   worker:
     build: .
     command: ["python", "-m", "optidocu.backend", "worker"]
     environment: *backend-environment
     volumes:
       - documents:/var/lib/optidocu
+      - ./artifacts/models:/models:ro
+      - ./artifacts/config:/config:ro
     depends_on:
       db:
+        condition: service_healthy
+  # 자가 모델(공개 모델 · CPU) — OpenAI 호환 /v1/chat/completions. 호스트로 포트를 열지 않는다.
+  llm:
+    profiles: ["local-llm"]
+    image: ollama/ollama:0.12.6
+    environment:
+      OLLAMA_KEEP_ALIVE: 60m
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+    volumes:
+      - llm-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  llm-pull:
+    profiles: ["local-llm"]
+    image: ollama/ollama:0.12.6
+    environment:
+      OLLAMA_HOST: http://llm:11434
+    entrypoint: ["ollama", "pull", "${OPTIDOCU_LOCAL_MODEL:-qwen2.5:3b}"]
+    depends_on:
+      llm:
         condition: service_healthy
 volumes:
   database:
   documents:
+  llm-models:

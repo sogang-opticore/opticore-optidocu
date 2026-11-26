@@ -105,7 +105,8 @@ def test_original_download_is_scoped_to_its_intake(client):
 
 
 @pytest.mark.parametrize("rfq, code", [
-    (("rfq.hwp", b"HWP Document File", "application/x-hwp"), "unsupported_format"),
+    (("rfq.hwt", b"HWP Document File", "application/x-hwp"), "unsupported_format"),
+    (("rfq.hwp", b"HWP Document File", "application/x-hwp"), "format_mismatch"),
     (("rfq", PDF, "application/pdf"), "unsupported_format"),
     (("rfq.pdf", MD, "application/pdf"), "format_mismatch"),
     (("rfq.xlsx", b"PK\x03\x04 broken", "application/octet-stream"), "format_mismatch"),

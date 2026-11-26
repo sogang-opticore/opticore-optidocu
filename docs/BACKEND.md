@@ -53,7 +53,7 @@ curl http://127.0.0.1:8000/api/v1/runs/RUN_ID/result
 | `GET /api/v1/rfqs/{id}` | 접수 상세: 파일 순서·역할·형식·해시 |
 | `GET /api/v1/rfqs/{id}/documents/{document_id}` | 해당 접수에 올린 원문 다운로드 |
 | `GET /api/v1/rfqs/{id}/chunks` | 접수 파일의 조각·원본 위치(쪽·셀·줄)·파일 사이 관계·진단 |
-| `GET /api/v1/rfqs/{id}/documents/{document_id}/rendered` | 조각 줄 범위가 가리키는 글: Markdown 원문 또는 PDF·Excel 변환본(`text/plain`) |
+| `GET /api/v1/rfqs/{id}/documents/{document_id}/rendered` | 조각 줄 범위가 가리키는 글: Markdown 원문 또는 PDF·Excel·Word·메일 변환본(`text/plain`) |
 | `POST /api/v1/runs` | 개발 사례·시점으로 작업 등록, 202·queued 반환 |
 | `GET /api/v1/runs/{id}` | 실행 상태·단계별 상태·해시·시각·오류 |
 | `GET /api/v1/runs/{id}/result` | 성공한 원래 `PacketResult`와 결과 해시 |
@@ -77,7 +77,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/rfqs \
   -F 'received_at=2026-11-18T09:30:00+09:00'
 ```
 
-- **형식:** 확장자와 내용 앞부분이 맞아야 저장한다. `.md`는 UTF-8 글, `.pdf`는 `%PDF-`로 시작, `.xlsx`는 통합 문서 zip 구조, `.svg`는 `<svg` 요소가 있어야 한다. 그 밖의 형식이나 맞지 않는 내용은 415다. 지원 형식 확정(T6) 전의 임시 목록이며 `src/optidocu/backend/formats.py` 한 곳에서 바꾼다. PDF·XLSX의 내용 읽기와 스캔 PDF 판별은 하지 않는다.
+- **형식:** 확장자와 내용 앞부분이 맞아야 저장한다. `.md`는 UTF-8 글, `.pdf`는 `%PDF-`로 시작, `.docx`는 Word 문서 zip 구조(`word/document.xml`), `.xlsx`는 통합 문서 zip 구조, `.svg`는 `<svg` 요소, `.eml`은 메일 머리글이 있어야 한다. 그 밖의 형식이나 맞지 않는 내용은 415다. 지원 형식 확정(T6) 전의 임시 목록이며 `src/optidocu/backend/formats.py` 한 곳에서 바꾼다. PDF·XLSX의 내용 읽기와 스캔 PDF 판별은 하지 않는다.
 - **한 건 단위:** 파일 하나라도 거부되면 접수 전체를 저장하지 않는다. 오류 메시지는 「RFQ 본문」·「첨부 N」으로 위치를 알린다. 빈 파일과 같은 접수 안의 같은 내용은 400이다. 본문·첨부 사이에 경로를 제거한 이름이 대소문자와 유니코드 정규화를 거쳐 일치하면 400 `duplicate_filename`을 반환한다.
 - **식별:** 접수 `id`(UUID)가 내부 요청 ID다. 고객이 적은 요청번호·개정은 `customer_request_id`·`customer_request_rev`에 원문 그대로 둔다(공통 구조 README의 T3-2 방침). 사람이 읽는 접수번호 형식은 아직 정하지 않았다.
 - **수신 시각:** `received_at`은 시간대가 있어야 하고 현재보다 5분 넘게 늦을 수 없다. 비우면 업로드 시각이다. 응답은 다른 시각과 같이 UTC로 낸다. 이후 접수 판단 시각의 바탕이 된다.
@@ -88,7 +88,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/rfqs \
 
 `GET /api/v1/rfqs/{id}/chunks`는 접수의 파일마다 본문·표를 조각으로 나누고 원본 위치를 붙인다. 처리 규칙은 [문서 처리 안내](../src/optidocu/ingestion/README.md)의 「업로드 문서」 절이다.
 
-- **조각:** 공통 구조 0.2의 `Chunk` 그대로다. Markdown은 원문 줄, PDF·Excel은 Markdown 변환본의 줄을 `locator`로 갖고, 원본 위치는 `origins`에 있다 — PDF `{"kind":"page","page":1,"bbox":[x0,top,x1,bottom]}`, Excel `{"kind":"cells","sheet":"견적","cells":"A2:C2"}`, Markdown `{"kind":"lines","lines":"L5"}`. 변환본은 `.../documents/{document_id}/rendered`로 본다.
+- **조각:** 공통 구조 0.2의 `Chunk` 그대로다. Markdown은 원문 줄, PDF·Excel·Word는 Markdown 변환본의 줄을 `locator`로 갖고, 원본 위치는 `origins`에 있다 — PDF `{"kind":"page","page":1,"bbox":[x0,top,x1,bottom]}`, Excel `{"kind":"cells","sheet":"견적","cells":"A2:C2"}`, Word 문단 `{"kind":"paragraph","paragraph":12}`·표 행 `{"kind":"table","table":2,"row":3}`(Word는 쪽이 글꼴에 따라 달라져 본문에서 센 위치를 쓴다), Markdown `{"kind":"lines","lines":"L5"}`. 변환본은 `.../documents/{document_id}/rendered`로 본다.
 - **문서 상태:** `processed`·`skipped`(SVG 도면)·`failed`(`unreadable` 손상·암호 PDF 등, `loader_unavailable` 로더 패키지 없음). 한 파일이 실패해도 나머지는 처리한다.
 - **관계:** `link`(Markdown 링크)·`filename_mention`(파일 이름 언급)·`mentioned_not_uploaded`(이름은 적혔는데 접수에 없는 파일). 첨부의 `referenced`는 다른 파일이 그 첨부를 가리키는지다 — `false`면 본문에서 쓰임을 찾지 못한 첨부다.
 - **진단:** 글 층이 없는 PDF 쪽, 계산값 없는 수식, 숨긴·빈 시트, 행 수 상한, 기존 분할 진단(긴 조각 등)을 원본 위치와 함께 남긴다.
@@ -136,7 +136,7 @@ DB 테이블은 `documents`, `runs`, `run_documents`, `stage_executions`, `revie
 | `OPTIDOCU_API_TOKEN` | 설정하면 `/api/v1/` 요청에 `Authorization: Bearer ...` 필요 |
 | `OPTIDOCU_CORS_ORIGINS` | 비어 있음 — 다른 주소·포트의 화면을 허용할 출처 목록(쉼표 구분, 예: `http://localhost:5173`) |
 
-설정은 환경변수로 읽으며 `.env`를 자동 로드하지 않는다. API와 워커는 동일한 DB·저장 폴더·데이터셋을 사용해야 한다. PostgreSQL 사용 시 `pip install -e '.[backend,postgres]'`와 `postgresql+psycopg://...` URL을 지정한다.
+설정은 환경변수로 읽으며 `.env`를 자동 로드하지 않는다. 로컬 화면 시연에서는 `scripts/dev_local.sh`가 `.env`를 명시적으로 읽어 환경변수로 넘긴다. API와 워커는 동일한 DB·저장 폴더·데이터셋을 사용해야 한다. PostgreSQL 사용 시 `pip install -e '.[backend,postgres]'`와 `postgresql+psycopg://...` URL을 지정한다.
 
 `compose.yaml`에는 PostgreSQL·API·워커가 분리돼 있다. 처음 실행할 때 로컬용 암호를 설정한다. 아래처럼 16진수 암호를 사용하면 URL 특수문자 처리가 필요 없다.
 
@@ -170,6 +170,33 @@ python -m pytest -q tests/unit/test_backend_*.py \
 ```
 
 새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
+
+### 2026-11-25 B 파이프라인 질의응답
+
+- `POST /api/v1/qa/ask` · `GET /api/v1/qa/model`을 더했다(A 파이프라인과 같은 담당자 인증 · 회사/사업부 범위). 흐름 · 상태 · 편향 장치는 [B 파이프라인](B_PIPELINE.md).
+- 이력 색인에 `HistoryIndex.passages`(과거 배정 · 회신 · 사내 문서 함께 · 드문 낱말 · BM25)를, 검색 모듈에 `bm25_scores`를 더했다. A3 · A4 의 `search` · `fusion` 결과는 바뀌지 않는다.
+- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **707개 통과·4개 건너뜀·17개 하위 검사**였다. A 가지의 680개에 B 단위 시험 24개 · 질의응답 HTTP 시험 3개를 더했다.
+- 편향 자가 평가 묶음은 `experiments/qa-bias/`(자가 모델 실호출 · 회차별 점수). 10회차에서 13개 차원(검증용 질문 둘 포함)이 모두 합격선을 넘었다.
+- `docs/openapi.json`을 다시 생성했다. 경로 2개와 스키마 3개가 추가됐고 기존 경로의 명세는 바뀌지 않았다.
+
+### 2026-11-25 LLM 공급자 · 한글 로더 · 도면 미리보기 · 대응표 내보내기
+
+- LLM 호출부를 `optidocu.llm`으로 옮겨 자가 모델(키 없음 · OpenAI 호환) · OpenAI 호환 외부 API · Anthropic · DeepSeek를 설정으로 고른다([LLM 공급자](LLM.md)). `DEEPSEEK_API_KEY`만 둔 기존 설정은 그대로 DeepSeek로 간다.
+- 신규 RFQ 접수가 `.hwp` · `.hwpx`를 받는다. `IntakeFormat`에 `hwp` · `hwpx`를 더했고 `LOADER_VERSION`은 `upload-5`다. 기존 형식의 결과는 바뀌지 않았다.
+- SVG 도면 미리보기 `GET /api/v1/rfqs/{id}/documents/{문서}/drawing` · `.../drawing.png`를 더했다. 그림은 접수 저장소에 원본 해시 · 그리기 도구 판 이름으로 한 번만 저장한다.
+- A5 뒤 `POST .../a5/edit` · `GET .../a5/matrix` · `GET .../a5/export`를 더했다([A 파이프라인](A_PIPELINE.md)).
+- Compose에 자가 모델 프로필 `local-llm`(Ollama `llm` · 모델 받기 `llm-pull`)을 더했다. 이미지는 `libcairo2`와 검색 런타임(`requirements-a-search.txt`)을 함께 설치한다.
+- 서버(Python 3.12.3)에서 `python -m pytest -q tests/unit tests/integration`이 **680개 통과·4개 건너뜀·17개 하위 검사**였다. 기준 가지(`feature/web-frontend`)의 651개에 공급자 배선 9개 · 한글 로더 7개 · 도면 9개 · 한글/도면 HTTP 3개 · A1→A5→승인→내보내기 1개 · A2 비교의 입력 밖 ID 쌍 1개를 더했다.
+- 키 없이 자가 모델(qwen2.5:3b)로 개발 RFQ D01(본문)의 A2 를 돌려 요구 13개를 추출했다(약 16분 · CPU). 처음에는 비교 응답의 입력 밖 ID 쌍 하나로 A2 전체가 멈춰, 그 쌍만 버리게 고쳤다. 이어서 돌린 A3 의 질문 묶음(고객 요구 12개를 한 번에)은 40분 상한(`OPTIDOCU_LLM_TIMEOUT=2400`)을 넘겨 멈췄다 — 이 서버 CPU 의 3B 모델로는 A3 이후를 실측하지 못했고, A3 ~ A5 는 가짜 OpenAI 호환 서버로 끝까지 도는 시험(`test_a_pipeline_end_to_end.py`)으로 확인했다.
+- `docs/openapi.json`을 다시 생성했다. 경로 5개와 응답 스키마 5개가 추가됐고 기존 경로의 명세는 바뀌지 않았다(`IntakeFormat` 값 두 개 추가).
+
+### 2026-11-23 Word(.docx) 로더
+
+- 신규 RFQ 접수가 `.docx`를 받는다. 메일에 붙은 `.docx`도 접수 문서로 분리된다. 표준 라이브러리(zip·XML)로 읽어 새 패키지·서버 설치가 필요 없다.
+- 제목 스타일은 Markdown 제목으로, 자동 번호·글머리표는 번호를 살린 목록 항목으로, 표는 Markdown 표로(가로·세로 병합 채움) 변환한다. 머리글·바닥글·각주는 읽지 않는다. 변경 추적은 지운 내용을 빼고 넣은 내용을 넣는다. 그림은 진단 `image_not_read`만 남긴다.
+- 원본 위치 `origins.kind`에 `paragraph`·`table`을 더했다(`paragraph`, `table`, `row` 필드). `IntakeFormat`에 `docx`를 더했고 `LOADER_VERSION`은 `upload-4`다. 기존 형식의 결과는 바뀌지 않았다.
+- 로컬(Python 3.13.7) `python -m pytest -q`가 **651개 통과·1개 xfail**이었다(Word 변환·형식 판별·HTTP 접수 시험 21개 추가). 시험용 Word 파일은 시험 때 만든다.
+- `docs/openapi.json`을 다시 생성했다.
 
 ### 2026-11-22 화면용 조회·CORS 검증
 

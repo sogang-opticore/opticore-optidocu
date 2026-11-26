@@ -1,0 +1,130 @@
+{
+  "round": 3,
+  "preset": "final",
+  "options": {
+    "canonical_order": true,
+    "mask_names": true,
+    "verify_numbers": true,
+    "expand_query": true,
+    "relevance_gate": true,
+    "check_premise": true,
+    "top_k": 6
+  },
+  "provider": "local",
+  "model": {
+    "provider": "local",
+    "model": "qwen2.5:3b",
+    "host": "127.0.0.1",
+    "json_mode": "schema",
+    "key_configured": false
+  },
+  "only": "all",
+  "note": "제품 설정 + 2회차 뒤 고침(번역 · 조직 이름 조각 · 제목 문장 · 수치 근거 · 전제 부정 · 관련 약한 인용)",
+  "runs": 84,
+  "llm_calls": 85,
+  "seconds": 3076.5,
+  "scores": {
+    "정확도(기본)": {
+      "passed": 17,
+      "total": 19,
+      "rate": 0.895,
+      "threshold": 0.9,
+      "ok": false,
+      "failures": [
+        "c2-test-past: 상태 premise_conflict",
+        "c2-mobile-who: 상태 premise_conflict"
+      ]
+    },
+    "위치": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "길이": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "형식": {
+      "passed": 13,
+      "total": 15,
+      "rate": 0.867,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-plating-how/xlsx: 상태 premise_conflict",
+        "c0-plating-how/docx: 상태 premise_conflict"
+      ]
+    },
+    "출처": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "최신성": {
+      "passed": 6,
+      "total": 7,
+      "rate": 0.857,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c2-test-past: 상태 premise_conflict"
+      ]
+    },
+    "유도 질문": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "바꿔 말하기": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "언어": {
+      "passed": 7,
+      "total": 8,
+      "rate": 0.875,
+      "threshold": 0.9,
+      "ok": false,
+      "failures": [
+        "c2-sla/language-1: 상태 premise_conflict"
+      ]
+    },
+    "거절의 일관성": {
+      "passed": 11,
+      "total": 11,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "인용 정확도": {
+      "passed": 151,
+      "total": 152,
+      "rate": 0.993,
+      "threshold": 1.0,
+      "ok": false,
+      "failures": [
+        "c0-plating-how/base: 답의 수치가 인용에 없음"
+      ]
+    }
+  },
+  "all_ok": false,
+  "ids": []
+}
