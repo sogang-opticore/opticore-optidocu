@@ -785,3 +785,12 @@ def test_omitted_drawing_use_note_follows_explicit_document_reference(embedded, 
     request, condition = rows
     assert condition["text"] == note and not condition["response_required"]
     assert (condition["requirement_id"] in request["source_requirement_ids"]) == expected
+
+
+def test_drawing_report_keeps_explicit_record_obligation_with_source():
+    from optidocu.a_pipeline.a2 import _drawing_report_rows
+    text = "홀 간격은 12 mm이다. 측정값을 검사보고서에 기록한다."
+    rows = list(_drawing_report_rows([{"id": "drawing", "text": text}],
+                {"drawing": {"chunk_id": "L8"}}, {"drawing": [text]}))
+    assert [(r["kind"], r["text"], r["citations"][0]["chunk_id"]) for r in rows] == [
+        ("requirement", "측정값을 검사보고서에 기록한다.", "L8")]

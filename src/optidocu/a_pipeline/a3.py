@@ -67,7 +67,8 @@ class RoutingDecision(BaseModel):
     review_points: list[ReviewPointEdit] | None = None
 
 
-_QUESTIONS = """고객이 직접 요구한 응답과 이를 검토하기 위해 내부에서 추가한 확인을 구분하여
+_QUESTIONS = """원문이 성적서에 기록하도록 요구하면 기록 가능 여부를 묻는다. 원문에 제출·송부 의무가 명시되지 않았으면 고객 요구에 제출·송부를 덧붙이지 않는다.
+고객이 직접 요구한 응답과 이를 검토하기 위해 내부에서 추가한 확인을 구분하여
 한국어로 부서 검토 질문을 만든다. 같은 담당이 함께 답할 수 있는 연관된 요구는 한 질문에 담을 수 있다.
 questions[].requirement_id는 해당 질문의 대표 고객 요구 ID다. 각 질문에는 하나 이상의 독립된 review_points를 둔다.
 요구 하나마다 customer 점검 항목을 전체 결과에서 정확히 한 번 생성하고, text에는 고객의 요청을 보존한다.
@@ -236,7 +237,7 @@ def _history_for_question(search, question):
 
 
 def propose(client: ModelClient, requirements: list[dict], departments: list[str],
-            search: Callable[[str], list[dict]], *, inquiry_contacts=None) -> list[dict]:
+            search: Callable[[str], list[dict]], *, inquiry_contacts=None, routing_rules=()) -> list[dict]:
     """Caller binds search to this company, division, as-of time and routing history."""
     directory = set(departments)
     if not directory or len(directory) != len(departments) or any(not d.strip() for d in departments):
@@ -251,8 +252,14 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                 point["customer_inquiry_contacts"] = contacts
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
+        instruction = _ROUTE
+        if routing_rules:
+            payload["company_routing_rules"] = routing_rules
+            payload["review_points"] = points
+            hits.update((rule["evidence_id"], rule) for rule in routing_rules)
+            instruction += " 질문이 제안서 기재나 회신 가능 여부를 묻는 형식이어도, 주검토 부서는 실제 검토 대상 업무를 기준으로 선택한다. 회사 운영규칙이 있으면 역할 정의와 주검토 기준을 함께 인용하여 등록된 부서를 제안할 수 있다. 업무가 불명확하면 미지정으로 두고 조건부 협조는 해당 조건이 확인될 때만 제안한다. 외부 수행 여부를 묻거나 대안을 검토 중인 질문은 외부 수행 확정이 아니다. 이때 외부 수행 시에만 참여하는 부서는 support_departments에서 제외하고 rationale에 조건부로만 기재한다."
         for attempt in range(2):
-            decision = client.complete("A3.route", _ROUTE, payload, _Suggestion)
+            decision = client.complete("A3.route", instruction, payload, _Suggestion)
             try:
                 _check_departments(decision.primary_department, decision.support_departments, directory)
                 if any(e not in hits for e in decision.evidence_ids):
@@ -268,6 +275,8 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         # Routing retrieves one passage per case. Include its source even when the
         # rationale discusses why that case cannot establish an assignment.
         for evidence_id, hit in hits.items():
+            if not hit.get("case_id"):
+                continue
             case_id = re.escape(hit["case_id"])
             if evidence_id not in evidence and re.search(
                 rf"(?<![A-Za-z0-9_-]){case_id}(?![A-Za-z0-9_-])", decision.rationale
@@ -278,7 +287,7 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
             "question_id": qid, "requirement_id": req_id, "question": question,
             "review_points": [{**point, "point_id": f"{qid}-P{i:02d}"} for i, point in enumerate(points, 1)],
             "primary_department": decision.primary_department, "support_departments": decision.support_departments,
-            "rationale": decision.rationale, "evidence_ids": evidence, "case_ids": [hits[e]["case_id"] for e in evidence],
+            "rationale": decision.rationale, "evidence_ids": evidence, "case_ids": [hits[e]["case_id"] for e in evidence if hits[e].get("case_id")],
             "retrieved_cases": list(hits.values()), "status": "proposed",
         })
     return questions

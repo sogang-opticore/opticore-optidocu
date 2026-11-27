@@ -166,3 +166,13 @@ def test_ranked_general_policy_can_complement_case_and_specific_standards(tmp_pa
         assert [r["doc_id"] for r in hits] == ["HISTORY", "STANDARD-0", "GENERAL"]
     hits = index.search("A", "X", "inspection", codes=["dwg-0", "dwg-1"], **criteria)
     assert [r["doc_id"] for r in hits] == ["HISTORY", "STANDARD-0", "STANDARD-1"]
+
+
+def test_routing_rules_require_current_registered_company_scope(tmp_path):
+    index = HistoryIndex(tmp_path / "rules.sqlite", embedder=Encoder())
+    fields = dict(kind="company_document", case="", scope_kind="company_wide",
+                  text="요구 또는 변경: 검사 · 주검토: Q")
+    index.register("A", "X", [record("valid", **fields), record("later", **fields, effective_from="2027-01-01T00:00:00Z")])
+    as_of = "2026-03-01T00:00:00Z"
+    assert [rule["doc_id"] for rule in index.routing_rules("A", "X", as_of)] == ["valid"]
+    assert index.routing_rules("A", "Y", as_of) == []

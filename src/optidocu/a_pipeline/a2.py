@@ -432,6 +432,8 @@ def _validated_item(item, body, requests, context_only, sources):
     if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
         # Only explicit instructions on using evidence qualify as drawing context.
         quote = main["quote"]
+        if item.kind == "requirement" and item.text.strip() == quote and _REPORT_RECORD.search(quote):
+            return {"text": quote, "kind": item.kind, "citations": [main], "drawing_conditions": []}
         if item.kind == "source_condition" and _DRAWING_USE.search(quote):
             return {"text": quote, "kind": item.kind, "citations": [main], "drawing_conditions": []}
         raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
@@ -469,6 +471,18 @@ def _validated_item(item, body, requests, context_only, sources):
         _check_drawing_summary(item.text, main["quote"])
     return {"text": item.text.strip(), "kind": item.kind, "citations": citations,
             "drawing_conditions": details}
+
+
+_REPORT_RECORD = re.compile(r"(?:성적서|검사보고서|측정보고서)에\s*(?:기록|기재)(?:한다|할 것|해야 한다|하십시오|하라)[.!]?$")
+
+
+def _drawing_report_rows(batch, sources, body):
+    for row in batch:
+        for sentence in re.split(r"(?<=[.!])\s+|\n+", row["text"]):
+            quote = sentence.strip()
+            if _REPORT_RECORD.search(quote):
+                ref = _citation(_Quote(source_id=row["id"], quote=quote), body, sources)
+                yield {"text": quote, "kind": "requirement", "citations": [ref], "drawing_conditions": []}
 
 
 def _extract_batch(client, batch, context, sources, pending):
@@ -519,6 +533,11 @@ def _extract_batch(client, batch, context, sources, pending):
             if row is not None:
                 rows.append(row)
         else:
+            if drawing:
+                for report in _drawing_report_rows(batch, sources, body):
+                    ref = report["citations"][0]
+                    rows = [row for row in rows if not (row["text"] == report["text"] and ref in row["citations"])]
+                    rows.append(report)
             return rows
 
 

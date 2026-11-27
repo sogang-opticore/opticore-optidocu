@@ -196,3 +196,16 @@ def test_decimal_quantity_and_month_day_boundary():
     assert _ambiguous_date_quantity("예약 0.3개", [{"text": "예약0.3/18 서명"}])
     assert not _ambiguous_date_quantity("예약 0개, 3월 18일", [{"text": "예약0.3/18 서명"}])
     assert not _ambiguous_date_quantity("검사 결과 0.3 mm", [{"text": "검사 결과 0.3 mm"}])
+
+
+def test_history_review_checks_both_reservation_conditions_and_execution_status():
+    from optidocu.a_pipeline.a4 import _unsupported_history_claim
+    reservation = [{"text": "PO일치·A수주확인후해당40개를예약"}]
+    assert _unsupported_history_claim("수주 확인 후 40개를 예약한다", reservation)
+    assert not _unsupported_history_claim("PO 일치 및 수주 확인 후 40개를 예약한다", reservation)
+    zero = [{"text": "수주전예약0.9/26PO일치·A수주확인후해당40개를예약"}]
+    assert _unsupported_history_claim("수주 전 예약 40개. PO 일치와 수주 확인 후 예약한다", zero)
+    plan = [{"title": "운송 / 검토 조건", "text": "익일 도착"}]
+    assert _unsupported_history_claim("운송 실적이 있었다", plan)
+    assert _unsupported_history_claim("Z-EX123의 운송 계획이었다", plan)
+    assert not _unsupported_history_claim("익일 도착을 계획했다", plan)

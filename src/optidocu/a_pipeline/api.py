@@ -423,7 +423,8 @@ def _apply(action, state, data, scope, actor, backend, client):
             return index.search(state["company"], state["division"], question, purpose="routing",
                                 as_of=state["as_of"], codes=codes)
         contacts = link_inquiry_contacts(state["requirements"], state["sources"])
-        state["questions"] = a3.propose(client, state["requirements"], departments, routing, inquiry_contacts=contacts)
+        state["questions"] = a3.propose(client, state["requirements"], departments, routing, inquiry_contacts=contacts,
+                                         routing_rules=index.routing_rules(state["company"], state["division"], state["as_of"]))
         state["stage"] = "A3.proposed"
     elif action == "a3/confirm":
         _require(state["stage"] == "A3.proposed", "배정 제안 단계가 필요합니다.")

@@ -164,16 +164,46 @@ def _ambiguous_date_quantity(text, evidence):
     return False
 
 
+def _unsupported_history_claim(text, evidence):
+    claim = re.sub(r"\s+", "", text)
+    cited_text = " ".join(f"{src.get('title') or ''} {src['text']}" for src in evidence)
+    item_codes = re.findall(r"(?<![A-Z0-9-])[A-Z]{1,8}-(?:[A-Z]*\d+[A-Z\d-]*)(?![A-Z0-9-])", text)
+    if any(code not in cited_text for code in item_codes):
+        return True
+    for src in evidence:
+        passage = re.sub(r"\s+", "", src["text"])
+        title = src.get("title") or ""
+        if re.search(r"수주전예약0(?!\d)", passage):
+            before = re.search(r"수주전(?:에는|에|의)?예약(?:수량)?(?:은|이|을)?(\d+(?:,\d+)*)개", claim)
+            if before and int(before.group(1).replace(",", "")) != 0:
+                return True
+        if "예약" in claim and re.search(r"PO일치[·,및과와]*[A-Z]?수주확인후", passage, re.I):
+            if not re.search(r"(?:PO|발주서)(?:가|의)?일치", claim, re.I) or not re.search(r"수주(?:가|를)?확인(?:된|한|이후|후)", claim):
+                return True
+        if any(label in title for label in ("검토 조건", "수행 전 조건")):
+            if re.search(r"실적|도착한|운송기록|사용했|측정했|사용하였|측정하였|운송완료", claim):
+                return True
+    return False
+
+
 def _review_history(client, statement, cited):
     evidence = [{"title": s.get("title"), "text": s["text"]} for s in cited]
     for attempt in range(2):
         try:
-            result = client.complete("A4.history_review", _HISTORY_REVIEW,
+            instruction = _HISTORY_REVIEW
+            if _unsupported_history_claim(statement.text, evidence):
+                instruction += (" 원문 대조에서 조건 누락 또는 계획을 실적으로 바꾼 표현이 발견됐다. "
+                                "예약 조건은 발주서(PO) 일치와 수주 확인을 모두 명시하고 수주 전후 수량을 구분한다. "
+                                "검토 조건 또는 수행 전 조건이라면 도착·검사를 계획이나 절차로 고쳐 쓴다. "
+                                "인용 원문에 없는 품번은 제거한다. 해당 근거에 나오는 내용만 사용하여 rewrite하거나 hold한다.")
+            result = client.complete("A4.history_review", instruction,
                                      {"statement": statement.text, "sources": evidence}, HistoricalReview)
         except ModelError:
             return None
         if result.decision == "keep":
-            return None if _ambiguous_date_quantity(statement.text, evidence) else statement
+            if _ambiguous_date_quantity(statement.text, evidence) or _unsupported_history_claim(statement.text, evidence):
+                return None
+            return statement
         if attempt or result.decision != "rewrite" or not result.text.strip():
             return None
         statement = statement.model_copy(update={"text": result.text.strip(), "citations": [
