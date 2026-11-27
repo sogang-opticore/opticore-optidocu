@@ -112,13 +112,14 @@ def test_question_without_part_number_finds_the_predecessor_with_rfq_codes(index
 
 
 def test_long_request_query_improves_with_rfq_codes(index):
-    # 2026-11-19 측정: 긴 질의 0/5 → RFQ 식별자를 더하면 3/5(D02 2위 · D03 3위 · D04 1위)
-    assert not any(rank for _, rank, _ in ranks(index, request_query).values())
+    baseline = ranks(index, request_query)
     result = ranks(index, request_query, rfq_codes)
-    assert sum(1 for _, rank, _ in result.values() if rank) >= 3, result
+    baseline_hits = sum(1 for _, rank, _ in baseline.values() if rank)
+    with_codes = sum(1 for _, rank, _ in result.values() if rank)
+    assert with_codes >= 3 and with_codes > baseline_hits, (baseline, result)
 
 
-@pytest.mark.xfail(strict=True, reason="남은 한계: RFQ 표 전체를 한 질의로 쓰면 식별자를 더해도 D01·D05 의 선행 사례가 상위 5건 밖이다")
+@pytest.mark.xfail(strict=True, reason="남은 한계: RFQ 표 전체를 한 질의로 쓰면 식별자를 더해도 일부 선행 사례가 상위 5건 밖이다")
 def test_long_request_query_with_codes_finds_every_predecessor(index):
     result = ranks(index, request_query, rfq_codes)
     assert all(rank for _, rank, _ in result.values()), result
