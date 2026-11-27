@@ -27,7 +27,8 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
+_DRAFT = """고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
+품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
 당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
 문서 발행 상태와 승인 효력은 각각 독립된 절로 쓴다. 검토기록의 승인 효력이 없더라도 발행 상태를 부정하지 않는다.
@@ -258,6 +259,19 @@ def _missing_delivery_date(text):
 
 
 
+def _contact_assignment_gap(claim, citations, department):
+    if not any(re.search(r"창구|문의처|연락처|질의처", c.quote) for c in citations):
+        return None
+    team = re.escape(department) + r"(?:\s*(?:부서|팀))?"
+    duty = (r"(?:에서|이|가|은|는)?\s*(?:이\s*업무를\s*)?"
+            r"(?:(?:주관|담당)(?:한다|합니다|입니다)|검토(?:할|해야\s*할)\s*(?:항목|사항|업무)(?:으로|로)\s*지정"
+            r"|(?:주관|담당)\s*(?:부서)?(?:로|으로)\s*(?:지정|배정))")
+    assigned = re.compile(r"(?<![가-힣A-Za-z0-9])" + team + duty + r"(?!\s*(?:되지|하지|하지는|된\s*것이\s*아니))")
+    if assigned.search(claim) and not any(assigned.search(c.quote) for c in citations):
+        return "고객이 지정한 문의 창구와 별도로, 이 업무의 내부 검토 담당을 확인해 주세요."
+    return None
+
+
 def _scope_gap(claim, quotes):
     """Flag an explicit change of obligation visible in the displayed evidence."""
     completed = r"(?:완성본|완료본|최종본)\s*(?:을|를)?\s*제출"
@@ -307,7 +321,9 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             gaps.append("인용 위치를 확인할 수 없는 문장이 있어 담당자의 원문 검토가 필요합니다.")
             continue
         quotes = " ".join(c.quote for c in statement.citations)
-        gap = _scope_gap(statement.text, quotes)
+        gap = _scope_gap(statement.text, quotes) or _contact_assignment_gap(
+            statement.text, statement.citations, department
+        )
         if gap:
             gaps.append(gap)
             continue

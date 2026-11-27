@@ -302,3 +302,22 @@ def test_draft_keeps_scope_of_the_quoted_source(claim, quote, keep):
 def test_scope_of_delivery_and_commercial_fields(claim, quote, flagged):
     from optidocu.a_pipeline.a4 import _scope_gap
     assert bool(_scope_gap(claim, quote)) == flagged
+
+
+@pytest.mark.parametrize(("quote", "claim", "kept"), [
+    ("재질 문의 창구는 X-ENG다.", "이 요청은 시험실이 검토할 항목으로 지정되어 있습니다.", False),
+    ("문의처는 X-ENG다. 시험실이 검토할 항목으로 지정되지 않았다.",
+     "시험실이 검토할 항목으로 지정되어 있습니다.", False),
+    ("문의처는 X-ENG다.", "시험실이 검토할 항목으로 지정되지 않았다.", True),
+    ("재질 문의처는 시험실이다.", "시험실이 담당합니다.", False),
+    ("재질 문의 창구는 X-ENG다.", "재질 문의 창구는 X-ENG다.", True),
+    ("문의처는 X-ENG다. 시험실이 주관한다.", "시험실이 주관합니다.", True),
+])
+def test_contact_is_not_internal_assignment(quote, claim, kept):
+    stmt = dict(basis="customer_requirement", text=claim,
+                citations=[dict(source_id="line", quote=quote)])
+    result = draft_reply(Model([stmt]), question=QUESTION, department="시험실",
+                         rfq_chunks=[dict(chunk_id="line", text=quote)], evidence=[])
+    assert bool(result["statements"]) == kept
+    if not kept:
+        assert any("내부 검토 담당" in q for q in result["open_questions"])
