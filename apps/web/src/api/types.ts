@@ -132,6 +132,7 @@ export interface Question {
   status: 'proposed' | 'confirmed'
   primary_department: string | null
   support_departments: string[]
+  conditional_support_departments?: string[]
   review_points: ReviewPoint[]
   rationale?: string // owner only
   evidence_ids?: string[]

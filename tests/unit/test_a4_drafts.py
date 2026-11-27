@@ -209,3 +209,11 @@ def test_history_review_checks_both_reservation_conditions_and_execution_status(
     assert _unsupported_history_claim("운송 실적이 있었다", plan)
     assert _unsupported_history_claim("Z-EX123의 운송 계획이었다", plan)
     assert not _unsupported_history_claim("익일 도착을 계획했다", plan)
+
+
+def test_multi_clause_paraphrase_displays_support_for_both_claims():
+    evidence = dict(HIT, text="조건부 일정을 검토했다. 최종 납기는 미정이다.")
+    row = statement('precedent', '조건부 일정을 검토했다.')
+    row['text'] = '일정은 조건부로 검토했고 최종 납기는 정해지지 않았다.'
+    result = draft_reply(Model([row]), question=QUESTION, department='시험실', rfq_chunks=[], evidence=[evidence])
+    assert result['statements'][0]['citations'][0]['quote'] == evidence['text']

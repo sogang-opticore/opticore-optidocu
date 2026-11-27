@@ -794,3 +794,28 @@ def test_drawing_report_keeps_explicit_record_obligation_with_source():
                 {"drawing": {"chunk_id": "L8"}}, {"drawing": [text]}))
     assert [(r["kind"], r["text"], r["citations"][0]["chunk_id"]) for r in rows] == [
         ("requirement", "측정값을 검사보고서에 기록한다.", "L8")]
+
+
+def test_labelled_package_count_preserves_units_and_rejects_swapped_roles():
+    from optidocu.a_pipeline.a2 import _check_summary
+    refs = [{"quote": "도착 희망: 8월 17일 · 양품수량: 480개 · 상자수: 12"}]
+    _check_summary("양품 480개, 상자 12개", refs)
+    _check_summary("박스 12개", [{"quote": "양품 480개를 12상자로 나누어 출하"}])
+    with pytest.raises(ValueError):
+        _check_summary("상자 480개", [{"quote": "양품수량: 480개"}])
+    with pytest.raises(ValueError):
+        _check_summary("양품 12개, 상자 480개", refs)
+    with pytest.raises(ValueError):
+        _check_summary("상자 13개", refs)
+    with pytest.raises(ValueError):
+        _check_summary("상자 12개", [{"quote": "상자 12개월 보관"}])
+
+
+def test_distinct_schedule_codes_in_same_table_have_distinct_row_keys():
+    from optidocu.a_pipeline.a2 import _table_row_keys
+    sources = [{"chunk_id": str(i), "document_id": "schedule", "kind": "table_row",
+                "locator": {"start": i, "end": i}, "table_header": ["일정번호", "상자수"],
+                "text": f"일정번호: DEL-{i} · 상자수: 12"} for i in [8, 9]]
+    keys = _table_row_keys(sources)
+    assert keys['8'][0][1] == keys['9'][0][1]
+    assert keys['8'][0][2] != keys['9'][0][2]

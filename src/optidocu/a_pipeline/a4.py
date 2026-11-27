@@ -27,7 +27,8 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
+_DRAFT = """한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
+당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
 review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
@@ -211,6 +212,21 @@ def _review_history(client, statement, cited):
     return None
 
 
+def _display_quote(claim, quote, passage):
+    """Include the surrounding passage if another clause supplies words of the claim."""
+    if claim.strip() in quote or quote == passage:
+        return quote
+    if not re.search(r"[.!?](?!\d)\s*\S|[;\n·]|,(?!\d)|이며|이고|지만|\s(?:및|and)\s", passage):
+        return quote
+    short = re.sub(r"\s+", "", quote).casefold()
+    full = re.sub(r"\s+", "", passage).casefold()
+    for word in re.findall(r"[가-힣a-zA-Z]+|\d+(?:[.,]\d+)*", claim.casefold()):
+        anchors = [word] if word[0].isdigit() else [word[i:i+2] for i in range(len(word)-1)]
+        if any(anchor in full and anchor not in short for anchor in anchors):
+            return passage
+    return quote
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -282,7 +298,13 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                 gaps.append(f"{department}에서 확인해 주세요. {reference}의 «{citation.quote}» 내용을 "
                             "이번 RFQ의 검토안으로 제안합니다. 같은 조건을 적용할 수 있나요?")
             continue
-        statements.append(statement.model_dump())
+        row = statement.model_dump()
+        # A paraphrase can combine several sentences in the same cited passage.
+        # Keep a short verbatim quote when it already contains the entire claim.
+        for citation in row["citations"]:
+            passage = sources[citation["source_id"]]["text"]
+            citation["quote"] = _display_quote(statement.text, citation["quote"], passage)
+        statements.append(row)
     _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")

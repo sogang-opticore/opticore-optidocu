@@ -64,7 +64,10 @@ function QuestionForm({
             ) : (
               <Badge tone="warn">근거 부족 — 사람이 지정</Badge>
             )}
-            {question.rationale && <p className="prewrap muted">{question.rationale}</p>}
+            {!!question.conditional_support_departments?.length && (
+            <p>조건 충족 시 협조 · {question.conditional_support_departments.join(', ')}</p>
+          )}
+          {question.rationale && <p className="prewrap muted">{question.rationale}</p>}
             {used.length > 0 && (
               <ul className="cases">
                 {used.map((c) => (
@@ -253,6 +256,9 @@ function Confirmed({ questions }: { questions: Question[] }) {
                 주관 <strong>{q.primary_department}</strong>
                 {q.support_departments.length > 0 && ` · 협조 ${q.support_departments.join(', ')}`}
               </p>
+              {!!q.conditional_support_departments?.length && (
+                <p className="muted">조건 충족 시 협조 · {q.conditional_support_departments.join(', ')}</p>
+              )}
               <p className="prewrap">{q.question}</p>
               <ul className="points">
                 {q.review_points.map((p) => (

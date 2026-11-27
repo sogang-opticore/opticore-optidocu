@@ -187,3 +187,17 @@ def test_abstention_cites_discussed_but_excluded_history():
     assert q["evidence_ids"] == ["a", "b"] and q["case_ids"] == ["H05", "H03"]
     cited = {h["evidence_id"]: h for h in q["retrieved_cases"]}
     assert (cited["b"]["source"], cited["b"]["locator"]) == ("review.md", "L31")
+
+
+def test_unmet_conditional_department_is_excluded_from_active_support(monkeypatch):
+    from optidocu.a_pipeline import a3
+    monkeypatch.setattr(a3, '_questions', lambda *_: [('R1', '외부 시험 필요 여부', [])])
+    class ConditionalModel:
+        def complete(self, stage, prompt, payload, schema):
+            return schema(primary_department='분석', support_departments=['측정', '조달'],
+                          conditional_support_departments=['조달'], evidence_ids=['rule'],
+                          rationale='외부 수행 확정 시 조달 참여')
+    rules = [{'evidence_id': 'rule', 'case_id': '', 'text': '외부 수행 시 조달'}]
+    result, = a3.propose(ConditionalModel(), [], ['분석', '측정', '조달'], lambda _: [], routing_rules=rules)
+    assert result['support_departments'] == ['측정']
+    assert result['conditional_support_departments'] == ['조달']

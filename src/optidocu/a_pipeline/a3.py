@@ -49,6 +49,10 @@ class _Suggestion(BaseModel):
     rationale: str = Field(min_length=1)
 
 
+class _RuleSuggestion(_Suggestion):
+    conditional_support_departments: list[str] = Field(description="미충족 조건이 성립해야 참여하는 등록 부서. 조건부 부서가 없으면 빈 배열.")
+
+
 class ReviewPointEdit(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     point_id: str
@@ -257,14 +261,18 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
             payload["company_routing_rules"] = routing_rules
             payload["review_points"] = points
             hits.update((rule["evidence_id"], rule) for rule in routing_rules)
-            instruction += " 질문이 제안서 기재나 회신 가능 여부를 묻는 형식이어도, 주검토 부서는 실제 검토 대상 업무를 기준으로 선택한다. 회사 운영규칙이 있으면 역할 정의와 주검토 기준을 함께 인용하여 등록된 부서를 제안할 수 있다. 업무가 불명확하면 미지정으로 두고 조건부 협조는 해당 조건이 확인될 때만 제안한다. 외부 수행 여부를 묻거나 대안을 검토 중인 질문은 외부 수행 확정이 아니다. 이때 외부 수행 시에만 참여하는 부서는 support_departments에서 제외하고 rationale에 조건부로만 기재한다."
+            instruction += " 질문이 제안서 기재나 회신 가능 여부를 묻는 형식이어도, 주검토 부서는 실제 검토 대상 업무를 기준으로 선택한다. 회사 운영규칙이 있으면 역할 정의와 주검토 기준을 함께 인용하여 등록된 부서를 제안할 수 있다. 업무가 불명확하면 미지정으로 두고 조건부 협조는 해당 조건이 확인될 때만 제안한다. 외부 수행 여부를 묻거나 대안을 검토 중인 질문은 외부 수행 확정이 아니다. 이때 외부 수행 시에만 참여하는 부서는 support_departments에서 제외하고 conditional_support_departments에 넣고 rationale에 충족 조건을 명시한다."
         for attempt in range(2):
-            decision = client.complete("A3.route", instruction, payload, _Suggestion)
+            schema = _RuleSuggestion if routing_rules else _Suggestion
+            decision = client.complete("A3.route", instruction, payload, schema)
             try:
-                _check_departments(decision.primary_department, decision.support_departments, directory)
+                conditional = getattr(decision, "conditional_support_departments", [])
+                _check_departments(decision.primary_department, conditional, directory)
+                active_support = [d for d in decision.support_departments if d not in conditional]
+                _check_departments(decision.primary_department, active_support, directory)
                 if any(e not in hits for e in decision.evidence_ids):
                     raise ValueError("검색 결과에 없는 배정 근거 ID다")
-                if (decision.primary_department or decision.support_departments) and not decision.evidence_ids:
+                if (decision.primary_department or active_support or conditional) and not decision.evidence_ids:
                     raise ValueError("근거 없는 부서 제안은 null과 빈 배열로 제출한다")
                 break
             except ValueError as exc:
@@ -286,7 +294,8 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         questions.append({
             "question_id": qid, "requirement_id": req_id, "question": question,
             "review_points": [{**point, "point_id": f"{qid}-P{i:02d}"} for i, point in enumerate(points, 1)],
-            "primary_department": decision.primary_department, "support_departments": decision.support_departments,
+            "primary_department": decision.primary_department, "support_departments": active_support,
+            "conditional_support_departments": conditional,
             "rationale": decision.rationale, "evidence_ids": evidence, "case_ids": [hits[e]["case_id"] for e in evidence if hits[e].get("case_id")],
             "retrieved_cases": list(hits.values()), "status": "proposed",
         })
@@ -356,6 +365,10 @@ def confirm(proposals: list[dict], decisions: list[dict], departments: list[str]
                      "status": "confirmed", "confirmed_by": actor, "original_suggestion": {
                          k: proposal[k] for k in ("question", "primary_department", "support_departments", "review_points")
                          if k in proposal}}
+        if "conditional_support_departments" in proposal:
+            confirmed["conditional_support_departments"] = [
+                dep for dep in proposal["conditional_support_departments"] if dep != primary and dep not in support
+            ]
         if proposal.get("review_points"):
             confirmed["review_points"] = _confirm_points(proposal, d.review_points or [], [primary, *support])
         elif d.review_points:

@@ -205,12 +205,49 @@ def _allow_labelled_counts(claim, evidence):
     return re.sub(_LABELLED_COUNT.pattern + r"\s*개", normalize, claim)
 
 
+_LABELLED_UNIT_COUNT = re.compile(
+    r"(?<![가-힣A-Za-z0-9])(?P<role>상자|박스|팔레트|파렛트|포대|양품|제품)\s*(?:수량|수)?\s*[:：]?\s*"
+    r"(?P<number>\d+(?:,\d{3})*)(?!\d|[,.]\d)(?:\s*개(?!월|입)|(?=\s*(?:$|[·;|,]|\.(?!\d))))"
+)
+
+
+_NUMBER_THEN_PACKAGE = re.compile(
+    r"(?<![\d.,+-])(?P<number>\d+(?:,\d{3})*)\s*(?P<role>상자|박스|팔레트|파렛트|포대)"
+)
+
+
+def _check_package_counts(claim, evidence):
+    by_role = {}
+    aliases = {"박스": "상자", "파렛트": "팔레트"}
+    for pattern in (_LABELLED_UNIT_COUNT, _NUMBER_THEN_PACKAGE):
+        for match in pattern.finditer(evidence):
+            role = aliases.get(match['role'], match['role'])
+            by_role.setdefault(role, set()).add(match['number'].replace(',', ''))
+
+    def normalize(match):
+        role = aliases.get(match['role'], match['role'])
+        value = match['number'].replace(',', '')
+        values = by_role.get(role)
+        if values is None:
+            piece_roles = {"제품", "양품"}
+            if any(value in counts and (role in piece_roles) != (other in piece_roles)
+                   for other, counts in by_role.items()):
+                raise ValueError("인용 근거에서 해당 수량에 연결된 단위가 다릅니다.")
+            return match[0]
+        if value not in values:
+            raise ValueError("포장 단위별 수량이 인용 근거와 다릅니다.")
+        return match[0].removesuffix('개')
+
+    return _LABELLED_UNIT_COUNT.sub(normalize, claim)
+
+
 def _check_summary(text, citations):
     evidence = "\n".join(citation["quote"] for citation in citations)
     _check_order_summary(text, citations[0]["quote"])
     count_text = text
     if _BARE_ORDER_ZERO.search(evidence):
         count_text = _ORDER_ZERO_WITH_UNIT.sub("", text)
+    count_text = _check_package_counts(count_text, evidence)
     count_text = _allow_labelled_counts(count_text, evidence)
     unsupported = _item_counts(count_text) - _item_counts(evidence)
     if unsupported:
@@ -542,7 +579,7 @@ def _extract_batch(client, batch, context, sources, pending):
 
 
 def _table_row_keys(sources):
-    """Index only rows with an explicit first-cell R-number, using source table boundaries."""
+    """Index requirement and schedule identifiers within their source table."""
     keys = {}
     table = None
     previous = None
@@ -559,7 +596,7 @@ def _table_row_keys(sources):
                 table = (chunk, 0)
             previous = (signature, span["end"])
             first = source["text"].partition(" · ")[0]
-            match = re.fullmatch(re.escape(signature[1][0]) + r":\s*(R[0-9]+)", first)
+            match = re.fullmatch(re.escape(signature[1][0]) + r":\s*(R[0-9]+|[A-Z]+-[0-9]+)", first)
             if match:
                 keys[chunk] = [(source["text"], table, match[1])]
             continue
@@ -569,7 +606,7 @@ def _table_row_keys(sources):
             if not line.lstrip().startswith("|"):
                 block += 1
                 continue
-            match = re.match(r"^\s*\|\s*(R[0-9]+)\s*\|", line)
+            match = re.match(r"^\s*\|\s*(R[0-9]+|[A-Z]+-[0-9]+)\s*\|", line)
             if match:
                 keys.setdefault(chunk, []).append((line, (chunk, block), match[1]))
     return keys
