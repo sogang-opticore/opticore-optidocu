@@ -256,7 +256,12 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                 point["customer_inquiry_contacts"] = contacts
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
-        instruction = _ROUTE
+        instruction = _ROUTE + (
+            " 날짜마다 고객이 그때까지 요청한 행동과 대상을 확인한다. 회신이나 견적 제출 기한만 있으면"
+            " 고객 회신·제출 책임을 맡는 부서를 근거에서 찾는다. 날짜만으로 생산 또는 납품 일정 검토를 추가하지 않는다."
+            " 납품·출하 가능성을 묻는 경우에는 그 가능성을 판단하는 부서를 주관으로 검토한다."
+            " 회신 시한과 납품 목표일이 함께 있으면 두 날짜를 구분하고, 실질 검토와 고객 회신 역할을 각각 근거로 설명한다."
+        )
         if routing_rules:
             payload["company_routing_rules"] = routing_rules
             payload["review_points"] = points
