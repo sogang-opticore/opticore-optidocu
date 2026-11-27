@@ -445,6 +445,16 @@ def _review_timing_coverage(rows, sources, pending):
                 detail += ". 다른 자료에서 같은 표현 확인, 적용 도면 확인 필요: " + ", ".join(cross_document)
             if related:
                 detail += ". 대조할 통과 항목: " + ", ".join(sorted(related))
+            if src.get("is_drawing") and related:
+                # Preserve the source for review without changing the accepted requirement.
+                reference = {"chunk_id": src["chunk_id"], "document_id": src.get("document_id"),
+                             "filename": src.get("filename"), "origins": src.get("origins", []),
+                             "quote": sentence, "detail": detail}
+                for row in rows:
+                    if row["requirement_id"] in related:
+                        refs = row.setdefault("drawing_review_references", [])
+                        if reference not in refs:
+                            refs.append(reference)
             if pending is None:
                 raise ModelError(detail)
             warning = next((w for w in pending if w.get("chunk_id") == src["chunk_id"]

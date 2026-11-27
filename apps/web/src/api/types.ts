@@ -96,6 +96,7 @@ export interface Requirement {
   text: string
   kind: RequirementKind
   response_required?: boolean
+  drawing_review_references?: Citation[]
   citations: Citation[]
   conflict_ids: string[]
   source_requirement_ids?: string[]

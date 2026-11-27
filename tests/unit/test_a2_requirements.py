@@ -829,3 +829,37 @@ def test_extraneous_count_preserves_complete_customer_requirement_row():
     assert row["text"] == quote
     assert row["citations"][0]["quote"] == quote
     assert row["response_required"] and not pending
+
+
+@pytest.mark.parametrize("part,first,second,process", [
+    ("감속기", "외경", "경도", "열처리"),
+    ("커넥터", "길이", "폭", "세척"),
+])
+def test_partial_drawing_timing_is_linked_as_reference(part, first, second, process):
+    asked = f"{part}의 {process} 후 도면 {first}을 검사한다."
+    drawing = f"{first}은 {process} 후, {second}는 {process} 전 검사한다."
+    client = Scripted(("A2.extract", {"items": [item(asked, "S1", asked)]}),
+                      ("A2.extract", {"items": [item(drawing, "S2", drawing, "source_condition")]}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "request", "text": asked},
+                            {"chunk_id": "note", "filename": "part.md", "is_drawing": True, "text": drawing}], pending=pending)
+    ref, = row["drawing_review_references"]
+    assert row["text"] == asked and row["response_required"]
+    assert ref["chunk_id"] == "note" and ref["quote"] == drawing
+    assert second in pending[0]["detail"]
+
+
+def test_requested_inspection_timing_is_retained_with_both_sources():
+    asked = "슬리브 외경과 경도의 열처리 전후 검사 가능 여부를 회신해 주세요."
+    drawing = "외경은 열처리 후, 경도는 열처리 전 검사한다."
+    client = Scripted(
+        ("A2.extract", {"items": [item(asked, "S1", asked)]}),
+        ("A2.extract", {"items": [item(drawing, "S2", drawing, "drawing_review",
+                                      {"source_id": "S1", "quote": asked})]}),
+        ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}),
+    )
+    pending = []
+    row, = extract(client, [{"chunk_id": "mail", "text": asked},
+                            {"chunk_id": "drawing", "is_drawing": True, "text": drawing}], pending=pending)
+    assert row["response_required"] and drawing in row["text"] and not pending
+    assert {c["chunk_id"] for c in row["citations"]} == {"mail", "drawing"}
