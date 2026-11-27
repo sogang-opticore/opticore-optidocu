@@ -214,3 +214,26 @@ def test_persistent_assignment_contradiction_leaves_question_for_reviewer():
     row, = propose(Scripted([questions, bad, bad]), requirements, departments, lambda _: history)
     assert row["primary_department"] is None and row["support_departments"] == []
     assert "담당자가" in row["rationale"]
+
+
+@pytest.mark.parametrize('quote, expected', [
+    ('홀 중심 간격 25 mm를 확인한다.', False),
+    ('홀 중심 간격 25 mm를 검사성적서에 기록한다.', True),
+])
+def test_report_recording_question_needs_evidence_on_its_drawing(quote, expected):
+    row = dict(requirement_id='B7', kind='drawing_review', text=quote, citations=[{'quote': quote}])
+    question = '홀 중심 간격을 검사성적서에 기재할 수 있습니까?'
+    output = {'questions': [dict(questions['questions'][0], question=question)]}
+    client = Scripted([output, suggestion])
+    result, = propose(client, [row], departments, lambda _: history)
+    assert (result['question'] == question) is expected
+    assert '25 mm' in result['review_points'][0]['text']
+    if not expected:
+        assert '성적서' not in result['question'] and '25 mm' in result['question']
+    assert client.calls[-1][1]['question'] == result['question']
+
+
+def test_unassigned_current_conclusion_in_connective_form():
+    bad = dict(suggestion, rationale='따라서 primary_department는 null로 두고, 회신 책임은 확인해야 한다.')
+    row, = propose(Scripted([questions, bad, bad]), requirements, departments, lambda _: history)
+    assert row['primary_department'] is None and row['support_departments'] == []

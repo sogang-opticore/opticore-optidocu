@@ -116,6 +116,22 @@ def _needs_response(row):
     return row.get("response_required", row.get("kind") not in ("drawing_identity", "source_condition"))
 
 
+_REPORT_RECORDING = re.compile(r"(?:성적서|검사보고서|측정보고서)[^.!?;。\n]*(?:기록|기재)")
+
+
+def _drawing_question(question, points, batch):
+    if not _REPORT_RECORDING.search(question):
+        return question
+    rows = [batch[p["requirement_id"]] for p in points if p["kind"] == "customer"]
+    for row in rows:
+        if row.get("kind") != "drawing_review" and not row.get("drawing_conditions"):
+            continue
+        if not any(_REPORT_RECORDING.search(c.get("quote", "")) for c in row.get("citations", [])):
+            demands = " ".join(dict.fromkeys(r["text"].strip() for r in rows))
+            return f"{demands} 위 요구를 충족할 수 있는지 확인해 주세요."
+    return question
+
+
 def _checked_questions(output, batch, sources_by_demand):
     direct = []
     questions = []
@@ -139,7 +155,8 @@ def _checked_questions(output, batch, sources_by_demand):
                 text = demand["text"]  # The customer obligation is anchored by A2, not by the question writer.
             points.append({"kind": point.kind, "requirement_id": rid, "text": text,
                            "reason": point.reason.strip(), "source_requirement_ids": list(allowed_sources)})
-        questions.append((question.requirement_id, question.question.strip(), points))
+        text = _drawing_question(question.question.strip(), points, batch)
+        questions.append((question.requirement_id, text, points))
     if sorted(direct) != sorted(batch):
         raise ValueError("각 고객 요구에 정확히 하나의 customer 검토 항목이 필요합니다.")
     return questions
@@ -276,7 +293,7 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                 active_support = [d for d in decision.support_departments if d not in conditional]
                 _check_departments(decision.primary_department, active_support, directory)
                 if decision.primary_department and re.search(
-                    r"(?:primary_department|주관\s*부서)(?:를|을|는|은)?\s*(?:null로\s*(?:두었|뒀)|미지정으로\s*(?:두었|뒀|남겼))",
+                    r"(?:primary_department|주관\s*부서)(?:를|을|는|은)?\s*(?:null로\s*(?:두었|뒀|두고|둔다|둡니다)|미지정으로\s*(?:두었|뒀|두고|둔다|둡니다|남겼))",
                     decision.rationale, re.I,
                 ):
                     if attempt:
