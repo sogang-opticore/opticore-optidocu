@@ -250,7 +250,12 @@ _DELIVERY_CHECK = "고객 원문의 희망 납품일과 선행조건을 각각 �
 
 
 def _missing_delivery_date(text):
-    return re.search(r"(?:납품일|납기일?|도착일)[^.!?]{0,55}(?:일자|날짜|일정|일시|납품일|납기일)[^.!?]{0,18}(?:미기재|미명시|없|제시되지|명시되지|기재되지)", text)
+    delivery = r"(?:납품\s*(?:일자|일정|날짜|일)|납기(?:일자|일정|일)?|도착\s*(?:일자|일정|날짜|일))"
+    no_date = r"(?:미기재|미명시|없|(?:제시|명시|기재|표시)되지|(?:제시|명시|기재|표시)되어\s*있지)"
+    direct = r"(?:이|가|은|는|도)?\s*(?:(?:구체적|명시적)(?:으로)?\s*)?"
+    qualified = r"[^.!?\n]{0,55}(?:일자|날짜|일정|일시)[^.!?\n]{0,18}"
+    return re.search(delivery + "(?:" + direct + "|" + qualified + ")" + no_date, text)
+
 
 
 def _scope_gap(claim, quotes):

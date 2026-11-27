@@ -294,6 +294,9 @@ def test_draft_keeps_scope_of_the_quoted_source(claim, quote, keep):
     ("가격 유효기간과 지급조건을 표시한다.", "견적 유효기간을 표시한다.", True),
     ("가격 유효기간과 지급조건을 표시한다.", "유효기간과 결제조건을 표시한다.", False),
     ("희망 납품일의 구체 일자가 제시되지 않았다.", "초도 도착 희망일 2027-01-12", True),
+    ("희망 납품일이 명시되지 않았습니다.", "시제품 도착 희망일 2027-01-12", True),
+    ("납기일이 미기재 상태입니다.", "납기일이 미기재 상태입니다.", False),
+    ("납품일의 선행조건이 명시되지 않았습니다.", "납기 7월", False),
     ("희망 납품일은 제안 일정이다.", "도착 희망일 2027-01-12", False),
 ])
 def test_scope_of_delivery_and_commercial_fields(claim, quote, flagged):
