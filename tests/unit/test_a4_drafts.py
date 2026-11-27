@@ -287,3 +287,15 @@ def test_draft_keeps_scope_of_the_quoted_source(claim, quote, keep):
     assert bool(result["statements"]) == keep
     if not keep:
         assert result["open_questions"]
+
+
+@pytest.mark.parametrize(("claim", "quote", "flagged"), [
+    ("가격유효기간·지급조건을 각각 표시해야 합니다.", "조건부 견적은 가격과 범위를 구분한다.", True),
+    ("가격 유효기간과 지급조건을 표시한다.", "견적 유효기간을 표시한다.", True),
+    ("가격 유효기간과 지급조건을 표시한다.", "유효기간과 결제조건을 표시한다.", False),
+    ("희망 납품일의 구체 일자가 제시되지 않았다.", "초도 도착 희망일 2027-01-12", True),
+    ("희망 납품일은 제안 일정이다.", "도착 희망일 2027-01-12", False),
+])
+def test_scope_of_delivery_and_commercial_fields(claim, quote, flagged):
+    from optidocu.a_pipeline.a4 import _scope_gap
+    assert bool(_scope_gap(claim, quote)) == flagged

@@ -93,7 +93,7 @@ _COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·
 적용될 수 없으면 conflicting에 두 원문 항목을 모두 연결한다. dependencies에는 고객 회신 요구의
 requirement_id와 이에 실제 영향을 주는 별도 source_condition 또는 drawing_identity의 condition_id를
 기록한다. 같은 파일·품번에 있다는 이유로 무관한 납기나 산출물에 연결하지 않는다.
-확실하지 않은 쌍은 생략한다. ID는 이번 입력에 있는 값을 사용한다."""
+사용 공정·검사 결과를 보고하도록 한 요구와 그 대상 도면의 공정·검사 기준 식별자가 대응하면 dependencies에 연결한다. 도면 기준과 실제 수행 결과를 구분하고, 같은 품번만으로 실제 사용이나 승인을 추정하지 않는다. 확실하지 않은 쌍은 생략한다. ID는 이번 입력에 있는 값을 사용한다."""
 
 
 def _batches(rows: Iterable[dict], budget: int):

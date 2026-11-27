@@ -246,6 +246,13 @@ def _display_quote(claim, quote, passage):
     return quote
 
 
+_DELIVERY_CHECK = "고객 원문의 희망 납품일과 선행조건을 각각 확인해 주세요."
+
+
+def _missing_delivery_date(text):
+    return re.search(r"(?:납품일|납기일?|도착일)[^.!?]{0,55}(?:일자|날짜|일정|일시|납품일|납기일)[^.!?]{0,18}(?:미기재|미명시|없|제시되지|명시되지|기재되지)", text)
+
+
 def _scope_gap(claim, quotes):
     """Flag an explicit change of obligation visible in the displayed evidence."""
     completed = r"(?:완성본|완료본|최종본)\s*(?:을|를)?\s*제출"
@@ -261,9 +268,13 @@ def _scope_gap(claim, quotes):
     if (re.search(r"문서\s*상태(?:가|는|를|[:：])\s*['‘]?(?:미발행|검토기록)", claim)
             and re.search(r"문서\s*상태\s*[:：]\s*발행", quotes)):
         return "문서 발행 상태와 검토기록의 승인 효력을 각각 확인해 주세요."
-    if ("납기" in quotes and re.search(r"가격\s*유효기간|지급\s*조건", claim)
-            and not re.search(r"가격|견적|유효기간|지급|결제", quotes)):
-        return "가격 유효기간과 지급조건에 직접 대응하는 근거를 확인해 주세요."
+    commercial_fields = ((r"(?:가격|견적)\s*유효\s*기간", r"유효\s*기간"),
+                         (r"(?:지급|결제|지불)\s*조건", r"(?:지급|결제|지불)\s*조건"))
+    for field, evidence in commercial_fields:
+        if re.search(field, claim) and not re.search(evidence, quotes):
+            return "가격 유효기간과 지급조건에 직접 대응하는 근거를 확인해 주세요."
+    if _missing_delivery_date(claim) and not _missing_delivery_date(quotes):
+        return _DELIVERY_CHECK
     return None
 
 
@@ -284,7 +295,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     expected_kind = {"customer_requirement": "current_rfq", "company_document": "company_document",
                      "precedent": "historical_reply"}
     statements = []
-    gaps = [q.strip() for q in draft.open_questions if q.strip()]
+    gaps = [_DELIVERY_CHECK if _missing_delivery_date(q) else q.strip() for q in draft.open_questions if q.strip()]
     for statement in draft.statements:
         if not all(c.source_id in sources and _has_quote(sources[c.source_id]["text"], c.quote)
                    for c in statement.citations):
