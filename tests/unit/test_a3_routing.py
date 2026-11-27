@@ -237,3 +237,15 @@ def test_unassigned_current_conclusion_in_connective_form():
     bad = dict(suggestion, rationale='따라서 primary_department는 null로 두고, 회신 책임은 확인해야 한다.')
     row, = propose(Scripted([questions, bad, bad]), requirements, departments, lambda _: history)
     assert row['primary_department'] is None and row['support_departments'] == []
+
+
+@pytest.mark.parametrize(("kind", "quote", "question"), [
+    ("drawing_review", "구멍 지름 5 mm", "구멍 지름을 검사성적서에 반영할 수 있습니까?"),
+    ("requirement", "시제품은 3월 2일 도착 희망", "도착 일정을 성적서에 기록할 수 있습니까?"),
+])
+def test_question_keeps_requested_scope_for_reports(kind, quote, question):
+    row = dict(requirement_id="B7", kind=kind, text=quote, citations=[{"quote": quote}])
+    output = {"questions": [dict(questions["questions"][0], question=question)]}
+    result, = propose(Scripted([output, suggestion]), [row], departments, lambda _: history)
+    assert quote in result["question"]
+    assert "성적서" not in result["question"]

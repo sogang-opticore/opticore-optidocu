@@ -116,23 +116,22 @@ def _needs_response(row):
     return row.get("response_required", row.get("kind") not in ("drawing_identity", "source_condition"))
 
 
-_REPORT_RECORDING = re.compile(r"(?:성적서|검사보고서|측정보고서)[^.!?;。\n]*(?:기록|기재)")
+_REPORT_RECORDING = re.compile(r"(?:성적서|검사보고서|측정보고서)[^.!?;。\n]*(?:기록|기재|반영|표기|수록|작성)")
 
 
-def _drawing_question(question, points, batch):
+def _ground_report_question(question, points, records):
     if not _REPORT_RECORDING.search(question):
         return question
-    rows = [batch[p["requirement_id"]] for p in points if p["kind"] == "customer"]
+    rows = [records[p["requirement_id"]] for p in points if p["kind"] == "customer"]
     for row in rows:
-        if row.get("kind") != "drawing_review" and not row.get("drawing_conditions"):
-            continue
-        if not any(_REPORT_RECORDING.search(c.get("quote", "")) for c in row.get("citations", [])):
+        related = [row, *(records[rid] for rid in row.get("source_requirement_ids", []) if rid in records)]
+        if not any(_REPORT_RECORDING.search(c.get("quote", "")) for r in related for c in r.get("citations", [])):
             demands = " ".join(dict.fromkeys(r["text"].strip() for r in rows))
             return f"{demands} 위 요구를 충족할 수 있는지 확인해 주세요."
     return question
 
 
-def _checked_questions(output, batch, sources_by_demand):
+def _checked_questions(output, batch, sources_by_demand, records):
     direct = []
     questions = []
     for question in output.questions:
@@ -155,7 +154,7 @@ def _checked_questions(output, batch, sources_by_demand):
                 text = demand["text"]  # The customer obligation is anchored by A2, not by the question writer.
             points.append({"kind": point.kind, "requirement_id": rid, "text": text,
                            "reason": point.reason.strip(), "source_requirement_ids": list(allowed_sources)})
-        text = _drawing_question(question.question.strip(), points, batch)
+        text = _ground_report_question(question.question.strip(), points, records)
         questions.append((question.requirement_id, text, points))
     if sorted(direct) != sorted(batch):
         raise ValueError("각 고객 요구에 정확히 하나의 customer 검토 항목이 필요합니다.")
@@ -172,7 +171,7 @@ def _question_batch(client, batch, records, sources_by_demand):
     for attempt in range(2):
         output = client.complete("A3.questions", _QUESTIONS, payload, _Questions)
         try:
-            return _checked_questions(output, batch, sources_by_demand)
+            return _checked_questions(output, batch, sources_by_demand, records)
         except ValueError as exc:
             if attempt:
                 if len(batch) == 1:
