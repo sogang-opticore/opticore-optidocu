@@ -57,8 +57,18 @@ def test_benchmark_history_stays_inside_the_intake_allowlist(case):
 def rfq_text(case: str) -> str:
     """신규 RFQ 의 고객 문서 글(링크 이름만) — 요청번호는 지워 번호 일치만으로 찾지 못하게 한다."""
     folder = DATA / "rfqs" / case
-    text = strip_links("\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.md")) if "mail" not in p.name))[0]
+    text = strip_links("\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.md")) if "mail" not in p.name.casefold()))[0]
     return re.sub(r"REQ-[BC]-2025-\d{4}\S*|QTE-\S+", "", text)
+
+
+@pytest.mark.parametrize("mail_name", ["request-mail.md", "MAIL.md", "Request-Mail.md"])
+def test_rfq_text_excludes_mail_regardless_of_case(tmp_path, monkeypatch, mail_name):
+    monkeypatch.setitem(rfq_text.__globals__, "DATA", tmp_path)
+    folder = tmp_path / "rfqs" / "sample"
+    folder.mkdir(parents=True)
+    (folder / mail_name).write_text("mail-only", encoding="utf-8")
+    (folder / "rfq.md").write_text("request-only", encoding="utf-8")
+    assert rfq_text("sample").strip() == "request-only"
 
 
 def request_query(case: str) -> str:
