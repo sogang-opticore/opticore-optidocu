@@ -161,3 +161,38 @@ def test_submission_preserves_selected_sources_and_labels_their_use():
     assert reply["selected_sources"] == [dict(source_id=k, use_label=v) for k, v in zip(keys, expected)]
     draft_labels = {s["source_id"]: s["use_label"] for s in preview["sources"]}
     assert [draft_labels[k] for k in keys] == expected
+
+
+@pytest.mark.parametrize(("reviews", "expected"), [
+    ([("keep", "")], "검수 후 75개 예약 제안"),
+    ([("rewrite", "검수 후 75개 예약 제안"), ("keep", "")], "검수 후 75개 예약 제안"),
+    ([("rewrite", "예약 완료"), ("rewrite", "예약 제안")], None),
+    ([("hold", "")], None),
+])
+def test_reviews_only_historical_statement(reviews, expected):
+    history = dict(HIT, text="검수 후 75개 예약 제안")
+    original = history["text"] if reviews[0][0] == "keep" else "75개 예약 완료"
+    row = dict(statement("precedent", history["text"]), text=original)
+    pending = iter(reviews)
+
+    class Reviewer(Model):
+        def complete(self, stage, prompt, payload, schema):
+            if stage == "A4.draft":
+                return super().complete(stage, prompt, payload, schema)
+            assert stage == "A4.history_review"
+            decision, text = next(pending)
+            return schema(decision=decision, text=text)
+
+    result = draft_reply(Reviewer([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[], evidence=[history])
+    assert [r["text"] for r in result["statements"]] == ([expected] if expected else [])
+    if not expected:
+        assert result["open_questions"]
+
+
+def test_decimal_quantity_and_month_day_boundary():
+    from optidocu.a_pipeline.a4 import _ambiguous_date_quantity
+
+    assert _ambiguous_date_quantity("예약 0.3개", [{"text": "예약0.3/18 서명"}])
+    assert not _ambiguous_date_quantity("예약 0개, 3월 18일", [{"text": "예약0.3/18 서명"}])
+    assert not _ambiguous_date_quantity("검사 결과 0.3 mm", [{"text": "검사 결과 0.3 mm"}])
