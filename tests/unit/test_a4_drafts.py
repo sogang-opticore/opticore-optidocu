@@ -246,3 +246,44 @@ def test_drawing_dimensions_cannot_change_axes_or_diameter():
     st["text"] = "전개 x 24, 전개 y 38, 지름 8.5"
     result = draft_reply(Model([st]), question=QUESTION, department="시험실", rfq_chunks=[source], evidence=[])
     assert result["statements"][0]["text"] == st["text"]
+@pytest.mark.parametrize("text,quote,kept", [
+    ("두 부서가 공동 확인해야 합니다.", "기술은 기술팀, 비용은 구매팀 창구입니다.", False),
+    ("두 부서가 공동 확인해야 합니다.", "두 부서가 공동 확인해야 합니다.", True),
+    ("과거 PRG-Z-2 적용 실적입니다.", "당시 주문량은 50개입니다.", False),
+    ("과거 PRG-Z-2 적용 실적입니다.", "당시 PRG-Z-2 적용 실적입니다.", True),
+])
+def test_draft_requires_direct_evidence_for_roles_and_identifiers(text, quote, kept):
+    row = statement("precedent", quote)
+    row["text"] = text
+    answer = draft_reply(Model([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[], evidence=[{**HIT, "text": quote}])
+    assert bool(answer["statements"]) is kept
+
+
+def test_distinguishes_issued_document_from_approval():
+    quote = "문서상태: 발행 / 승인효력 없음"
+    row = {"basis": "customer_requirement", "text": "문서상태가 발행이나 승인효력이 없는 검토기록입니다.",
+           "citations": [{"source_id": "r", "quote": quote}]}
+    answer = draft_reply(Model([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[{"chunk_id": "r", "text": quote}], evidence=[])
+    assert "문서상태는 발행이며 승인 효력이 없는" in answer["statements"][0]["text"]
+
+
+@pytest.mark.parametrize("claim,quote,keep", [
+    ("검증 완료본을 제출해야 합니다.", "검증 계획만 제출해 주세요.", False),
+    ("완성본을 제출할 필요 없습니다.", "계획만 요청하며 완성본을 제출할 필요 없습니다.", True),
+    ("검증 완료본을 제출해야 합니다.", "검증 완료본을 제출해 주세요.", True),
+    ("일괄 보류합니다.", "버전 불일치 시 제출 보류", False),
+    ("버전 불일치 시 보류합니다.", "버전 불일치 시 제출 보류", True),
+    ("문서상태는 검토기록입니다.", "문서상태: 발행 / 승인효력 없음", False),
+    ("문서상태는 발행입니다.", "문서상태: 발행 / 승인효력 없음", True),
+    ("가격 유효기간과 지급조건은 미확정입니다.", "양산 납기는 미확정입니다.", False),
+    ("가격 유효기간은 별도 확인입니다.", "가격 유효기간은 별도 확인. 납기 미정.", True),
+])
+def test_draft_keeps_scope_of_the_quoted_source(claim, quote, keep):
+    row = {"basis": "customer_requirement", "text": claim, "citations": [{"source_id": "s", "quote": quote}]}
+    result = draft_reply(Model([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[{"chunk_id": "s", "text": quote}], evidence=[])
+    assert bool(result["statements"]) == keep
+    if not keep:
+        assert result["open_questions"]

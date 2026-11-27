@@ -201,3 +201,16 @@ def test_unmet_conditional_department_is_excluded_from_active_support(monkeypatc
     result, = a3.propose(ConditionalModel(), [], ['분석', '측정', '조달'], lambda _: [], routing_rules=rules)
     assert result['support_departments'] == ['측정']
     assert result['conditional_support_departments'] == ['조달']
+def test_assigned_department_must_agree_with_explanation():
+    bad = {**suggestion, "rationale": "이번 질문은 primary_department를 null로 두었다."}
+    client = Scripted([questions, bad, suggestion])
+    result, = propose(client, requirements, departments, lambda _: history)
+    assert result["rationale"] == suggestion["rationale"]
+    assert "validation_feedback" in client.calls[-1][1]
+
+
+def test_persistent_assignment_contradiction_leaves_question_for_reviewer():
+    bad = {**suggestion, "rationale": "primary_department를 null로 두었다."}
+    row, = propose(Scripted([questions, bad, bad]), requirements, departments, lambda _: history)
+    assert row["primary_department"] is None and row["support_departments"] == []
+    assert "담당자가" in row["rationale"]

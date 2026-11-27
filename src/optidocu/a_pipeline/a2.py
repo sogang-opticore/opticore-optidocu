@@ -470,6 +470,55 @@ def _review_timing_coverage(rows, sources, pending):
 
 
 _DRAWING_USE = re.compile(r"(?:표|도면|사양서|규격서|목록)(?:를|을|가|이)? *우선|(?:입증|증명|보증|의미)하지 *않|(?:결과|근거|증빙)(?:가|이)? *(?:아님|아닙)")
+def _review_explicit_fields(rows, sources, pending, *, restore=False):
+    """Preserve explicit source facts without inferring a new customer obligation."""
+    for sid, src in sources.items():
+        for line in src["text"].splitlines():
+            feature = re.match(r"^특성\s*:\s*([\w.-]+)\s*·\s*(.+)", line.strip())
+            fields = []
+            if feature and src.get("is_drawing"):
+                fields.append(feature[1])
+                for cell in feature[2].split(" · "):
+                    label, sep, value = cell.partition(":")
+                    if sep and re.search(r"좌표|전개|공칭|치수|요구|^[xy]\b", label, re.I):
+                        fields.extend(re.findall(r"[φΦØ±]?[+-]?\d+(?:\.\d+)?", value))
+            codes = re.findall(r"(?:공정|검사|표면사양)\s*[:：]?\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)", line)
+            if not fields and not codes:
+                continue
+            bodies = [row["text"] for row in rows if any(
+                c["chunk_id"] == src["chunk_id"] for c in row["citations"])]
+            def mentions(body, token):
+                prefix = "" if token[0] in "±φΦØ+-" else r"(?<![A-Za-z0-9.])"
+                return re.search(prefix + re.escape(token) + r"(?![A-Za-z0-9]|\.\d|-[A-Za-z0-9])", body, re.I)
+            missing = [code for code in codes if not any(mentions(b, code) for b in bodies)]
+            if fields and not any(all(mentions(b, token) for token in fields) for b in bodies):
+                missing.append(feature[1] + " 치수")
+            if not missing:
+                continue
+            # Only verbatim structured rows and standalone specification lists are safe to restore.
+            code_list = re.fullmatch(
+                r"(?:\s*(?:공정|검사|표면사양)\s*[:：]?\s+[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\s*[,·;.]?)+\s*", line)
+            if restore and ((feature and fields and len(fields) > 1) or code_list):
+                cite = _citation(_Quote(source_id=sid, quote=line), {sid: [src["text"]]}, sources)
+                rows.append({"text": line, "kind": "source_condition",
+                             "citations": [cite], "drawing_conditions": []})
+                continue
+            detail = "원문 조건이 해당 위치를 인용한 요구 본문에 반영됐는지 확인: " + ", ".join(missing)
+            if restore:
+                continue
+            if pending is None:
+                raise ModelError(detail)
+            existing = next((w for w in pending if w.get("chunk_id") == src["chunk_id"]
+                             and w.get("proposed_citation", {}).get("quote") == line), None)
+            if existing:
+                if detail not in existing["detail"]:
+                    existing["detail"] += ". " + detail
+                continue
+            pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                            "text": line, "detail": detail, "chunk_id": src["chunk_id"],
+                            "document_id": src.get("document_id"), "filename": src.get("filename"),
+                            "origins": src.get("origins", []),
+                            "proposed_citation": {"source_id": sid, "quote": line}})
 
 
 def _validated_item(item, body, requests, context_only, sources):
@@ -664,6 +713,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                 continue
             note = _citation(_Quote(source_id=sid, quote=sentence), {sid: [source["text"]]}, known)
             candidates.append({"kind": "source_condition", "text": note["quote"], "citations": [note], "drawing_conditions": []})
+    _review_explicit_fields(candidates, known, pending, restore=True)
     result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
     by_chunk = {s["chunk_id"]: s for s in known.values()}
     use_notes = defaultdict(set)
@@ -682,6 +732,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                         if rid not in row["source_requirement_ids"]:
                             row["source_requirement_ids"].append(rid)
     _review_timing_coverage(result, known, pending)
+    _review_explicit_fields(result, known, pending)
     return result
 
 

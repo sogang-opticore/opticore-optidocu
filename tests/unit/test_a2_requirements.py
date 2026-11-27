@@ -863,3 +863,57 @@ def test_requested_inspection_timing_is_retained_with_both_sources():
                             {"chunk_id": "drawing", "is_drawing": True, "text": drawing}], pending=pending)
     assert row["response_required"] and drawing in row["text"] and not pending
     assert {c["chunk_id"] for c in row["citations"]} == {"mail", "drawing"}
+@pytest.mark.parametrize("feature", ["H8", "S14"])
+def test_omitted_dimension_stays_visible_for_review(feature):
+    line = f"특성: {feature} · 전개 x: 23 · 전개 y: 59 · 형식·공칭mm: φ8.5"
+    source = {"chunk_id": "drawing", "text": line, "is_drawing": True}
+    for summary, flagged in [(line, False), (line.replace(feature, "H1"), True)]:
+        from optidocu.a_pipeline.a2 import _review_explicit_fields
+        pending = []
+        _review_explicit_fields([{"text": summary, "citations": [{"chunk_id": "drawing"}]}],
+                                {"S1": source}, pending)
+        assert bool(pending) == flagged
+        if flagged:
+            assert pending[0]["proposed_citation"]["quote"] == line
+
+
+def test_process_codes_can_be_covered_in_separate_rows():
+    from optidocu.a_pipeline.a2 import _review_explicit_fields
+    source = {"chunk_id": "spec", "text": "공정 RT-Z1, 검사 IP-K2, 표면사양 FS-R3."}
+    rows = [{"text": c, "citations": [{"chunk_id": "spec"}]} for c in ("공정 RT-Z1", "검사 IP-K2", "표면사양 FS-R3")]
+    pending = []
+    _review_explicit_fields(rows, {"S1": source}, pending)
+    assert not pending
+    _review_explicit_fields(rows[1:], {"S1": source}, pending)
+    assert "RT-Z1" in pending[0]["detail"]
+
+
+@pytest.mark.parametrize("source,is_drawing", [
+    ("특성: Z9 · 전개 x: 21 · 전개 y: 73 · 형식·공칭mm: φ7", True),
+    ("공정 RT-Z90-R2, 검사 IP-U4, 표면사양 FS-T8.", False),
+])
+def test_omitted_explicit_condition_is_available_to_the_downstream_question(source, is_drawing):
+    from optidocu.a_pipeline.a3 import _questions
+    demand = "첨부 사양으로 검토해 회신해 주세요."
+    items = [item(demand, "S1", demand)]
+    responses = [("A2.extract", {"items": items})]
+    if is_drawing:
+        responses.append(("A2.extract", {"items": []}))
+    responses.append(("A2.consolidate", {"equivalent": [], "conflicting": [],
+                       "dependencies": [{"requirement_id": "R001", "condition_id": "R002"}]}))
+    pending = []
+    rows = extract(Scripted(*responses), [{"chunk_id": "request", "text": demand},
+                   {"chunk_id": "spec", "text": source, "is_drawing": is_drawing}], pending=pending)
+    requirement, condition = rows
+    assert condition["text"] == condition["citations"][0]["quote"] == source
+    assert not condition["response_required"] and not pending
+    assert condition["requirement_id"] in requirement["source_requirement_ids"]
+
+    class Reviewer:
+        def complete(self, stage, prompt, payload, schema):
+            assert source in str(payload)
+            return schema.model_validate({"questions": [{"requirement_id": "R001", "question": demand,
+                "review_points": [{"requirement_id": "R001", "kind": "customer", "text": demand,
+                                  "reason": "명시된 요청", "source_requirement_ids": ["R001", "R002"]}]}]})
+
+    assert _questions(Reviewer(), rows)

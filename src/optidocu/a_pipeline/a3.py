@@ -275,6 +275,18 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                 _check_departments(decision.primary_department, conditional, directory)
                 active_support = [d for d in decision.support_departments if d not in conditional]
                 _check_departments(decision.primary_department, active_support, directory)
+                if decision.primary_department and re.search(
+                    r"(?:primary_department|주관\s*부서)(?:를|을|는|은)?\s*(?:null로\s*(?:두었|뒀)|미지정으로\s*(?:두었|뒀|남겼))",
+                    decision.rationale, re.I,
+                ):
+                    if attempt:
+                        decision.primary_department = None
+                        decision.support_departments = []
+                        active_support = []
+                        conditional = []
+                        decision.rationale = "주관 필드와 배정 설명이 재검토 후에도 달라 담당자가 배정을 확인해야 합니다."
+                    else:
+                        raise ValueError("주관 필드와 설명의 미지정 결론이 서로 다릅니다. 해당 질문의 근거를 다시 대조하세요.")
                 if any(e not in hits for e in decision.evidence_ids):
                     raise ValueError("검색 결과에 없는 배정 근거 ID다")
                 if (decision.primary_department or active_support or conditional) and not decision.evidence_ids:

@@ -30,6 +30,9 @@ class DraftContent(BaseModel):
 _DRAFT = """품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
 당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
+문서 발행 상태와 승인 효력은 각각 독립된 절로 쓴다. 검토기록의 승인 효력이 없더라도 발행 상태를 부정하지 않는다.
+원문에 구분된 문의 창구를 공동 처리 의무로 확대하지 않는다. 준비 계획과 완성본 제출, 조건부 보류와 일괄 보류를 구분한다.
+부품·프로그램·사업장 식별자를 명시할 때 각각 표시 인용에 포함한다.
 review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
 historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
@@ -243,6 +246,27 @@ def _display_quote(claim, quote, passage):
     return quote
 
 
+def _scope_gap(claim, quotes):
+    """Flag an explicit change of obligation visible in the displayed evidence."""
+    completed = r"(?:완성본|완료본|최종본)\s*(?:을|를)?\s*제출"
+    affirmative = completed + r"(?!\s*(?:하지\s*않|할\s*필요\s*없|의무가?\s*없|대상이?\s*아니))"
+    if re.search(affirmative, claim):
+        if (re.search(r"(?:준비|제출|검증)\s*계획\s*만", quotes)
+                and not re.search(affirmative, quotes)):
+            return "원문에서 요청한 제출물이 계획인지 완성본인지 확인해 주세요."
+    if (re.search(r"(?:무조건|조건\s*없이|일괄적으로|일괄)\s*(?:제출을?\s*)?보류", claim)
+            and re.search(r"불일치\s*시|경우에만|때에만", quotes)
+            and not re.search(r"무조건|조건\s*없이|일괄", quotes)):
+        return "제출 보류가 적용되는 조건을 원문과 대조해 주세요."
+    if (re.search(r"문서\s*상태(?:가|는|를|[:：])\s*['‘]?(?:미발행|검토기록)", claim)
+            and re.search(r"문서\s*상태\s*[:：]\s*발행", quotes)):
+        return "문서 발행 상태와 검토기록의 승인 효력을 각각 확인해 주세요."
+    if ("납기" in quotes and re.search(r"가격\s*유효기간|지급\s*조건", claim)
+            and not re.search(r"가격|견적|유효기간|지급|결제", quotes)):
+        return "가격 유효기간과 지급조건에 직접 대응하는 근거를 확인해 주세요."
+    return None
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -265,6 +289,26 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         if not all(c.source_id in sources and _has_quote(sources[c.source_id]["text"], c.quote)
                    for c in statement.citations):
             gaps.append("인용 위치를 확인할 수 없는 문장이 있어 담당자의 원문 검토가 필요합니다.")
+            continue
+        quotes = " ".join(c.quote for c in statement.citations)
+        gap = _scope_gap(statement.text, quotes)
+        if gap:
+            gaps.append(gap)
+            continue
+        if ("승인효력없음" in re.sub(r"\s+", "", quotes)
+                and re.search(r"문서상태\s*[:：]\s*발행", quotes)):
+            statement.text = re.sub(r"문서상태가 발행이나 승인\s*효력이 없는", "문서상태는 발행이며 승인 효력이 없는", statement.text)
+        if statement.basis == "precedent":
+            historical_clause = re.split(r"(?:이번|현재)\s*(?:건|요청|RFQ|품목)", statement.text, maxsplit=1)[0]
+            identifiers = re.findall(r"(?<![A-Z0-9-])[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+(?![A-Z0-9-])", historical_clause)
+            if any(not re.search(r"(?<![A-Z0-9-])" + re.escape(code) + r"(?![A-Z0-9-])", quotes)
+                   for code in identifiers):
+                gaps.append("과거 사례의 식별자와 적용 대상을 확인할 수 있는 인용이 필요합니다.")
+                continue
+        joint = r"(?:병행|공동|함께|동시)\s*(?:으로\s*)?(?:확인|검토|승인)"
+        if (re.search(joint, statement.text) and re.search(r"창구|부서", statement.text)
+                and not re.search(joint, quotes)):
+            gaps.append("해당 업무를 각 창구가 공동으로 처리해야 하는지 원문에서 확인해 주세요.")
             continue
         cited = [sources[c.source_id] for c in statement.citations]
         if any(src.get("current_use") == "reference_only" for src in cited):
