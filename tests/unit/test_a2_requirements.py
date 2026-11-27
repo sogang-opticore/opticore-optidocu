@@ -819,3 +819,13 @@ def test_distinct_schedule_codes_in_same_table_have_distinct_row_keys():
     keys = _table_row_keys(sources)
     assert keys['8'][0][1] == keys['9'][0][1]
     assert keys['8'][0][2] != keys['9'][0][2]
+
+
+def test_extraneous_count_preserves_complete_customer_requirement_row():
+    quote = "요구ID: P17 · 요구 내용: 개별 포장 및 검사일 라벨 부착 · 대상: 샘플"
+    client = Scripted(("A2.extract", {"items": [item("800개 개별 포장 및 검사일 라벨 부착", "S1", quote)]}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "packing", "text": quote}], pending=pending)
+    assert row["text"] == quote
+    assert row["citations"][0]["quote"] == quote
+    assert row["response_required"] and not pending

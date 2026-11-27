@@ -241,6 +241,10 @@ def _check_package_counts(claim, evidence):
     return _LABELLED_UNIT_COUNT.sub(normalize, claim)
 
 
+class _UnsupportedItemCount(ValueError):
+    pass
+
+
 def _check_summary(text, citations):
     evidence = "\n".join(citation["quote"] for citation in citations)
     _check_order_summary(text, citations[0]["quote"])
@@ -251,7 +255,7 @@ def _check_summary(text, citations):
     count_text = _allow_labelled_counts(count_text, evidence)
     unsupported = _item_counts(count_text) - _item_counts(evidence)
     if unsupported:
-        raise ValueError("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
+        raise _UnsupportedItemCount("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
     if _FEASIBILITY.search(evidence) and _ASSERTED_ACTION.search(text) and not _ASSERTED_ACTION.search(evidence):
         raise ValueError("원문은 가능 여부를 묻습니다. 확약이나 완료 사실로 바꾸지 마세요.")
 
@@ -488,7 +492,18 @@ def _validated_item(item, body, requests, context_only, sources):
         explicit = _citation(item.review_request, requests, sources)
         if explicit != main:
             citations.append(explicit)
-    _check_summary(item.text, citations)
+    try:
+        _check_summary(item.text, citations)
+    except _UnsupportedItemCount:
+        # A complete, explicitly labelled requirement row can stand on its own.
+        quote = main["quote"]
+        if (item.kind != "requirement" or len(citations) != 1
+                or quote != sources[item.citation.source_id]["text"].strip()
+                or not re.search(r"(?:^|·)\s*요구\s*내용\s*:\s*[^·\s]", quote)
+                or item.text == quote):
+            raise
+        item = item.model_copy(update={"text": quote})
+        _check_summary(item.text, citations)
     for sentence, pairs in _timing_conditions(sources[item.citation.source_id]["text"]):
         for subject, step, when in pairs:
             opposite = "후" if when.endswith("전") else "전"

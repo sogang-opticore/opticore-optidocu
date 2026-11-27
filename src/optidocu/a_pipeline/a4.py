@@ -27,7 +27,7 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
+_DRAFT = """품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
 당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
 review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
@@ -212,6 +212,22 @@ def _review_history(client, statement, cited):
     return None
 
 
+_PART_CODE = re.compile(r"(?<![A-Za-z0-9-])[A-Za-z]+(?:-[A-Za-z0-9]+)+(?![A-Za-z0-9-])")
+_VALUE = r"[+-]?\d+(?:\.\d+)?"
+_AXIS = re.compile(rf"(?<![a-zA-Z0-9/-])([xy])\s*[:=]?\s*({_VALUE})", re.I)
+_XY = re.compile(rf"(?<![a-zA-Z])x/y\s*[:=]?\s*({_VALUE})\s*/\s*({_VALUE})", re.I)
+_DIAMETER = re.compile(rf"(?:[φΦØ⌀]|(?:지름|직경)\s*[:=]?)\s*({_VALUE})")
+
+
+def _technical_details(text):
+    details = {code.upper() for code in _PART_CODE.findall(text) if any(c.isdigit() for c in code)}
+    details.update(f"{axis.lower()} {value}" for axis, value in _AXIS.findall(text))
+    for x, y in _XY.findall(text):
+        details.update((f"x {x}", f"y {y}"))
+    details.update(f"φ{value}" for value in _DIAMETER.findall(text))
+    return details
+
+
 def _display_quote(claim, quote, passage):
     """Include the surrounding passage if another clause supplies words of the claim."""
     if claim.strip() in quote or quote == passage:
@@ -304,6 +320,16 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         for citation in row["citations"]:
             passage = sources[citation["source_id"]]["text"]
             citation["quote"] = _display_quote(statement.text, citation["quote"], passage)
+        details = _technical_details(statement.text)
+        missing = details.difference(*(_technical_details(c["quote"]) for c in row["citations"]))
+        if missing:
+            passages = [sources[c["source_id"]]["text"] for c in row["citations"]]
+            if missing.difference(*map(_technical_details, passages)):
+                gaps.append(f"{department}에서 식별자·치수 {', '.join(sorted(missing))}의 원문 근거를 확인해 주세요.")
+                continue
+            for citation, passage in zip(row["citations"], passages):
+                if missing & _technical_details(passage):
+                    citation["quote"] = passage
         statements.append(row)
     _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:

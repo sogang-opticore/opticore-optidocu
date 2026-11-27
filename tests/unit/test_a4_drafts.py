@@ -217,3 +217,32 @@ def test_multi_clause_paraphrase_displays_support_for_both_claims():
     row['text'] = '일정은 조건부로 검토했고 최종 납기는 정해지지 않았다.'
     result = draft_reply(Model([row]), question=QUESTION, department='시험실', rfq_chunks=[], evidence=[evidence])
     assert result['statements'][0]['citations'][0]['quote'] == evidence['text']
+
+
+@pytest.mark.parametrize(("claim", "quote"), [
+    ("품번 Z-XP240을 적용한다.", "작업 라벨을 확인한다."),
+    ("전개 x 24, 전개 y 38, 지름 φ8.5이다.", "외형은 종전대로 유지한다."),
+])
+def test_unsubstantiated_drawing_details_go_to_open_questions(claim, quote):
+    source = {"chunk_id": "drawing", "text": quote}
+    st = {"basis": "customer_requirement", "text": claim,
+          "citations": [{"source_id": "drawing", "quote": quote}]}
+    result = draft_reply(Model([st]), question=QUESTION, department="시험실", rfq_chunks=[source], evidence=[])
+    assert not result["statements"]
+    assert any("원문 근거" in question for question in result["open_questions"])
+    source["text"] = quote + " " + claim
+    result = draft_reply(Model([st]), question=QUESTION, department="시험실", rfq_chunks=[source], evidence=[])
+    assert result["statements"][0]["text"] == claim
+    assert claim in result["statements"][0]["citations"][0]["quote"]
+
+
+def test_drawing_dimensions_cannot_change_axes_or_diameter():
+    quote = "전개 x/y: 24 / 38 · φ8.5"
+    source = {"chunk_id": "drawing", "text": quote}
+    st = {"basis": "customer_requirement", "text": "전개 x 38, 전개 y 24, φ8.5",
+          "citations": [{"source_id": "drawing", "quote": quote}]}
+    result = draft_reply(Model([st]), question=QUESTION, department="시험실", rfq_chunks=[source], evidence=[])
+    assert not result["statements"]
+    st["text"] = "전개 x 24, 전개 y 38, 지름 8.5"
+    result = draft_reply(Model([st]), question=QUESTION, department="시험실", rfq_chunks=[source], evidence=[])
+    assert result["statements"][0]["text"] == st["text"]
