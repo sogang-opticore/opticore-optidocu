@@ -5,7 +5,6 @@
 - 검색: 신규 RFQ 원문이 스스로 밝힌 선행 요청(예: D01 → REQ-B-2025-0021 = H21)을, 요청번호를 지운 질의로도 찾는가.
   실제 설정과 같은 E5 모델이 필요해 `OPTIDOCU_E5_DIR` 이 없으면 건너뛴다.
 - 메일 접수: 한글 첨부 이름 · HTML 본문 · 서명 이미지 · 전달 메일 · 메일 첨부와 같은 파일의 별도 업로드.
-남은 한계는 xfail(strict)로 적어 둔다.
 """
 import io
 import json
@@ -119,7 +118,6 @@ def test_long_request_query_improves_with_rfq_codes(index):
     assert with_codes >= 3 and with_codes > baseline_hits, (baseline, result)
 
 
-@pytest.mark.xfail(strict=True, reason="남은 한계: RFQ 표 전체를 한 질의로 쓰면 식별자를 더해도 일부 선행 사례가 상위 5건 밖이다")
 def test_long_request_query_with_codes_finds_every_predecessor(index):
     result = ranks(index, request_query, rfq_codes)
     assert all(rank for _, rank, _ in result.values()), result
