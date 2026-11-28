@@ -27,7 +27,7 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
+_DRAFT = """내부 요구사항 추적 번호는 초안에 쓰지 않는다. 고객이 붙인 번호는 이번 RFQ 인용문에서 확인될 때만 그대로 쓴다. 고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
 품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
 당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
@@ -297,6 +297,15 @@ def _scope_gap(claim, quotes):
     return None
 
 
+def _customer_visible_text(text, requirement_id, customer_quotes):
+    if not re.fullmatch(r"R[0-9]+", requirement_id):
+        return text
+    token = rf"(?<![A-Za-z0-9_-]){re.escape(requirement_id)}(?![A-Za-z0-9_-])"
+    if any(re.search(token, quote) for quote in customer_quotes):
+        return text
+    return re.sub(rf"(?:고객 요구\s+)?{token}", "해당 항목", text)
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -396,7 +405,10 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         for citation in row["citations"]:
             passage = sources[citation["source_id"]]["text"]
             citation["quote"] = _display_quote(statement.text, citation["quote"], passage)
-        details = _technical_details(statement.text)
+        customer_quotes = [citation["quote"] for citation in row["citations"]
+                           if sources[citation["source_id"]]["kind"] == "current_rfq"]
+        row["text"] = _customer_visible_text(row["text"], question["requirement_id"], customer_quotes)
+        details = _technical_details(row["text"])
         missing = details.difference(*(_technical_details(c["quote"]) for c in row["citations"]))
         if missing:
             passages = [sources[c["source_id"]]["text"] for c in row["citations"]]

@@ -321,3 +321,19 @@ def test_contact_is_not_internal_assignment(quote, claim, kept):
     assert bool(result["statements"]) == kept
     if not kept:
         assert any("내부 검토 담당" in q for q in result["open_questions"])
+
+
+@pytest.mark.parametrize("quote,expected", [
+    ("외형을 검사합니다.", "해당 항목은 외형을 검사합니다."),
+    ("고객 요구 R040은 외형을 검사합니다.", "고객 요구 R040은 외형을 검사합니다."),
+    ("부품 ABC-R040의 외형을 검사합니다.", "해당 항목은 외형을 검사합니다."),
+])
+def test_customer_draft_grounds_tracking_number_in_current_quote(quote, expected):
+    row = {"basis": "customer_requirement", "text": "고객 요구 R040은 외형을 검사합니다.",
+           "citations": [{"source_id": "drawing", "quote": quote}]}
+    result = draft_reply(Model([row]), question=dict(QUESTION, requirement_id="R040"),
+                         department="시험실", rfq_chunks=[{"chunk_id": "drawing", "text": quote}], evidence=[])
+    assert result["requirement_id"] == "R040"
+    assert result["statements"][0]["text"] == expected
+    assert expected in result["draft_text"]
+    assert result["statements"][0]["citations"] == row["citations"]
