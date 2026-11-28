@@ -416,3 +416,21 @@ def test_customer_review_assignment_keeps_only_roles_named_in_source(quote, expe
     result = draft_reply(Model([row]), question=QUESTION, department="개발",
                          rfq_chunks=[dict(chunk_id="spec", text=quote)], evidence=[])
     assert [s["text"] for s in result["statements"]] == [expected]
+
+
+@pytest.mark.parametrize("claim,quote,keep", [
+    ("요구표의 요구번호 R842는 샘플 일정을 제시한다.", "샘플 도착 희망일은 10월 9일이다.", False),
+    ("요구번호 REQ-36에 따르면 기한은 금요일이다.", "검토 기한은 금요일이다.", False),
+    ("출하 조건은 요구번호 R1에 해당한다.", "수량조건: QTY-37 · 요청값: 120개 × 3회 · 확약 아님", False),
+    ("요구사항 번호 R84에 따르면 검사가 필요하다.", "부품: PT-R84 · 요구번호: R842 · 검사 필요", False),
+    ("요구표의 요구번호 R842는 샘플 일정을 제시한다.", "요구번호: R842 · 요구: 샘플 일정 제시", True),
+])
+def test_number_introduction_uses_its_own_displayed_citation(claim, quote, keep):
+    citation = {"source_id": "row", "quote": quote}
+    model = Model([{"basis": "customer_requirement", "text": claim, "citations": [citation]}])
+    result = draft_reply(model, question=QUESTION, department="시험실", rfq_chunks=[
+        {"chunk_id": "row", "text": quote}, {"chunk_id": "other", "text": claim},
+    ], evidence=[])
+    expected = claim if keep else quote
+    assert result["statements"] == [{"basis": "customer_requirement", "text": expected, "citations": [citation]}]
+    assert expected in result["draft_text"]

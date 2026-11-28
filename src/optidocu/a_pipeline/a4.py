@@ -27,7 +27,7 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """도면 특성과 일반 검사 조건은 각각 인용한다. 요구번호를 언급할 때에는 번호가 적힌 자료를 명시한다. 일반 검사 조건을 요약할 때 요구표에 명시된 고객 번호는 “요구표의 요구번호 …”로 보존한다. 자료가 함께 제공된 사실만으로 같은 요구번호나 개별 적용 관계를 단정하지 않는다. 관계가 불명확하면 그 관계만 open_questions에서 질문한다. 내부 요구사항 추적 번호는 초안에 쓰지 않는다. 고객이 붙인 번호는 이번 RFQ 인용문에서 확인될 때만 그대로 쓴다. 고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
+_DRAFT = """도면 특성과 일반 검사 조건은 각각 인용한다. 요구번호를 언급할 때에는 번호가 적힌 자료를 명시한다. 일반 검사 조건을 요약할 때 요구표에 명시된 고객 번호는 “요구표의 요구번호 …”로 보존한다. 자료가 함께 제공된 사실만으로 같은 요구번호나 개별 적용 관계를 단정하지 않는다. 관계가 불명확하면 그 관계만 open_questions에서 질문한다. 내부 요구사항 추적 번호는 초안에 쓰지 않는다. 고객이 붙인 요구번호는 그 문장의 이번 RFQ 인용문에서 확인될 때만 쓴다. 근거에 요구번호가 없으면 번호 소개 없이 원문 조건을 서술한다. 고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
 품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
 당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
@@ -306,6 +306,19 @@ def _scope_gap(claim, quotes):
     return None
 
 
+def _unsupported_requirement_number(text, quotes):
+    label = r"요구(?:사항)? *번호 *[:：]? *"
+    identifier = r"([A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*)(?![A-Za-z0-9_-])"
+    for match in re.finditer(label + identifier, text):
+        number = match[1]
+        if not any(char.isdigit() for char in number):
+            continue
+        token = rf"(?<![A-Za-z0-9_-]){re.escape(number)}(?![A-Za-z0-9_-])"
+        if not any(re.search(token, quote) for quote in quotes):
+            return True
+    return False
+
+
 def _customer_visible_text(text, requirement_id, customer_quotes):
     if not re.fullmatch(r"R[0-9]+", requirement_id):
         return text
@@ -471,6 +484,12 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             citation["quote"] = _display_quote(statement.text, citation["quote"], passage)
         customer_quotes = [citation["quote"] for citation in row["citations"]
                            if sources[citation["source_id"]]["kind"] == "current_rfq"]
+        if row["basis"] == "customer_requirement" and _unsupported_requirement_number(row["text"], customer_quotes):
+            # A number-only cross-reference has no useful paraphrase once its number is removed.
+            for citation in row["citations"]:
+                if sources[citation["source_id"]]["kind"] == "current_rfq":
+                    statements.append(dict(basis=row["basis"], text=citation["quote"], citations=[citation]))
+            continue
         row["text"] = _customer_visible_text(row["text"], question["requirement_id"], customer_quotes)
         row["text"] = _attribute_requirement_number(row["text"], customer_quotes)
         details = _technical_details(row["text"])
