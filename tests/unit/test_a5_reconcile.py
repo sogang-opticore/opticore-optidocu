@@ -121,7 +121,8 @@ def test_cross_check_inside_one_question_is_skipped():
                     for row in payload["claims"]]
             common = {"reason": "같은 답", "requery": "", "customer_suitable": True}
             return schema(groups=[{**common, "question_id": "Q1", "relationship": "equivalent", "claims": refs}],
-                          cross_checks=[{**common, "question_id": "Q1", "relationship": "equivalent", "claims": refs}])
+                          cross_checks=[{**common, "question_id": "Q1", "relationship": "equivalent",
+                                         "claims": refs[::-1], "reason": "두 부서의 답변이 같습니다."}])
 
     report = reconcile(Within(), assignments=[assignment()],
                        submissions=[reply("품질", "측정은 3점입니다."), reply("설계", "측정은 3점입니다.")])
