@@ -230,6 +230,37 @@ def _remove_restatements(client, questions, records):
     return result
 
 
+_SUPPORT_LIST = r"(?:협조\s*(?:부서|후보)(?:\s*(?:후보|목록))?|support_departments)"
+_EXCLUSION = (r"(?:(?:포함|제안|지정|선정|등록)하지\s*않(?:았다|았습니다|는다|습니다)"
+              r"|제외(?:했다|했습니다|한다|합니다|하였다|하였습니다))(?=$|[\s,])")
+
+
+def _excluded_support(rationale, active_support, directory):
+    """Match explicit exclusions from this proposal, scoped to the named department."""
+    if not active_support:
+        return []
+    names = "|".join(re.escape(name) for name in sorted(directory, key=len, reverse=True))
+    excluded = set()
+    for sentence in re.split(r"[.!?;\n]", rationale):
+        mentions = list(re.finditer(rf"(?<![가-힣A-Za-z0-9])(?:{names})", sentence))
+        for index, mention in enumerate(mentions):
+            department = mention.group()
+            if department not in active_support:
+                continue
+            end = mentions[index + 1].start() if index + 1 < len(mentions) else len(sentence)
+            clause = sentence[mention.end():end]
+            scope = sentence[:mention.start()]
+            periods = re.findall(r"과거|이전|당시|사례에서|H[0-9]+에서|이번|현재 제안|support_departments",
+                                 scope + clause)
+            if periods and periods[-1] not in {"이번", "현재 제안", "support_departments"}:
+                continue
+            if re.search(rf"{_SUPPORT_LIST}(?:에[서도는]*|[으]?로[는도]?)?\s*(?:{_EXCLUSION})", clause):
+                excluded.add(department)
+            elif re.search(rf"{_SUPPORT_LIST}에서\s*$", scope) and re.match(rf"(?:을|를)\s*(?:{_EXCLUSION})", clause):
+                excluded.add(department)
+    return [name for name in active_support if name in excluded]
+
+
 def _check_departments(primary, support, directory):
     if primary is not None and primary not in directory:
         raise ValueError("등록 조직 목록에 없는 주관 부서다")
@@ -307,6 +338,16 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                         decision.rationale = "주관 필드와 배정 설명이 재검토 후에도 달라 담당자가 배정을 확인해야 합니다."
                     else:
                         raise ValueError("주관 필드와 설명의 미지정 결론이 서로 다릅니다. 해당 질문의 근거를 다시 대조하세요.")
+                excluded = _excluded_support(decision.rationale, active_support, directory)
+                if excluded:
+                    names = ", ".join(excluded)
+                    if not attempt:
+                        raise ValueError(f"협조 목록에는 {names}이(가) 있지만 설명에서는 제외했습니다. "
+                                         "같은 근거로 이번 협조 목록과 설명을 다시 대조하세요.")
+                    active_support = [name for name in active_support if name not in excluded]
+                    decision.rationale = (f"담당자 확인 필요 — {names} 협조 여부. "
+                                          "재검토 후에도 목록과 설명이 달라 협조 제안을 보류했습니다. "
+                                          + decision.rationale)
                 if any(e not in hits for e in decision.evidence_ids):
                     raise ValueError("검색 결과에 없는 배정 근거 ID다")
                 if (decision.primary_department or active_support or conditional) and not decision.evidence_ids:

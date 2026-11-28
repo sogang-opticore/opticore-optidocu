@@ -249,3 +249,34 @@ def test_question_keeps_requested_scope_for_reports(kind, quote, question):
     result, = propose(Scripted([output, suggestion]), [row], departments, lambda _: history)
     assert quote in result["question"]
     assert "성적서" not in result["question"]
+
+
+@pytest.mark.parametrize("department", ["정비소", "운영처"])
+def test_repeated_support_conflict_holds_only_named_department(department):
+    other = next(d for d in departments if d not in (department, "회수담당"))
+    conflict = dict(suggestion, support_departments=[department, other],
+                    rationale=f"{department}는 협조 후보에서 제외했다.")
+    client = Scripted([questions, conflict, conflict])
+    result, = propose(client, requirements, departments, lambda _: history)
+    assert department in client.calls[-1][1]["validation_feedback"]
+    assert result["primary_department"] == "회수담당"
+    assert result["support_departments"] == [other]
+    assert f"담당자 확인 필요 — {department} 협조 여부" in result["rationale"]
+
+
+@pytest.mark.parametrize("text", ["과거 사례에서는 정비소를 협조 후보에서 제외했다.",
+                                  "이번에는 정비소가 필요하나 과거 사례에서는 정비소를 협조 후보에서 제외했다.",
+                                  "정비소를 협조 후보에서 제외했다는 뜻은 아니다.",
+                                  "정비소를 이번 협조 후보로 제안한다. 과거 코드 대응은 미확인이다."])
+def test_support_history_and_uncertainty_preserve_candidate(text):
+    client = Scripted([questions, dict(suggestion, rationale=text)])
+    result, = propose(client, requirements, departments, lambda _: history)
+    assert result["support_departments"] == ["정비소"]
+    assert result["rationale"] == text
+
+
+def test_support_retry_can_retain_candidate_when_explanation_is_corrected():
+    client = Scripted([questions, dict(suggestion, rationale="정비소는 협조 후보에 포함하지 않았다."), suggestion])
+    result, = propose(client, requirements, departments, lambda _: history)
+    assert result["support_departments"] == ["정비소"]
+    assert result["rationale"] == suggestion["rationale"]
