@@ -34,7 +34,7 @@ statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원�
 문서 발행 상태와 승인 효력은 각각 독립된 절로 쓴다. 검토기록의 승인 효력이 없더라도 발행 상태를 부정하지 않는다.
 원문에 구분된 문의 창구를 공동 처리 의무로 확대하지 않는다. 준비 계획과 완성본 제출, 조건부 보류와 일괄 보류를 구분한다.
 부품·프로그램·사업장 식별자를 명시할 때 각각 표시 인용에 포함한다.
-review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
+A3의 주관·협조 배정과 초안 작성 부서는 내부 정보다. 고객 요구 문장에 검토 주체를 넣을 때는 그 주체와 업무를 지정한 이번 RFQ 원문을 그대로 인용한다. review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
 historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
 인용 원문이 해당 품목·수량의 실제 제조 완료를 명시할 때만 제조 실적으로 서술한다. 계획, 일정 검토, 조건부 제안은 해당 상태와 조건을 유지한다. 포장 수량 계산, 로트 수, 문서 작성 완료만으로 제조 완료를 추론하지 않는다. 같은 문서에 계획과 완료가 섞이면 각 품목·수량에 연결된 상태를 따로 확인한다.
@@ -259,6 +259,15 @@ def _missing_delivery_date(text):
 
 
 
+def _states_assigned_role(text, departments):
+    teams = "|".join(re.escape(name) for name in sorted(filter(None, departments), key=len, reverse=True))
+    team = rf"(?<![가-힣A-Za-z0-9])(?:{teams})(?:\s*(?:부서|팀))?"
+    action = (r"(?:검토|확인|검사|승인|담당|주관)(?:할|해야|한다|합니다|하도록|를\s*담당)"
+              r"|(?:주관|협조|검토|담당)\s*(?:부서|주체|담당)(?:로|으로|이다|입니다)")
+    return re.search(rf"{team}(?:에서|에게|이|가|은|는|을|를)?\s*(?:공동으로\s*|함께\s*)?{action}"
+                     rf"|(?:검토|주관|협조|담당)\s*부서\s*[:：]\s*{team}", text)
+
+
 def _contact_assignment_gap(claim, citations, department):
     if not any(re.search(r"창구|문의처|연락처|질의처", c.quote) for c in citations):
         return None
@@ -360,6 +369,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     expected_kind = {"customer_requirement": "current_rfq", "company_document": "company_document",
                      "precedent": "historical_reply"}
     statements = []
+    assignment_quotes = []
     gaps = [_DELIVERY_CHECK if _missing_delivery_date(q) else q.strip() for q in draft.open_questions if q.strip()]
     for statement in draft.statements:
         if not all(c.source_id in sources and _has_quote(sources[c.source_id]["text"], c.quote)
@@ -444,6 +454,15 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                                                 citations=[citation]).model_dump())
                 gaps.append(f"인용한 검사 조건이 도면 특성 {feature}에도 적용되는지 확인해 주세요.")
                 continue
+        if statement.basis == "customer_requirement" and _states_assigned_role(statement.text, assigned):
+            # A3 identifies *our* reviewers. Show what the customer actually said,
+            # including the technical requirement when it was in the same sentence.
+            current = [c for c in statement.citations if sources[c.source_id]["kind"] == "current_rfq"]
+            if not any(statement.text.strip() == c.quote.strip() for c in current):
+                assignment_quotes.extend(current)
+                if not any(_states_assigned_role(c.quote, assigned) for c in current):
+                    gaps.append("고객 원문에서 이 업무의 내부 검토 담당을 지정했는지 확인해 주세요.")
+                continue
         row = statement.model_dump()
         # A paraphrase can combine several sentences in the same cited passage.
         # Keep a short verbatim quote when it already contains the entire claim.
@@ -465,6 +484,14 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                 if missing & _technical_details(passage):
                     citation["quote"] = passage
         statements.append(row)
+    shown = {(c["source_id"], c["quote"]) for row in statements if row["basis"] == "customer_requirement"
+             for c in row["citations"]}
+    for citation in assignment_quotes:
+        key = (citation.source_id, citation.quote)
+        if key not in shown:
+            statements.append(Statement(basis="customer_requirement", text=citation.quote,
+                                        citations=[citation]).model_dump())
+            shown.add(key)
     _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")

@@ -389,3 +389,30 @@ def test_requirement_number_names_its_cited_table(number, prefix):
     assert drawing["text"] == _Q030_DRAWING
     assert inspection["text"] == f"요구표의 요구번호 {number}는 기존 검사를 유지합니다."
     assert inspection["citations"] == [{"source_id": "inspection", "quote": quote}]
+
+
+@pytest.mark.parametrize("reviewers", [("자재팀", "설계팀"), ("공정", "검사실")])
+def test_internal_reviewers_are_not_customer_instructions(reviewers):
+    lead, support = reviewers
+    question = dict(QUESTION, primary_department=lead, support_departments=[support])
+    quote = "포장: 밀봉 상태 유지"
+    claim = f"밀봉 상태는 {lead}과 {support}이 검토할 항목으로 제시되어 있다."
+    def row(text):
+        return dict(basis="customer_requirement", text=text, citations=[dict(source_id="spec", quote=quote)])
+    for rows in ([row(claim)], [row(claim), row(quote)]):
+        result = draft_reply(Model(rows), question=question, department=lead,
+                             rfq_chunks=[dict(chunk_id="spec", text=quote)], evidence=[])
+        assert [s["text"] for s in result["statements"]] == [quote]
+        assert any("내부 검토 담당" in gap for gap in result["open_questions"])
+
+
+@pytest.mark.parametrize("quote,expected", [
+    ("시험실과 개발이 검토할 항목은 밀봉 상태다.", "시험실과 개발이 검토할 항목은 밀봉 상태다."),
+    ("시험실이 검토할 항목은 밀봉 상태다. 개발은 문의 창구다.", "시험실이 검토할 항목은 밀봉 상태다. 개발은 문의 창구다."),
+])
+def test_customer_review_assignment_keeps_only_roles_named_in_source(quote, expected):
+    row = dict(basis="customer_requirement", text="밀봉 상태는 시험실과 개발이 검토할 항목입니다.",
+               citations=[dict(source_id="spec", quote=quote)])
+    result = draft_reply(Model([row]), question=QUESTION, department="개발",
+                         rfq_chunks=[dict(chunk_id="spec", text=quote)], evidence=[])
+    assert [s["text"] for s in result["statements"]] == [expected]
