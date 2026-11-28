@@ -273,6 +273,10 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
         instruction = _ROUTE + (
+            " 배정 설명에는 이번 질문의 담당 업무와 그 판단에 필요한 근거만 적는다."
+            " 일정이 배정과 무관하면 일정이나 그 유무를 언급하지 않는다."
+            " 일정을 확인하는 질문은 제시된 날짜와 그때까지 요청한 행동을 연결한다."
+            " 필요한 날짜를 확인할 수 없으면 확인할 항목으로 남긴다. 질문에 날짜가 없다는 이유로 RFQ 전체에 일정이 없다고 단정하지 않는다."
             " 날짜마다 고객이 그때까지 요청한 행동과 대상을 확인한다. 회신이나 견적 제출 기한만 있으면"
             " 고객 회신·제출 책임을 맡는 부서를 근거에서 찾는다. 날짜만으로 생산 또는 납품 일정 검토를 추가하지 않는다."
             " 납품·출하 가능성을 묻는 경우에는 그 가능성을 판단하는 부서를 주관으로 검토한다."
