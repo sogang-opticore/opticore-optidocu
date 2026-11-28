@@ -25,8 +25,9 @@
 - 질문이 과거 사례를 직접 부르면(「H07 에서는 …」 · 「REQ-C-2025-0007 건에서는 …」) 과거 업무 이력 검색기는 **그 사례의 기록
   안에서 먼저** 찾고, 모자라는 자리만 전체 순위로 채운다(`case_focus`). 사례의 조각 글에는 사례 번호 · 요청번호가 적혀 있지
   않아(문서 머리말에만 있다), 이렇게 하지 않으면 다른 사례의 비슷한 글이 먼저 잡힌다. 사례를 가리키는 것은 ① 등록된 사례
-  번호가 질문에 낱말로 나올 때 ② 질문의 번호가 한 사례의 기록(글 · 문서 번호 · 문서 머리말의 번호)에만 나올 때다 — 여러
-  사례에 걸친 품번 · 규격 번호는 사례를 가리키지 않는다. 그렇게 찾은 검색 조각에는 `retrieved[].case_focus` 에 사례 번호가 남는다.
+  번호가 질문에 낱말로 나올 때 ② 질문의 번호가 나오는 등록 조각(글 · 문서 번호 · 문서 머리말의 번호)의 80% 이상이 한 사례의
+  기록일 때다(다른 사례가 한두 번 언급한 요청번호도 제 사례를 가리킨다) — 사내 문서와 여러 사례에 퍼진 품번 · 규격 번호는
+  사례를 가리키지 않는다. 그렇게 찾은 검색 조각에는 `retrieved[].case_focus` 에 사례 번호가 남는다.
 - 현재 RFQ 원문은 A2 를 돌리기 전에도 접수 파일에서 바로 읽는다(`sources.collect`). 주관 담당은 원문 전체, 부서 담당은
   자기에게 배정된 고객 요구가 인용한 조각만 근거가 된다(A 화면에서 보이는 범위와 같다).
 
@@ -144,8 +145,16 @@ python experiments/b-retrieval/tools/product_hits.py --budget plan \
   --params '{"history": {"chunk_size": 400, "chunk_overlap": 80}, "rfq": {"chunk_size": 400, "chunk_overlap": 80, "rrf_k": 20}}' \
   --output artifacts/b-retrieval/c-400-20.jsonl                                                            # 계획서 예산(6 · 3+3)
 python experiments/b-retrieval/tools/score.py dev artifacts/b-retrieval/product.jsonl \
-  --data-root datasets/automotive-rfq/evaluation/b-retrieval/v1.2 --top-k 6 --output artifacts/b-retrieval/product.scores.json
+  --data-root datasets/automotive-rfq/evaluation/b-retrieval/v1.2 --top-k 64 --output artifacts/b-retrieval/product.scores.json
 ```
+
+조각 수 예산은 `product_hits.py` 가 지킨다(`--budget product` = 설정의 조각 수 · `plan` = 6 · 혼합 3 + 3). 제품의 표 행은
+「열 이름: 값」으로 머리행의 열 이름을 함께 전달하므로 검색 조각 하나가 떨어진 구간 둘(머리행 줄 + 행 줄)이 될 수 있어,
+채점기에는 hit 수보다 넉넉한 `--top-k` 를 준다(`--no-table-header` 로 머리행 줄을 빼고 잴 수 있다).
+
+2026-11-29 · 개발 150문항 · 제품 기본값(코드 `4be511e`): **완전 회수 126/150**(과거 45 · 현재 48 · 혼합 33 · 사실 회수 평균 0.900).
+사례 우선 찾기를 끄면 99, 현재 RFQ 를 묶지 않고 표 원자성을 끄면 118, 과거 업무 이력을 표 통째로 · 700자로 묶으면 129 ~ 130 이었다
+(계획서 예산 · 한 값씩 바꾼 한 번의 측정 — 값은 실험으로 정한다).
 
 ## API
 
