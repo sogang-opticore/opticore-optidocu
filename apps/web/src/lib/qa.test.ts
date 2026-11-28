@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Intake, QaAnswer, ScopeAccess, WorkflowSummary } from '../api/types'
-import { answerMeta, qaStatus, rfqChoices, searchSummary } from './qa'
+import type { Intake, QaAnswer, QaCitation, ScopeAccess, WorkflowSummary } from '../api/types'
+import { answerMeta, citationGroups, QA_SCOPE, qaStatus, rfqChoices, scopeOf, searchSummary, toggleScope } from './qa'
 
 const scope: ScopeAccess = { company: 'A', division: '금속부품', is_owner: true, departments: ['A-QA'], my_departments: [] }
 const workflow = (intake_id: string, extra: Partial<WorkflowSummary> = {}) =>
@@ -47,5 +47,44 @@ describe('question answering screen', () => {
     )
     expect(qaStatus('insufficient_evidence').label).toBe('근거 부족')
     expect(qaStatus('new_status')).toEqual({ label: 'new_status', tone: 'neutral' })
+  })
+
+  it('maps the two source toggles onto the three search scopes', () => {
+    expect(scopeOf(true, false, true)).toBe('rfq')
+    expect(scopeOf(false, true, true)).toBe('history')
+    expect(scopeOf(true, true, true)).toBe('both')
+    // Without an RFQ the current-RFQ toggle counts for nothing; with neither source there is nothing to ask.
+    expect(scopeOf(true, true, false)).toBe('history')
+    expect(scopeOf(true, false, false)).toBeNull()
+    expect(scopeOf(false, false, true)).toBeNull()
+    expect(Object.keys(QA_SCOPE).sort()).toEqual(['both', 'history', 'rfq'])
+  })
+
+  it('keeps one source on when a toggle is pressed', () => {
+    const rfqOnly = { rfq: true, history: false }
+    expect(toggleScope(rfqOnly, 'history', true)).toEqual({ rfq: true, history: true })
+    expect(toggleScope({ rfq: true, history: true }, 'rfq', true)).toEqual({ rfq: false, history: true })
+    // Turning off the only source switches to the other one instead of leaving nothing to search.
+    expect(toggleScope(rfqOnly, 'rfq', true)).toEqual({ rfq: false, history: true })
+    expect(toggleScope({ rfq: false, history: true }, 'history', true)).toEqual(rfqOnly)
+    expect(toggleScope(rfqOnly, 'rfq', false)).toEqual({ rfq: false, history: true })
+  })
+
+  it('lists evidence by source, the current RFQ first, and reads answers without an origin by kind', () => {
+    const cite = (n: number, extra: Partial<QaCitation>) => ({ n, kind: 'company_document', quotes: [], ...extra }) as QaCitation
+    const groups = citationGroups([
+      cite(1, { origin: 'history' }),
+      cite(2, { origin: 'current_rfq', kind: 'current_rfq' }),
+      cite(3, { kind: 'historical_reply' }),
+      cite(4, { kind: 'current_rfq' }),
+    ])
+    expect(groups.map((g) => [g.origin, g.label, g.items.map((c) => c.n)])).toEqual([
+      ['current_rfq', '현재 RFQ', [2, 4]],
+      ['history', '과거 업무 이력', [1, 3]],
+    ])
+    expect(citationGroups([cite(1, { origin: 'history' })]).map((g) => g.origin)).toEqual(['history'])
+    expect(citationGroups([])).toEqual([])
+    const when = (iso: string) => iso.slice(0, 10)
+    expect(searchSummary({ scope: 'both', language: 'ko' }, when)).toBe('검색 범위 현재 RFQ + 과거 업무 이력 · 언어 ko')
   })
 })

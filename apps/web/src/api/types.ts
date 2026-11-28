@@ -355,6 +355,10 @@ export interface WorkflowView {
 
 export type QaStatus = 'answered' | 'premise_conflict' | 'insufficient_evidence' | 'evidence_only'
 export type EvidenceKind = 'company_document' | 'historical_reply' | 'assignment' | 'current_rfq'
+/** Where the chatbot searches: past work history only, the current RFQ only, or both (searched apart, answered together). */
+export type QaScope = 'history' | 'rfq' | 'both'
+/** Which of the two retrievers a piece of evidence came from. */
+export type QaOrigin = 'current_rfq' | 'history'
 
 export interface QaCitation {
   n: number
@@ -371,6 +375,13 @@ export interface QaCitation {
   effective_from: string | null
   effective_until: string | null
   quotes: string[]
+  origin?: QaOrigin
+  origin_label?: string
+  // Current-RFQ evidence only: the intake document, chunk and source position, so a screen can open the original there.
+  document_id?: string
+  filename?: string
+  chunk_id?: string
+  origins?: SourceOrigin[]
 }
 
 export interface QaFinding {
@@ -378,6 +389,7 @@ export interface QaFinding {
   sentence_ids: string[]
   citations: number[]
   quotes: string[]
+  origins?: QaOrigin[] // which sources this sentence of the answer rests on
 }
 
 export interface QaRetrieved {
@@ -391,10 +403,17 @@ export interface QaRetrieved {
   place: string
   similarity: number | null
   text: string
+  origin?: QaOrigin
+  rank?: number | null
+  pieces?: number
 }
 
 export interface QaAnswer {
   question: string
+  scope?: QaScope
+  scope_label?: string
+  /** The one piece of evidence the answer rests on most directly (citation number and the quoted sentence). */
+  key_citation?: { n: number; quote: string } | null
   status: QaStatus
   answer: string
   findings: QaFinding[]
@@ -409,9 +428,12 @@ export interface QaAnswer {
     as_of_source: 'request' | 'question' | 'now'
     department: string | null
     rfq_id: string | null
+    scope?: QaScope
     notes: string[]
   }
   retrieved: QaRetrieved[]
+  /** Search parameters this answer used (top-k per source, RRF, chunking); shown as-is for tuning. */
+  retrieval?: { scope: QaScope; top_k?: { history: number; rfq: number } }
   dropped: { text: string; reason: string }[]
   model: { provider: string; model: string; host: string; key_configured: boolean; calls: number }
   calls: { stage: string; status: string; duration_ms: number | null }[]

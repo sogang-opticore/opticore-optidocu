@@ -1,23 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { askQuestion, getQaModel, listIntakes, listWorkflows } from '../api/endpoints'
-import type { QaAnswer, QaModel } from '../api/types'
+import type { QaAnswer, QaCitation, QaModel } from '../api/types'
 import { ErrorBox } from '../components/ErrorBox'
 import { contextFrom } from '../lib/chatbot'
 import { formatDateTime } from '../lib/format'
-import { answerMeta, qaStatus, rfqChoices, searchSummary } from '../lib/qa'
+import { answerMeta, citationGroups, ORIGIN_LABEL, QA_SCOPE, qaStatus, rfqChoices, scopeOf, searchSummary, toggleScope } from '../lib/qa'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../sessionContext'
 
 // CHATBOT — B 파이프라인 · 문서 · 이력 질의응답 (WBS 1.2 · 화면 1.3.2)
 // 답은 근거 문장 번호로만 만들고, 인용은 원문 문장 그대로다. 근거가 없으면 지어내지 않고 그렇다고 알린다.
 // 왼쪽은 대화, 오른쪽은 고른 답의 근거다. 새 창으로 열어 RFQ 원문 · 배정 화면 옆에 두고 물을 수 있다.
-
-const EXAMPLES = [
-  '비슷한 요청은 어떤 부서가 검토했나요?',
-  '이 조건의 근거 문서는 무엇인가요?',
-  '초도품 검사 성적서는 언제까지 제출하나요?',
-]
+// 어디에서 찾을지는 토글 둘(현재 RFQ · 과거 업무 이력)로 고른다 — 하나씩 또는 둘 다(11/28 회의 · 검색 범위 세 갈래).
 
 interface Asked {
   key: number
@@ -36,11 +31,11 @@ function Elapsed({ since }: { since: number }) {
 }
 
 /** Search details for reference: shown in the server's order, values as sent (no thresholds on scores). */
-function SearchDetails({ result }: { result: QaAnswer }) {
+function SearchDetails({ result, open }: { result: QaAnswer; open: boolean }) {
   const retrieved = result.retrieved ?? []
   const dropped = result.dropped ?? []
   return (
-    <details className="mini">
+    <details className="mini" open={open}>
       <summary>검색 과정 · 찾은 자료 {retrieved.length}건</summary>
       <p className="hint">{searchSummary(result.interpretation, formatDateTime)}</p>
       {(result.interpretation?.notes ?? []).map((note) => (
@@ -51,6 +46,7 @@ function SearchDetails({ result }: { result: QaAnswer }) {
       <ol className="citations">
         {retrieved.map((r, i) => (
           <li key={r.evidence_id ?? i}>
+            {r.origin && <span className={`origin-tag origin-${r.origin}`}>{ORIGIN_LABEL[r.origin]}</span>}
             {r.kind_label} · {r.title || r.doc_id}
             {r.revision && ` · 개정 ${r.revision}`}
             <span className="muted">
@@ -94,11 +90,19 @@ function AnswerBubble({
     <div className={`chat-a${selected ? ' selected' : ''}`} onClick={onSelect}>
       <div className="item-head">
         <span className={`badge badge-${status.tone}`}>{status.label}</span>
+        {result.scope && <span className="badge badge-neutral">{QA_SCOPE[result.scope]?.label ?? result.scope_label}</span>}
         <span className="muted small">근거 {result.citations.length}</span>
       </div>
       {result.findings.length > 0 ? (
         result.findings.map((finding, i) => (
           <p key={i}>
+            {/* With both sources searched, each sentence says which one it rests on. */}
+            {result.scope === 'both' &&
+              (finding.origins ?? []).map((origin) => (
+                <span key={origin} className={`origin-tag origin-${origin}`}>
+                  {ORIGIN_LABEL[origin]}
+                </span>
+              ))}
             {finding.text}
             {finding.citations.map((n) => (
               <button
@@ -123,9 +127,33 @@ function AnswerBubble({
   )
 }
 
+function Evidence({ c, id, active, keyQuote }: { c: QaCitation; id: string; active: boolean; keyQuote: string | null }) {
+  return (
+    <li id={id} className={`evidence${active ? ' active' : ''}${keyQuote !== null ? ' key' : ''}`}>
+      <div>
+        <strong>[{c.n}]</strong> {c.kind_label} · {c.title || c.doc_id}
+        {c.revision && ` · 개정 ${c.revision}`}
+        {c.case_id && ` · 사례 ${c.case_id}`}
+        {c.department && ` · ${c.department}`}
+        {keyQuote !== null && <span className="badge badge-active key-mark">핵심 근거</span>}
+      </div>
+      <span className="muted small">
+        {[c.place, c.effective_from && `시행 ${c.effective_from.slice(0, 10)}`].filter(Boolean).join(' · ')}
+      </span>
+      {c.quotes.map((quote, i) => (
+        <blockquote key={i} className={quote === keyQuote ? 'key-quote' : undefined}>
+          {quote}
+        </blockquote>
+      ))}
+    </li>
+  )
+}
+
 function EvidencePane({ item, active }: { item: Asked | undefined; active: number | null }) {
   if (!item) return <p className="muted">질문하면 답에 쓴 근거가 여기에 나옵니다. 답의 [번호]를 누르면 그 근거를 강조합니다.</p>
   const { key, result } = item
+  const groups = citationGroups(result.citations)
+  const found = (result.retrieved ?? []).length
   return (
     <>
       <p className="muted small">
@@ -133,29 +161,34 @@ function EvidencePane({ item, active }: { item: Asked | undefined; active: numbe
         <br />
         {answerMeta(result)}
       </p>
-      {result.citations.length > 0 ? (
-        <ol className="stack">
-          {result.citations.map((c) => (
-            <li key={c.n} id={citeId(key, c.n)} className={`evidence${active === c.n ? ' active' : ''}`}>
-              <div>
-                <strong>[{c.n}]</strong> {c.kind_label} · {c.title || c.doc_id}
-                {c.revision && ` · 개정 ${c.revision}`}
-                {c.case_id && ` · 사례 ${c.case_id}`}
-                {c.department && ` · ${c.department}`}
-              </div>
-              <span className="muted small">
-                {[c.place, c.effective_from && `시행 ${c.effective_from.slice(0, 10)}`].filter(Boolean).join(' · ')}
-              </span>
-              {c.quotes.map((quote, i) => (
-                <blockquote key={i}>{quote}</blockquote>
+      {groups.length > 0 ? (
+        // Evidence is listed by source, never mixed: the current RFQ first, then the past work history.
+        groups.map((group) => (
+          <section key={group.origin} className="evidence-group">
+            <h4>
+              <span className={`origin-tag origin-${group.origin}`}>{group.label}</span>
+              <span className="muted small">근거 {group.items.length}</span>
+            </h4>
+            <ol className="stack">
+              {group.items.map((c) => (
+                <Evidence
+                  key={c.n}
+                  c={c}
+                  id={citeId(key, c.n)}
+                  active={active === c.n}
+                  keyQuote={result.key_citation?.n === c.n ? result.key_citation.quote : null}
+                />
               ))}
-            </li>
-          ))}
-        </ol>
+            </ol>
+          </section>
+        ))
       ) : (
-        <p className="muted">이 답에 쓴 근거가 없습니다.</p>
+        <p className="muted">
+          이 답에 쓴 근거가 없습니다.
+          {found > 0 && ` 검색된 자료 ${found}건은 아래에 그대로 있습니다 — 답의 근거로 삼기에는 질문과 맞지 않았습니다.`}
+        </p>
       )}
-      <SearchDetails result={result} />
+      <SearchDetails result={result} open={groups.length === 0 && found > 0} />
     </>
   )
 }
@@ -167,6 +200,8 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
   const [scopeIndex, setScopeIndex] = useState(0)
   const [question, setQuestion] = useState('')
   const [rfqId, setRfqId] = useState(() => params.get('rfq') ?? '')
+  // Which sources to search once an RFQ is chosen. The chatbot starts as an RFQ assistant: the current RFQ only.
+  const [sources, setSources] = useState({ rfq: true, history: false })
   const [switched, setSwitched] = useState(false)
   const [asOf, setAsOf] = useState('')
   const [department, setDepartment] = useState('')
@@ -201,7 +236,12 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
   const scope = (chosen && scopes.find((s) => s.company === chosen.company && s.division === chosen.division)) ?? scopes[scopeIndex]
   const rfq = lists.data && !chosen ? '' : rfqId
   const dept = scope?.departments.includes(department) ? department : ''
-  const conditions = [chosen?.label ?? (rfq ? '이번 RFQ' : ''), asOf && `기준일 ${asOf}`, dept && `부서 ${dept}`].filter(Boolean)
+  const conditions = [asOf && `기준일 ${asOf}`, dept && `부서 ${dept}`].filter(Boolean)
+  // Without an RFQ only the past work history can be searched; the RFQ choice is kept for when one is picked.
+  const hasRfq = Boolean(rfq)
+  const picked = hasRfq ? sources : { rfq: false, history: true }
+  const searchScope = scopeOf(picked.rfq, picked.history, hasRfq)
+  const scopeInfo = searchScope ? QA_SCOPE[searchScope] : null
   const shown = asked.find((a) => a.key === selected?.key) ?? asked.at(-1)
 
   const toEnd = () => requestAnimationFrame(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }))
@@ -214,7 +254,7 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
   async function submit(event: FormEvent) {
     event.preventDefault()
     const text = question.trim()
-    if (!scope || !text || pending) return
+    if (!scope || !text || pending || !searchScope) return
     setPending({ since: Date.now(), question: text })
     setError(null)
     setQuestion('')
@@ -224,7 +264,8 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
         company: scope.company,
         division: scope.division,
         question: text,
-        ...(rfq ? { rfq_id: rfq } : {}),
+        scope: searchScope,
+        ...(rfq && searchScope !== 'history' ? { rfq_id: rfq } : {}),
         ...(asOf ? { as_of: new Date(`${asOf}T23:59:59`).toISOString() } : {}),
         ...(dept ? { department: dept } : {}),
       })
@@ -270,9 +311,11 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
           <div className="chat-log">
             {asked.length === 0 && !pending && (
               <div className="chat-empty">
-                <p className="muted">무엇이든 물어보세요. 예시를 누르면 질문 칸에 들어갑니다.</p>
+                <p className="muted">
+                  {scopeInfo ? `${scopeInfo.label}에서 찾습니다. ` : ''}예시를 누르면 질문 칸에 들어갑니다.
+                </p>
                 <div className="actions">
-                  {EXAMPLES.map((example) => (
+                  {(scopeInfo?.examples ?? []).map((example) => (
                     <button key={example} type="button" className="button-small button-ghost" onClick={() => setQuestion(example)}>
                       {example}
                     </button>
@@ -316,10 +359,53 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit()
               }}
             />
+            <div className="scope-bar" role="group" aria-label="검색 범위">
+              <span className="scope-title">검색 범위</span>
+              <button
+                type="button"
+                className="scope-toggle"
+                aria-pressed={picked.rfq}
+                disabled={!hasRfq}
+                title={hasRfq ? QA_SCOPE.rfq.hint : 'RFQ를 고르면 켤 수 있습니다.'}
+                onClick={() => setSources((current) => toggleScope(current, 'rfq', hasRfq))}
+              >
+                현재 RFQ
+              </button>
+              <button
+                type="button"
+                className="scope-toggle"
+                aria-pressed={picked.history}
+                disabled={!hasRfq}
+                title={QA_SCOPE.history.hint}
+                onClick={() => setSources((current) => toggleScope(current, 'history', hasRfq))}
+              >
+                과거 업무 이력
+              </button>
+              <select
+                className="scope-rfq"
+                aria-label="현재 RFQ 고르기"
+                value={rfq}
+                onChange={(e) => {
+                  setRfqId(e.target.value)
+                  setSwitched(false)
+                }}
+              >
+                <option value="">RFQ 고르지 않음</option>
+                {rfqs.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="hint">
+              {scopeInfo?.hint}
+              {!hasRfq && ' RFQ를 고르면 현재 RFQ에서 찾거나 둘을 함께 볼 수 있습니다.'}
+            </p>
             <details className="mini">
               <summary>
-                검색 조건 — {scope.company} {scope.division}
-                {conditions.length ? ` · ${conditions.join(' · ')}` : ' · 과거 이력 · 사내 문서 전체'}
+                그 밖의 조건 — {scope.company} {scope.division}
+                {conditions.length ? ` · ${conditions.join(' · ')}` : ' · 기준일 지금 · 부서 전체'}
               </summary>
               <div className="grid-2">
                 {scopes.length > 1 && !chosen && (
@@ -334,23 +420,6 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
                     </select>
                   </label>
                 )}
-                <label>
-                  이번 RFQ
-                  <select
-                    value={rfq}
-                    onChange={(e) => {
-                      setRfqId(e.target.value)
-                      setSwitched(false)
-                    }}
-                  >
-                    <option value="">고르지 않음 — 과거 이력 · 사내 문서만</option>
-                    {rfqs.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <label>
                   기준일
                   <input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} />
@@ -367,10 +436,10 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
                   </select>
                 </label>
               </div>
-              <p className="hint">RFQ를 고르면 그 RFQ에서 내가 볼 수 있는 고객 요구도 근거로 씁니다. 기준일을 비우면 지금입니다.</p>
+              <p className="hint">기준일을 비우면 지금입니다. 기준일 · 부서는 과거 업무 이력을 찾을 때만 씁니다.</p>
             </details>
             <div className="actions">
-              <button type="submit" className="button" disabled={!question.trim() || pending !== null}>
+              <button type="submit" className="button" disabled={!question.trim() || pending !== null || !searchScope}>
                 {pending ? '답을 만드는 중…' : '묻기'}
               </button>
               <span className="hint">Ctrl(⌘) + Enter · 질문마다 따로 찾습니다(앞 질문을 기억하지 않음).</span>

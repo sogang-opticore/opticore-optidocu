@@ -1,5 +1,5 @@
 import { ApiError, getBlob, getFile, getJson, postForm, postJson } from './client'
-import type { Intake, Matrix, Me, QaAnswer, QaModel, WorkflowSummary, WorkflowView } from './types'
+import type { Intake, Matrix, Me, QaAnswer, QaModel, QaScope, WorkflowSummary, WorkflowView } from './types'
 
 export const getMe = () => getJson<Me>('/api/v1/a-pipeline/me')
 
@@ -82,11 +82,12 @@ export interface Question {
   division: string
   question: string
   rfq_id?: string
+  scope?: QaScope // history · rfq · both; rfq and both need rfq_id
   as_of?: string // ISO with timezone; empty means now (or a date written in the question)
   department?: string
 }
 
-/** 질의응답 — 근거 문장 번호로만 답하고, 근거가 없으면 status 가 insufficient_evidence 다. */
+/** 질의응답 — 고른 검색 범위에서만 찾아 근거 문장 번호로 답하고, 근거가 없으면 status 가 insufficient_evidence 다. */
 export const askQuestion = (body: Question) => postJson<QaAnswer>('/api/v1/qa/ask', body)
 
 export const getQaModel = () => getJson<QaModel>('/api/v1/qa/model')
