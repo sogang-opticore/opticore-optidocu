@@ -57,15 +57,15 @@ class Recording(base.CachedClient):
 
 
 def rfq_sources(spec: dict, fmt: str) -> list[dict]:
-    loaded = []
+    loaded, originals = [], {}
     for document in spec["documents"]:
         blocks = [tuple(b) for b in document["blocks"]]
         name = f"{document['document_id']}.{fmt}"
-        loaded.append(load_upload(UploadFile(document["document_id"], name, FORMAT[fmt],
-                                             render(fmt, document["title"], blocks))))
+        originals[document["document_id"]] = render(fmt, document["title"], blocks)
+        loaded.append(load_upload(UploadFile(document["document_id"], name, FORMAT[fmt], originals[document["document_id"]])))
         if loaded[-1].status != "processed":
             raise SystemExit(f"RFQ 파일을 읽지 못했다: {name} {loaded[-1].reason}")
-    return upload_sources(loaded)
+    return upload_sources(loaded, originals)          # 서버처럼 Markdown 문서의 머리말 조각까지
 
 
 def main(argv=None):

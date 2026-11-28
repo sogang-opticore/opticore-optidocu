@@ -12,8 +12,11 @@
 - 검색은 제품 코드 그대로다(`b_pipeline.service.retrieve` — E5 + BM25 + 번호의 RRF). 모델(LLM)은 부르지 않는다. 검색 입력은
   question 뿐이고, mixed 의 과거 이력 검색에는 제품이 하듯 이번 RFQ 의 품번 · 도면 번호가 번호 순위로 더해진다
   (끄려면 --no-rfq-codes). 정답 파일(gold.jsonl)은 읽지 않는다.
-- 검색 조각 하나 = hit 하나. 좌표는 그 검색 조각이 덮는 원문 줄의 처음부터 끝까지(유니코드 문자 · [start, end))다. 제품의
-  조각은 줄 단위(문단 · 목록 항목 · 표 행)라 줄 경계에서 끊긴다.
+- hit 는 검색 조각이 실제로 전달한 원문 줄의 구간(유니코드 문자 · [start, end))이다. 제품의 조각은 줄 단위(문단 · 목록
+  항목 · 표 행)라 줄 경계에서 끊긴다. 표 행은 「열 이름: 값」 꼴로 머리행의 열 이름을 함께 전달하므로, 행 글에 그 표의 열
+  이름이 모두 들어 있으면 머리행 줄도 전달한 구간으로 넣는다(끄려면 --no-table-header). 그래서 검색 조각 하나가 떨어진
+  구간 둘(머리행 + 행)이 될 수 있다 — hit 마다 `chunk`(몇 번째 검색 조각)가 있고, **조각 수 예산은 이 도구가 지킨다.**
+  score.py 에는 hit 수보다 넉넉한 --top-k 를 준다(예: 64). 전달하지 않은 줄을 사이에 낀 구간으로 덮지 않는다.
 - --params 는 `POST /api/v1/qa/retrieve` 의 params 와 같은 꼴이다(docs/B_PIPELINE.md 「검색 파라미터」).
   --budget product 는 제품 설정의 조각 수(기본 5 · mixed 3+3), plan 은 계획서의 결과 예산(6 · mixed 3+3)이다.
 - 결과 파일 옆에 <이름>.meta.json 을 남긴다(쓴 파라미터 · 코드 커밋 · 색인/질의 시간 · 보충 횟수).
@@ -47,6 +50,7 @@ SCOPE = {"history": "history", "current": "rfq", "mixed": "both"}
 COMPANY = "EVAL"
 EARLY = "2000-01-01T00:00:00+00:00"
 _LINES = re.compile(r"L(\d+)(?:-L(\d+))?")
+_RULE = re.compile(r"\s*\|?\s*:?-{3,}[\s|:-]*")          # 표의 구분선(| --- | --- |)
 
 
 class CachedEmbedder:
@@ -88,6 +92,7 @@ def main(argv=None):
     parser.add_argument("--params", default="{}", help="검색 파라미터(JSON) — /api/v1/qa/retrieve 의 params 와 같은 꼴")
     parser.add_argument("--budget", choices=("product", "plan"), default="product")
     parser.add_argument("--no-rfq-codes", action="store_true", help="mixed 의 과거 이력 검색에 RFQ 의 번호를 더하지 않는다")
+    parser.add_argument("--no-table-header", action="store_true", help="표 행이 함께 전달한 머리행 줄을 구간에 넣지 않는다")
     parser.add_argument("--cases", default="", help="쉼표로 고른 사례만(기본 전체 — 일부만 돌리면 채점 분모와 어긋난다)")
     parser.add_argument("--work", type=Path, default=REPO / "artifacts/b-retrieval/work")
     args = parser.parse_args(argv)
@@ -151,33 +156,53 @@ def main(argv=None):
         pieces[case] = len(records)
         if fresh:
             index.register(COMPANY, case, records)
-        loaded = []
+        loaded, originals = [], {}
         for number, path in enumerate(allowed["current"]):
-            item = load_upload(UploadFile(f"F{number}", Path(path).name, "markdown", text_of(path)))
+            originals[f"F{number}"] = text_of(path)
+            item = load_upload(UploadFile(f"F{number}", Path(path).name, "markdown", originals[f"F{number}"]))
             if item.status == "processed":
                 loaded.append(item)
             else:
                 unreadable.append(path)
-        rfq_sources[case] = (upload_sources(loaded), {f"F{n}": p for n, p in enumerate(allowed["current"])})
+        # 서버가 접수 원문을 모으는 것과 같게(a_pipeline.sources.collect) 문서 머리말 조각까지
+        rfq_sources[case] = (upload_sources(loaded, originals), {f"F{n}": p for n, p in enumerate(allowed["current"])})
     indexing = time.monotonic() - started
 
-    def hit_of(chunk: dict, source: str, paths: dict[str, str]) -> dict | None:
+    header_spans = 0
+
+    def spans_of(chunk: dict, source: str, paths: dict[str, str]) -> list[dict] | None:
+        """검색 조각 하나가 전달한 원문 구간들 — 이어진 줄은 한 구간으로, 전달하지 않은 줄이 끼면 나눈다."""
+        nonlocal header_spans
         member = chunk["members"][0]
         path = paths[member["document_id"]] if source == "current" else member["source"]
-        spans = [line_span(m) for m in chunk["members"]]
-        if any(s is None for s in spans):
-            return None
-        first, last = min(s[0] for s in spans), max(s[1] for s in spans)
-        table = lines[path]
-        covered = {n for a, b in spans for n in range(a, b + 1)}
-        # 검색 조각 안에서 조각 사이에 낀 줄 — 빈 줄 · 표 머리행 · 표 구분선이 아니면 「전달하지 않은 글」로 센다
-        gaps = [n for n in range(first, last + 1) if n not in covered
-                and (text := raw[path][table[n - 1][0]:table[n - 1][1]].strip()) and not text.startswith("|")]
-        return {"path": path, "sha256": catalog["files"][path]["sha256"], "start": table[first - 1][0],
-                "end": table[last - 1][1], "source": source, "rank": chunk.get("rank"), "pieces": len(chunk["members"]),
-                "gap_lines": len(gaps)}
+        table, text = lines[path], raw[path].split("\n")
+        covered: set[int] = set()
+        for member in chunk["members"]:
+            span = line_span(member)
+            if span is None:
+                return None
+            covered |= set(range(span[0], span[1] + 1))
+            if args.no_table_header or member.get("piece") != "table_row":
+                continue
+            top = span[0]
+            while top > 1 and text[top - 2].lstrip().startswith("|"):
+                top -= 1
+            names = [cell.strip() for cell in text[top - 1].strip().strip("|").split("|")]
+            if top < span[0] and top not in covered and any(names) and all(n in member["text"] for n in names if n):
+                covered.add(top)                    # 이 행의 글에 열 이름이 모두 들어 있다 — 머리행 줄도 전달했다
+                header_spans += 1
+        ordered = sorted(covered)
+        groups = [[ordered[0], ordered[0]]]
+        for number in ordered[1:]:
+            between = text[groups[-1][1]:number - 1]
+            if all(not line.strip() or _RULE.fullmatch(line) for line in between):
+                groups[-1][1] = number
+            else:
+                groups.append([number, number])
+        return [{"path": path, "sha256": catalog["files"][path]["sha256"], "start": table[a - 1][0], "end": table[b - 1][1],
+                 "source": source, "rank": chunk.get("rank"), "pieces": len(chunk["members"])} for a, b in groups]
 
-    latency, refills, gap_lines, unmapped, out = [], 0, 0, 0, []
+    latency, refills, unmapped, chunks_total, out = [], 0, 0, 0, []
     for question in questions:
         case, scope = question["case"], SCOPE[question["mode"]]
         sources, paths = rfq_sources[case]
@@ -198,26 +223,25 @@ def main(argv=None):
         else:
             found = search(scope, wide if scope == "both" else settings)
         latency.append(time.monotonic() - began)
-        queues = {"history": [hit_of(c, "history", paths) for c in found["history"]],
-                  "current": [hit_of(c, "current", paths) for c in found["rfq"]]}
+        queues = {"history": [spans_of(c, "history", paths) for c in found["history"]],
+                  "current": [spans_of(c, "current", paths) for c in found["rfq"]]}
         unmapped += sum(h is None for q in queues.values() for h in q)
         queues = {k: [h for h in v if h is not None] for k, v in queues.items()}
         want = {"history": budget[scope][0], "current": budget[scope][1]}
         hits, seen, taken = [], set(), {"history": 0, "current": 0}
-        # 과거부터 양쪽을 번갈아 뽑는다. 같은 구간은 한 번만 — 겹치면 그 출처의 다음 후보.
+        # 과거부터 양쪽을 번갈아 뽑는다. 같은 구간은 한 번만 — 새 구간이 없는 검색 조각이면 그 출처의 다음 후보.
         while any(taken[s] < want[s] and queues[s] for s in ("history", "current")):
             for source in ("history", "current"):
                 while taken[source] < want[source] and queues[source]:
-                    hit = queues[source].pop(0)
-                    key = (hit["path"], hit["start"], hit["end"])
-                    if key in seen:
+                    spans = [h for h in queues[source].pop(0) if (h["path"], h["start"], h["end"]) not in seen]
+                    if not spans:
                         refills += 1
                         continue
-                    seen.add(key)
+                    seen.update((h["path"], h["start"], h["end"]) for h in spans)
                     taken[source] += 1
-                    hits.append(hit)
+                    hits.extend({**h, "chunk": taken["history"] + taken["current"]} for h in spans)
                     break
-        gap_lines += sum(h["gap_lines"] for h in hits)
+        chunks_total += taken["history"] + taken["current"]
         out.append({"id": question["id"], "hits": hits})
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -230,12 +254,15 @@ def main(argv=None):
             "index_seconds": round(indexing, 1), "index_reused": not fresh,
             "query_ms": {"p50": round(statistics.median(ordered) * 1000, 1),
                          "p95": round(ordered[max(0, int(len(ordered) * 0.95) - 1)] * 1000, 1)} if ordered else {},
-            "hits": sum(len(r["hits"]) for r in out), "duplicate_refills": refills, "unmapped_chunks": unmapped,
-            "undelivered_gap_lines": gap_lines,
+            "chunks": chunks_total, "hits": sum(len(r["hits"]) for r in out),
+            "max_hits_per_question": max((len(r["hits"]) for r in out), default=0),
+            "table_header": not args.no_table_header, "table_header_spans": header_spans,
+            "duplicate_refills": refills, "unmapped_chunks": unmapped,
             "characters": sum(h["end"] - h["start"] for r in out for h in r["hits"])}
     args.output.with_suffix(".meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: meta[k] for k in ("questions", "hits", "characters", "duplicate_refills", "unmapped_chunks",
-                                           "undelivered_gap_lines", "index_seconds", "query_ms")}, ensure_ascii=False))
+    print(json.dumps({k: meta[k] for k in ("questions", "chunks", "hits", "max_hits_per_question", "characters",
+                                           "table_header_spans", "duplicate_refills", "unmapped_chunks", "index_seconds",
+                                           "query_ms")}, ensure_ascii=False))
     return 0
 
 

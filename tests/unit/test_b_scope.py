@@ -248,6 +248,38 @@ def test_a_question_that_names_a_past_case_is_searched_inside_that_case(cases):
     assert not any(h.get("case_focus") for h in plain) and {h["case_id"] for h in plain} != {"H07"}
 
 
+def test_rfq_document_headers_do_not_crowd_out_the_body():
+    first = """# 견적 요청서
+
+문서번호: REQ-9001-RFQ · 개정: 1.0
+요청번호: REQ-9001 · 대상: VX-MP120 A
+
+VX-MP120 A 견적을 요청합니다. 포장은 박스당 40개입니다.
+""".encode()
+    second = """# 견적 요청 일정
+
+문서번호: REQ-9001-SCH · 개정: 1.0
+요청번호: REQ-9001 · 대상: VX-MP120 A
+
+회신 기한은 2026-12-10 17:00 입니다.
+""".encode()
+    loaded = [load_upload(UploadFile("doc-1", "rfq.md", "markdown", first)),
+              load_upload(UploadFile("doc-2", "schedule.md", "markdown", second))]
+    assert not any(s["chunk_id"].endswith("#header") for s in upload_sources(loaded))
+    sources = upload_sources(loaded, {"doc-1": first, "doc-2": second})        # 서버(sources.collect)와 같은 꼴
+    headers = [s for s in sources if s["chunk_id"].endswith("#header")]
+    assert [h["locator"] for h in headers] == ["L1-L4", "L1-L4"] and "요청번호: REQ-9001" in headers[0]["text"]
+
+    def parts(count):
+        hits = search_rfq(sources, "견적 요청 VX-MP120 포장은?", embedder=HashEmbedder(), limit=4, codes=["vx-mp120"],
+                          params=RetrieverParams(chunk_size=700, per_document=0, header_chunks=count))
+        return [h["members"][0]["part"] for h in hits]
+
+    assert parts(0) == ["body", "body"]                                   # 기본값 — 머리말은 고르지 않는다
+    assert sorted(parts(1)) == ["body", "body", "header"] and parts(2).count("header") == 2
+    assert load_settings(env={}).rfq.header_chunks == 0
+
+
 def test_registration_keeps_the_numbers_written_in_a_document_header():
     from optidocu.a_pipeline.history_sources import _file_records
 

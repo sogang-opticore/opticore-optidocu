@@ -16,6 +16,7 @@ from optidocu.a_pipeline.retrieval import bm25_scores, fusion, identifiers, term
 from optidocu.b_pipeline.chunking import window_text, windows
 from optidocu.b_pipeline.settings import RetrieverParams
 from optidocu.b_pipeline.vectors import VectorCache
+from optidocu.ingestion.header import parse_header
 
 _LINE = re.compile(r"^L(\d+)")
 
@@ -49,12 +50,15 @@ def _rank(query: str, passages: list[str], vectors: list, query_vector: list, co
         for term in query_terms & found:
             frequency[term] = frequency.get(term, 0) + 1
     rare = {t for t, n in frequency.items() if n <= max(3, rare_ratio * len(passages))}
+    # 번호(품번 · 요청번호)와 그 토막이 아닌 질문 낱말 — 번호만 겹친 조각을 가려내는 데 쓴다
+    plain = {t for t in query_terms if not any(t in code or code in t for code in codes)}
     ranked = []
     for rank, index in enumerate(order, 1):
         lowered = passages[index].casefold()
         ranked.append({"index": index, "rank": rank, "similarity": round(similarities[index], 4),
                        "bm25": round(sparse[index], 3), "lexical": len(query_terms & passage_terms[index]),
                        "salient": sorted(rare & passage_terms[index]),
+                       "plain": len(plain & passage_terms[index]),
                        "code_match": [c for c in codes if c in lowered]})
     return ranked
 
@@ -231,16 +235,35 @@ def search_rfq(sources: list[dict], query: str, *, embedder, params: RetrieverPa
     # 한 RFQ 안에서는 여러 조각에 나오는 낱말(품번 · 「납기」)도 질문의 닻이다 — 드문 낱말로 좁히지 않는다.
     ranked = _rank(query, [w["passage"] for w in pool], vectors, query_vector, list(codes), params, lexical,
                    rare_ratio=1.0)
-    return _take(ranked, pool, limit, params.per_document)
+    # 문서 머리말(제목 · 문서번호 · 요청번호 · 대상 · 발행 줄)은 그 RFQ 의 문서마다 거의 같은 글이 되풀이되고, 짧아서 어느
+    # 질문과도 비슷하게 나온다. 그대로 두면 머리말 여러 개가 본문 조각의 자리를 차지한다 — header_chunks 개까지만 고른다.
+    kept, headers = [], 0
+    for row in ranked:
+        if pool[row["index"]]["members"][0]["part"] == "header":
+            headers += 1
+            if headers > params.header_chunks:
+                continue
+        kept.append(row)
+    return _take(kept, pool, limit, params.per_document)
 
 
-def upload_sources(loaded: list) -> list[dict]:
+def upload_sources(loaded: list, originals: dict[str, bytes] | None = None) -> list[dict]:
     """접수 파일을 읽은 결과(ingestion.upload.LoadedUpload 목록)를 원문 조각으로 — 백엔드 없이(sources.collect 와 같은 칸).
 
     평가 · 시험에서 RFQ 파일을 바로 검색 대상으로 쓸 때 쓴다. 서버에서는 `a_pipeline.sources.collect` 가 같은 일을 한다.
+    originals(문서 ID → 원문 바이트)를 주면 서버처럼 Markdown 문서의 머리말(제목 · 문서번호 · 요청번호 · 대상 줄)도
+    `#header` 조각으로 넣는다.
     """
     rows = []
     for item in loaded:
+        content = (originals or {}).get(item.document_id)
+        if content is not None and item.filename.lower().endswith((".md", ".markdown")) and (item.header or item.title):
+            lines = content.decode("utf-8-sig").splitlines()
+            end = parse_header(lines).end_line or 1
+            rows.append({"chunk_id": f"{item.document_id}#header", "document_id": item.document_id,
+                         "filename": item.filename, "text": "\n".join(lines[:end]), "locator": f"L1-L{end}",
+                         "origins": [{"kind": "lines", "lines": f"L1-L{end}"}], "section": [], "table_header": None,
+                         "kind": "paragraph"})
         for located in item.located:
             chunk = located.chunk
             origins = [{k: list(v) if k == "bbox" else v for k, v in vars(o).items() if v is not None}
