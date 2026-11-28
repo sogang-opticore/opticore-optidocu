@@ -338,9 +338,9 @@ def _check_drawing_summary(text, quote):
     for hole, axis, edge in _explicit_hole_moves(text):
         if len(cited_moves[hole]) == 1:
             source_axis, source_edge = next(iter(cited_moves[hole]))
-            if ((axis and source_axis and axis[1:] == source_axis[1:] and axis != source_axis)
+            if ((axis and source_axis and axis != source_axis)
                     or (edge and source_edge and edge != source_edge)):
-                raise ValueError("도면에 명시된 홀 이동 방향이 요약과 반대입니다.")
+                raise ValueError("도면에 명시된 홀 이동 방향이 요약과 다릅니다.")
     sentences = re.split(r"[.。]\s+|\n+", quote)
     for move, exclusion in zip(sentences, sentences[1:]):
         holes = re.findall(r"\bH\d+", move)
@@ -533,7 +533,8 @@ def _validated_item(item, body, requests, context_only, sources):
         # Only explicit instructions on using evidence qualify as drawing context.
         quote = main["quote"]
         if item.kind == "requirement" and item.text.strip() == quote and _REPORT_RECORD.search(quote):
-            return {"text": quote, "kind": item.kind, "citations": [main], "drawing_conditions": []}
+            # The drawing pass restores the whole statement with its original qualifiers.
+            return None
         if item.kind == "source_condition" and _DRAWING_USE.search(quote):
             return {"text": quote, "kind": item.kind, "citations": [main], "drawing_conditions": []}
         raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
@@ -585,13 +586,28 @@ def _validated_item(item, body, requests, context_only, sources):
 
 
 _REPORT_RECORD = re.compile(r"(?:성적서|검사보고서|측정보고서)에\s*(?:기록|기재)(?:한다|할 것|해야 한다|하십시오|하라)[.!]?$")
+_REFERENCE_LABEL = re.compile(r"예시|예제|참고용|(?:폐기|철회|폐지)된\s*(?:개정|지시|요구|버전|Rev\b)|구버전", re.I)
 
 
 def _drawing_report_rows(batch, sources, body):
     for row in batch:
-        for sentence in re.split(r"(?<=[.!])\s+|\n+", row["text"]):
+        source = sources[row["id"]]
+        if any(_REFERENCE_LABEL.search(title) for title in source.get("section", [])):
+            continue
+        # Read complete sentences from the source. A model or a batch window can omit a preceding label.
+        reference_only = False
+        for sentence in re.split(r"(?<=[.!])\s+|\n+", source["text"]):
             quote = sentence.strip()
-            if _REPORT_RECORD.search(quote):
+            label = re.match(r"^([^:：]+)[:：]", quote)
+            if label:
+                is_reference = bool(_REFERENCE_LABEL.search(label[1]))
+                if not quote[label.end():].strip():
+                    reference_only = is_reference
+                    continue
+                if is_reference:
+                    continue
+                reference_only = False
+            if not reference_only and quote in row["text"] and _REPORT_RECORD.search(quote):
                 ref = _citation(_Quote(source_id=row["id"], quote=quote), body, sources)
                 yield {"text": quote, "kind": "requirement", "citations": [ref], "drawing_conditions": []}
 

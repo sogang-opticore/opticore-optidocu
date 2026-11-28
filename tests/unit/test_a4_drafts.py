@@ -72,6 +72,15 @@ def test_historical_inspection_quantity_matches_cited_count(count, kept):
         assert any("과거 검사 수량" in question for question in answer["open_questions"])
 
 
+def test_shipment_quantity_cannot_support_historical_inspection_count():
+    quote = "제품 12개를 출하했다."
+    row = {**statement("precedent", quote), "text": "당시 12개를 검사했습니다."}
+    answer = draft_reply(Model([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[], evidence=[{**HIT, "text": quote}])
+    assert not answer["statements"]
+    assert any("과거 검사 수량" in question for question in answer["open_questions"])
+
+
 @pytest.mark.parametrize(("claim", "confirm"), [
     ("과거 포장 수량은 50개/상자였습니다.", False),
     ("이번 납품은 50개/상자로 포장합니다.", True),
@@ -246,6 +255,45 @@ def test_drawing_dimensions_cannot_change_axes_or_diameter():
     st["text"] = "전개 x 24, 전개 y 38, 지름 8.5"
     result = draft_reply(Model([st]), question=QUESTION, department="시험실", rfq_chunks=[source], evidence=[])
     assert result["statements"][0]["text"] == st["text"]
+
+
+@pytest.mark.parametrize(("claim", "kept"), [
+    ("H1의 x 30, y 40, 지름 8입니다.", False),
+    ("H1은 x 15, y 20, 지름 8입니다.", False),
+    ("H1과 H2의 지름은 8입니다.", False),
+    ("지름이 8인 특성은 H1입니다.", False),
+    ("H3은 x 15, y 20, 지름 6.5입니다.", False),
+    ("H1의 x 15, y 20, 지름은 6.5입니다.", True),
+    ("H1의 지름은 6.5이고 H2의 지름은 8입니다.", True),
+])
+def test_dimensions_must_belong_to_the_cited_feature(claim, kept):
+    passage = "특성: H1 · x mm: 15 · y mm: 20 · φ6.5. H2: x/y: 30/40, φ8."
+    row = {"basis": "customer_requirement", "text": claim,
+           "citations": [{"source_id": "drawing", "quote": "φ6.5"}]}
+    result = draft_reply(Model([row]), question=QUESTION, department="시험실",
+                         rfq_chunks=[{"chunk_id": "drawing", "text": passage}], evidence=[])
+    if kept:
+        assert result["statements"][0]["citations"][0]["quote"] == passage
+    else:
+        assert not result["statements"]
+        assert any("원문 근거" in question for question in result["open_questions"])
+
+
+def test_harness_edge_radius_follows_document_roles_and_cited_dimensions():
+    missing = "대상 모서리 번호는 미지정."
+    radius = "바닥 자유단 두 모서리와 플랜지 자유단 두 모서리 R3±0.25."
+    sources = [{"chunk_id": "spec", "filename": "고객사양-개정2.md", "text": missing},
+               {"chunk_id": "drawing", "is_drawing": True, "filename": "도면-개정2.md", "text": radius}]
+    row = {"basis": "customer_requirement", "text": "스케치에는 R3±0.25가 표기되어 있다.",
+           "citations": [{"source_id": "drawing", "quote": radius}]}
+    gap = "R3±0.25가 적용되는 모서리 외에 추가 모서리가 있습니까?"
+    result = draft_reply(Model([row], [gap]), question={**QUESTION, "question": "하네스 접촉부의 모서리는?"},
+                         department="시험실", rfq_chunks=sources, evidence=[])
+    assert result["statements"][0]["text"] == f"도면에 지정된 치수: {radius}"
+    assert result["open_questions"] == [
+        "도면의 자유단 네 모서리가 하네스 접촉부에 해당합니까? 해당한다면 R3±0.25도 적용합니까?"]
+
+
 @pytest.mark.parametrize("text,quote,kept", [
     ("두 부서가 공동 확인해야 합니다.", "기술은 기술팀, 비용은 구매팀 창구입니다.", False),
     ("두 부서가 공동 확인해야 합니다.", "두 부서가 공동 확인해야 합니다.", True),
