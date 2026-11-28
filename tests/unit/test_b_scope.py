@@ -201,17 +201,21 @@ def cases(tmp_path):
     """사례 번호가 조각 글에는 없는 과거 사례 둘 — 실제 자료처럼 번호는 문서 머리에만 있다."""
     idx = HistoryIndex(tmp_path / "cases.sqlite3", embedder=HashEmbedder())
     reply = dict(kind="historical_reply", available="2025-06-01T00:00:00+09:00")
+    head7 = {"codes": ["req-v-2025-0007", "vx-mp120"]}                                 # 문서 머리말의 번호
     idx.register("가상전자", "모듈사업부", [
-        record("H07-CAP", "운송은 20상자 1회로 잡았다.", case_id="H07", department="생산관리팀", **reply),
-        record("H07-QA", "버 검사는 전수로 하고 성적서를 붙였다.", case_id="H07", department="품질팀", **reply),
-        record("H07-INTAKE", "요청번호 REQ-V-2025-0007 을 접수했다.", kind="assignment", case_id="H07",
-               department="영업팀", available="2025-06-01T00:00:00+09:00"),
+        {**record("H07-CAP", "운송은 20상자 1회로 잡았다.", case_id="H07", department="생산관리팀", **reply), **head7},
+        {**record("H07-QA", "버 검사는 전수로 하고 성적서를 붙였다.", case_id="H07", department="품질팀", **reply), **head7},
+        {**record("H07-INTAKE", "요청번호 REQ-V-2025-0007 을 접수했다.", kind="assignment", case_id="H07",
+                  department="영업팀", available="2025-06-01T00:00:00+09:00"), **head7},
         {**record("H09-CAP", "운송은 12상자 2회로 잡았고 운송비는 따로 청구했다.", case_id="H09", department="생산관리팀",
-                  **reply), "codes": ["h09-cap", "req-v-2025-0009", "vx-mp120"]},      # 문서 머리말의 번호
-        record("H09-QA", "VX-MP120 버 검사는 샘플 5개로 했다.", case_id="H09", department="품질팀", **reply),
-        record("H07-ENG", "VX-MP120 금형은 기존 것을 쓴다.", case_id="H07", department="생산기술팀", **reply),
-        record("PK-03", "운송 상자는 표준 상자를 쓴다. REQ-V-2025-0007 과 무관한 일반 기준이다.", revision="A",
+                  **reply), "codes": ["h09-cap", "req-v-2025-0009", "vx-mp120"]},
+        record("H09-QA", "VX-MP120 버 검사는 샘플 5개로 했다. 앞선 REQ-V-2025-0007 건을 참고했다.", case_id="H09",
+               department="품질팀", **reply),
+        {**record("H07-ENG", "VX-MP120 금형은 기존 것을 쓴다.", case_id="H07", department="생산기술팀", **reply), **head7},
+        record("PK-03", "운송 상자는 표준 상자를 쓴다. QS-12 검사 기준을 따른다.", revision="A",
                start="2025-01-01T00:00:00+09:00"),
+        record("QS-12", "QS-12 검사 기준 — 버 검사는 로트마다 한다.", revision="B", start="2025-01-01T00:00:00+09:00"),
+        record("H09-ENG", "QS-12 에 따라 검사했다.", case_id="H09", department="생산기술팀", **reply),
     ])
     return idx
 
@@ -221,12 +225,12 @@ def test_a_question_that_names_a_past_case_is_searched_inside_that_case(cases):
     assert find("H07 에서 잡은 운송 회차와 상자 수는?") == ["H07"]
     assert find("h09 건의 버 검사는 어떻게 했나요?") == ["H09"]
     assert find("H070 운송") == [] and find("운송 회차와 상자 수는?") == []
-    # 한 사례의 기록에만 나오는 번호(요청번호)는 그 사례를 가리킨다 — 사내 문서에 적힌 것은 사례가 아니다
+    # 번호가 나오는 기록의 대부분(80% 이상)이 한 사례의 것이면 그 사례를 가리킨다 — 다른 사례가 한 번 언급해도 그렇다
     assert find("REQ-V-2025-0007 건의 운송은 어떻게 잡았어?") == ["H07"]
     # 조각 글에는 없고 문서 머리말에만 적힌 요청번호도 그 사례를 가리킨다
     assert find("REQ-V-2025-0009 건에서는 운송비를 어떻게 했어?") == ["H09"]
-    # 여러 사례에 걸친 번호(품번)는 사례를 가리키지 않는다
-    assert find("VX-MP120 버 검사는?") == []
+    # 여러 사례에 걸친 번호(품번) · 사내 문서의 번호(기준 번호)는 사례를 가리키지 않는다
+    assert find("VX-MP120 버 검사는?") == [] and find("QS-12 검사 기준은?") == []
     assert cases.named_cases("가상전자", "모듈사업부", "H07 운송", as_of="2025-01-01T00:00:00+09:00") == []
 
     params = RetrieverParams(table_atomic=False, per_document=0)

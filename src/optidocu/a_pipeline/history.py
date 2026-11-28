@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from collections import Counter
 from array import array
 from contextlib import closing
 from datetime import datetime, timezone
@@ -203,6 +204,7 @@ class HistoryIndex:
 
 
     KINDS = ("assignment", "historical_reply", "company_document")
+    CASE_SHARE = 0.8      # 번호가 나오는 조각 가운데 이만큼이 한 사례의 기록이면 그 사례의 번호로 본다(named_cases)
 
     def passages(self, company: str, division: str, question: str, *, as_of: datetime | str, limit: int = 8,
                  codes: list[str] | tuple = (), kinds: tuple[str, ...] = KINDS, department: str | None = None,
@@ -275,25 +277,26 @@ class HistoryIndex:
     def named_cases(self, company: str, division: str, question: str, *, as_of: datetime | str) -> list[str]:
         """질문이 직접 부른 과거 사례의 번호 — 그 사례 안에서 먼저 찾을 수 있게.
 
-        ① 등록된 사례 번호가 질문에 낱말로 나온다(「H07 에서는 …」). ② 질문의 번호(요청번호 · 문서번호 따위)가 한 사례의
-        기록(글 · 문서 번호 · 문서 머리말의 번호)에만 나온다. 여러 사례에 걸친 번호(품번 · 규격)는 사례를 가리키지 않는다.
-        사내 문서는 사례가 아니다.
+        ① 등록된 사례 번호가 질문에 낱말로 나온다(「H07 에서는 …」). ② 질문의 번호(요청번호 · 문서번호 따위)가 나오는 등록
+        조각(글 · 문서 번호 · 문서 머리말의 번호)의 80% 이상이 한 사례의 기록이다 — 그 사례의 번호다(다른 사례가 한두 번
+        언급한 것은 괜찮다). 사내 문서와 여러 사례에 걸친 번호(품번 · 규격 · 도면)는 사례를 가리키지 않는다.
         """
         text = question.casefold()
         with closing(self._connect()) as db:
             rows = db.execute("""SELECT case_id, doc_id, passage, payload FROM history
-                WHERE company=? AND division=? AND case_id!='' AND available<=?""",
-                              (company, division, _utc(as_of))).fetchall()
-        cases = list(dict.fromkeys(r["case_id"] for r in rows))
+                WHERE company=? AND division=? AND available<=?""", (company, division, _utc(as_of))).fetchall()
+        cases = list(dict.fromkeys(r["case_id"] for r in rows if r["case_id"]))
         named = [c for c in cases if _contains(text, c.casefold())]
         codes = [c for c in identifiers(question) if not any(c == n.casefold() for n in named)]
-        if codes:
+        if codes and cases:
             lowered = [(r["case_id"], "\n".join([r["doc_id"], r["passage"], *json.loads(r["payload"]).get("codes", ())])
                         .casefold()) for r in rows]
             for code in codes:
-                holders = {case for case, body in lowered if code in body and _contains(body, code)}
-                if len(holders) == 1:
-                    named.extend(holders - set(named))
+                holders = Counter(case for case, body in lowered if code in body and _contains(body, code))
+                if holders:
+                    case, count = holders.most_common(1)[0]
+                    if case and case not in named and count >= self.CASE_SHARE * sum(holders.values()):
+                        named.append(case)
         return named
 
     def records(self, company: str, division: str, *, as_of: datetime | str, kinds: tuple[str, ...] = KINDS,
