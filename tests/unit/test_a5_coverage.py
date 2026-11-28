@@ -69,6 +69,41 @@ def statuses(report):
     return {r["requirement_id"]: r["status"] for r in report["customer_items"]}
 
 
+@pytest.mark.parametrize("difference", ["conflict", "uncertain", "polarity", "condition", "claims", "visibility"])
+def test_inconsistent_same_point_checks_hold_only_the_affected_customer_item(difference):
+    class Inconsistent(Model):
+        def complete(self, stage, prompt, payload, schema):
+            result = super().complete(stage, prompt, payload, schema)
+            if stage == "A5.compare":
+                group = next(g for g in result.groups if g.question_id == "P1")
+                other = group.model_copy(deep=True)
+                if difference in {"conflict", "uncertain"}:
+                    other.relationship = difference
+                elif difference == "polarity":
+                    other.claims[1].polarity = "denied"
+                elif difference == "condition":
+                    other.claims[0].condition_quote = "이번 견적"
+                elif difference == "claims":
+                    other.claims = other.claims[:1]
+                else:
+                    other.customer_suitable = False
+                result.cross_checks = [other]
+            return result
+
+    included = "이번 견적에 도금을 포함합니다."
+    excluded = "이번 견적에서 도금을 제외합니다."
+    points = [point("P1", "plating", depts=["QA", "Sales"]), point("P2", "cert")]
+    model = Inconsistent({("P1", "QA"): ("answered", [included]), ("P1", "Sales"): ("answered", [excluded]),
+                          ("P2", "QA"): ("answered", [CERT])})
+    report = reconcile(model, requirements=[req("plating"), req("cert")], assignments=[assignment(points)],
+                       submissions=[reply(included, targets=["P1"]), reply(excluded, targets=["P1"], dept="Sales"),
+                                    reply(CERT, targets=["P2"])])
+    assert statuses(report) == {"plating": "needs_review", "cert": "verified"}
+    assert {t["point_id"] for t in report["requery_targets"]} == {"P1"}
+    assert included not in report["customer_draft"] and excluded not in report["customer_draft"]
+    assert CERT in report["customer_draft"] and "approve_final" not in report["owner_options"]
+
+
 def test_omitted_customer_demand_is_targeted_and_only_verified_claim_is_released():
     points = [point("P1", "pack"), point("P2", "cert"), point("P3", "pack", "advisory")]
     report = run(points, [req("pack"), req("cert")], [reply(PACK)], {("P1", "QA"): ("answered", [PACK])})

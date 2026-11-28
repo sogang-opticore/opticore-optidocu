@@ -108,6 +108,28 @@ def test_rejects_cross_question_claim_reference():
         run(Model(bad_group=True), "예", "예")
 
 
+def test_cross_check_inside_one_question_is_skipped():
+    # A real DeepSeek run (D04, 2026-11-25) also listed several departments' answers to one question as
+    # cross-question checks; 10 of 14 such checks stopped the whole A5 step with a ValueError.
+    class Within:
+        def complete(self, stage, prompt, payload, schema):
+            if stage == "A5.compose":
+                return schema(lines=[{"group_id": g["group_id"], "claim_ids": [g["claims"][0]["claim_id"]]}
+                                     for g in payload["verified_groups"]])
+            assert stage == "A5.compare"
+            refs = [{"claim_id": row["claim_id"], "polarity": "affirmed", "condition_quote": ""}
+                    for row in payload["claims"]]
+            common = {"reason": "같은 답", "requery": "", "customer_suitable": True}
+            return schema(groups=[{**common, "question_id": "Q1", "relationship": "equivalent", "claims": refs}],
+                          cross_checks=[{**common, "question_id": "Q1", "relationship": "equivalent",
+                                         "claims": refs[::-1], "reason": "두 부서의 답변이 같습니다."}])
+
+    report = reconcile(Within(), assignments=[assignment()],
+                       submissions=[reply("품질", "측정은 3점입니다."), reply("설계", "측정은 3점입니다.")])
+    assert report["cross_checks"] == []
+    assert report["items"][0]["status"] == "verified"
+
+
 def test_cross_question_conflict_holds_both_normally_publishable_answers():
     class Across:
         def complete(self, stage, prompt, payload, schema):

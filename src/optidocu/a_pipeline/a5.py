@@ -1,6 +1,7 @@
 """Consolidate submitted department replies and produce a source-locked customer draft."""
 from __future__ import annotations
 
+import logging
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -10,6 +11,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from optidocu.a_pipeline.provider import ModelClient
+
+LOG = logging.getLogger(__name__)
 
 
 class MappedClaim(BaseModel):
@@ -237,6 +240,11 @@ def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
     return accepted, atoms
 
 
+def _comparison_key(group: Group) -> tuple:
+    claims = frozenset((r.claim_id, r.polarity, r.condition_quote) for r in group.claims)
+    return group.question_id, group.relationship, group.customer_suitable, claims
+
+
 def assess_claims(client: ModelClient, questions: dict, submissions: list[dict]):
     """Compare grounded facts; the point-level caller provides the complete original reply for context."""
     accepted, atoms = _collect(questions, submissions)
@@ -261,13 +269,20 @@ def assess_claims(client: ModelClient, questions: dict, submissions: list[dict])
             "requery": group.requery, "claims": [dict(atoms[r.claim_id], polarity=r.polarity,
                                                      condition_quote=r.condition_quote) for r in group.claims]})
 
+    local_comparisons = {_comparison_key(group) for group in mapped.groups}
+    inconsistent_questions = set()
     cross_checks = []
     for group in mapped.cross_checks:
         ids = [r.claim_id for r in group.claims]
         if len(set(ids)) != len(ids) or not set(ids) <= atoms.keys():
             raise ValueError("A5 compared an invalid cross-question source.")
         related = sorted({atoms[cid]["question_id"] for cid in ids})
-        if len(related) < 2 or group.question_id not in related:
+        if len(related) < 2:
+            if _comparison_key(group) not in local_comparisons:
+                inconsistent_questions.add(related[0])
+                LOG.warning("A5 received inconsistent comparisons for %s", related[0])
+            continue
+        if group.question_id not in related:
             raise ValueError("A cross-question check requires multiple related questions.")
         reviewers = {atoms[cid]["department"] for cid in ids}
         scope = _review_scope(client, group, atoms, questions)
@@ -285,6 +300,8 @@ def assess_claims(client: ModelClient, questions: dict, submissions: list[dict])
         gaps = [cid for cid, atom in atoms.items() if atom["question_id"] == qid and coverage[cid] != 1]
         compared = [c for c in cross_checks if qid in c["question_ids"]]
         issues = [g["requery"] or g["reason"] for g in [*groups, *compared] if g["status"] != "verified"]
+        if qid in inconsistent_questions:
+            issues.append("동일 질문의 회신에 대한 비교 결과가 서로 다릅니다. 원문을 대조해 주세요.")
         if gaps:
             issues.append("일부 회신 문장이 누락되거나 중복되어 원문 대조가 필요합니다.")
         if clarify:
