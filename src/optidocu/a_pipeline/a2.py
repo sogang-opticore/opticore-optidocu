@@ -365,11 +365,11 @@ def _check_drawing_summary(text, quote):
             raise ValueError("도면 요약의 치수와 공차의 조합이 인용 원문과 다릅니다.")
 
 
-_MATERIAL_NAME = r"(?:대상\s*)?모서리\s*번호|허용\s*수치|한도\s*견본"
+_MATERIAL_NAME = r"(?:대상\s*)?모서리\s*번호|허용\s*수치|[가-힣A-Za-z0-9-]*(?:견본|성적서|사양서|보고서|도면|목록)"
 _MATERIAL_LIST = rf"(?:{_MATERIAL_NAME})(?:(?:\s*[,·]\s*|\s*(?:와|과|및)\s*)(?:{_MATERIAL_NAME}))*"
 _STATUS_END = (r"(?P<negative>하지\s*(?:않는다|않았다|않습니다|않았습니다))"
                r"|(?P<positive>한다|했다|합니다|했습니다|하였다|하였습니다)")
-_TEST_STATUS = re.compile(r"(?P<subject>염수\s*분무\s*시험)(?:을|은|이|는)?\s*"
+_TEST_STATUS = re.compile(r"(?P<subject>[가-힣A-Za-z0-9-]+(?:\s+[가-힣A-Za-z0-9-]+)?\s*시험)(?:을|은|이|는)?\s*"
                           r"(?:(?:별도(?:로)?|따로)\s*)?(?:지정|요청)(?:" + _STATUS_END + r")$")
 _MATERIAL_STATUS = re.compile(rf"(?P<subject>{_MATERIAL_LIST})(?:을|를|은|는)?\s*"
                               r"(?:첨부|제공)(?:" + _STATUS_END + r")$")
@@ -381,14 +381,14 @@ def _explicit_statuses(text):
         if sentence.endswith(("?", "？")):
             continue
         statement = sentence.strip().rstrip(".!。").strip()
+        statement = re.sub(r"^(?:R\d+:\s*)?(?:이번\s*(?:요청|RFQ)(?:에는|에서|에선)?\s*)?"
+                           r"(?:고객(?:이|은|사에서)\s*)?(?:별도의?\s+)?", "", statement, count=1, flags=re.I)
+        if re.match(r"(?:이전|과거|공급사|당사|지난)", statement):
+            continue
         for pattern in (_TEST_STATUS, _MATERIAL_STATUS):
-            match = pattern.search(statement)
-            # Compare only the current customer's statement. A supplier's offer or
-            # an assertion about an earlier RFQ can mention the very same object.
-            if match and re.fullmatch(r"(?:R\d+:\s*)?(?:이번\s*(?:요청|RFQ)(?:에는|에서|에선)?\s*)?"
-                                      r"(?:고객(?:이|은|사에서)\s*)?(?:별도의?\s*)?",
-                                      statement[:match.start()], re.I):
-                subjects = (["염수분무시험"] if pattern is _TEST_STATUS else
+            match = pattern.fullmatch(statement)
+            if match:
+                subjects = ([match["subject"]] if pattern is _TEST_STATUS else
                             re.findall(_MATERIAL_NAME, match["subject"]))
                 for subject in subjects:
                     name = re.sub(r"\s+", "", subject).removeprefix("대상")

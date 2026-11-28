@@ -917,3 +917,15 @@ def test_omitted_explicit_condition_is_available_to_the_downstream_question(sour
                                   "reason": "명시된 요청", "source_requirement_ids": ["R001", "R002"]}]}]})
 
     assert _questions(Reviewer(), rows)
+
+
+@pytest.mark.parametrize("subject,verb", [("진동시험", "지정"), ("진동 시험", "요청"), ("검사성적서", "첨부")])
+def test_status_is_scoped_to_named_subject_and_customer(subject, verb):
+    from optidocu.a_pipeline.a2 import _explicit_statuses
+
+    name = subject.replace(" ", "")
+    particle = "를" if subject.endswith("서") else "을"
+    assert _explicit_statuses(f"이번 요청에는 별도의 {subject}{particle} {verb}하지 않습니다.")[name] == {False}
+    assert _explicit_statuses(f"고객이 {subject}{particle} {verb}합니다.")[name] == {True}
+    assert not _explicit_statuses(f"이전 요청에는 {subject}{particle} {verb}합니다.")
+    assert not _explicit_statuses(f"{subject}{particle} {verb}합니까?")
