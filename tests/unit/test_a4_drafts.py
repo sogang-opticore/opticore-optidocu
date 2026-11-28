@@ -337,3 +337,34 @@ def test_customer_draft_grounds_tracking_number_in_current_quote(quote, expected
     assert result["statements"][0]["text"] == expected
     assert expected in result["draft_text"]
     assert result["statements"][0]["citations"] == row["citations"]
+
+
+# D01 Q030: B120-A.md L29 and requirements-schedule.md L17.
+_Q030_DRAWING = '특성: H4 · 전개 x: 50 · 전개 y: 90 · 형식·공칭mm: φ6.5'
+_Q030_INSPECTION = '요구번호: R02 · 분야: 표면·검사 · 요구: FS-OIL-R1 방청유·VCI, 무도금. 기존 외형·홀·슬롯·평탄도·모서리 검사 유지; 새 시험/특수특성 지정 없음'
+_Q030_LINK = '해당 요구는 표면·검사 분야에서 기존 외형·홀·슬롯·평탄도·모서리 검사를 유지하고 새 시험/특수특성은 지정하지 않는 조건과 함께 제시되어 있다.'
+
+
+def _q030_draft(inspection_text, inspection_quote):
+    sources = [{"chunk_id": "drawing", "text": _Q030_DRAWING},
+               {"chunk_id": "inspection", "text": inspection_quote}]
+    statements = [
+        {"basis": "customer_requirement", "text": text,
+         "citations": [{"source_id": source["chunk_id"], "quote": source["text"]}]}
+        for text, source in zip((_Q030_DRAWING, inspection_text), sources)
+    ]
+    return draft_reply(Model(statements), question=dict(QUESTION, question=_Q030_DRAWING),
+                       department="시험실", rfq_chunks=sources, evidence=[])
+
+
+@pytest.mark.parametrize("quote", [_Q030_INSPECTION, "H4에는 R02 검사 조건을 적용한다."])
+def test_d01_q030_preserves_independent_or_explicitly_linked_conditions(quote):
+    result = _q030_draft(quote, quote)
+    assert [(row["text"], row["citations"][0]["quote"]) for row in result["statements"]] == [
+        (_Q030_DRAWING, _Q030_DRAWING), (quote, quote)]
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="A4 retains the unsupported Q030 linkage")
+def test_d01_q030_does_not_imply_general_inspection_is_specific_to_drawing_feature():
+    result = _q030_draft(_Q030_LINK, _Q030_INSPECTION)
+    assert _Q030_LINK not in result["draft_text"]
