@@ -24,10 +24,14 @@ def _reply(stage, payload):
     else:                                        # 현재 RFQ · 둘 다 — 출처별 묶음(current_rfq · history)
         given = payload["current_rfq"]["sentences"] + payload.get("history", {}).get("sentences", [])
     wanted = [s for s in given if "5개" in s["text"] or "박스" in s["text"]]
-    reply = {"findings": [{"sentence_ids": [s["id"]], "text": s["text"]} for s in wanted], "premise_ok": True,
-             "status": "answered" if wanted else "insufficient_evidence"}
+    findings = [{"sentence_ids": [s["id"]], "text": s["text"]} for s in wanted]
+    reply = {"findings": findings, "premise_ok": True, "status": "answered" if wanted else "insufficient_evidence"}
     if stage != "B_answer":
         reply.update(on_topic=True, key_sentence_id=wanted[0]["id"] if wanted else None)
+    if stage == "B_answer_both":                 # 둘 다 — 답도 출처별 칸으로
+        del reply["findings"]
+        reply.update(current_rfq=[f for f in findings if f["sentence_ids"][0].startswith("R")],
+                     history=[f for f in findings if f["sentence_ids"][0].startswith("H")], comparison=[])
     return reply
 
 

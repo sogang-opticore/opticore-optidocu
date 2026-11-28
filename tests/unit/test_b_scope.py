@@ -67,11 +67,23 @@ class Scripted:
     def complete(self, stage, instruction, payload, schema, *, preamble=""):
         self.inputs.append((stage, instruction, payload))
         self.trace.append({"stage": stage, "status": "ok"})
-        return schema.model_validate(self.reply(payload))
+        reply = self.reply(payload)
+        if stage == "B.answer.both" and "findings" in reply:
+            reply = slots(reply)
+        return schema.model_validate(reply)
 
 
 def pick(payload, group, needle):
     return next(s["id"] for s in payload[group]["sentences"] if needle in s["text"])
+
+
+def slots(reply):
+    """한 목록으로 쓴 가짜 답을 both 범위의 칸(current_rfq · comparison · history)으로 — 근거 문장 ID 의 머리 글자로 나눈다."""
+    out = {k: v for k, v in reply.items() if k != "findings"} | {"current_rfq": [], "comparison": [], "history": []}
+    for finding in reply["findings"]:
+        marks = {i[:1] for i in finding["sentence_ids"]}
+        out["current_rfq" if marks == {"R"} else "history" if marks == {"H"} else "comparison"].append(finding)
+    return out
 
 
 def scoped(findings, **flags):
@@ -392,6 +404,27 @@ def test_both_scope_picks_sentences_by_the_question_not_by_the_rfq_own_numbers(i
     current = [s["text"] for s in payload["current_rfq"]["sentences"]]
     assert len(current) == 1 and "박스당 40개" in current[0], current
     assert any("박스당 50개" in s["text"] for s in payload["history"]["sentences"])
+
+
+def test_both_scope_drops_an_answer_whose_slot_and_evidence_disagree(index):
+    """이번 RFQ 의 요구를 과거 이력 문장으로 말한 답(칸은 current_rfq · 근거는 H)은 버린다 — 출처 표지가 거짓이 되지 않게."""
+    def reply(payload):
+        r, h = pick(payload, "current_rfq", "박스당 40개"), pick(payload, "history", "박스당 50개")
+        return {"current_rfq": [{"sentence_ids": [h], "text": "이번 포장 요구는 박스당 50개입니다."},
+                                {"sentence_ids": [r], "text": "이번 포장 요구는 박스당 40개 · 혼합 금지입니다."}],
+                "history": [{"sentence_ids": [r], "text": "과거에는 박스당 40개로 했습니다."},
+                            {"sentence_ids": [h], "text": "회사 표준 포장은 박스당 50개입니다."}],
+                "comparison": [{"sentence_ids": [h], "text": "표준은 박스당 50개입니다."},
+                               {"sentence_ids": [r, h], "text": "표준은 박스당 50개인데 이번 요구는 40개입니다."}],
+                "key_sentence_id": r, "on_topic": True, "premise_ok": True, "status": "answered"}
+    result = ask(question="이번 포장 요구는 표준 포장과 무엇이 다른가요?", company="가상전자", division="모듈사업부", index=index,
+                 client=Scripted(reply), now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both")
+    texts = [f["text"] for f in result["findings"]]
+    assert texts == ["이번 포장 요구는 박스당 40개 · 혼합 금지입니다.", "표준은 박스당 50개인데 이번 요구는 40개입니다.",
+                     "표준은 박스당 50개입니다.", "회사 표준 포장은 박스당 50개입니다."]
+    assert [f["origins"] for f in result["findings"]] == [["current_rfq"], ["current_rfq", "history"], ["history"], ["history"]]
+    misplaced = [d["text"] for d in result["dropped"] if d["reason"] == A.MISPLACED]
+    assert misplaced == ["이번 포장 요구는 박스당 50개입니다.", "과거에는 박스당 40개로 했습니다."]
 
 
 def test_both_scope_finds_history_of_the_same_item_through_the_rfq_codes(index):

@@ -72,16 +72,60 @@ question_translated 가 있으면 질문을 문서 언어로 옮긴 글이다 �
 findings: 질문에 답이 되는 내용마다 근거 문장 ID(sentence_ids)와 그 문장으로 말할 수 있는 짧은 답(text)을 적는다.
 """ + _SCOPED_RULES
 
+class BothAnswer(BaseModel):
+    """검색 범위가 both 일 때의 답 — 입력의 두 묶음과 같은 이름의 칸으로 나눠 받는다.
+
+    한 목록에 섞어 받으면 작은 모델은 한쪽 묶음의 문장만 고르거나, 이번 RFQ 의 요구를 과거 이력 문장으로 말한다
+    (D01 실측). 칸의 이름이 그 답이 무엇에 관한 것인지를 정하고, 칸과 근거 문장의 출처가 다르면 그 답은 버린다.
+    """
+    current_rfq: list[Finding] = Field(description="이번 RFQ 에 적힌 것(요구 · 조건 · 일정) — R 문장만 근거로. 없으면 빈 배열")
+    history: list[Finding] = Field(description="과거에 어떻게 했는지 · 회사 기준 — H 문장만 근거로. 없으면 빈 배열")
+    comparison: list[Finding] = Field(default_factory=list,
+                                      description="둘을 견준 내용 — R 문장과 H 문장을 함께 근거로. 견줄 것이 없으면 빈 배열")
+    key_sentence_id: str | None = Field(default=None, description="답을 가장 직접 뒷받침하는 근거 문장 ID 하나. 답이 없으면 null")
+    on_topic: bool = Field(description="질문이 이 RFQ 나 이 회사의 업무 문서로 답할 주제인가. 날씨 · 잡담 · 일반 상식이면 false")
+    premise_ok: bool = Field(description="질문이 깔고 있는 사실이 근거 문장과 어긋나면 false")
+    status: Literal["answered", "premise_conflict", "insufficient_evidence"]
+
+
 BOTH_INSTRUCTION = """너는 지금 검토 중인 RFQ 를 회사의 과거 업무 이력에 비춰 답하는 업무 도우미다. 근거 묶음이 둘이다.
 - current_rfq.sentences: 지금 검토 중인 RFQ(고객이 보낸 문서)의 문장. ID 는 R1 꼴.
 - history.sentences: 이 회사의 과거 업무 이력 · 사내 문서 문장(그때의 사례 · 기준). ID 는 H1 꼴. 비어 있을 수 있다.
-두 묶음을 섞어 읽지 않는다. 이번 RFQ 가 무엇을 요구하는지는 R 문장으로만, 과거에 어떻게 했는지 · 회사 기준이 무엇인지는
-H 문장으로만 말한다. 과거 이력의 값(단가 · 납기 · 수량 · 승인)을 이번 RFQ 의 값처럼 말하지 않는다.
+두 묶음을 섞어 읽지 않는다. 과거 이력의 값(단가 · 납기 · 수량 · 승인)을 이번 RFQ 의 값처럼 말하지 않는다.
 question_translated 가 있으면 질문을 문서 언어로 옮긴 글이다 — 뜻은 그것으로 읽고, 답은 원래 질문의 언어로 쓴다.
-findings: 답이 되는 내용마다 근거 문장 ID(sentence_ids)와 그 문장으로 말할 수 있는 짧은 답(text)을 적는다.
-이번 RFQ 의 내용을 먼저, 과거 이력을 그다음에 적는다. 둘을 견주는 답(「과거에는 …, 이번에는 …」)은 양쪽 ID 를 모두 적는다.
-과거 회신 · 과거 배정은 그때의 사례로만 말한다(이번 건의 확약이 아니다).
-""" + _SCOPED_RULES
+답도 같은 이름의 칸에 나눠 적는다. 칸마다 답이 되는 내용의 근거 문장 ID(sentence_ids)와 그 문장으로 말할 수 있는 짧은 답(text)을 적는다.
+- current_rfq: 이번 RFQ 가 무엇을 요구하는지 · 이번 RFQ 에 무엇이 적혀 있는지. R 문장만 근거로 쓴다.
+  질문이 이번 건(「이번」 「이 RFQ」 「요구」)을 묻는 부분은 반드시 여기에서 R 문장으로 답한다.
+- history: 과거에 어떻게 했는지 · 회사 기준이 무엇인지. H 문장만 근거로 쓴다. 과거 회신 · 과거 배정은 그때의 사례로만 말한다
+  (이번 건의 확약이 아니다).
+- comparison: 둘을 견줄 수 있을 때만 한 문장(「과거에는 …, 이번에는 …」) — R 문장과 H 문장의 ID 를 함께 적는다.
+칸에 맞는 근거 문장이 없으면 그 칸은 빈 배열이다(다른 묶음의 문장으로 채우지 않는다).
+- 근거 문장에 없는 수치 · 날짜 · 이름 · 번호를 만들지 않는다. 계산하거나 추측하지 않는다.
+- RFQ 에 적히지 않은 것을 물으면 지어내지 않는다 — 관계있는 문장이 「정하지 않았다 · 확약이 아니다」라고 하면 그 문장으로 답한다.
+- text 는 질문과 같은 언어로, 질문을 되풀이하지 말고 답만 쓴다. 대괄호로 가린 이름([회사] · [부서 1] 등)은 그대로 쓴다.
+- 출처는 sentence_ids 로만 밝힌다. key_sentence_id 는 답을 가장 직접 뒷받침하는 문장 ID 하나다.
+- on_topic: 질문이 이 RFQ 나 회사 업무와 관계없으면(날씨 · 잡담 · 일반 상식) false 이고 세 칸 모두 빈 배열이다.
+- premise_ok: 질문이 깔고 있는 사실이 근거 문장과 어긋나면 false 이고, 어긋남을 보여 주는 문장을 맞는 칸에 넣는다.
+- status: premise_ok 가 false 면 premise_conflict, 어느 칸에든 답이 있으면 answered, 없으면 insufficient_evidence."""
+
+MISPLACED = "답의 칸과 근거 문장의 출처가 맞지 않습니다."
+
+
+def both_findings(result: BothAnswer) -> tuple[list[Finding], list[dict]]:
+    """칸별 답을 한 목록으로(현재 RFQ → 견준 내용 → 과거 이력) — (답, 버린 답). 칸과 근거의 출처가 다르면 버린다.
+
+    current_rfq 칸은 R 문장만, history 칸은 H 문장만 근거가 된다. comparison 이 한쪽 문장만 적었으면 견준 것이 아니므로
+    그 출처의 답으로 본다.
+    """
+    kept, dropped = [], []
+    for allowed, items in (("R", result.current_rfq), ("RH", result.comparison), ("H", result.history)):
+        for finding in items:
+            marks = {i.strip()[:1] for i in finding.sentence_ids}
+            if marks <= set(allowed):
+                kept.append(finding)
+            else:
+                dropped.append({"text": finding.text.strip(), "reason": MISPLACED})
+    return kept, dropped
 
 
 def _norm(text: str) -> str:
