@@ -492,8 +492,13 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             citation["quote"] = _display_quote(statement.text, citation["quote"], passage)
         customer_quotes = [citation["quote"] for citation in row["citations"]
                            if sources[citation["source_id"]]["kind"] == "current_rfq"]
-        if row["basis"] == "customer_requirement" and _unsupported_requirement_number(row["text"], customer_quotes):
-            # A number-only cross-reference has no useful paraphrase once its number is removed.
+        # An internal review question cannot establish what the customer requested.
+        attributes_review = re.search(r"(?:여부|가능성).{0,18}(?:검토|확인).{0,18}(?:요청|요구|달라)", row["text"])
+        review_source = any(re.search(r"(?:검토|문의|회신|가능한지|확인해|확인하십)", q) for q in customer_quotes)
+        if row["basis"] == "customer_requirement" and (
+            _unsupported_requirement_number(row["text"], customer_quotes) or (attributes_review and not review_source)
+        ):
+            # Keep the verified current-source wording.
             for citation in row["citations"]:
                 if sources[citation["source_id"]]["kind"] == "current_rfq":
                     statements.append(dict(basis=row["basis"], text=citation["quote"], citations=[citation]))
@@ -522,7 +527,13 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     _review_drawing_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
-    gaps = list(dict.fromkeys(gaps))
+    source_texts = [s["text"] for s in sources.values() if s["kind"] == "current_rfq"]
+    internal_ids = {question["requirement_id"]}
+    for point in question.get("review_points", []):
+        internal_ids.update(point.get("source_requirement_ids", []))
+    for number in sorted(internal_ids):
+        gaps = [_customer_visible_text(gap, number, source_texts) for gap in gaps]
+    gaps = list(dict.fromkeys(re.sub(r"해당 항목(?:[·,]\s*해당 항목)+", "해당 항목", g) for g in gaps))
     labels = {"customer_requirement": "고객 요구", "company_document": "사내 근거", "precedent": "과거 사례"}
     lines = [f"[{labels[row['basis']]}] {row['text']}" for row in statements]
     lines += [f"[확인 필요] {q}" for q in gaps]

@@ -445,3 +445,22 @@ def test_requirement_label_variants_use_complete_identifier(label):
     quotes = [f"{label}: QA-77/B · 요구: 검사 실시"]
     assert not _unsupported_requirement_number(text, quotes)
     assert _attribute_requirement_number(text, quotes).startswith("요구표의 요구번호 QA-77/B")
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_only_customer_can_request_feasibility_review(explicit):
+    quote = "작업일자를 양식에 기재하십시오."
+    if explicit:
+        quote += " 기재 가능 여부를 검토해 회신하십시오."
+    claim = "고객이 기재 가능 여부를 검토해 달라고 요청했습니다."
+    stmt = dict(basis="customer_requirement", text=claim, citations=[dict(source_id="form", quote=quote)])
+    result = draft_reply(Model([stmt]), question=QUESTION, department="시험실",
+                         rfq_chunks=[dict(chunk_id="form", text=quote)], evidence=[])
+    assert result["statements"][0]["text"] == (claim if explicit else quote)
+
+
+def test_open_question_preserves_only_source_attributed_numbers():
+    question = dict(QUESTION, review_points=[{"source_requirement_ids": ["R701", "R801"]}])
+    result = draft_reply(Model([], ["R701·R801 연계 여부를 확인하십시오."]), question=question,
+                         department="시험실", rfq_chunks=[dict(chunk_id="form", text="고객 항목 R701")], evidence=[])
+    assert "R701" in result["open_questions"][0] and "R801" not in result["open_questions"][0]
