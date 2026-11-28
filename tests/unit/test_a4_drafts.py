@@ -434,3 +434,14 @@ def test_number_introduction_uses_its_own_displayed_citation(claim, quote, keep)
     expected = claim if keep else quote
     assert result["statements"] == [{"basis": "customer_requirement", "text": expected, "citations": [citation]}]
     assert expected in result["draft_text"]
+
+
+@pytest.mark.parametrize("label", ["요구ID", "항목 번호", "요구사항 번호"])
+def test_requirement_label_variants_use_complete_identifier(label):
+    from optidocu.a_pipeline.a4 import _attribute_requirement_number, _unsupported_requirement_number
+
+    text = f"{label} QA-77/B는 검사를 요구한다."
+    assert _unsupported_requirement_number(text, ["부품: XY-QA-77/B · 검사 실시", "항목 번호 QA-77/B2"])
+    quotes = [f"{label}: QA-77/B · 요구: 검사 실시"]
+    assert not _unsupported_requirement_number(text, quotes)
+    assert _attribute_requirement_number(text, quotes).startswith("요구표의 요구번호 QA-77/B")

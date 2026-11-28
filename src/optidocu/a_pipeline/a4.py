@@ -118,31 +118,37 @@ def _inspection_counts(text: str) -> set[int]:
             for match in _INSPECTION_COUNT.finditer(text)}
 
 
-def _review_harness_radius(question, rfq_chunks, statements, gaps):
-    """Keep the HB310 drawing radius separate from the unspecified contact edges."""
-    if "하네스 접촉부" not in question or not any(
-        chunk.get("filename") == "REQ-C-2025-9004-SPEC.md"
-        and "대상 모서리 번호, 허용 수치, 한도견본은 첨부하지 않았다" in chunk["text"]
-        for chunk in rfq_chunks
-    ):
-        return
-    drawings = {chunk["chunk_id"] for chunk in rfq_chunks
-                if chunk.get("filename") == "DWG-C-HB310.md"}
-    has_radius = False
+_RADIUS = re.compile(r"(?<![A-Za-z0-9_-])R\s*\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?(?![\d.][0-9])")
+
+
+def _review_drawing_radius(question, rfq_chunks, statements, gaps):
+    drawings = {c["chunk_id"] for c in rfq_chunks if c.get("is_drawing")}
+    subject_words = set(re.findall(r"[가-힣A-Za-z0-9-]{2,}", question))
+    unresolved = any(not c.get("is_drawing") and re.search(r"미첨부|미지정|첨부하지|지정하지|불명확", c["text"])
+                     and (question.strip() in c["text"] or len(subject_words.intersection(
+                         re.findall(r"[가-힣A-Za-z0-9-]{2,}", c["text"]))) >= 2) for c in rfq_chunks)
     for row in statements:
-        for citation in row["citations"]:
-            quote = citation["quote"]
-            if (citation["source_id"] not in drawings or "R2±0.5" not in quote
-                    or "바닥 자유단" not in quote or "플랜지 자유단" not in quote):
-                continue
-            has_radius = True
-            if re.search(r"스케치에(?:는)?[^.!?\n]*R2±0\.5[^.!?\n]*(?:표기|명시|기재)", row["text"]):
+        citations = row["citations"]
+        if row["basis"] != "customer_requirement" or len(citations) != 1:
+            continue
+        citation = citations[0]
+        quote = citation["quote"]
+        if citation["source_id"] not in drawings:
+            continue
+        for match in _RADIUS.finditer(quote):
+            radius = match.group()
+            token = re.escape(radius) + r"(?![\d±]|\.\d)"
+            attribution = re.search(r"(스케치|사양서|요구표|메일)에(?:서)?(?:는)?[^!?\n]*?" + token
+                                    + r"[^!?\n]*(?:표기|명시|기재)", row["text"])
+            if (attribution and attribution[1] not in quote
+                    and not re.search(r"않|아니|없|여부|[?]", row["text"])):
                 row["text"] = f"도면에 지정된 치수: {quote}"
-    if has_radius:
-        for i, gap in enumerate(gaps):
-            if re.search(r"R2±0\.5[^?\n]*모서리\s*외에\s*추가", gap):
-                gaps[i] = ("도면의 자유단 네 모서리가 하네스 접촉부에 해당합니까? "
-                           "해당한다면 R2±0.5도 적용합니까?")
+            if not unresolved or any(word in quote for word in re.findall(r"[가-힣]{2,}(?:부|면|단|부위)", question)):
+                continue
+            for i, gap in enumerate(gaps):
+                if re.search(token + r"[^?\n]*(?:모서리|부위|위치)\s*외에\s*추가", gap):
+                    gaps[i] = (f"도면의 ‘{quote}’에서 지정한 부위가 이번 검토 대상과 일치합니까? "
+                               f"일치한다면 {radius}도 적용합니까?")
 
 
 class HistoricalReview(BaseModel):
@@ -306,14 +312,16 @@ def _scope_gap(claim, quotes):
     return None
 
 
+_REQUIREMENT_LABEL = r"(?:요구(?:사항)?|항목)\s*(?:번호|ID)"
+_REQUIREMENT_REF = re.compile(_REQUIREMENT_LABEL + r"\s*[:：]?\s*([A-Za-z0-9]+(?:[-_./][A-Za-z0-9]+)*)", re.I)
+
+
 def _unsupported_requirement_number(text, quotes):
-    label = r"요구(?:사항)? *번호 *[:：]? *"
-    identifier = r"([A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*)(?![A-Za-z0-9_-])"
-    for match in re.finditer(label + identifier, text):
+    for match in _REQUIREMENT_REF.finditer(text):
         number = match[1]
         if not any(char.isdigit() for char in number):
             continue
-        token = rf"(?<![A-Za-z0-9_-]){re.escape(number)}(?![A-Za-z0-9_-])"
+        token = rf"(?<![A-Za-z0-9_./-]){re.escape(number)}(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])"
         if not any(re.search(token, quote) for quote in quotes):
             return True
     return False
@@ -331,13 +339,13 @@ def _customer_visible_text(text, requirement_id, customer_quotes):
 def _attribute_requirement_number(text, quotes):
     if text in quotes:
         return text
-    match = re.match(r"(?:해당\s*)?요구\s*번호\s*[:：]?\s*(R[0-9]+)(?![A-Za-z0-9_-])", text)
-    if not match:
+    prefix = re.match(r"(?:해당\s*)?", text)
+    match = _REQUIREMENT_REF.match(text, prefix.end())
+    if not match or not any(char.isdigit() for char in match[1]):
         return text
-    number = match.group(1)
-    field = rf"(?:^|[·|])\s*요구\s*번호\s*[:：]\s*{number}(?![A-Za-z0-9_-])"
+    number = match[1]
     for quote in quotes:
-        if re.search(field, quote):
+        if any(ref[1] == number for ref in _REQUIREMENT_REF.finditer(quote)):
             source = "요구표" if re.search(r"[·|]\s*요구\s*[:：]", quote) else "인용 문서"
             return f"{source}의 요구번호 {number}" + text[match.end():]
     return text
@@ -511,7 +519,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             statements.append(Statement(basis="customer_requirement", text=citation.quote,
                                         citations=[citation]).model_dump())
             shown.add(key)
-    _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
+    _review_drawing_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
     gaps = list(dict.fromkeys(gaps))

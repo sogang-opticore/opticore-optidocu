@@ -1,28 +1,46 @@
-"""Customer-designated inquiry contacts in the reviewed D08 specification and drawing."""
+"""Customer inquiry contacts explicitly designated in a drawing."""
+import re
+
+_TEAM = r"(?:[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*|[가-힣]{2,}(?:팀|부서|실))"
+_DIRECTIVE = re.compile(
+    rf"(?P<subject>[가-힣A-Za-z0-9-]+(?: [가-힣A-Za-z0-9-]+)?)\s+(?:관련\s+[^.!?\n]{{1,40}}?(?:은|는)|문의는|질의는)\s*"
+    rf"(?P<teams>{_TEAM}(?:\s*(?:·|,|/|및)\s*{_TEAM})*)\s*(?:으?로|에|에게)\s*"
+    r"(?:질의|문의)(?:한다|합니다|하십시오|하세요)(?:[.]|(?=\s*$))"
+)
+
+
+def _states_subject(mention, text):
+    for sentence in re.split(r"[.!?。\n]", text):
+        if (mention.search(sentence)
+                and not re.search(r"(?:별도|다른)\s*(?:요구|항목).{0,32}(?:함께\s*검토|참조|참고)", sentence)):
+            return True
+    return False
 
 
 def link_inquiry_contacts(requirements, sources):
-    """Link the two cited D08 passages by subject, independent of generated R numbers."""
-    subject = "하네스 접촉부"
-    directive = "접촉부 관련 적용방법은 C-ENG·C-QUA로 질의한다."
-    contacts = []
-    for source in sources:
-        if not source.get("is_drawing") or source.get("filename") != "DWG-C-HB310.md":
-            continue
-        if subject not in source["text"] or directive not in source["text"]:
-            continue
-        contacts.append({"departments": ["C-ENG", "C-QUA"], "chunk_id": source["chunk_id"],
-                         "filename": source["filename"], "origins": source.get("origins", []),
-                         "quote": directive})
-
     linked = {}
-    for row in requirements:
-        if contacts and subject in row["text"] and any(
-            cite.get("filename") == "REQ-C-2025-9004-SPEC.md"
-            and "하네스 접촉부 날카로운 모서리 없음" in cite["quote"]
-            for cite in row.get("citations", [])
-        ):
-            linked[row["requirement_id"]] = contacts
+    for source in sources:
+        if not source.get("is_drawing"):
+            continue
+        for directive in _DIRECTIVE.finditer(source["text"]):
+            subject = directive["subject"]
+            # Resolve a short subject only when the same passage gives one qualifier.
+            qualifiers = set(re.findall(rf"([가-힣A-Za-z0-9-]+ {re.escape(subject)})(?:에|의|은|는|을|를)",
+                                        source["text"][:directive.start()]))
+            if len(qualifiers) > 1:
+                continue
+            subject = next(iter(qualifiers), subject)
+            mention = re.compile(rf"(?<![가-힣A-Za-z0-9-]){re.escape(subject)}(?=$|[\s,.:·]|[은는이가의를을에])")
+            contact = dict(departments=re.split(r"\s*(?:·|,|/|및)\s*", directive["teams"]),
+                           chunk_id=source["chunk_id"], filename=source.get("filename"),
+                           origins=source.get("origins", []), quote=directive.group().strip())
+            for row in requirements:
+                if _states_subject(mention, row["text"]) and any(
+                    _states_subject(mention, c["quote"]) for c in row.get("citations", [])
+                ):
+                    contacts = linked.setdefault(row["requirement_id"], [])
+                    if contact not in contacts:
+                        contacts.append(contact)
     return linked
 
 
