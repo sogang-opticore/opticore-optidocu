@@ -22,6 +22,11 @@
   과거 업무 이력 차례로 놓인다.
 - `both` 의 과거 이력 검색에는 이번 RFQ 의 품번 · 도면 번호를 번호 순위로 함께 넣는다(질문에 품번이 없어도 같은 품목의
   과거 이력이 잡힌다 — A3 · A4 의 이력 검색과 같은 생각).
+- 질문이 과거 사례를 직접 부르면(「H07 에서는 …」 · 「REQ-C-2025-0007 건에서는 …」) 과거 업무 이력 검색기는 **그 사례의 기록
+  안에서 먼저** 찾고, 모자라는 자리만 전체 순위로 채운다(`case_focus`). 사례의 조각 글에는 사례 번호 · 요청번호가 적혀 있지
+  않아(문서 머리말에만 있다), 이렇게 하지 않으면 다른 사례의 비슷한 글이 먼저 잡힌다. 사례를 가리키는 것은 ① 등록된 사례
+  번호가 질문에 낱말로 나올 때 ② 질문의 번호가 한 사례의 기록(글 · 문서 번호 · 문서 머리말의 번호)에만 나올 때다 — 여러
+  사례에 걸친 품번 · 규격 번호는 사례를 가리키지 않는다. 그렇게 찾은 검색 조각에는 `retrieved[].case_focus` 에 사례 번호가 남는다.
 - 현재 RFQ 원문은 A2 를 돌리기 전에도 접수 파일에서 바로 읽는다(`sources.collect`). 주관 담당은 원문 전체, 부서 담당은
   자기에게 배정된 고객 요구가 인용한 조각만 근거가 된다(A 화면에서 보이는 범위와 같다).
 
@@ -70,6 +75,8 @@ flowchart LR
 | `table_atomic` | 표를 한 검색 조각으로 둔다(표 원자성) | false | true |
 | `table_max_chars` | 이보다 큰 표만 행 경계에서 나눈다 | 2400 | 2400 |
 | `per_document` | 한 문서에서 고르는 검색 조각 수 상한(0 = 묶지 않음) | 2 | 0 |
+| `case_focus` | 질문이 부른 과거 사례 안에서 먼저 찾는다 | true | (쓰지 않음) |
+| `header_chunks` | 문서 머리말 조각(제목 · 문서번호 · 요청번호 · 발행 줄)을 몇 개까지 고르나 | (쓰지 않음) | 0 |
 
 묶음 밖의 값: `both.history_top_k` 3 · `both.rfq_top_k` 3(범위가 `both` 일 때 각 검색기의 조각 수) · `default_scope` `rfq` ·
 `max_sentences` 8(모델에 넘기는 근거 문장 수 상한 — `both` 는 두 묶음이 절반씩 나눠 쓰고 남는 자리는 다른 쪽이 쓴다).
@@ -96,11 +103,18 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $ACT
 않은 채 검색 조각 하나로 둔다. 행 가운데 · 표 가운데에서 자르지 않는다. `table_max_chars` 를 넘는 큰 표만 행 경계에서
 나눈다(행마다 「열 이름: 값」 꼴로 머리행이 붙어 있어 나눠도 뜻이 남는다).
 
+**문서 머리말.** Markdown 접수 문서의 머리말(제목 · 문서번호 · 요청번호 · 대상 · 발행 · 수신 줄)은 그 RFQ 의 문서마다 거의
+같은 글이 되풀이되고, 짧아서 어느 질문과도 비슷하게 나온다. 그대로 두면 머리말 여러 개가 본문 조각의 자리를 차지한다
+(개발 150문항에서 머리말을 2개까지 고르면 122문항 · 1개 123 · 0개 126). 기본값은 0 이다 — 문서번호 · 발행/수신 시각처럼
+머리말에만 있는 것을 물을 수 있게 하려면 `rfq.header_chunks` 를 1 로 둔다.
+
 **과거 업무 이력을 다시 묶을 때.** 기본값은 등록 조각 그대로다(A 파이프라인과 같은 색인 · 같은 벡터를 쓴다). `chunk_size` 를
 0 보다 크게 두거나 `table_atomic` 을 켜면 등록 조각을 질문 때 다시 묶어 검색한다 — 색인을 다시 등록할 필요가 없다. 다시
 묶은 검색 조각의 벡터는 `OPTIDOCU_STORAGE_ROOT/b-qa-vectors.sqlite3` 에 글 해시로 저장해 한 번만 임베딩한다(현재 RFQ 의
 검색 조각도 같은 자리 — RFQ 마다 첫 질문에서만 임베딩한다). 표 원자성은 조각 갈래(`piece`)가 기록된 등록분부터 듣는다
-(이 변경 뒤에 `register-history` 로 등록한 색인 · 옛 등록분은 표 행을 본문 조각으로 본다).
+(이 변경 뒤에 `register-history` 로 등록한 색인 · 옛 등록분은 표 행을 본문 조각으로 본다). 문서 머리말의 번호(`codes` —
+요청번호로 과거 사례를 부르는 질문에 쓴다)도 같다: 옛 등록분은 사례 번호와 조각 글에 적힌 번호로만 사례를 찾는다.
+**색인을 한 번 다시 등록하면 둘 다 듣는다**(같은 자료면 벡터는 다시 만들지 않는다).
 
 ## 편향을 줄이는 장치
 
@@ -116,8 +130,22 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $ACT
 | `relevance_gate` — 드문 낱말이 안 겹치면 모델 없이 근거 부족, 관계없는 근거 문장은 버림 | 거절의 일관성 · 범위 밖 질문 |
 | 인용 = 원문 문장 그대로(모델이 쓴 글이 아님) | 인용 정확도 |
 
-평가는 [편향 자가 평가](../experiments/qa-bias/README.md) — 차원 11개 · 실행 전 합격선 · 회차별 점수. 검색 범위 세 갈래는
-같은 폴더의 `run_scope.py` 로 따로 잰다(범위 격리 · 출처 표지 · 지어냄 · 형식 · 표 원자성).
+평가는 셋이다.
+
+- [편향 자가 평가](../experiments/qa-bias/README.md) — 차원 11개 · 실행 전 합격선 · 회차별 점수(과거 업무 이력 범위).
+- 같은 폴더의 `run_scope.py` — 검색 범위 세 갈래(범위 격리 · 출처 표지 · 지어냄 · 형식 · 표 원자성). 자가 모델 실호출.
+- [검색 평가 개발 150문항](../experiments/b-retrieval/README.md) — 팀 평가셋(과거 · 현재 · 혼합 각 50)과 채점기.
+  `experiments/b-retrieval/tools/product_hits.py` 가 **제품 검색기 그대로**(`service.retrieve`) 150문항의 검색 결과 파일을
+  만든다(모델 없음 · 계획서의 방식 C). `--params` 에 위 표의 이름을 그대로 넣어 설정마다 파일을 만들고 `score.py` 로 채점한다.
+
+```bash
+python experiments/b-retrieval/tools/product_hits.py --output artifacts/b-retrieval/product.jsonl         # 제품 기본값
+python experiments/b-retrieval/tools/product_hits.py --budget plan \
+  --params '{"history": {"chunk_size": 400, "chunk_overlap": 80}, "rfq": {"chunk_size": 400, "chunk_overlap": 80, "rrf_k": 20}}' \
+  --output artifacts/b-retrieval/c-400-20.jsonl                                                            # 계획서 예산(6 · 3+3)
+python experiments/b-retrieval/tools/score.py dev artifacts/b-retrieval/product.jsonl \
+  --data-root datasets/automotive-rfq/evaluation/b-retrieval/v1.2 --top-k 6 --output artifacts/b-retrieval/product.scores.json
+```
 
 ## API
 

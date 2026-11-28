@@ -70,10 +70,10 @@ flowchart LR
 | `src/optidocu/validation` | 요구별 미회신 담당·상충 회신·미해결 질의, 초안의 누락·모호 응답, 적용 개정·승인·인용의 불일치와 납기·보증 등 위험 문구 표시 | 설명용 패키지, 점검 기능 미구현 |
 | `src/optidocu/evaluation` | 분리된 정답과 실행 결과를 받아 요구사항·검색·응답·근거 지표와 검토 결과 집계 | 설명용 패키지, 평가 기능 미구현. 지표는 [EVALUATION](EVALUATION.md)에서 관리 |
 | `src/optidocu/llm` | 자가 모델 · OpenAI 호환 · Anthropic · DeepSeek 를 설정으로 고르는 공통 LLM 호출부 | 구현. A · B 파이프라인이 쓴다. [LLM 공급자](LLM.md) |
-| `src/optidocu/b_pipeline` | 문서 · 이력 질의응답 — 질문 해석 · A 와 같은 이력 색인 검색 · 근거 문장 번호 답 · 근거 부족 표시 | 구현. `POST /api/v1/qa/ask` · 화면 `/qa`. [B 파이프라인](B_PIPELINE.md) |
+| `src/optidocu/b_pipeline` | 문서 · 이력 질의응답 — 질문 해석 · 검색 범위 세 갈래(현재 RFQ · 과거 업무 이력 · 둘 다)의 검색기 둘 · 근거 문장 번호 답 · 근거 부족 표시 | 구현. `POST /api/v1/qa/ask` · `/qa/retrieve` · 화면 `/chatbot`. 검색 파라미터는 `configs/b-pipeline/retrieval.json`. [B 파이프라인](B_PIPELINE.md) |
 | `src/optidocu/pipeline` | `(PacketResult, ChunkSet) -> PacketResult` 단계 호출·검증·산출물·이벤트 연결 | 실행기와 extraction/retrieval/assessment/draft/validation 고정 응답 구현. 실제 AI 단계는 주입할 함수로 교체 필요 |
 | `src/optidocu/backend` | 업로드·신규 RFQ 접수 기록·개발 패킷 작업 등록·결과/원문 조회·사람 수정본 저장, DB와 워커 연결 | FastAPI·SQLAlchemy·Alembic·SQLite/PostgreSQL 구성 구현. 서비스는 stub 모드만 허용 |
-| `apps/web` | 업로드부터 요구사항·초안·근거·점검 결과 확인까지 사람이 검토할 화면 제공 | React·Vite. 로그인·RFQ 목록·접수·상세와 A2~A5 검토 화면(요구·배정 확정·부서 회신·취합·결정), 질의응답 화면(`/qa`) 구현 |
+| `apps/web` | 업로드부터 요구사항·초안·근거·점검 결과 확인까지 사람이 검토할 화면 제공 | React·Vite. 로그인·RFQ 목록·접수·상세와 A2~A5 검토 화면(요구·배정 확정·부서 회신·취합·결정), 질의응답 화면(`/chatbot` · 검색 범위 토글) 구현 |
 
 초기 계획의 `apps/api` 대신 Python 패키지의 `backend`에서 API를 실행합니다. `apps/web`는 A 파이프라인 API를 쓰는 검토 화면입니다([화면 안내](../apps/web/README.md)). 현재 API는 작업을 DB에 등록하고 별도 워커가 입력을 재검증한 뒤 문서 처리·단계 실행·결과 저장을 수행합니다. 원문은 내용 해시로 고정하고 사람 수정본은 원래 결과와 별도로 누적합니다. API·워커는 같은 DB·저장 폴더·데이터셋을 사용합니다.
 
