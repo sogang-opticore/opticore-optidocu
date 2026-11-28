@@ -27,7 +27,7 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """내부 요구사항 추적 번호는 초안에 쓰지 않는다. 고객이 붙인 번호는 이번 RFQ 인용문에서 확인될 때만 그대로 쓴다. 고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
+_DRAFT = """도면 특성과 일반 검사 조건은 각각 인용한다. 요구번호를 언급할 때에는 번호가 적힌 자료를 명시한다. 일반 검사 조건을 요약할 때 요구표에 명시된 고객 번호는 “요구표의 요구번호 …”로 보존한다. 자료가 함께 제공된 사실만으로 같은 요구번호나 개별 적용 관계를 단정하지 않는다. 관계가 불명확하면 그 관계만 open_questions에서 질문한다. 내부 요구사항 추적 번호는 초안에 쓰지 않는다. 고객이 붙인 번호는 이번 RFQ 인용문에서 확인될 때만 그대로 쓴다. 고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
 품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
 당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
@@ -306,6 +306,43 @@ def _customer_visible_text(text, requirement_id, customer_quotes):
     return re.sub(rf"(?:고객 요구\s+)?{token}", "해당 항목", text)
 
 
+def _attribute_requirement_number(text, quotes):
+    if text in quotes:
+        return text
+    match = re.match(r"(?:해당\s*)?요구\s*번호\s*[:：]?\s*(R[0-9]+)(?![A-Za-z0-9_-])", text)
+    if not match:
+        return text
+    number = match.group(1)
+    field = rf"(?:^|[·|])\s*요구\s*번호\s*[:：]\s*{number}(?![A-Za-z0-9_-])"
+    for quote in quotes:
+        if re.search(field, quote):
+            source = "요구표" if re.search(r"[·|]\s*요구\s*[:：]", quote) else "인용 문서"
+            return f"{source}의 요구번호 {number}" + text[match.end():]
+    return text
+
+
+def _unverified_feature_link(question, claim, citations):
+    feature = re.search(r"특성\s*[:：]?\s*([A-Za-z]+[0-9]+)(?![A-Za-z0-9_-])", question)
+    if not feature:
+        return None
+    name = feature.group(1)
+    target = rf"(?<![A-Za-z0-9_-]){re.escape(name)}(?![A-Za-z0-9_-])"
+    requirement = r"(?<![A-Za-z0-9_-])R[0-9]+(?![A-Za-z0-9_-])"
+    application = r"적용(?:한다|된다|합니다|됩니다|해야)"
+    direct = rf"{target}에(?:는|도)?\s+({requirement})[^.;!?\n]{{0,35}}?{application}"
+    binding = re.search(direct, claim)
+    implicit = re.search(r"(?:동일|같은)\s*요구\s*번호|조건(?:과|으로)?\s*함께\s*제시", claim)
+    if not binding and not implicit:
+        return None
+    for citation in citations:
+        if claim in citation.quote:
+            return None
+        linked = re.search(direct, citation.quote)
+        if binding and linked and binding.group(1) == linked.group(1):
+            return None
+    return name
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -399,6 +436,14 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                 gaps.append(f"{department}에서 확인해 주세요. {reference}의 «{citation.quote}» 내용을 "
                             "이번 RFQ의 검토안으로 제안합니다. 같은 조건을 적용할 수 있나요?")
             continue
+        if statement.basis == "customer_requirement" and all(kind == "current_rfq" for kind in kinds):
+            feature = _unverified_feature_link(question["question"], statement.text, statement.citations)
+            if feature:
+                for citation in statement.citations:
+                    statements.append(Statement(basis=statement.basis, text=citation.quote,
+                                                citations=[citation]).model_dump())
+                gaps.append(f"인용한 검사 조건이 도면 특성 {feature}에도 적용되는지 확인해 주세요.")
+                continue
         row = statement.model_dump()
         # A paraphrase can combine several sentences in the same cited passage.
         # Keep a short verbatim quote when it already contains the entire claim.
@@ -408,6 +453,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         customer_quotes = [citation["quote"] for citation in row["citations"]
                            if sources[citation["source_id"]]["kind"] == "current_rfq"]
         row["text"] = _customer_visible_text(row["text"], question["requirement_id"], customer_quotes)
+        row["text"] = _attribute_requirement_number(row["text"], customer_quotes)
         details = _technical_details(row["text"])
         missing = details.difference(*(_technical_details(c["quote"]) for c in row["citations"]))
         if missing:

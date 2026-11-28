@@ -364,7 +364,28 @@ def test_d01_q030_preserves_independent_or_explicitly_linked_conditions(quote):
         (_Q030_DRAWING, _Q030_DRAWING), (quote, quote)]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="A4 retains the unsupported Q030 linkage")
-def test_d01_q030_does_not_imply_general_inspection_is_specific_to_drawing_feature():
-    result = _q030_draft(_Q030_LINK, _Q030_INSPECTION)
-    assert _Q030_LINK not in result["draft_text"]
+@pytest.mark.parametrize("claim", [_Q030_LINK, "동일 요구번호 R02에서는 새 시험 지정이 없습니다.",
+                                   "H4에도 R02 검사 조건을 적용합니다."])
+def test_d01_q030_does_not_imply_general_inspection_is_specific_to_drawing_feature(claim):
+    result = _q030_draft(claim, _Q030_INSPECTION)
+    assert claim not in result["draft_text"]
+    assert [row["text"] for row in result["statements"]] == [_Q030_DRAWING, _Q030_INSPECTION]
+    assert [row["citations"][0]["source_id"] for row in result["statements"]] == ["drawing", "inspection"]
+    assert any("H4" in gap and "적용" in gap for gap in result["open_questions"])
+
+
+def test_explicit_feature_application_can_be_paraphrased():
+    claim = "H4에는 R02 검사 조건을 적용합니다."
+    result = _q030_draft(claim, "H4에는 R02 검사 조건을 적용한다.")
+    assert result["statements"][1]["text"] == claim
+
+
+@pytest.mark.parametrize("number", ["R02", "R137"])
+@pytest.mark.parametrize("prefix", ["해당 요구번호", "요구번호"])
+def test_requirement_number_names_its_cited_table(number, prefix):
+    quote = _Q030_INSPECTION.replace("R02", number)
+    result = _q030_draft(f"{prefix} {number}는 기존 검사를 유지합니다.", quote)
+    drawing, inspection = result["statements"]
+    assert drawing["text"] == _Q030_DRAWING
+    assert inspection["text"] == f"요구표의 요구번호 {number}는 기존 검사를 유지합니다."
+    assert inspection["citations"] == [{"source_id": "inspection", "quote": quote}]
