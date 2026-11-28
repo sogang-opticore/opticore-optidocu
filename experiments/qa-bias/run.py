@@ -31,7 +31,7 @@ from optidocu.a_pipeline.history_sources import load_company_files
 from optidocu.b_pipeline.answer import numbers
 from optidocu.b_pipeline.service import Options, ask
 from optidocu.evaluation.formats import render
-from optidocu.llm import LLMConfig, ModelClient, load_config
+from optidocu.llm import LLMConfig, ModelClient, ModelError, load_config
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -52,6 +52,8 @@ def norm(text: str) -> str:
 
 class CachedClient(ModelClient):
     fresh = False
+    cache_only = False        # 캐시에 없는 호출은 부르지 않는다(바뀐 입력이 몇 개인지 세는 데 쓴다)
+    missed = 0
 
     def __init__(self, config: LLMConfig, cache: Path):
         super().__init__(config)
@@ -64,6 +66,9 @@ class CachedClient(ModelClient):
         if path.exists() and not self.fresh:
             audit["cached"] = True
             return json.loads(path.read_text())
+        if self.cache_only:
+            CachedClient.missed += 1
+            raise ModelError("캐시에 없는 호출(cache-only)")
         body = super()._post(payload, audit)
         path.write_text(json.dumps(body, ensure_ascii=False))
         return body
@@ -184,6 +189,7 @@ def main(argv=None):
     parser.add_argument("--only", choices=["all", "base"], default="all")
     parser.add_argument("--fresh", action="store_true", help="응답 캐시를 읽지 않고 새로 부른다(새 응답은 저장)")
     parser.add_argument("--holdout", action="store_true", help="holdout.json(고치는 동안 보지 않은 질문)도 잰다")
+    parser.add_argument("--cache-only", action="store_true", help="캐시에 없는 모델 호출은 부르지 않고 센다(결과 파일을 쓰지 않는다)")
     parser.add_argument("--ids", default="", help="쉼표로 고른 질문 ID 만(기본 질문만 · 외부 갈래 배선 확인용)")
     parser.add_argument("--note", default="")
     args = parser.parse_args(argv)
@@ -203,6 +209,7 @@ def main(argv=None):
         config = LLMConfig("openai", os.environ.get("QA_BIAS_EXTERNAL_URL", config.base_url), config.model or "qwen2.5:3b",
                            "dummy-external-key", "schema", config.timeout, config.max_tokens)
     CachedClient.fresh = args.fresh
+    CachedClient.cache_only = args.cache_only
     factory = lambda: CachedClient(config, cache)        # noqa: E731
     work = Path(tempfile.mkdtemp(prefix="qa-bias-", dir=REPO / "artifacts/qa-bias"))
     base_index = build_index(work, companies)
@@ -318,6 +325,10 @@ def main(argv=None):
                "llm_calls": sum(len([c for c in r["calls"] if c[1] == "ok"]) for r in runs),
                "seconds": round(sum(r["seconds"] for r in runs), 1), "scores": table,
                "all_ok": all(v["ok"] for v in table.values())}
+    if args.cache_only:
+        print(json.dumps({"runs": len(runs), "missed_calls": CachedClient.missed,
+                          "runs_without_answer": sum(r["status"] == "evidence_only" for r in runs)}, ensure_ascii=False))
+        return 0
     out = HERE / "results"
     out.mkdir(exist_ok=True)
     name = f"round-{args.round}-{args.provider}"
