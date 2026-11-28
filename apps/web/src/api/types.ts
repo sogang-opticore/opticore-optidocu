@@ -406,6 +406,8 @@ export interface QaRetrieved {
   origin?: QaOrigin
   rank?: number | null
   pieces?: number
+  /** The past case the question named, when this piece was searched for inside that case first. */
+  case_focus?: string
 }
 
 export interface QaAnswer {

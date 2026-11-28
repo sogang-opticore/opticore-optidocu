@@ -12,7 +12,8 @@ from typing import Iterable, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from optidocu.a_pipeline.retrieval import bm25_scores, contains_target, fusion, local_embedder, terms
+from optidocu.a_pipeline.retrieval import (
+    _contains, bm25_scores, contains_target, fusion, identifiers, local_embedder, terms)
 
 
 def _utc(value: datetime | str) -> str:
@@ -37,6 +38,9 @@ class HistoryRecord(BaseModel):
     scope_kind: Literal["company_wide", "specific", "unspecified"] = "unspecified"
     # 조각의 갈래(문단 · 목록 항목 · 표 행) — 검색 조각을 다시 묶을 때 표를 통째로 두는 데 쓴다. 옛 등록분은 비어 있다.
     piece: Literal["", "paragraph", "list_item", "table_row"] = ""
+    # 문서 머리말에 적힌 번호(요청번호 · 문서번호 · 대상 품번) — 질문이 「REQ-… 건에서는」처럼 과거 사례를 번호로 부를 때
+    # 그 사례를 찾는 데 쓴다. 검색 글(passage)과 근거 ID 에는 넣지 않는다. 옛 등록분은 비어 있다.
+    codes: tuple[str, ...] = ()
     available_at: AwareDatetime
     effective_from: AwareDatetime | None = None
     effective_until: AwareDatetime | None = None
@@ -203,7 +207,7 @@ class HistoryIndex:
     def passages(self, company: str, division: str, question: str, *, as_of: datetime | str, limit: int = 8,
                  codes: list[str] | tuple = (), kinds: tuple[str, ...] = KINDS, department: str | None = None,
                  per_document: int = 2, lexical_terms: set[str] | None = None, rrf_k: int = 60,
-                 weights: tuple[float, float, float] = (1.0, 1.0, 1.0)) -> list[dict]:
+                 weights: tuple[float, float, float] = (1.0, 1.0, 1.0), cases: tuple[str, ...] = ()) -> list[dict]:
         """B 질의응답(1.2.2)용 검색 — A3 · A4 의 search 와 같은 색인 · 같은 결합 순위(E5 + BM25 + 번호).
 
         세 종류(과거 배정 · 과거 회신 · 사내 문서)를 함께 찾고, 기준 시각에 열람 가능했고 효력이 있는 자료만 남긴다.
@@ -211,16 +215,18 @@ class HistoryIndex:
         department 를 주면 그 부서가 쓴 과거 기록과 사내 문서만(사내 문서는 부서와 무관하게 남긴다).
         rrf_k · weights 는 결합 순위(RRF)의 상수와 (의미 · 낱말 · 번호) 순위의 무게 — 기본값은 지금까지의 값이다.
         per_document 가 0 이면 한 문서에서 고르는 조각 수를 묶지 않는다.
+        cases 를 주면 그 과거 사례의 기록 안에서만 찾는다(질문이 사례를 직접 부른 때 — named_cases).
         """
         if not question.strip() or limit < 1 or not set(kinds) <= set(self.KINDS) or not kinds:
             raise ValueError("Passage search requires a question, known kinds and a positive limit.")
         instant = _utc(as_of)
         marks = ",".join("?" * len(kinds))
+        only = f" AND case_id IN ({','.join('?' * len(cases))})" if cases else ""
         with closing(self._connect()) as db:
             rows = db.execute(f"""SELECT id, case_id, doc_id, rev, model, payload, passage, vector FROM history
                 WHERE company=? AND division=? AND kind IN ({marks}) AND available<=?
-                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?)))
-                ORDER BY id""", (company, division, *kinds, instant, instant, instant)).fetchall()
+                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?))){only}
+                ORDER BY id""", (company, division, *kinds, instant, instant, instant, *cases)).fetchall()
         records = [json.loads(r["payload"]) for r in rows]
         if department:
             keep = [i for i, rec in enumerate(records) if rec["kind"] == "company_document"
@@ -266,8 +272,32 @@ class HistoryIndex:
         return hits
 
 
+    def named_cases(self, company: str, division: str, question: str, *, as_of: datetime | str) -> list[str]:
+        """질문이 직접 부른 과거 사례의 번호 — 그 사례 안에서 먼저 찾을 수 있게.
+
+        ① 등록된 사례 번호가 질문에 낱말로 나온다(「H07 에서는 …」). ② 질문의 번호(요청번호 · 문서번호 따위)가 한 사례의
+        기록(글 · 문서 번호 · 문서 머리말의 번호)에만 나온다. 여러 사례에 걸친 번호(품번 · 규격)는 사례를 가리키지 않는다.
+        사내 문서는 사례가 아니다.
+        """
+        text = question.casefold()
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT case_id, doc_id, passage, payload FROM history
+                WHERE company=? AND division=? AND case_id!='' AND available<=?""",
+                              (company, division, _utc(as_of))).fetchall()
+        cases = list(dict.fromkeys(r["case_id"] for r in rows))
+        named = [c for c in cases if _contains(text, c.casefold())]
+        codes = [c for c in identifiers(question) if not any(c == n.casefold() for n in named)]
+        if codes:
+            lowered = [(r["case_id"], "\n".join([r["doc_id"], r["passage"], *json.loads(r["payload"]).get("codes", ())])
+                        .casefold()) for r in rows]
+            for code in codes:
+                holders = {case for case, body in lowered if code in body and _contains(body, code)}
+                if len(holders) == 1:
+                    named.extend(holders - set(named))
+        return named
+
     def records(self, company: str, division: str, *, as_of: datetime | str, kinds: tuple[str, ...] = KINDS,
-                department: str | None = None) -> list[dict]:
+                department: str | None = None, cases: tuple[str, ...] = ()) -> list[dict]:
         """기준 시각에 열람 가능하고 효력이 있는 등록 조각을 등록 차례(문서 · 위치) 그대로 — 벡터 없이.
 
         B 질의응답이 등록 조각을 검색 조각(크기 · 겹침)으로 다시 묶을 때 쓴다. 거르는 조건은 passages 와 같다.
@@ -276,11 +306,12 @@ class HistoryIndex:
             raise ValueError("Unknown history kind.")
         instant = _utc(as_of)
         marks = ",".join("?" * len(kinds))
+        only = f" AND case_id IN ({','.join('?' * len(cases))})" if cases else ""
         with closing(self._connect()) as db:
             rows = db.execute(f"""SELECT id, payload FROM history
                 WHERE company=? AND division=? AND kind IN ({marks}) AND available<=?
-                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?)))
-                ORDER BY rowid""", (company, division, *kinds, instant, instant, instant)).fetchall()
+                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?))){only}
+                ORDER BY rowid""", (company, division, *kinds, instant, instant, instant, *cases)).fetchall()
         records = []
         for row in rows:
             record = json.loads(row["payload"])

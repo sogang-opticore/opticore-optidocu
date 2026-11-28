@@ -36,6 +36,7 @@ class RetrieverParams:
     table_atomic: bool = True      # 표는 한 검색 조각으로(행 가운데 · 표 가운데에서 자르지 않고, 본문과 섞지 않는다)
     table_max_chars: int = 2400    # 이보다 큰 표만 행 경계에서 나눈다(행마다 머리행이 붙어 있다)
     per_document: int = 2          # 한 문서에서 고르는 검색 조각 수 상한. 0 = 묶지 않음
+    case_focus: bool = True        # 질문이 부른 과거 사례 안에서 먼저 찾는다(과거 업무 이력 검색기에만 듣는다)
 
     def check(self, name: str) -> RetrieverParams:
         if not 1 <= self.top_k <= 50:

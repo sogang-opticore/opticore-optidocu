@@ -86,14 +86,37 @@ def _history_window(members: list[dict]) -> dict:
 def search_history(index, company: str, division: str, query: str, *, as_of, params: RetrieverParams, limit: int,
                    codes: list[str] | tuple = (), department: str | None = None, lexical: set[str] | None = None,
                    cache: VectorCache | None = None) -> list[dict]:
-    """과거 배정 · 과거 회신 · 사내 문서에서 검색 조각 limit 개. 기준 시각에 열람 가능했고 효력이 있던 것만."""
+    """과거 배정 · 과거 회신 · 사내 문서에서 검색 조각 limit 개. 기준 시각에 열람 가능했고 효력이 있던 것만.
+
+    질문이 과거 사례를 직접 부르면(사례 번호 · 그 사례에만 나오는 요청번호) 그 사례의 기록 안에서 먼저 찾고, 모자라는
+    자리만 전체 순위로 채운다. 사례의 조각에는 사례 번호가 글로 적혀 있지 않아, 이렇게 하지 않으면 「H07 에서는 어떻게
+    했나」가 다른 사례의 비슷한 글로 간다. 그 사례에서 찾은 검색 조각에는 `case_focus` 에 사례 번호가 남는다.
+    """
+    named = tuple(index.named_cases(company, division, query, as_of=as_of)) if params.case_focus else ()
+    if not named:
+        return _search_history(index, company, division, query, as_of=as_of, params=params, limit=limit, codes=codes,
+                               department=department, lexical=lexical, cache=cache)
+    focused = _search_history(index, company, division, query, as_of=as_of, params=params, limit=limit, codes=codes,
+                              department=department, lexical=lexical, cache=cache, cases=named)
+    hits = [{**hit, "case_focus": hit.get("case_id", "")} for hit in focused]
+    if len(hits) < limit:
+        seen = {tuple(m["evidence_id"] for m in hit["members"]) for hit in hits}
+        for hit in _search_history(index, company, division, query, as_of=as_of, params=params, limit=limit + len(hits),
+                                   codes=codes, department=department, lexical=lexical, cache=cache):
+            if len(hits) < limit and tuple(m["evidence_id"] for m in hit["members"]) not in seen:
+                hits.append(hit)
+    return hits
+
+
+def _search_history(index, company: str, division: str, query: str, *, as_of, params: RetrieverParams, limit: int,
+                    codes, department, lexical, cache, cases: tuple[str, ...] = ()) -> list[dict]:
     if not params.regrouped:
         # 등록 조각 그대로 — A 파이프라인과 같은 색인 · 같은 벡터를 쓴다(다시 임베딩하지 않는다).
         hits = index.passages(company, division, query, as_of=as_of, limit=limit, codes=codes, department=department,
                               lexical_terms=lexical, per_document=params.per_document, rrf_k=params.rrf_k,
-                              weights=params.weights)
+                              weights=params.weights, cases=cases)
         return [{**hit, "origin": "history", "members": [{**hit, "origin": "history"}]} for hit in hits]
-    records = index.records(company, division, as_of=as_of, department=department)
+    records = index.records(company, division, as_of=as_of, department=department, cases=cases)
     if not records:
         return []
     documents: dict[tuple, list[dict]] = {}

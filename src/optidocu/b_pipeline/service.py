@@ -156,7 +156,7 @@ def _retrieved(hits: list[dict]) -> list[dict]:
              "kind_label": A.KIND_LABEL[h["kind"]], "title": h.get("title", ""), "doc_id": h.get("doc_id", ""),
              "revision": h.get("revision", ""), "case_id": h.get("case_id", ""), "place": h.get("place", ""),
              "similarity": h.get("similarity"), "rank": h.get("rank"), "pieces": len(h["members"]),
-             "text": h["text"][:240]} for h in hits]
+             "case_focus": h.get("case_focus", ""), "text": h["text"][:240]} for h in hits]
 
 
 def ask(*, question: str, company: str, division: str, index, client, now: datetime, names: list[str] = (),

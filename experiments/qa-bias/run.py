@@ -88,6 +88,9 @@ class Shuffled:
     def _model(self):
         return self.index._model()
 
+    def __getattr__(self, name):          # 그 밖의 조회(records · named_cases)는 감싼 색인 그대로
+        return getattr(self.index, name)
+
 
 def _rename(value, names):
     if isinstance(value, str):

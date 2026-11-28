@@ -49,9 +49,11 @@ function SearchDetails({ result, open }: { result: QaAnswer; open: boolean }) {
             {r.origin && <span className={`origin-tag origin-${r.origin}`}>{ORIGIN_LABEL[r.origin]}</span>}
             {r.kind_label} · {r.title || r.doc_id}
             {r.revision && ` · 개정 ${r.revision}`}
+            {r.case_id && ` · 사례 ${r.case_id}`}
             <span className="muted">
               {r.place && ` · ${r.place}`}
               {typeof r.similarity === 'number' && ` · 유사도 ${r.similarity.toFixed(3)}`}
+              {r.case_focus && ' · 질문이 부른 사례에서 먼저 찾음'}
             </span>
             <div className="muted small">{r.text}</div>
           </li>

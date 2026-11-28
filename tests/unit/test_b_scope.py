@@ -196,6 +196,80 @@ def test_history_can_be_regrouped_by_chunk_size(tmp_path):
         "가상전자", "모듈사업부", as_of=NOW)}                                            # 등록 조각은 그대로 남는다
 
 
+@pytest.fixture
+def cases(tmp_path):
+    """사례 번호가 조각 글에는 없는 과거 사례 둘 — 실제 자료처럼 번호는 문서 머리에만 있다."""
+    idx = HistoryIndex(tmp_path / "cases.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply", available="2025-06-01T00:00:00+09:00")
+    idx.register("가상전자", "모듈사업부", [
+        record("H07-CAP", "운송은 20상자 1회로 잡았다.", case_id="H07", department="생산관리팀", **reply),
+        record("H07-QA", "버 검사는 전수로 하고 성적서를 붙였다.", case_id="H07", department="품질팀", **reply),
+        record("H07-INTAKE", "요청번호 REQ-V-2025-0007 을 접수했다.", kind="assignment", case_id="H07",
+               department="영업팀", available="2025-06-01T00:00:00+09:00"),
+        {**record("H09-CAP", "운송은 12상자 2회로 잡았고 운송비는 따로 청구했다.", case_id="H09", department="생산관리팀",
+                  **reply), "codes": ["h09-cap", "req-v-2025-0009", "vx-mp120"]},      # 문서 머리말의 번호
+        record("H09-QA", "VX-MP120 버 검사는 샘플 5개로 했다.", case_id="H09", department="품질팀", **reply),
+        record("H07-ENG", "VX-MP120 금형은 기존 것을 쓴다.", case_id="H07", department="생산기술팀", **reply),
+        record("PK-03", "운송 상자는 표준 상자를 쓴다. REQ-V-2025-0007 과 무관한 일반 기준이다.", revision="A",
+               start="2025-01-01T00:00:00+09:00"),
+    ])
+    return idx
+
+
+def test_a_question_that_names_a_past_case_is_searched_inside_that_case(cases):
+    find = lambda q, **k: cases.named_cases("가상전자", "모듈사업부", q, as_of=NOW, **k)      # noqa: E731
+    assert find("H07 에서 잡은 운송 회차와 상자 수는?") == ["H07"]
+    assert find("h09 건의 버 검사는 어떻게 했나요?") == ["H09"]
+    assert find("H070 운송") == [] and find("운송 회차와 상자 수는?") == []
+    # 한 사례의 기록에만 나오는 번호(요청번호)는 그 사례를 가리킨다 — 사내 문서에 적힌 것은 사례가 아니다
+    assert find("REQ-V-2025-0007 건의 운송은 어떻게 잡았어?") == ["H07"]
+    # 조각 글에는 없고 문서 머리말에만 적힌 요청번호도 그 사례를 가리킨다
+    assert find("REQ-V-2025-0009 건에서는 운송비를 어떻게 했어?") == ["H09"]
+    # 여러 사례에 걸친 번호(품번)는 사례를 가리키지 않는다
+    assert find("VX-MP120 버 검사는?") == []
+    assert cases.named_cases("가상전자", "모듈사업부", "H07 운송", as_of="2025-01-01T00:00:00+09:00") == []
+
+    params = RetrieverParams(table_atomic=False, per_document=0)
+    question = "H07 에서 잡은 운송 회차와 상자 수는?"
+    focused = search_history(cases, "가상전자", "모듈사업부", question, as_of=NOW, params=params, limit=3)
+    assert [h["case_id"] for h in focused] == ["H07"] * 3 and all(h["case_focus"] == "H07" for h in focused)
+    assert focused[0]["doc_id"] == "H07-CAP"
+    # 그 사례의 기록이 모자라면 남는 자리만 전체 순위로 채운다(겹치지 않게)
+    filled = search_history(cases, "가상전자", "모듈사업부", question, as_of=NOW, params=params, limit=6)
+    assert [h["case_id"] for h in filled[:4]] == ["H07"] * 4 and len(filled) == 6
+    assert len({h["evidence_id"] for h in filled}) == 6 and not any(h.get("case_focus") for h in filled[4:])
+    # 다시 묶는 검색 조각에서도 같다
+    regrouped = search_history(cases, "가상전자", "모듈사업부", question, as_of=NOW, limit=2,
+                               params=RetrieverParams(chunk_size=300, per_document=0))
+    assert {m["case_id"] for h in regrouped for m in h["members"]} == {"H07"}
+    # 끄면 지금까지처럼 전체에서 찾는다
+    plain = search_history(cases, "가상전자", "모듈사업부", question, as_of=NOW, limit=3,
+                           params=RetrieverParams(table_atomic=False, per_document=0, case_focus=False))
+    assert not any(h.get("case_focus") for h in plain) and {h["case_id"] for h in plain} != {"H07"}
+
+
+def test_registration_keeps_the_numbers_written_in_a_document_header():
+    from optidocu.a_pipeline.history_sources import _file_records
+
+    reply = """# 품질 검토회신
+
+| 항목 | 내용 |
+| --- | --- |
+| 문서번호·개정 | H07-QA / 01 |
+| 요청번호·개정 | REQ-V-2025-0007 / 01 |
+| 대상 | L01 · VX-MP120 · DWG-VX-MP120/B |
+| 작성자·역할 | 품질팀 |
+
+## 검토
+
+버 검사는 전수로 하고 성적서를 붙였다.
+""".encode()
+    records = _file_records(reply, {"source": "H07-QA.md", "doc_id": "H07-QA", "revision": "01", "kind": "historical_reply",
+                                    "case_id": "H07", "available_at": "2025-06-01T00:00:00+09:00"})
+    assert records and all({"req-v-2025-0007", "h07-qa"} <= set(r.codes) for r in records)
+    assert all("REQ-V-2025-0007" not in r.passage for r in records)          # 검색 글 · 임베딩은 그대로다
+
+
 def test_vector_cache_embeds_each_text_once(tmp_path):
     class Counting(HashEmbedder):
         calls = 0
