@@ -1,0 +1,140 @@
+{
+  "round": 1,
+  "dry": false,
+  "fresh": false,
+  "model": {
+    "provider": "local",
+    "model": "qwen2.5:3b",
+    "host": "127.0.0.1",
+    "json_mode": "schema",
+    "key_configured": false
+  },
+  "settings": {
+    "history": {
+      "top_k": 5,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "chunk_size": 0,
+      "chunk_overlap": 0,
+      "table_atomic": false,
+      "table_max_chars": 2400,
+      "per_document": 2,
+      "case_focus": true,
+      "header_chunks": 0
+    },
+    "rfq": {
+      "top_k": 5,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "chunk_size": 700,
+      "chunk_overlap": 100,
+      "table_atomic": true,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": true,
+      "header_chunks": 0
+    },
+    "both": {
+      "history_top_k": 3,
+      "rfq_top_k": 3
+    },
+    "default_scope": "rfq",
+    "max_sentences": 8
+  },
+  "note": "검색 범위 세 갈래 첫 측정 — 자가 모델",
+  "runs": 21,
+  "llm_calls": 22,
+  "seconds": 1734.1,
+  "scores": {
+    "범위 격리": {
+      "passed": 21,
+      "total": 21,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "출처 표지": {
+      "passed": 30,
+      "total": 30,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "현재 RFQ 정확도": {
+      "passed": 6,
+      "total": 7,
+      "rate": 0.857,
+      "threshold": 0.9,
+      "ok": false,
+      "failures": [
+        "rfq-plating: current_rfq 인용에 「8μm」 없음"
+      ]
+    },
+    "둘 다 정확도": {
+      "passed": 3,
+      "total": 4,
+      "rate": 0.75,
+      "threshold": 0.75,
+      "ok": true,
+      "failures": [
+        "both-warranty: history 인용 없음"
+      ]
+    },
+    "과거 이력 정확도": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "지어냄": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "거절의 일관성": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "형식": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "인용 정확도": {
+      "passed": 59,
+      "total": 59,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "표 원자성": {
+      "passed": 3,
+      "total": 3,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    }
+  },
+  "all_ok": false,
+  "ids": []
+}
