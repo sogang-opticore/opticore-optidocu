@@ -62,10 +62,11 @@ class Scripted:
 
     def __init__(self, reply):
         self.config = LLMConfig("local", "http://127.0.0.1:9/v1", "fake")
-        self.trace, self.inputs, self.reply = [], [], reply
+        self.trace, self.inputs, self.reply, self.schemas = [], [], reply, []
 
     def complete(self, stage, instruction, payload, schema, *, preamble=""):
         self.inputs.append((stage, instruction, payload))
+        self.schemas.append(schema)
         self.trace.append({"stage": stage, "status": "ok"})
         reply = self.reply(payload)
         if stage == "B.answer.both" and "findings" in reply:
@@ -480,6 +481,23 @@ def test_rfq_scope_passes_ranked_chunks_even_without_a_shared_word(index):
                                                 "text": "다음 기간 가격 견적 요청입니다."}])),
              rfq={"intake_id": "x", "sources": rfq_sources()}, scope="rfq")
     assert on["status"] == "answered" and on["citations"][0]["origin"] == "current_rfq"
+
+
+def test_topic_is_judged_first_only_when_the_question_touches_nothing(index):
+    """질문 낱말이 근거에 닿으면 답부터 쓰는 틀로, 하나도 닿지 않으면 관계 판단(on_topic)이 첫 칸인 틀로 묻는다.
+
+    닿은 질문에까지 먼저 판단하게 하면 작은 모델이 멀쩡한 질문(번역한 낱말이 원문에 닿는 영어 질문)의 답을 비운다(실측).
+    """
+    def first(scope, question):
+        client = Scripted(lambda p: scoped([]))
+        ask(question=question, company="가상전자", division="모듈사업부", index=index, client=client, now=NOW,
+            rfq={"intake_id": "x", "sources": rfq_sources()}, scope=scope)
+        schema, instruction = client.schemas[-1], client.inputs[-1][1]
+        return next(iter(schema.model_json_schema()["properties"])), "먼저 on_topic" in instruction
+    assert first("rfq", "회신 기한은 언제인가요?") == ("findings", False)
+    assert first("rfq", "오늘 점심 뭐 먹을까?") == ("on_topic", True)
+    assert first("both", "회신 기한은 언제인가요?") == ("current_rfq", False)
+    assert first("both", "오늘 점심 뭐 먹을까?") == ("on_topic", True)
 
 
 def test_rfq_scope_drops_values_that_the_rfq_does_not_state(index):

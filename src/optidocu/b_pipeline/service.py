@@ -252,8 +252,15 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                    "as_of": reading.as_of[:10], "current_rfq": {"sentences": group(r_sent)}}
         if scope == "both":
             payload["history"] = {"sentences": group(h_sent)}
-        instruction = A.RFQ_INSTRUCTION if scope == "rfq" else A.BOTH_INSTRUCTION
-        schema = A.ScopedAnswer if scope == "rfq" else A.BothAnswer
+        # 질문 낱말 · 번호가 어느 근거에도 닿지 않았으면 관계가 있는지를 모델이 먼저 판단하고 답한다(on_topic 이 첫 칸).
+        # 닿았으면 답부터 쓴다 — 닿은 질문에까지 먼저 판단하게 하면 작은 모델이 멀쩡한 질문의 답을 비운다(answer.py).
+        topic_first = options.relevance_gate and not anchored
+        if scope == "rfq":
+            instruction, schema = ((A.RFQ_INSTRUCTION_TOPIC_FIRST, A.ScopedAnswerTopicFirst) if topic_first
+                                   else (A.RFQ_INSTRUCTION, A.ScopedAnswer))
+        else:
+            instruction, schema = ((A.BOTH_INSTRUCTION_TOPIC_FIRST, A.BothAnswerTopicFirst) if topic_first
+                                   else (A.BOTH_INSTRUCTION, A.BothAnswer))
     by_id = {s["id"]: s for s in provided}
     if not provided:
         return empty("insufficient_evidence", INSUFFICIENT[scope])
