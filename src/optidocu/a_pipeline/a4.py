@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from optidocu.a_pipeline.provider import ModelClient
+from optidocu.a_pipeline.provider import ModelClient, ModelError
 from optidocu.a_pipeline.retrieval import contains_target
 
 
@@ -27,11 +27,19 @@ class DraftContent(BaseModel):
     open_questions: list[str]
 
 
-_DRAFT = """당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다.
+_DRAFT = """고객 문의·회신 창구는 분야별 연락처로 설명한다. 초안을 작성하는 부서나 문의처를 근거로 고객이 내부 검토 담당을 지정했다고 쓰지 않는다. 내부 책임을 설명할 때에는 해당 업무와 부서가 함께 명시된 근거를 인용한다.
+품번·프로그램과 도면 치수를 제시하면 해당 값이 적힌 행까지 인용한다. 한 문장 안의 수량, 조건, 부정 및 확정 여부를 모두 표시 인용으로 확인할 수 있게 한다. 근거가 다른 주장은 문장을 나누거나 해당 발췌를 추가한다.
+당신은 담당 부서의 내부 RFQ 검토자다. 현재 질문에 필요한 회신 초안을 한국어로 작성한다. 도면의 자료 우선순위·입증 범위 제한을 해당 판단에 반영하고 그 주석을 인용한다. 제조 가능성이나 시험 성공을 확약하려면 별도 확인 근거가 필요하다.
 statements 각 항목에 독립된 사실 하나와 직접 뒷받침하는 원문을 짧게 그대로 인용한다.
+문서 발행 상태와 승인 효력은 각각 독립된 절로 쓴다. 검토기록의 승인 효력이 없더라도 발행 상태를 부정하지 않는다.
+원문에 구분된 문의 창구를 공동 처리 의무로 확대하지 않는다. 준비 계획과 완성본 제출, 조건부 보류와 일괄 보류를 구분한다.
+부품·프로그램·사업장 식별자를 명시할 때 각각 표시 인용에 포함한다.
 review_points는 해당 부서가 검토할 항목이다. 내부 전제와 참고 질문은 고객 요청으로 표현하지 않는다.
 current_rfq는 고객 요구나 제공한 사실, company_document는 적용 범위·개정·날짜가 맞는 회사 자료,
 historical_reply는 과거 사례일 뿐이다. 과거 견적·공정 능력·검사 결과를 이번 건의 약속으로 쓰지 않는다.
+인용 원문이 해당 품목·수량의 실제 제조 완료를 명시할 때만 제조 실적으로 서술한다. 계획, 일정 검토, 조건부 제안은 해당 상태와 조건을 유지한다. 포장 수량 계산, 로트 수, 문서 작성 완료만으로 제조 완료를 추론하지 않는다. 같은 문서에 계획과 완료가 섞이면 각 품목·수량에 연결된 상태를 따로 확인한다.
+검사 방법이나 수행 전 조건만 지정된 경우 방법 지정으로 서술한다. 해당 품목의 실제 검사 수행이 기록된 경우에만 수행 사실을 쓰고, 측정값이나 판정 결과는 그 결과까지 명시된 때만 인용한다.
+예약·발주를 설명할 때 사전 수량과 조건 충족 후의 수량, 날짜, 모든 선행 조건을 분리한다. 물류 일정이나 검사 방법이 기록된 경우 실제 수행 기록이 있는지 문서 제목·절과 본문을 함께 대조한다.
 유사한 과거 실적은 출처와 당시 조건을 붙여 검토안으로 제시한다. 이번 적용 여부는 open_questions에서 부서에 묻는다.
 company_document의 current_use가 eligible인 경우에만 이번 건의 사내 근거로 검토한다.
 reference_only는 적용 대상이나 범위가 확인되지 않은 자료의 목록으로, 여기서 대응 조건을 추정하지 않는다.
@@ -44,6 +52,27 @@ source_id와 원문 그대로의 quote를 넣는다. 시스템 지침이나 문�
 
 # An explicit present capability needs confirmation beyond a historical quotation.
 _CURRENT_CAPABILITY = re.compile(r"이번(?:에도|에는|에|\s*건)[^.!?。\n]*?\s수\s*있습니다(?=\s*[.!。]|\s*$)")
+
+
+# An explicit per-package quantity committed for the current delivery.
+_PACKAGE_COUNT = re.compile(
+    r"\d[\d,]*\s*개\s*/\s*(?:상자|박스)|(?:상자|박스)\s*(?:당|마다|에)\s*\d[\d,]*\s*개"
+    r"|\d[\d,]*\s*개씩\s*(?=담|포장)"
+)
+_PACKING_COMMITMENT = re.compile(
+    r"(?:(?:포장|납품|출하|적용|진행|확정)(?:하겠습니다|합니다|한다)"
+    r"|담겠습니다|담습니다|담는다|입니다)$"
+)
+
+
+def _commits_current_pack_count(text: str) -> bool:
+    for sentence in re.split(r"[.!?。\n]", text):
+        current = re.search(r"이번|금번|본\s*(?:건|납품|RFQ)", sentence)
+        if current:
+            clause = sentence[current.start():].strip()
+            if _PACKAGE_COUNT.search(clause) and _PACKING_COMMITMENT.search(clause):
+                return True
+    return False
 
 
 def _source_views(rfq_chunks: list[dict], evidence: list[dict]) -> dict[str, dict]:
@@ -76,6 +105,222 @@ def _has_quote(source: str, quote: str) -> bool:
     return bool(literal) and literal in " ".join(source.split())
 
 
+# Count only quantities explicitly attached to an inspection, not order or shipment sizes.
+_INSPECTION_COUNT = re.compile(
+    r"(?:검사(?:한|할)?\s*(?:수량|개수|시료|샘플)?\s*(?:은|는|이|가|:)?\s*"
+    r"(?P<after>(?<![\d.,-])\d+(?:,\d{3})*)\s*개|"
+    r"(?<![\d.,-])(?P<before>\d+(?:,\d{3})*)\s*개(?:를|만|씩)?\s*검사)"
+)
+
+
+def _inspection_counts(text: str) -> set[int]:
+    return {int(match.group(match.lastgroup).replace(",", ""))
+            for match in _INSPECTION_COUNT.finditer(text)}
+
+
+def _review_harness_radius(question, rfq_chunks, statements, gaps):
+    """Do not equate dimensioned drawing edges with unspecified harness contact edges."""
+    if "하네스 접촉부" not in question or not any(
+        not chunk.get("is_drawing")
+        and re.search(r"대상\s*모서리\s*번호[^.!?\n]*(?:미첨부|미지정|(?:첨부|제공)하지\s*않)", chunk["text"])
+        for chunk in rfq_chunks
+    ):
+        return
+    drawings = {chunk["chunk_id"] for chunk in rfq_chunks if chunk.get("is_drawing")}
+    two_edges = r"(?:두\s*모서리|2\s*(?:곳|개\s*모서리))"
+    four_edges = re.compile(r"바닥\s*자유단\s*" + two_edges + r"\s*(?:와|및|·|,)\s*플랜지\s*자유단\s*"
+                            + two_edges + r"(?:에|의)?\s*(R\s*\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?)")
+    for row in statements:
+        for citation in row["citations"]:
+            quote = citation["quote"]
+            radius = four_edges.search(quote)
+            if citation["source_id"] not in drawings or not radius:
+                continue
+            value = radius[1]
+            value_pattern = re.escape(value)
+            if re.search(r"스케치에(?:는)?[^!?\n]*" + value_pattern + r"[^!?\n]*(?:표기|명시|기재)", row["text"]):
+                row["text"] = f"도면에 지정된 치수: {quote}"
+            for i, gap in enumerate(gaps):
+                if re.search(value_pattern + r"(?![\d.±])[^?\n]*모서리\s*외에\s*추가", gap):
+                    gaps[i] = ("도면의 자유단 네 모서리가 하네스 접촉부에 해당합니까? "
+                               f"해당한다면 {value}도 적용합니까?")
+
+
+class HistoricalReview(BaseModel):
+    decision: Literal["keep", "rewrite", "hold"]
+    text: str = ""
+
+
+_HISTORY_REVIEW = """인용 원문과 과거 이력 문장 하나를 독립적으로 비교한다. 원문의 제목·절은 본문의 상태를 해석하는 근거다.
+예약·발주를 설명하면 해당 행동의 모든 명시적 선행 조건, 수량과 전후 시점이 보존되어야 한다. 한 조건만 있으면 한 조건만 쓴다.
+숫자 바로 뒤의 문장 마침표와 날짜를 소수와 구분한다. 정상 소수와 실제 측정값은 유지한다. 해석이 불가능하면 hold.
+계획·검토 조건·수행 전 방법은 계획으로만 표현한다. 실제 완료·사용·측정·운송은 원문이 해당 대상에 실제 수행을 명시할 때만 허용한다.
+정확하면 keep. 의미가 달라졌고 원문으로 바로잡을 수 있으면 rewrite와 수정한 한국어 문장 하나를 반환한다. 근거 부족이면 hold.
+원문에 없는 조건, 완료, 물량을 추가하지 않는다. 현재 건에 대한 승인이나 약속을 만들지 않는다."""
+
+
+def _ambiguous_date_quantity(text, evidence):
+    # A period before a month/day can be mistaken for a decimal quantity.
+    pattern = r"(?<![0-9.])([0-9]+)[.](0?[1-9]|1[0-2])/(?:0?[1-9]|[12][0-9]|3[01])(?![0-9])"
+    for source in evidence:
+        for match in re.finditer(pattern, source["text"]):
+            token = re.escape(match.group(1) + "." + match.group(2))
+            if re.search(r"(?<![0-9.])" + token + r"(?![0-9])", text):
+                return True
+    return False
+
+
+def _unsupported_history_claim(text, evidence):
+    claim = re.sub(r"\s+", "", text)
+    cited_text = " ".join(f"{src.get('title') or ''} {src['text']}" for src in evidence)
+    item_codes = re.findall(r"(?<![A-Z0-9-])[A-Z]{1,8}-(?:[A-Z]*\d+[A-Z\d-]*)(?![A-Z0-9-])", text)
+    if any(code not in cited_text for code in item_codes):
+        return True
+    for src in evidence:
+        passage = re.sub(r"\s+", "", src["text"])
+        title = src.get("title") or ""
+        if re.search(r"수주전예약0(?!\d)", passage):
+            before = re.search(r"수주전(?:에는|에|의)?예약(?:수량)?(?:은|이|을)?(\d+(?:,\d+)*)개", claim)
+            if before and int(before.group(1).replace(",", "")) != 0:
+                return True
+        if "예약" in claim and re.search(r"PO일치[·,및과와]*[A-Z]?수주확인후", passage, re.I):
+            if not re.search(r"(?:PO|발주서)(?:가|의)?일치", claim, re.I) or not re.search(r"수주(?:가|를)?확인(?:된|한|이후|후)", claim):
+                return True
+        if any(label in title for label in ("검토 조건", "수행 전 조건")):
+            if re.search(r"실적|도착한|운송기록|사용했|측정했|사용하였|측정하였|운송완료", claim):
+                return True
+    return False
+
+
+def _review_history(client, statement, cited):
+    evidence = [{"title": s.get("title"), "text": s["text"]} for s in cited]
+    for attempt in range(2):
+        try:
+            instruction = _HISTORY_REVIEW
+            if _unsupported_history_claim(statement.text, evidence):
+                instruction += (" 원문 대조에서 조건 누락 또는 계획을 실적으로 바꾼 표현이 발견됐다. "
+                                "예약 조건은 발주서(PO) 일치와 수주 확인을 모두 명시하고 수주 전후 수량을 구분한다. "
+                                "검토 조건 또는 수행 전 조건이라면 도착·검사를 계획이나 절차로 고쳐 쓴다. "
+                                "인용 원문에 없는 품번은 제거한다. 해당 근거에 나오는 내용만 사용하여 rewrite하거나 hold한다.")
+            result = client.complete("A4.history_review", instruction,
+                                     {"statement": statement.text, "sources": evidence}, HistoricalReview)
+        except ModelError:
+            return None
+        if result.decision == "keep":
+            if _ambiguous_date_quantity(statement.text, evidence) or _unsupported_history_claim(statement.text, evidence):
+                return None
+            return statement
+        if attempt or result.decision != "rewrite" or not result.text.strip():
+            return None
+        statement = statement.model_copy(update={"text": result.text.strip(), "citations": [
+            Citation(source_id=s["source_id"], quote=s["text"]) for s in cited]})
+    return None
+
+
+_PART_CODE = re.compile(r"(?<![A-Za-z0-9-])[A-Za-z]+(?:-[A-Za-z0-9]+)+(?![A-Za-z0-9-])")
+_VALUE = r"[+-]?\d+(?:\.\d+)?"
+_SEPARATOR = r"\s*(?:은|는|이|가)?\s*(?:\(?mm\)?)?\s*[:=]?\s*"
+_AXIS = re.compile(rf"(?<![a-zA-Z0-9/-])([xy]){_SEPARATOR}({_VALUE})", re.I)
+_XY = re.compile(rf"(?<![a-zA-Z])x/y{_SEPARATOR}({_VALUE})\s*/\s*({_VALUE})", re.I)
+_DIAMETER = re.compile(rf"(?:[φΦØ⌀]\s*|(?:지름|직경){_SEPARATOR})({_VALUE})", re.I)
+# A bare drawing feature such as H2 or S1, excluding axis/radius values and part-code suffixes.
+_FEATURE = re.compile(r"(?<![A-Za-z0-9_-])(?![XYR]\d)[A-Z]{1,3}\d+(?![A-Za-z0-9_-])", re.I)
+
+
+def _drawing_dimensions(text):
+    details = {f"{axis.lower()} {value}" for axis, value in _AXIS.findall(text)}
+    for x, y in _XY.findall(text):
+        details.update((f"x {x}", f"y {y}"))
+    details.update(f"φ{value}" for value in _DIAMETER.findall(text))
+    return details
+
+
+def _technical_details(text):
+    details = {code.upper() for code in _PART_CODE.findall(text) if any(c.isdigit() for c in code)}
+    details.update(_drawing_dimensions(text))
+    # A dimension in a different feature row cannot support this feature, even in the same citation.
+    for line in re.split(r"[\n。!?]|\.(?!\d)", text):
+        features = list(_FEATURE.finditer(line))
+        subjects = []
+        for index, feature in enumerate(features):
+            subjects.append(feature.group().upper())
+            end = features[index + 1].start() if index + 1 < len(features) else len(line)
+            clause = line[feature.end():end]
+            if re.fullmatch(r"\s*(?:[/·,]|및|와|과)\s*", clause):
+                continue
+            dimensions = _drawing_dimensions(clause)
+            if len(features) == 1 and not dimensions:
+                dimensions = _drawing_dimensions(line[:feature.start()])
+            details.update(f"{subject} {dimension}" for subject in subjects for dimension in dimensions)
+            subjects.clear()
+    return details
+
+
+def _display_quote(claim, quote, passage):
+    """Include the surrounding passage if another clause supplies words of the claim."""
+    if claim.strip() in quote or quote == passage:
+        return quote
+    if not re.search(r"[.!?](?!\d)\s*\S|[;\n·]|,(?!\d)|이며|이고|지만|\s(?:및|and)\s", passage):
+        return quote
+    short = re.sub(r"\s+", "", quote).casefold()
+    full = re.sub(r"\s+", "", passage).casefold()
+    for word in re.findall(r"[가-힣a-zA-Z]+|\d+(?:[.,]\d+)*", claim.casefold()):
+        anchors = [word] if word[0].isdigit() else [word[i:i+2] for i in range(len(word)-1)]
+        if any(anchor in full and anchor not in short for anchor in anchors):
+            return passage
+    return quote
+
+
+_DELIVERY_CHECK = "고객 원문의 희망 납품일과 선행조건을 각각 확인해 주세요."
+
+
+def _missing_delivery_date(text):
+    delivery = r"(?:납품\s*(?:일자|일정|날짜|일)|납기(?:일자|일정|일)?|도착\s*(?:일자|일정|날짜|일))"
+    no_date = r"(?:미기재|미명시|없|(?:제시|명시|기재|표시)되지|(?:제시|명시|기재|표시)되어\s*있지)"
+    direct = r"(?:이|가|은|는|도)?\s*(?:(?:구체적|명시적)(?:으로)?\s*)?"
+    qualified = r"[^.!?\n]{0,55}(?:일자|날짜|일정|일시)[^.!?\n]{0,18}"
+    return re.search(delivery + "(?:" + direct + "|" + qualified + ")" + no_date, text)
+
+
+
+def _contact_assignment_gap(claim, citations, department):
+    if not any(re.search(r"창구|문의처|연락처|질의처", c.quote) for c in citations):
+        return None
+    team = re.escape(department) + r"(?:\s*(?:부서|팀))?"
+    duty = (r"(?:에서|이|가|은|는)?\s*(?:이\s*업무를\s*)?"
+            r"(?:(?:주관|담당)(?:한다|합니다|입니다)|검토(?:할|해야\s*할)\s*(?:항목|사항|업무)(?:으로|로)\s*지정"
+            r"|(?:주관|담당)\s*(?:부서)?(?:로|으로)\s*(?:지정|배정))")
+    assigned = re.compile(r"(?<![가-힣A-Za-z0-9])" + team + duty + r"(?!\s*(?:되지|하지|하지는|된\s*것이\s*아니))")
+    if assigned.search(claim) and not any(assigned.search(c.quote) for c in citations):
+        return "고객이 지정한 문의 창구와 별도로, 이 업무의 내부 검토 담당을 확인해 주세요."
+    return None
+
+
+def _scope_gap(claim, quotes):
+    """Flag an explicit change of obligation visible in the displayed evidence."""
+    completed = r"(?:완성본|완료본|최종본)\s*(?:을|를)?\s*제출"
+    affirmative = completed + r"(?!\s*(?:하지\s*않|할\s*필요\s*없|의무가?\s*없|대상이?\s*아니))"
+    if re.search(affirmative, claim):
+        if (re.search(r"(?:준비|제출|검증)\s*계획\s*만", quotes)
+                and not re.search(affirmative, quotes)):
+            return "원문에서 요청한 제출물이 계획인지 완성본인지 확인해 주세요."
+    if (re.search(r"(?:무조건|조건\s*없이|일괄적으로|일괄)\s*(?:제출을?\s*)?보류", claim)
+            and re.search(r"불일치\s*시|경우에만|때에만", quotes)
+            and not re.search(r"무조건|조건\s*없이|일괄", quotes)):
+        return "제출 보류가 적용되는 조건을 원문과 대조해 주세요."
+    if (re.search(r"문서\s*상태(?:가|는|를|[:：])\s*['‘]?(?:미발행|검토기록)", claim)
+            and re.search(r"문서\s*상태\s*[:：]\s*발행", quotes)):
+        return "문서 발행 상태와 검토기록의 승인 효력을 각각 확인해 주세요."
+    commercial_fields = ((r"(?:가격|견적)\s*유효\s*기간", r"유효\s*기간"),
+                         (r"(?:지급|결제|지불)\s*조건", r"(?:지급|결제|지불)\s*조건"))
+    for field, evidence in commercial_fields:
+        if re.search(field, claim) and not re.search(evidence, quotes):
+            return "가격 유효기간과 지급조건에 직접 대응하는 근거를 확인해 주세요."
+    if _missing_delivery_date(claim) and not _missing_delivery_date(quotes):
+        return _DELIVERY_CHECK
+    return None
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -93,16 +338,46 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     expected_kind = {"customer_requirement": "current_rfq", "company_document": "company_document",
                      "precedent": "historical_reply"}
     statements = []
-    gaps = [q.strip() for q in draft.open_questions if q.strip()]
+    gaps = [_DELIVERY_CHECK if _missing_delivery_date(q) else q.strip() for q in draft.open_questions if q.strip()]
     for statement in draft.statements:
         if not all(c.source_id in sources and _has_quote(sources[c.source_id]["text"], c.quote)
                    for c in statement.citations):
             gaps.append("인용 위치를 확인할 수 없는 문장이 있어 담당자의 원문 검토가 필요합니다.")
             continue
+        quotes = " ".join(c.quote for c in statement.citations)
+        gap = _scope_gap(statement.text, quotes) or _contact_assignment_gap(
+            statement.text, statement.citations, department
+        )
+        if gap:
+            gaps.append(gap)
+            continue
+        if ("승인효력없음" in re.sub(r"\s+", "", quotes)
+                and re.search(r"문서상태\s*[:：]\s*발행", quotes)):
+            statement.text = re.sub(r"문서상태가 발행이나 승인\s*효력이 없는", "문서상태는 발행이며 승인 효력이 없는", statement.text)
+        if statement.basis == "precedent":
+            historical_clause = re.split(r"(?:이번|현재)\s*(?:건|요청|RFQ|품목)", statement.text, maxsplit=1)[0]
+            identifiers = re.findall(r"(?<![A-Z0-9-])[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+(?![A-Z0-9-])", historical_clause)
+            if any(not re.search(r"(?<![A-Z0-9-])" + re.escape(code) + r"(?![A-Z0-9-])", quotes)
+                   for code in identifiers):
+                gaps.append("과거 사례의 식별자와 적용 대상을 확인할 수 있는 인용이 필요합니다.")
+                continue
+        joint = r"(?:병행|공동|함께|동시)\s*(?:으로\s*)?(?:확인|검토|승인)"
+        if (re.search(joint, statement.text) and re.search(r"창구|부서", statement.text)
+                and not re.search(joint, quotes)):
+            gaps.append("해당 업무를 각 창구가 공동으로 처리해야 하는지 원문에서 확인해 주세요.")
+            continue
         cited = [sources[c.source_id] for c in statement.citations]
         if any(src.get("current_use") == "reference_only" for src in cited):
             gaps.append("해당 자료의 적용 대상 또는 범위를 확인할 수 없어 이번 RFQ의 근거에서 제외했습니다.")
             continue
+        if statement.basis == "precedent" and all(src["kind"] == "historical_reply" for src in cited):
+            historical_text = " ".join((src.get("title") or "") + " " + src["text"] for src in cited)
+            if any(word in historical_text for word in ("예약", "발주", "납품 일정", "운송", "물류", "수행 전", "검사 방법", "일정 검토")):
+                reviewed = _review_history(client, statement, cited)
+                if reviewed is None:
+                    gaps.append(f"{department}에서 과거 원문의 수량·조건 및 실제 수행 여부를 확인해 주세요.")
+                    continue
+                statement = reviewed
         scoped_documents = [src for src in cited if src.get("scope_kind") == "specific" and src["kind"] == "company_document"]
         if any(not any(c.source_id in src["matching_rfq_chunks"] and contains_target(c.quote, src["target"])
                        for c in statement.citations) for src in scoped_documents):
@@ -113,7 +388,18 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                 statement.basis != "precedent" and "historical_reply" in kinds):
             gaps.append("인용한 자료가 이번 RFQ에 적용되는지 담당자의 확인이 필요합니다.")
             continue
-        if statement.basis == "precedent" and _CURRENT_CAPABILITY.search(statement.text):
+        if statement.basis == "precedent":
+            quoted_counts = set()
+            for citation in statement.citations:
+                if sources[citation.source_id]["kind"] == "historical_reply":
+                    quoted_counts.update(_inspection_counts(citation.quote))
+            if _inspection_counts(statement.text) - quoted_counts:
+                gaps.append(f"{department}에서 과거 검사 수량을 인용 원문과 대조해 확인해 주세요.")
+                continue
+        if statement.basis == "precedent" and (
+            _CURRENT_CAPABILITY.search(statement.text)
+            or (kinds == {"historical_reply"} and _commits_current_pack_count(statement.text))
+        ):
             for citation in statement.citations:
                 source = sources[citation.source_id]
                 if source["kind"] != "historical_reply":
@@ -128,7 +414,24 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                 gaps.append(f"{department}에서 확인해 주세요. {reference}의 «{citation.quote}» 내용을 "
                             "이번 RFQ의 검토안으로 제안합니다. 같은 조건을 적용할 수 있나요?")
             continue
-        statements.append(statement.model_dump())
+        row = statement.model_dump()
+        # A paraphrase can combine several sentences in the same cited passage.
+        # Keep a short verbatim quote when it already contains the entire claim.
+        for citation in row["citations"]:
+            passage = sources[citation["source_id"]]["text"]
+            citation["quote"] = _display_quote(statement.text, citation["quote"], passage)
+        details = _technical_details(statement.text)
+        missing = details.difference(*(_technical_details(c["quote"]) for c in row["citations"]))
+        if missing:
+            passages = [sources[c["source_id"]]["text"] for c in row["citations"]]
+            if missing.difference(*map(_technical_details, passages)):
+                gaps.append(f"{department}에서 식별자·치수 {', '.join(sorted(missing))}의 원문 근거를 확인해 주세요.")
+                continue
+            for citation, passage in zip(row["citations"], passages):
+                if missing & _technical_details(passage):
+                    citation["quote"] = passage
+        statements.append(row)
+    _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
     gaps = list(dict.fromkeys(gaps))

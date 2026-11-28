@@ -16,6 +16,23 @@ def _digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _prioritize_table_values(text: str) -> str:
+    """Give populated RFQ rows space before blank fields and column labels."""
+    lines = text.splitlines()
+    if not lines or not all(line.strip().startswith("|") for line in lines if line.strip()):
+        return text
+    populated = []
+    remaining = []
+    for line in lines:
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        values = cells[1:]
+        if any(values) and any(char.isdigit() for char in line):
+            populated.append(line)
+        else:
+            remaining.append(line)
+    return "\n".join(populated + remaining)
+
+
 class LocalE5:
     def __init__(self, directory: Path):
         import onnxruntime as ort
@@ -39,7 +56,13 @@ class LocalE5:
         inputs = {i.name for i in self.session.get_inputs()}
         result = []
         for start in range(0, len(texts), 8):
-            enc = self.tokenizer.encode_batch([prefix + t for t in texts[start:start + 8]])
+            batch = texts[start:start + 8]
+            enc = self.tokenizer.encode_batch([prefix + text for text in batch])
+            if query and any(entry.overflowing and "|" in text for entry, text in zip(enc, batch)):
+                ordered = [_prioritize_table_values(text) if entry.overflowing else text
+                           for entry, text in zip(enc, batch)]
+                if ordered != batch:
+                    enc = self.tokenizer.encode_batch([prefix + text for text in ordered])
             ids = np.asarray([e.ids for e in enc], dtype=np.int64)
             mask = np.asarray([e.attention_mask for e in enc], dtype=np.int64)
             feed = {"input_ids": ids, "attention_mask": mask}

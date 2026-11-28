@@ -1,6 +1,7 @@
 """Question-level, company-scoped routing suggestions and explicit owner confirmation."""
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Literal
 
@@ -48,6 +49,10 @@ class _Suggestion(BaseModel):
     rationale: str = Field(min_length=1)
 
 
+class _RuleSuggestion(_Suggestion):
+    conditional_support_departments: list[str] = Field(description="미충족 조건이 성립해야 참여하는 등록 부서. 조건부 부서가 없으면 빈 배열.")
+
+
 class ReviewPointEdit(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     point_id: str
@@ -66,7 +71,8 @@ class RoutingDecision(BaseModel):
     review_points: list[ReviewPointEdit] | None = None
 
 
-_QUESTIONS = """고객이 직접 요구한 응답과 이를 검토하기 위해 내부에서 추가한 확인을 구분하여
+_QUESTIONS = """원문이 성적서에 기록하도록 요구하면 기록 가능 여부를 묻는다. 원문에 제출·송부 의무가 명시되지 않았으면 고객 요구에 제출·송부를 덧붙이지 않는다.
+고객이 직접 요구한 응답과 이를 검토하기 위해 내부에서 추가한 확인을 구분하여
 한국어로 부서 검토 질문을 만든다. 같은 담당이 함께 답할 수 있는 연관된 요구는 한 질문에 담을 수 있다.
 questions[].requirement_id는 해당 질문의 대표 고객 요구 ID다. 각 질문에는 하나 이상의 독립된 review_points를 둔다.
 요구 하나마다 customer 점검 항목을 전체 결과에서 정확히 한 번 생성하고, text에는 고객의 요청을 보존한다.
@@ -93,18 +99,39 @@ customer_quote에 그대로 넣고 independent_fact는 빈 문자열로 둔다. 
 그 차이나 불확실성을 independent_fact에 적는다. 모든 check_id에 대해 정확히 한 번 판단한다."""
 
 _ROUTE = """제공된 조직 목록과 이 질문에 대해 검색된 복수 과거 사례의 실제 배정 및 회신 근거로
-주관 부서와 필요한 협조 부서를 제안한다. 실제 주관·협조가 구분된 경우와 단순히 과거 참여·회신이
-관찰된 경우를 rationale에서 구분한다. 증거가 약하거나 사례가 하나뿐이면 이유를 명시한다.
+이번 질문의 주관·협조 후보를 제안한다. rationale에서는 먼저 인용한 사례별로 case_id와 원문의 부서 표기를
+사용해 확인한 행동을 적는다. 회신 문서의 department는 회신자를 나타낸다. 그 회신에서 과거 주관·협조까지
+밝혔을 때만 해당 역할을 적는다. 공동 회신자 사이의 역할을 추정하지 않는다. 사례의 text와 department에
+등장하지 않는 조직을 그 사례의 참여자로 쓰지 않는다. 과거 조직 코드와 이번 조직명 사이의 대응도 원문에
+없으면 사실로 단정하지 않는다. 다음으로 그 업무 내용이 이번 후보 제안과 어떻게 관련되는지 설명한다.
+직접적인 참여 이력이 없는 협조 후보는 이번 요구에서 검토가 필요한 업무와 근거의 한계를 적는다.
+부서 참여를 뒷받침하지 않는 사례를 그 부서의 참여 근거로 인용하지 않는다.
 과거 문서에 기록된 부서와 현 조직이 다를 수 있다. 조직 목록의 문자열만 사용한다. 근거를 확인할 수
 없으면 primary_department는 null, support_departments는 빈 배열로 두고 사람이 보완할 사항을 적는다.
-실제 사용한 사례의 evidence_id만 evidence_ids에 넣는다. Rationale은 한국어로 작성한다."""
+판단에 사용한 사례는 직접 근거에서 제외한 이유를 설명할 때도 case_id와 해당 evidence_id를 각각
+rationale과 evidence_ids에 남긴다. 판단에 쓰지 않은 사례는 언급하지 않는다. Rationale은 한국어로 작성한다."""
 
 
 def _needs_response(row):
     return row.get("response_required", row.get("kind") not in ("drawing_identity", "source_condition"))
 
 
-def _checked_questions(output, batch, sources_by_demand):
+_REPORT_RECORDING = re.compile(r"(?:성적서|검사보고서|측정보고서)[^.!?;。\n]*(?:기록|기재|반영|표기|수록|작성)")
+
+
+def _ground_report_question(question, points, records):
+    if not _REPORT_RECORDING.search(question):
+        return question
+    rows = [records[p["requirement_id"]] for p in points if p["kind"] == "customer"]
+    for row in rows:
+        related = [row, *(records[rid] for rid in row.get("source_requirement_ids", []) if rid in records)]
+        if not any(_REPORT_RECORDING.search(c.get("quote", "")) for r in related for c in r.get("citations", [])):
+            demands = " ".join(dict.fromkeys(r["text"].strip() for r in rows))
+            return f"{demands} 위 요구를 충족할 수 있는지 확인해 주세요."
+    return question
+
+
+def _checked_questions(output, batch, sources_by_demand, records):
     direct = []
     questions = []
     for question in output.questions:
@@ -127,7 +154,8 @@ def _checked_questions(output, batch, sources_by_demand):
                 text = demand["text"]  # The customer obligation is anchored by A2, not by the question writer.
             points.append({"kind": point.kind, "requirement_id": rid, "text": text,
                            "reason": point.reason.strip(), "source_requirement_ids": list(allowed_sources)})
-        questions.append((question.requirement_id, question.question.strip(), points))
+        text = _ground_report_question(question.question.strip(), points, records)
+        questions.append((question.requirement_id, text, points))
     if sorted(direct) != sorted(batch):
         raise ValueError("각 고객 요구에 정확히 하나의 customer 검토 항목이 필요합니다.")
     return questions
@@ -143,7 +171,7 @@ def _question_batch(client, batch, records, sources_by_demand):
     for attempt in range(2):
         output = client.complete("A3.questions", _QUESTIONS, payload, _Questions)
         try:
-            return _checked_questions(output, batch, sources_by_demand)
+            return _checked_questions(output, batch, sources_by_demand, records)
         except ValueError as exc:
             if attempt:
                 if len(batch) == 1:
@@ -229,7 +257,7 @@ def _history_for_question(search, question):
 
 
 def propose(client: ModelClient, requirements: list[dict], departments: list[str],
-            search: Callable[[str], list[dict]]) -> list[dict]:
+            search: Callable[[str], list[dict]], *, inquiry_contacts=None, routing_rules=()) -> list[dict]:
     """Caller binds search to this company, division, as-of time and routing history."""
     directory = set(departments)
     if not directory or len(directory) != len(departments) or any(not d.strip() for d in departments):
@@ -238,15 +266,46 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         raise ValueError("검토할 요구 ID가 겹친다")
     questions = []
     for req_id, question, points in _questions(client, requirements):
+        for point in points:
+            contacts = (inquiry_contacts or {}).get(point["requirement_id"])
+            if contacts:
+                point["customer_inquiry_contacts"] = contacts
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
+        instruction = _ROUTE + (
+            " 날짜마다 고객이 그때까지 요청한 행동과 대상을 확인한다. 회신이나 견적 제출 기한만 있으면"
+            " 고객 회신·제출 책임을 맡는 부서를 근거에서 찾는다. 날짜만으로 생산 또는 납품 일정 검토를 추가하지 않는다."
+            " 납품·출하 가능성을 묻는 경우에는 그 가능성을 판단하는 부서를 주관으로 검토한다."
+            " 회신 시한과 납품 목표일이 함께 있으면 두 날짜를 구분하고, 실질 검토와 고객 회신 역할을 각각 근거로 설명한다."
+        )
+        if routing_rules:
+            payload["company_routing_rules"] = routing_rules
+            payload["review_points"] = points
+            hits.update((rule["evidence_id"], rule) for rule in routing_rules)
+            instruction += " 질문이 제안서 기재나 회신 가능 여부를 묻는 형식이어도, 주검토 부서는 실제 검토 대상 업무를 기준으로 선택한다. 회사 운영규칙이 있으면 역할 정의와 주검토 기준을 함께 인용하여 등록된 부서를 제안할 수 있다. 업무가 불명확하면 미지정으로 두고 조건부 협조는 해당 조건이 확인될 때만 제안한다. 외부 수행 여부를 묻거나 대안을 검토 중인 질문은 외부 수행 확정이 아니다. 이때 외부 수행 시에만 참여하는 부서는 support_departments에서 제외하고 conditional_support_departments에 넣고 rationale에 충족 조건을 명시한다."
         for attempt in range(2):
-            decision = client.complete("A3.route", _ROUTE, payload, _Suggestion)
+            schema = _RuleSuggestion if routing_rules else _Suggestion
+            decision = client.complete("A3.route", instruction, payload, schema)
             try:
-                _check_departments(decision.primary_department, decision.support_departments, directory)
+                conditional = getattr(decision, "conditional_support_departments", [])
+                _check_departments(decision.primary_department, conditional, directory)
+                active_support = [d for d in decision.support_departments if d not in conditional]
+                _check_departments(decision.primary_department, active_support, directory)
+                if decision.primary_department and re.search(
+                    r"(?:primary_department|주관\s*부서)(?:를|을|는|은)?\s*(?:null로\s*(?:두었|뒀|두고|둔다|둡니다)|미지정으로\s*(?:두었|뒀|두고|둔다|둡니다|남겼))",
+                    decision.rationale, re.I,
+                ):
+                    if attempt:
+                        decision.primary_department = None
+                        decision.support_departments = []
+                        active_support = []
+                        conditional = []
+                        decision.rationale = "주관 필드와 배정 설명이 재검토 후에도 달라 담당자가 배정을 확인해야 합니다."
+                    else:
+                        raise ValueError("주관 필드와 설명의 미지정 결론이 서로 다릅니다. 해당 질문의 근거를 다시 대조하세요.")
                 if any(e not in hits for e in decision.evidence_ids):
                     raise ValueError("검색 결과에 없는 배정 근거 ID다")
-                if (decision.primary_department or decision.support_departments) and not decision.evidence_ids:
+                if (decision.primary_department or active_support or conditional) and not decision.evidence_ids:
                     raise ValueError("근거 없는 부서 제안은 null과 빈 배열로 제출한다")
                 break
             except ValueError as exc:
@@ -254,12 +313,23 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                     raise ModelError(f"A3 배정안 검증 실패: {exc}") from None
                 payload["validation_feedback"] = str(exc)
         evidence = list(dict.fromkeys(decision.evidence_ids))
+        # Routing retrieves one passage per case. Include its source even when the
+        # rationale discusses why that case cannot establish an assignment.
+        for evidence_id, hit in hits.items():
+            if not hit.get("case_id"):
+                continue
+            case_id = re.escape(hit["case_id"])
+            if evidence_id not in evidence and re.search(
+                rf"(?<![A-Za-z0-9_-]){case_id}(?![A-Za-z0-9_-])", decision.rationale
+            ):
+                evidence.append(evidence_id)
         qid = f"Q{len(questions) + 1:03d}"
         questions.append({
             "question_id": qid, "requirement_id": req_id, "question": question,
             "review_points": [{**point, "point_id": f"{qid}-P{i:02d}"} for i, point in enumerate(points, 1)],
-            "primary_department": decision.primary_department, "support_departments": decision.support_departments,
-            "rationale": decision.rationale, "evidence_ids": evidence, "case_ids": [hits[e]["case_id"] for e in evidence],
+            "primary_department": decision.primary_department, "support_departments": active_support,
+            "conditional_support_departments": conditional,
+            "rationale": decision.rationale, "evidence_ids": evidence, "case_ids": [hits[e]["case_id"] for e in evidence if hits[e].get("case_id")],
             "retrieved_cases": list(hits.values()), "status": "proposed",
         })
     return questions
@@ -328,6 +398,10 @@ def confirm(proposals: list[dict], decisions: list[dict], departments: list[str]
                      "status": "confirmed", "confirmed_by": actor, "original_suggestion": {
                          k: proposal[k] for k in ("question", "primary_department", "support_departments", "review_points")
                          if k in proposal}}
+        if "conditional_support_departments" in proposal:
+            confirmed["conditional_support_departments"] = [
+                dep for dep in proposal["conditional_support_departments"] if dep != primary and dep not in support
+            ]
         if proposal.get("review_points"):
             confirmed["review_points"] = _confirm_points(proposal, d.review_points or [], [primary, *support])
         elif d.review_points:

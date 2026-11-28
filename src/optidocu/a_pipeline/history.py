@@ -118,6 +118,25 @@ class HistoryIndex:
                 "cases": len({r.case_id for r in parsed if r.case_id}), "model": model.signature,
                 "by_kind": {k: sum(r.kind == k for r in parsed) for k in sorted({r.kind for r in parsed})}}
 
+    def routing_rules(self, company, division, as_of):
+        """Return registered, effective company-wide role definitions and routing rows."""
+        instant = _utc(as_of)
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT id, payload FROM history
+                WHERE company=? AND division=? AND kind='company_document' AND available<=?
+                AND (start IS NULL OR start<=?) AND (end IS NULL OR end>?) ORDER BY id""",
+                (company, division, instant, instant, instant)).fetchall()
+        rules = []
+        for row in rows:
+            record = json.loads(row["payload"])
+            if record.get("scope_kind") != "company_wide":
+                continue
+            text = record["text"]
+            if ((text.startswith("역할 ID:") and "책임:" in text) or
+                    (text.startswith("요구 또는 변경:") and "주검토:" in text)):
+                rules.append({**record, "evidence_id": row["id"]})
+        return rules
+
     def search(self, company: str, division: str, question: str, *, purpose: str,
                as_of: datetime | str, limit: int = 5, codes: list[str] | tuple = ()) -> list[dict]:
         """codes: item codes of the RFQ (retrieval.identifiers) that rank same-item history higher."""

@@ -86,6 +86,9 @@ class Index:
     def __init__(self, *_args, **_kwargs):
         pass
 
+    def routing_rules(self, company, division, as_of):
+        return []
+
     def search(self, company, division, question, **kwargs):
         type(self).calls.append({"question": question, **kwargs})
         return []

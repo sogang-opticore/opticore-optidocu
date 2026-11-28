@@ -96,6 +96,7 @@ export interface Requirement {
   text: string
   kind: RequirementKind
   response_required?: boolean
+  drawing_review_references?: Citation[]
   citations: Citation[]
   conflict_ids: string[]
   source_requirement_ids?: string[]
@@ -104,6 +105,7 @@ export interface Requirement {
 export type PointKind = 'customer' | 'prerequisite' | 'advisory'
 
 export interface ReviewPoint {
+  customer_inquiry_contacts?: (Citation & { departments: string[] })[]
   point_id: string
   requirement_id: string
   kind: PointKind
@@ -131,6 +133,7 @@ export interface Question {
   status: 'proposed' | 'confirmed'
   primary_department: string | null
   support_departments: string[]
+  conditional_support_departments?: string[]
   review_points: ReviewPoint[]
   rationale?: string // owner only
   evidence_ids?: string[]

@@ -33,10 +33,18 @@ class _Item(BaseModel):
     review_request: _Quote | None = None
 
 
+class _TextItem(_Item):
+    supporting_citations: list[_Quote] = Field(default_factory=list)
+
+
 class _Extraction(BaseModel):
     # Keep the advertised item schema. Validate each candidate separately so a
     # malformed sibling cannot erase otherwise attributable requirements.
     items: list[SkipValidation[_Item]]
+
+
+class _TextExtraction(BaseModel):
+    items: list[SkipValidation[_TextItem]]
 
 
 class _Pair(BaseModel):
@@ -55,28 +63,37 @@ class _Comparison(BaseModel):
     dependencies: list[_Dependency] = Field(default_factory=list)
 
 
-_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 메일 본문, 표의 각 행과 첨부에서
+_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
 고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
 정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
 답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
-한 의무에 명시된 한정 조건은 그 의무와 함께 기록한다. 별도 행이나 문장에 개정, 적용 대상, 검사 조건
+한 의무에 명시된 한정 조건은 그 의무와 함께 기록한다. 대상마다 검사·판정 시점이 다르면 각 대상과
+시점의 대응을 보존한다. 없는 시점은 추측하지 않는다. 별도 행이나 문장에 개정, 적용 대상, 검사 조건
 등 중요한 적용 기준만 명시되고 그 자체에 대한 회신 요청이 없으면 source_condition으로 분리한다.
 단순 인사·목차·파일명·내부 설명은 제외한다. text는 자립적인 요구 문장, citation.quote는 이를
 뒷받침하는 source_id 한 개의 연속된 원문 그대로다(요약, 줄임표, 따옴표 추가 금지).
-도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review)만
+도면은 품번·개정(drawing_identity), 고객이 명시적으로 검토를 요청한 치수·검사 조건(drawing_review), 도면 사용 제한(source_condition)만
 허용한다. 도면의 모든 단순 기재 치수를 요구로 해석하지 않는다. drawing_review라면 review_request에
 명시적 요청 문구의 source_id와 연속 인용을 반드시 제시한다. 다른 항목의 review_request는 null.
 context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. context만으로 새 항목을 만들지 말고
 해당 sources에서만 citation을 선택한다. 근거가 없으면 items 빈 목록이 가능하다."""
 
+_MAINTAINED_DRAWING_CONDITIONS = """이번 sources는 도면뿐이다. 일반 도면 항목은 drawing_identity 또는 drawing_review로 기록한다. 도면을 읽을 때 따를 자료 우선순위와 이 도면으로 입증할 수 없는 사항은 source_condition으로 빠짐없이 기록한다. 같은 주석 안에 두 제한이 있으면 양쪽을 함께 인용한다. 독립 회신 요구를 생성하지 않는다. context의 유지 요청마다 대응하는 도면 조건을 찾아 kind=drawing_review로 기록하고 review_request에 그 요청의 source_id와 quote를 넣는다. 고객이 소재·형상·치수 등 특정 대상을 유지하도록 명시한 경우 해당 요청과 도면을 대조한다.
+요청 대상에 직접 대응하는 기준값·공차·적용 시점이 도면에 있으면 drawing_review의 text에 함께 기록한다.
+citation에는 대응을 보여주는 도면 원문을, review_request에는 유지 요청 원문을 인용한다.
+도면 인용 한 곳에서 확인되는 사실만 한 항목에 쓴다. 개별 형상 행의 위치와 명목치는 단위가 좌표 앞에 적힌 경우를 포함해 도면 행의 표기를 그대로 복사한다. 명시된 각 형상의 위치·명목치를 유지 요청의 조건으로 남기고, 별도 행의 공차는 그 행에 적힌 대상 명칭 그대로 별도 조건으로 추출한다. 다른 대상의 조건을 옮기거나 관련 요청이 없는 치수를 새 요구로 만들지 않는다."""
+
+_SUPPORTING_QUOTES = """일반 요구의 같은 납품·행동에 속한 조건이 서로 다른 원문에 있으면 주된 요청을 citation에, 추가 사실을 직접 뒷받침하는 현재 sources의 원문을 supporting_citations에 넣는다. 예를 들어 희망 일정과 공급자의 가능일 회신 요청을 구분하며, 수량을 함께 쓰면 같은 출하의 수량 근거도 인용한다. 숫자만 같은 다른 대상이나 전망을 연결하지 않는다. 별도 근거가 필요 없으면 빈 목록이다.
+고객이 지정한 사양서가 같은 품번·개정·공정의 요구를 구체화하면 그 원문에 명시된 상세 공정명, 종류·등급·색상, 수치·공차와 예외를 해당 요구의 text에 그대로 보존하고 사양서 구절을 인용한다. requirement를 작성할 때 ‘사양서에 따라 처리’로 끝내지 말고, 그 자리에서 어떤 사양으로 무엇을 해야 하는지 써라. source_condition을 별도로 출력하더라도 requirement.text 자체에 지정 사양을 넣는다. 다른 품목·개정의 조건이나 지정되지 않은 선택안은 옮기지 않는다. 재견적·변경 요청에서 현재 수량이 선행 요청과 별도의 추가분인지, 기존 수량을 포함한 총량인지 원문에 명시하면 대상 물량 요구의 text에 그 관계, 선행 요청 식별자, 수량과 용도를 보존한다. 발행구분이나 표 밖의 설명에 있더라도 그 문장을 직접 인용한다. 다른 요청행의 전망·총량·추가분으로 옮기지 않는다. 숫자 일치만으로 선행 관계를 추정하지 않는다."""
+
 _COMPARE = """같은 고객 RFQ에서 추출한 후보를 비교한다. 품번·개정·대상·수량·단위·기한·적용 조건·산출물
-모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 서로 다른 산출물 또는 조건을
+모두가 같고 표현 또는 문서만 다른 중복 쌍을 equivalent에 넣는다. 도면 사용 제한(source_condition)은 그 도면을 근거로 치수·공정·시험을 판단하는 요구에 dependencies로 연결하고 무관한 요구에는 연결하지 않는다. 후보를 양방향으로 대조한다. 한쪽에만 있는 기재 항목이나 추가 행동이 있으면 두 행을 유지한다. 서로 다른 산출물 또는 조건을
 한 항목으로 합치지 않는다. 동일 대상·속성·시점에 양립할 수 없는 조건을 지시하면 conflicting에
 넣는다. 메일과 첨부 중 우선순위를 임의로 정하지 않는다. 서로 다른 기준이 같은 대상의 동일한 검토에
 적용될 수 없으면 conflicting에 두 원문 항목을 모두 연결한다. dependencies에는 고객 회신 요구의
 requirement_id와 이에 실제 영향을 주는 별도 source_condition 또는 drawing_identity의 condition_id를
 기록한다. 같은 파일·품번에 있다는 이유로 무관한 납기나 산출물에 연결하지 않는다.
-확실하지 않은 쌍은 생략한다. ID는 이번 입력에 있는 값을 사용한다."""
+사용 공정·검사 결과를 보고하도록 한 요구와 그 대상 도면의 공정·검사 기준 식별자가 대응하면 dependencies에 연결한다. 도면 기준과 실제 수행 결과를 구분하고, 같은 품번만으로 실제 사용이나 승인을 추정하지 않는다. 확실하지 않은 쌍은 생략한다. ID는 이번 입력에 있는 값을 사용한다."""
 
 
 def _batches(rows: Iterable[dict], budget: int):
@@ -188,16 +205,57 @@ def _allow_labelled_counts(claim, evidence):
     return re.sub(_LABELLED_COUNT.pattern + r"\s*개", normalize, claim)
 
 
+_LABELLED_UNIT_COUNT = re.compile(
+    r"(?<![가-힣A-Za-z0-9])(?P<role>상자|박스|팔레트|파렛트|포대|양품|제품)\s*(?:수량|수)?\s*[:：]?\s*"
+    r"(?P<number>\d+(?:,\d{3})*)(?!\d|[,.]\d)(?:\s*개(?!월|입)|(?=\s*(?:$|[·;|,]|\.(?!\d))))"
+)
+
+
+_NUMBER_THEN_PACKAGE = re.compile(
+    r"(?<![\d.,+-])(?P<number>\d+(?:,\d{3})*)\s*(?P<role>상자|박스|팔레트|파렛트|포대)"
+)
+
+
+def _check_package_counts(claim, evidence):
+    by_role = {}
+    aliases = {"박스": "상자", "파렛트": "팔레트"}
+    for pattern in (_LABELLED_UNIT_COUNT, _NUMBER_THEN_PACKAGE):
+        for match in pattern.finditer(evidence):
+            role = aliases.get(match['role'], match['role'])
+            by_role.setdefault(role, set()).add(match['number'].replace(',', ''))
+
+    def normalize(match):
+        role = aliases.get(match['role'], match['role'])
+        value = match['number'].replace(',', '')
+        values = by_role.get(role)
+        if values is None:
+            piece_roles = {"제품", "양품"}
+            if any(value in counts and (role in piece_roles) != (other in piece_roles)
+                   for other, counts in by_role.items()):
+                raise ValueError("인용 근거에서 해당 수량에 연결된 단위가 다릅니다.")
+            return match[0]
+        if value not in values:
+            raise ValueError("포장 단위별 수량이 인용 근거와 다릅니다.")
+        return match[0].removesuffix('개')
+
+    return _LABELLED_UNIT_COUNT.sub(normalize, claim)
+
+
+class _UnsupportedItemCount(ValueError):
+    pass
+
+
 def _check_summary(text, citations):
     evidence = "\n".join(citation["quote"] for citation in citations)
     _check_order_summary(text, citations[0]["quote"])
     count_text = text
     if _BARE_ORDER_ZERO.search(evidence):
         count_text = _ORDER_ZERO_WITH_UNIT.sub("", text)
+    count_text = _check_package_counts(count_text, evidence)
     count_text = _allow_labelled_counts(count_text, evidence)
     unsupported = _item_counts(count_text) - _item_counts(evidence)
     if unsupported:
-        raise ValueError("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
+        raise _UnsupportedItemCount("요구 문장에 인용 근거에 없는 개수가 있습니다: " + ", ".join(str(value) for value in sorted(unsupported)))
     if _FEASIBILITY.search(evidence) and _ASSERTED_ACTION.search(text) and not _ASSERTED_ACTION.search(evidence):
         raise ValueError("원문은 가능 여부를 묻습니다. 확약이나 완료 사실로 바꾸지 마세요.")
 
@@ -250,7 +308,39 @@ def _mm_measures(text):
     return values, pairs, standalone
 
 
+_MOVE_DIRECTION = re.compile(
+    r"(?P<axis>[+−-]\s*[xyz])(?:\s*\(\s*(?P<label>[상하]부)\s*자유단\s*쪽\s*\))?"
+    r"|(?P<edge>[상하]부)\s*자유단\s*쪽", re.I)
+
+
+def _explicit_hole_moves(text):
+    # Compare a direction only when it modifies an affirmative move of one identified hole.
+    for sentence in re.split(r"(?<!\d)[.!?。]|[.!?。](?!\d)|\n", text):
+        holes = list(re.finditer(r"(?<![A-Za-z0-9])H\d+(?![A-Za-z0-9])", sentence, re.I))
+        if len(holes) != 1:
+            continue
+        body = sentence[holes[0].end():]
+        directions = list(_MOVE_DIRECTION.finditer(body))
+        if len(directions) != 1:
+            continue
+        direction = directions[0]
+        if not re.fullmatch(r"\s*(?:으?로)?\s*(?:\d+(?:\.\d+)?\s*mm\s*)?"
+                            r"(?:이동(?:합니다|한다)|옮깁니다)\s*", body[direction.end():]):
+            continue
+        axis = re.sub(r"\s+", "", direction["axis"] or "").lower().replace("−", "-")
+        yield holes[0][0].upper(), axis, direction["edge"] or direction["label"]
+
+
 def _check_drawing_summary(text, quote):
+    cited_moves = defaultdict(set)
+    for hole, axis, edge in _explicit_hole_moves(quote):
+        cited_moves[hole].add((axis, edge))
+    for hole, axis, edge in _explicit_hole_moves(text):
+        if len(cited_moves[hole]) == 1:
+            source_axis, source_edge = next(iter(cited_moves[hole]))
+            if ((axis and source_axis and axis != source_axis)
+                    or (edge and source_edge and edge != source_edge)):
+                raise ValueError("도면에 명시된 홀 이동 방향이 요약과 다릅니다.")
     sentences = re.split(r"[.。]\s+|\n+", quote)
     for move, exclusion in zip(sentences, sentences[1:]):
         holes = re.findall(r"\bH\d+", move)
@@ -260,6 +350,12 @@ def _check_drawing_summary(text, quote):
             if re.search(rf"\b{feature}(?!\d)(?:(?!\bH\d+)[^.!?。\n])*?두께\s*방향으로\s+"
                          rf"(?:{_NUMBER}\s*mm\s*)?이동(?:합니다|한다)(?=[.!。\s]|$)", text):
                 raise ValueError("도면의 장착면 내 이동을 두께 방향 이동으로 바꾸지 마세요.")
+    # A drawing label may omit the unit after its tolerance.
+    tolerance_pattern = rf"±[ 	]*({_NUMBER})"
+    stated_tolerances = {Decimal(n) for n in re.findall(tolerance_pattern, text)}
+    quoted_tolerances = {Decimal(n) for n in re.findall(tolerance_pattern, quote)}
+    if stated_tolerances - quoted_tolerances:
+        raise ValueError("도면 요약의 공차가 인용 원문에 없습니다.")
     claimed, claimed_pairs, _ = _mm_measures(text)
     cited, cited_pairs, standalone = _mm_measures(quote)
     if claimed - cited:
@@ -267,6 +363,162 @@ def _check_drawing_summary(text, quote):
     for nominal, tolerances in claimed_pairs.items():
         if nominal in cited_pairs and nominal not in standalone and tolerances - cited_pairs[nominal]:
             raise ValueError("도면 요약의 치수와 공차의 조합이 인용 원문과 다릅니다.")
+
+
+_MATERIAL_NAME = r"(?:대상\s*)?모서리\s*번호|허용\s*수치|한도\s*견본"
+_MATERIAL_LIST = rf"(?:{_MATERIAL_NAME})(?:(?:\s*[,·]\s*|\s*(?:와|과|및)\s*)(?:{_MATERIAL_NAME}))*"
+_STATUS_END = (r"(?P<negative>하지\s*(?:않는다|않았다|않습니다|않았습니다))"
+               r"|(?P<positive>한다|했다|합니다|했습니다|하였다|하였습니다)")
+_TEST_STATUS = re.compile(r"(?P<subject>염수\s*분무\s*시험)(?:을|은|이|는)?\s*"
+                          r"(?:(?:별도(?:로)?|따로)\s*)?(?:지정|요청)(?:" + _STATUS_END + r")$")
+_MATERIAL_STATUS = re.compile(rf"(?P<subject>{_MATERIAL_LIST})(?:을|를|은|는)?\s*"
+                              r"(?:첨부|제공)(?:" + _STATUS_END + r")$")
+
+
+def _explicit_statuses(text):
+    statuses = defaultdict(set)
+    for sentence in re.findall(r"[^.!?。？\n]+(?:[.!?。？]|$)", text):
+        if sentence.endswith(("?", "？")):
+            continue
+        statement = sentence.strip().rstrip(".!。").strip()
+        for pattern in (_TEST_STATUS, _MATERIAL_STATUS):
+            match = pattern.search(statement)
+            # Compare only the current customer's statement. A supplier's offer or
+            # an assertion about an earlier RFQ can mention the very same object.
+            if match and re.fullmatch(r"(?:R\d+:\s*)?(?:이번\s*(?:요청|RFQ)(?:에는|에서|에선)?\s*)?"
+                                      r"(?:고객(?:이|은|사에서)\s*)?(?:별도의?\s*)?",
+                                      statement[:match.start()], re.I):
+                subjects = (["염수분무시험"] if pattern is _TEST_STATUS else
+                            re.findall(_MATERIAL_NAME, match["subject"]))
+                for subject in subjects:
+                    name = re.sub(r"\s+", "", subject).removeprefix("대상")
+                    statuses[name].add(bool(match["positive"]))
+    return statuses
+
+
+_TIMING_PAIR = re.compile(r"(?<![가-힣])([가-힣]+?)(?:은|는)\s+([가-힣]+)\s+(이전|이후|전|후)(?=\s|[,，.]|$)")
+
+
+def _timing_conditions(text):
+    # Use explicit parallel clauses in a single affirmative inspection sentence.
+    for sentence in re.split(r"(?<=[.!?。])\s*|\n", text):
+        pairs = _TIMING_PAIR.findall(sentence)
+        if (len({p[0] for p in pairs}) >= 2 and len({p[1:] for p in pairs}) >= 2
+                and re.search(r"판정|측정|검사", sentence)
+                and not re.search(r"않|아니|제외|여부|\?", sentence)):
+            yield sentence.strip(), pairs
+
+
+def _mentions_timing(text, subject, step, when):
+    direction = "(?:이전|전)" if when.endswith("전") else "(?:이후|후)"
+    timing = rf"(?<![가-힣]){re.escape(step)}\s*{direction}(?=\s|에|[,，.]|$)"
+    target = rf"(?<![가-힣]){re.escape(subject)}(?:은|는|을|를|이|가)?"
+    return re.search(rf"{target}\s+{timing}|{timing}(?:에)?\s+(?:도면\s+)?{target}(?![가-힣])", text)
+
+
+def _review_timing_coverage(rows, sources, pending):
+    drawings = {s.get("document_id") or s.get("filename") for s in sources.values() if s.get("is_drawing")}
+    for sid, src in sources.items():
+        for sentence, pairs in _timing_conditions(src["text"]):
+            related, missing, cross_document = set(), [], []
+            for subject, step, when in pairs:
+                covered = False
+                reference = False
+                for row in rows:
+                    if not _mentions_timing(row["text"], subject, step, when):
+                        continue
+                    for cite in row["citations"]:
+                        same_source = cite["chunk_id"] == src["chunk_id"]
+                        drawing_ref = src.get("is_drawing") and "도면" in cite["quote"]
+                        if (same_source or drawing_ref) and _mentions_timing(cite["quote"], subject, step, when):
+                            related.add(row["requirement_id"])
+                            reference = True
+                            covered |= same_source or len(drawings) == 1
+                if not covered:
+                    (cross_document if reference else missing).append(f"{subject}({step} {when})")
+            if not missing and not cross_document:
+                continue
+            detail = "대상별 판정 시점 대조"
+            if missing:
+                detail += ". 통과 요약에서 확인 필요: " + ", ".join(missing)
+            if cross_document:
+                detail += ". 다른 자료에서 같은 표현 확인, 적용 도면 확인 필요: " + ", ".join(cross_document)
+            if related:
+                detail += ". 대조할 통과 항목: " + ", ".join(sorted(related))
+            if src.get("is_drawing") and related:
+                # Preserve the source for review without changing the accepted requirement.
+                reference = {"chunk_id": src["chunk_id"], "document_id": src.get("document_id"),
+                             "filename": src.get("filename"), "origins": src.get("origins", []),
+                             "quote": sentence, "detail": detail}
+                for row in rows:
+                    if row["requirement_id"] in related:
+                        refs = row.setdefault("drawing_review_references", [])
+                        if reference not in refs:
+                            refs.append(reference)
+            if pending is None:
+                raise ModelError(detail)
+            warning = next((w for w in pending if w.get("chunk_id") == src["chunk_id"]
+                            and sentence.rstrip(".。") in w.get("proposed_citation", {}).get("quote", "")), None)
+            if warning is None:
+                pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                                "text": sentence, "detail": detail, "chunk_id": src["chunk_id"],
+                                "document_id": src.get("document_id"), "filename": src.get("filename"),
+                                "origins": src.get("origins", []),
+                                "proposed_citation": {"source_id": sid, "quote": sentence}})
+            elif detail not in warning["detail"]:
+                warning["detail"] += ". " + detail
+
+
+_DRAWING_USE = re.compile(r"(?:표|도면|사양서|규격서|목록)(?:를|을|가|이)? *우선|(?:입증|증명|보증|의미)하지 *않|(?:결과|근거|증빙)(?:가|이)? *(?:아님|아닙)")
+def _review_explicit_fields(rows, sources, pending, *, restore=False):
+    """Preserve explicit source facts without inferring a new customer obligation."""
+    for sid, src in sources.items():
+        for line in src["text"].splitlines():
+            feature = re.match(r"^특성\s*:\s*([\w.-]+)\s*·\s*(.+)", line.strip())
+            fields = []
+            if feature and src.get("is_drawing"):
+                fields.append(feature[1])
+                for cell in feature[2].split(" · "):
+                    label, sep, value = cell.partition(":")
+                    if sep and re.search(r"좌표|전개|공칭|치수|요구|^[xy]\b", label, re.I):
+                        fields.extend(re.findall(r"[φΦØ±]?[+-]?\d+(?:\.\d+)?", value))
+            codes = re.findall(r"(?:공정|검사|표면사양)\s*[:：]?\s+([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)", line)
+            if not fields and not codes:
+                continue
+            bodies = [row["text"] for row in rows if any(
+                c["chunk_id"] == src["chunk_id"] for c in row["citations"])]
+            def mentions(body, token):
+                prefix = "" if token[0] in "±φΦØ+-" else r"(?<![A-Za-z0-9.])"
+                return re.search(prefix + re.escape(token) + r"(?![A-Za-z0-9]|\.\d|-[A-Za-z0-9])", body, re.I)
+            missing = [code for code in codes if not any(mentions(b, code) for b in bodies)]
+            if fields and not any(all(mentions(b, token) for token in fields) for b in bodies):
+                missing.append(feature[1] + " 치수")
+            if not missing:
+                continue
+            # Only verbatim structured rows and standalone specification lists are safe to restore.
+            code_list = re.fullmatch(
+                r"(?:\s*(?:공정|검사|표면사양)\s*[:：]?\s+[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\s*[,·;.]?)+\s*", line)
+            if restore and ((feature and fields and len(fields) > 1) or code_list):
+                cite = _citation(_Quote(source_id=sid, quote=line), {sid: [src["text"]]}, sources)
+                rows.append({"text": line, "kind": "source_condition",
+                             "citations": [cite], "drawing_conditions": []})
+                continue
+            detail = "원문 조건이 해당 위치를 인용한 요구 본문에 반영됐는지 확인: " + ", ".join(missing)
+            if restore:
+                continue
+            if pending is None:
+                raise ModelError(detail)
+            existing = next((w for w in pending if w.get("chunk_id") == src["chunk_id"]
+                             and w.get("proposed_citation", {}).get("quote") == line), None)
+            if existing:
+                if detail not in existing["detail"]:
+                    existing["detail"] += ". " + detail
+                continue
+            pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                            "text": line, "detail": detail, "chunk_id": src["chunk_id"],
+                            "document_id": src.get("document_id"), "filename": src.get("filename"),
+                            "origins": src.get("origins", []),
+                            "proposed_citation": {"source_id": sid, "quote": line}})
 
 
 def _validated_item(item, body, requests, context_only, sources):
@@ -278,21 +530,86 @@ def _validated_item(item, body, requests, context_only, sources):
         return None
     main = _citation(item.citation, body, sources)
     if sources[item.citation.source_id].get("is_drawing") and item.kind not in {"drawing_identity", "drawing_review"}:
+        # Only explicit instructions on using evidence qualify as drawing context.
+        quote = main["quote"]
+        if item.kind == "requirement" and item.text.strip() == quote and _REPORT_RECORD.search(quote):
+            # The drawing pass restores the whole statement with its original qualifiers.
+            return None
+        if item.kind == "source_condition" and _DRAWING_USE.search(quote):
+            return {"text": quote, "kind": item.kind, "citations": [main], "drawing_conditions": []}
         raise ValueError("도면에는 drawing_identity 또는 drawing_review만 허용된다")
     citations = [main]
+    for ref in (item.supporting_citations if isinstance(item, _TextItem) else ()):
+        extra = _citation(ref, body, sources)
+        if sources[ref.source_id].get("is_drawing"):
+            raise ValueError("일반 요구의 보조 근거는 현재 입력의 비도면 원문이어야 합니다.")
+        _check_order_summary(item.text, extra["quote"])
+        if extra not in citations:
+            citations.append(extra)
     if item.kind == "drawing_review":
         if not item.review_request:
             raise ValueError("drawing_review는 고객의 명시적 검토 요청 원문이 필요하다")
         explicit = _citation(item.review_request, requests, sources)
         if explicit != main:
             citations.append(explicit)
-    _check_summary(item.text, citations)
+    try:
+        _check_summary(item.text, citations)
+    except _UnsupportedItemCount:
+        # A complete, explicitly labelled requirement row can stand on its own.
+        quote = main["quote"]
+        if (item.kind != "requirement" or len(citations) != 1
+                or quote != sources[item.citation.source_id]["text"].strip()
+                or not re.search(r"(?:^|·)\s*요구\s*내용\s*:\s*[^·\s]", quote)
+                or item.text == quote):
+            raise
+        item = item.model_copy(update={"text": quote})
+        _check_summary(item.text, citations)
+    for sentence, pairs in _timing_conditions(sources[item.citation.source_id]["text"]):
+        for subject, step, when in pairs:
+            opposite = "후" if when.endswith("전") else "전"
+            if ((sentence in main["quote"] or main["quote"] in sentence)
+                    and not _mentions_timing(sentence, subject, step, opposite)
+                    and _mentions_timing(item.text, subject, step, opposite)):
+                raise ValueError(f"{subject}의 {step} 전후 판정 시점이 원문과 다릅니다.")
+    claims = _explicit_statuses(item.text)
+    if claims:
+        cited = _explicit_statuses(main["quote"])
+        for subject, values in claims.items():
+            if len(cited[subject]) == 1 and values - cited[subject]:
+                raise ValueError(f"{subject}에 대한 요약이 인용 원문의 명시적 진술과 반대입니다.")
     # A drawing quote contains the applicable value/tolerance; the email often only names the feature.
     details = [main] if item.kind == "drawing_review" and sources[item.citation.source_id].get("is_drawing") else []
     if details:
         _check_drawing_summary(item.text, main["quote"])
     return {"text": item.text.strip(), "kind": item.kind, "citations": citations,
             "drawing_conditions": details}
+
+
+_REPORT_RECORD = re.compile(r"(?:성적서|검사보고서|측정보고서)에\s*(?:기록|기재)(?:한다|할 것|해야 한다|하십시오|하라)[.!]?$")
+_REFERENCE_LABEL = re.compile(r"예시|예제|참고용|(?:폐기|철회|폐지)된\s*(?:개정|지시|요구|버전|Rev\b)|구버전", re.I)
+
+
+def _drawing_report_rows(batch, sources, body):
+    for row in batch:
+        source = sources[row["id"]]
+        if any(_REFERENCE_LABEL.search(title) for title in source.get("section", [])):
+            continue
+        # Read complete sentences from the source. A model or a batch window can omit a preceding label.
+        reference_only = False
+        for sentence in re.split(r"(?<=[.!])\s+|\n+", source["text"]):
+            quote = sentence.strip()
+            label = re.match(r"^([^:：]+)[:：]", quote)
+            if label:
+                is_reference = bool(_REFERENCE_LABEL.search(label[1]))
+                if not quote[label.end():].strip():
+                    reference_only = is_reference
+                    continue
+                if is_reference:
+                    continue
+                reference_only = False
+            if not reference_only and quote in row["text"] and _REPORT_RECORD.search(quote):
+                ref = _citation(_Quote(source_id=row["id"], quote=quote), body, sources)
+                yield {"text": quote, "kind": "requirement", "citations": [ref], "drawing_conditions": []}
 
 
 def _extract_batch(client, batch, context, sources, pending):
@@ -303,13 +620,17 @@ def _extract_batch(client, batch, context, sources, pending):
     for ref in context:
         requests.setdefault(ref["source_id"], []).append(ref["quote"])
     context_only = {ref["source_id"] for ref in context} - body.keys()
+    drawing = batch[0]["drawing"]
+    schema = _Extraction if drawing else _TextExtraction
+    item_type = _Item if drawing else _TextItem
+    instruction = _EXTRACT + "\n" + (_MAINTAINED_DRAWING_CONDITIONS if drawing else _SUPPORTING_QUOTES)
     payload = {"sources": batch, "context": context}
     for attempt in range(2):
-        output = client.complete("A2.extract", _EXTRACT, payload, _Extraction)
+        output = client.complete("A2.extract", instruction, payload, schema)
         rows = []
         for candidate in output.items:
             try:
-                item = _Item.model_validate(candidate)
+                item = item_type.model_validate(candidate)
                 row = _validated_item(item, body, requests, context_only, sources)
             except ValueError as exc:
                 if pending is None:
@@ -339,11 +660,16 @@ def _extract_batch(client, batch, context, sources, pending):
             if row is not None:
                 rows.append(row)
         else:
+            if drawing:
+                for report in _drawing_report_rows(batch, sources, body):
+                    ref = report["citations"][0]
+                    rows = [row for row in rows if not (row["text"] == report["text"] and ref in row["citations"])]
+                    rows.append(report)
             return rows
 
 
 def _table_row_keys(sources):
-    """Index only rows with an explicit first-cell R-number, using source table boundaries."""
+    """Index requirement and schedule identifiers within their source table."""
     keys = {}
     table = None
     previous = None
@@ -360,7 +686,7 @@ def _table_row_keys(sources):
                 table = (chunk, 0)
             previous = (signature, span["end"])
             first = source["text"].partition(" · ")[0]
-            match = re.fullmatch(re.escape(signature[1][0]) + r":\s*(R[0-9]+)", first)
+            match = re.fullmatch(re.escape(signature[1][0]) + r":\s*(R[0-9]+|[A-Z]+-[0-9]+)", first)
             if match:
                 keys[chunk] = [(source["text"], table, match[1])]
             continue
@@ -370,7 +696,7 @@ def _table_row_keys(sources):
             if not line.lstrip().startswith("|"):
                 block += 1
                 continue
-            match = re.match(r"^\s*\|\s*(R[0-9]+)\s*\|", line)
+            match = re.match(r"^\s*\|\s*(R[0-9]+|[A-Z]+-[0-9]+)\s*\|", line)
             if match:
                 keys.setdefault(chunk, []).append((line, (chunk, block), match[1]))
     return keys
@@ -392,7 +718,38 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
         # Every explicit request remains eligible to qualify a drawing review, including across batches.
         for context in list(_batches(request_context, 8000)) or [[]]:
             candidates.extend(_extract_batch(client, batch, context, known, pending))
-    return _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    # Keep explicit drawing-use statements even if the model omits a caption.
+    for sid, source in known.items():
+        if not source.get("is_drawing"):
+            continue
+        for sentence in re.split(r"(?<=[.!?]) +|[\r\n]+", source["text"]):
+            if not _DRAWING_USE.search(sentence):
+                continue
+            if any(r["kind"] == "source_condition" and any(c["chunk_id"] == source["chunk_id"] and sentence in c["quote"] for c in r["citations"]) for r in candidates):
+                continue
+            note = _citation(_Quote(source_id=sid, quote=sentence), {sid: [source["text"]]}, known)
+            candidates.append({"kind": "source_condition", "text": note["quote"], "citations": [note], "drawing_conditions": []})
+    _review_explicit_fields(candidates, known, pending, restore=True)
+    result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    by_chunk = {s["chunk_id"]: s for s in known.values()}
+    use_notes = defaultdict(set)
+    for row in result:
+        if row["kind"] == "source_condition":
+            for cite in row["citations"]:
+                source = by_chunk[cite["chunk_id"]]
+                if source.get("document_id") and source.get("is_drawing") and _DRAWING_USE.search(cite["quote"]):
+                    use_notes[source["document_id"]].add(row["requirement_id"])
+    for row in result:
+        if row["response_required"]:
+            for cite in row["citations"]:
+                source = by_chunk[cite["chunk_id"]]
+                for doc in [source.get("document_id"), *source.get("embedded_drawing_ids", [])]:
+                    for rid in sorted(use_notes.get(doc, ())):
+                        if rid not in row["source_requirement_ids"]:
+                            row["source_requirement_ids"].append(rid)
+    _review_timing_coverage(result, known, pending)
+    _review_explicit_fields(result, known, pending)
+    return result
 
 
 def _consolidate(client, candidates, table_rows, pending=None):
@@ -425,7 +782,27 @@ def _consolidate(client, candidates, table_rows, pending=None):
                    if cite["quote"] in line}
         labels[key] = dict(matches) if len(matches) == 1 else {}
 
+    # A requested delivery date alone does not contain the duty to confirm a feasible date.
+    def requests_date_reply(text):
+        return bool(re.search(r"(?:확약|가능|확정)\s*(?:가능)?\s*(?:일자?|날짜|일정|납기).{0,32}(?:회신|답변|알려|제시)", text))
+
+    date_reply = {key: requests_date_reply(row["text"]) for key, row in rows.items()}
+
+    # Unequal enumerated fields or a separation instruction can add scope.
+    def condition_signature(text):
+        lists = re.findall(r"[가-힣A-Za-z0-9]+(?:[/·][가-힣A-Za-z0-9]+)+", text)
+        members = frozenset(part.strip() for group in lists for part in re.split(r"[/·]", group))
+        separation = bool(re.search(r"분리|구분|나누어|나눠|별도로", text))
+        return members, separation
+
+    condition_signatures = {key: condition_signature(row["text"]) for key, row in rows.items()}
+
     def merge(left, right):
+        if rows[left]["kind"] == rows[right]["kind"] == "requirement":
+            if condition_signatures[left] != condition_signatures[right]:
+                return
+        if date_reply[left] != date_reply[right]:
+            return
         if any(table in labels[left] and labels[left][table] != label
                for table, label in labels[right].items()):
             return

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { WorkflowAction } from '../../api/endpoints'
-import type { Citation, DraftSource, SourceOrigin } from '../../api/types'
+import type { Citation, DraftSource, ReviewPoint, SourceOrigin } from '../../api/types'
 import { originLabel, sourceLabel } from '../../lib/workflow'
 
 export interface StepRunner {
@@ -83,5 +83,16 @@ export function SourceLine({ source }: { source: DraftSource }) {
       {source.use_label && <Badge tone={tone}>{source.use_label}</Badge>}
       <span>{sourceLabel(source)}</span>
     </span>
+  )
+}
+
+export function InquiryContacts({ point }: { point: ReviewPoint }) {
+  const contacts = point.customer_inquiry_contacts
+  if (!contacts?.length) return null
+  return (
+    <details>
+      <summary>고객 지정 질의처 · {[...new Set(contacts.flatMap((c) => c.departments))].join(' · ')}</summary>
+      <Citations citations={contacts} />
+    </details>
   )
 }

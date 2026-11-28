@@ -174,3 +174,78 @@ def test_only_corroborated_internal_restatement_is_removed():
     assert [p["text"] for p in q["review_points"]] == [p["text"] for i, p in enumerate(checks) if i != 1]
     assert [stage for stage, _ in client.calls] == ["A3.questions", "A3.check_distinctness", "A3.route"]
     assert [p["point_id"] for p in q["review_points"]] == [f"Q001-P{i:02}" for i in range(1, 5)]
+
+
+def test_abstention_cites_discussed_but_excluded_history():
+    hits = [{"case_id": case, "evidence_id": key, "text": "검토 기록", "source": "review.md",
+             "locator": "L31"} for case, key in [("H05", "a"), ("H03", "b"), ("H01", "c")]]
+    abstain = {"primary_department": None, "support_departments": [],
+               "rationale": "H05와 H03은 직접 근거가 부족하다. 품번 PRG-C-H01을 확인한다.",
+               "evidence_ids": ["a"]}
+    q, = propose(Scripted([questions, abstain]), requirements, departments, lambda _: hits)
+    assert q["primary_department"] is None and q["support_departments"] == []
+    assert q["evidence_ids"] == ["a", "b"] and q["case_ids"] == ["H05", "H03"]
+    cited = {h["evidence_id"]: h for h in q["retrieved_cases"]}
+    assert (cited["b"]["source"], cited["b"]["locator"]) == ("review.md", "L31")
+
+
+def test_unmet_conditional_department_is_excluded_from_active_support(monkeypatch):
+    from optidocu.a_pipeline import a3
+    monkeypatch.setattr(a3, '_questions', lambda *_: [('R1', '외부 시험 필요 여부', [])])
+    class ConditionalModel:
+        def complete(self, stage, prompt, payload, schema):
+            return schema(primary_department='분석', support_departments=['측정', '조달'],
+                          conditional_support_departments=['조달'], evidence_ids=['rule'],
+                          rationale='외부 수행 확정 시 조달 참여')
+    rules = [{'evidence_id': 'rule', 'case_id': '', 'text': '외부 수행 시 조달'}]
+    result, = a3.propose(ConditionalModel(), [], ['분석', '측정', '조달'], lambda _: [], routing_rules=rules)
+    assert result['support_departments'] == ['측정']
+    assert result['conditional_support_departments'] == ['조달']
+def test_assigned_department_must_agree_with_explanation():
+    bad = {**suggestion, "rationale": "이번 질문은 primary_department를 null로 두었다."}
+    client = Scripted([questions, bad, suggestion])
+    result, = propose(client, requirements, departments, lambda _: history)
+    assert result["rationale"] == suggestion["rationale"]
+    assert "validation_feedback" in client.calls[-1][1]
+
+
+def test_persistent_assignment_contradiction_leaves_question_for_reviewer():
+    bad = {**suggestion, "rationale": "primary_department를 null로 두었다."}
+    row, = propose(Scripted([questions, bad, bad]), requirements, departments, lambda _: history)
+    assert row["primary_department"] is None and row["support_departments"] == []
+    assert "담당자가" in row["rationale"]
+
+
+@pytest.mark.parametrize('quote, expected', [
+    ('홀 중심 간격 25 mm를 확인한다.', False),
+    ('홀 중심 간격 25 mm를 검사성적서에 기록한다.', True),
+])
+def test_report_recording_question_needs_evidence_on_its_drawing(quote, expected):
+    row = dict(requirement_id='B7', kind='drawing_review', text=quote, citations=[{'quote': quote}])
+    question = '홀 중심 간격을 검사성적서에 기재할 수 있습니까?'
+    output = {'questions': [dict(questions['questions'][0], question=question)]}
+    client = Scripted([output, suggestion])
+    result, = propose(client, [row], departments, lambda _: history)
+    assert (result['question'] == question) is expected
+    assert '25 mm' in result['review_points'][0]['text']
+    if not expected:
+        assert '성적서' not in result['question'] and '25 mm' in result['question']
+    assert client.calls[-1][1]['question'] == result['question']
+
+
+def test_unassigned_current_conclusion_in_connective_form():
+    bad = dict(suggestion, rationale='따라서 primary_department는 null로 두고, 회신 책임은 확인해야 한다.')
+    row, = propose(Scripted([questions, bad, bad]), requirements, departments, lambda _: history)
+    assert row['primary_department'] is None and row['support_departments'] == []
+
+
+@pytest.mark.parametrize(("kind", "quote", "question"), [
+    ("drawing_review", "구멍 지름 5 mm", "구멍 지름을 검사성적서에 반영할 수 있습니까?"),
+    ("requirement", "시제품은 3월 2일 도착 희망", "도착 일정을 성적서에 기록할 수 있습니까?"),
+])
+def test_question_keeps_requested_scope_for_reports(kind, quote, question):
+    row = dict(requirement_id="B7", kind=kind, text=quote, citations=[{"quote": quote}])
+    output = {"questions": [dict(questions["questions"][0], question=question)]}
+    result, = propose(Scripted([output, suggestion]), [row], departments, lambda _: history)
+    assert quote in result["question"]
+    assert "성적서" not in result["question"]

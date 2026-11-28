@@ -5,7 +5,6 @@
 - 검색: 신규 RFQ 원문이 스스로 밝힌 선행 요청(예: D01 → REQ-B-2025-0021 = H21)을, 요청번호를 지운 질의로도 찾는가.
   실제 설정과 같은 E5 모델이 필요해 `OPTIDOCU_E5_DIR` 이 없으면 건너뛴다.
 - 메일 접수: 한글 첨부 이름 · HTML 본문 · 서명 이미지 · 전달 메일 · 메일 첨부와 같은 파일의 별도 업로드.
-남은 한계는 xfail(strict)로 적어 둔다.
 """
 import io
 import json
@@ -58,8 +57,18 @@ def test_benchmark_history_stays_inside_the_intake_allowlist(case):
 def rfq_text(case: str) -> str:
     """신규 RFQ 의 고객 문서 글(링크 이름만) — 요청번호는 지워 번호 일치만으로 찾지 못하게 한다."""
     folder = DATA / "rfqs" / case
-    text = strip_links("\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.md")) if "mail" not in p.name))[0]
+    text = strip_links("\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.md")) if "mail" not in p.name.casefold()))[0]
     return re.sub(r"REQ-[BC]-2025-\d{4}\S*|QTE-\S+", "", text)
+
+
+@pytest.mark.parametrize("mail_name", ["request-mail.md", "MAIL.md", "Request-Mail.md"])
+def test_rfq_text_excludes_mail_regardless_of_case(tmp_path, monkeypatch, mail_name):
+    monkeypatch.setitem(rfq_text.__globals__, "DATA", tmp_path)
+    folder = tmp_path / "rfqs" / "sample"
+    folder.mkdir(parents=True)
+    (folder / mail_name).write_text("mail-only", encoding="utf-8")
+    (folder / "rfq.md").write_text("request-only", encoding="utf-8")
+    assert rfq_text("sample").strip() == "request-only"
 
 
 def request_query(case: str) -> str:
@@ -112,13 +121,13 @@ def test_question_without_part_number_finds_the_predecessor_with_rfq_codes(index
 
 
 def test_long_request_query_improves_with_rfq_codes(index):
-    # 2026-11-19 측정: 긴 질의 0/5 → RFQ 식별자를 더하면 3/5(D02 2위 · D03 3위 · D04 1위)
-    assert not any(rank for _, rank, _ in ranks(index, request_query).values())
+    baseline = ranks(index, request_query)
     result = ranks(index, request_query, rfq_codes)
-    assert sum(1 for _, rank, _ in result.values() if rank) >= 3, result
+    baseline_hits = sum(1 for _, rank, _ in baseline.values() if rank)
+    with_codes = sum(1 for _, rank, _ in result.values() if rank)
+    assert with_codes >= 3 and with_codes > baseline_hits, (baseline, result)
 
 
-@pytest.mark.xfail(strict=True, reason="남은 한계: RFQ 표 전체를 한 질의로 쓰면 식별자를 더해도 D01·D05 의 선행 사례가 상위 5건 밖이다")
 def test_long_request_query_with_codes_finds_every_predecessor(index):
     result = ranks(index, request_query, rfq_codes)
     assert all(rank for _, rank, _ in result.values()), result

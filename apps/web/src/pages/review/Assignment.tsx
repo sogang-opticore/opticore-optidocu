@@ -10,7 +10,7 @@ import {
   excerpt,
   type QuestionEdit,
 } from '../../lib/workflow'
-import { Badge, Section, StepButton, type StepRunner } from './common'
+import { Badge, InquiryContacts, Section, StepButton, type StepRunner } from './common'
 
 function toggle(list: string[], value: string, on: boolean) {
   return on ? [...list, value] : list.filter((v) => v !== value)
@@ -64,7 +64,10 @@ function QuestionForm({
             ) : (
               <Badge tone="warn">근거 부족 — 사람이 지정</Badge>
             )}
-            {question.rationale && <p className="prewrap muted">{question.rationale}</p>}
+            {!!question.conditional_support_departments?.length && (
+            <p>조건 충족 시 협조 · {question.conditional_support_departments.join(', ')}</p>
+          )}
+          {question.rationale && <p className="prewrap muted">{question.rationale}</p>}
             {used.length > 0 && (
               <ul className="cases">
                 {used.map((c) => (
@@ -152,6 +155,7 @@ function QuestionForm({
                     )}
                     <span className="muted">요구 {point.requirement_id}</span>
                   </div>
+                  <InquiryContacts point={point} />
                   {customer ? (
                     <p className="prewrap">{point.text}</p>
                   ) : (
@@ -252,12 +256,16 @@ function Confirmed({ questions }: { questions: Question[] }) {
                 주관 <strong>{q.primary_department}</strong>
                 {q.support_departments.length > 0 && ` · 협조 ${q.support_departments.join(', ')}`}
               </p>
+              {!!q.conditional_support_departments?.length && (
+                <p className="muted">조건 충족 시 협조 · {q.conditional_support_departments.join(', ')}</p>
+              )}
               <p className="prewrap">{q.question}</p>
               <ul className="points">
                 {q.review_points.map((p) => (
                   <li key={p.point_id}>
                     <code>{p.point_id}</code>{' '}
                     <Badge tone={p.kind === 'customer' ? 'active' : 'neutral'}>{POINT_LABELS[p.kind]}</Badge> {p.text}{' '}
+                  <InquiryContacts point={p} />
                     <span className="muted">— {(p.responsible_departments ?? assigned(q)).join(', ')}</span>
                   </li>
                 ))}

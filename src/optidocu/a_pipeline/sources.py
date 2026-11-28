@@ -43,6 +43,15 @@ def collect(backend, intake_id, drawing_ids=()):
         if doc["file_format"] == "markdown" and (doc["header"] or doc["title"]):
             _, data = backend.intake_original(intake_id, ident)
             lines = data.decode("utf-8-sig").splitlines()
+            if ident in drawing_ids:
+                images = {line.strip().split("](", 1)[1][:-1].removeprefix("./") for line in lines
+                          if line.strip().startswith("![") and "](" in line and line.strip().endswith(")")}
+                for name in images:
+                    matches = [key for key, d in documents.items() if d["filename"] == name and d["file_format"] == "svg"]
+                    if len(matches) == 1:
+                        for source in sources:
+                            if source["document_id"] == ident:
+                                source.setdefault("embedded_drawing_ids", []).extend(matches)
             end = parse_header(lines).end_line or 1
             add(doc, f"{ident}#header", "\n".join(lines[:end]), [{"kind": "lines", "lines": f"L1-L{end}"}])
     for item in packet["diagnostics"]:

@@ -89,6 +89,12 @@ export function Requirements({ view, runner, owner }: { view: WorkflowView; runn
                     <Citations citations={r.citations} />
                   </details>
                 )}
+                {(r.drawing_review_references?.length ?? 0) > 0 && (
+                  <details className="mini">
+                    <summary>적용 여부를 확인할 도면 원문</summary>
+                    <Citations citations={r.drawing_review_references ?? []} />
+                  </details>
+                )}
               </li>
             ))}
           </ul>

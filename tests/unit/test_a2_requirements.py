@@ -20,6 +20,61 @@ def item(text, ref, quote, kind="requirement", request=None):
     return {"text": text, "kind": kind, "citation": {"source_id": ref, "quote": quote}, "review_request": request}
 
 
+def test_d08_pending_drawing_links_partial_summary_without_duplicate():
+    drawing = "치수는 도금 후, 두께는 처리 전 판정한다."
+    spec = "도금 후 도면 치수를 판정합니다."
+    client = Scripted(("A2.extract", {"items": [item(spec, "S1", spec)]}),
+                      ("A2.extract", {"items": [item(drawing, "S2", drawing, "source_condition")]}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "spec", "text": spec},
+                            {"chunk_id": "drawing", "text": drawing, "is_drawing": True}], pending=pending)
+    warning, = pending
+    assert row["requirement_id"] in warning["detail"]
+    assert "두께(처리 전)" in warning["detail"] and "치수(도금 후)" not in warning["detail"]
+    assert warning["proposed_citation"]["quote"] == drawing
+
+
+@pytest.mark.parametrize("summaries,expected,held", [
+    (["열처리 후 외경을 검사하고 열처리 전 경도를 검사한다."], 1, False),
+    (["외경은 열처리 후 검사한다.", "경도는 열처리 전 검사한다."], 2, False),
+    (["외경은 열처리 후 검사한다."], 1, True),
+    (["외경은 열처리 전, 경도는 열처리 후 검사한다."], 0, True),
+])
+def test_inspection_timing_variants(summaries, expected, held):
+    source = "외경은 열처리 후, 경도는 열처리 전 검사한다."
+    client = Scripted(("A2.extract", {"items": [item(s, "S1", source) for s in summaries]}),
+                      ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+    pending = []
+    rows = extract(client, [{"chunk_id": "spec", "text": source}], pending=pending)
+    assert len(rows) == expected and len(pending) == int(held)
+    if held:
+        assert "경도(열처리 전)" in pending[0]["detail"]
+
+
+def test_unspecified_timing_is_not_added():
+    source = "외경은 열처리 후 검사한다. 경도는 검사한다."
+    pending = []
+    row, = extract(Scripted(("A2.extract", {"items": [item(source, "S1", source)]})),
+                   [{"chunk_id": "spec", "text": source}], pending=pending)
+    assert row["text"] == source and not pending
+
+
+def test_multiple_drawings_link_matching_spec_without_assuming_applicability():
+    spec = "도금 후 도면 치수를 판정합니다."
+    drawing = "치수는 도금 후, 두께는 처리 전 판정한다."
+    client = Scripted(("A2.extract", {"items": [item(spec, "S1", spec)]}),
+                      ("A2.extract", {"items": []}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "spec", "text": spec},
+                            {"chunk_id": "d", "filename": "part.md", "text": drawing, "is_drawing": True},
+                            {"chunk_id": "v", "filename": "view.svg", "text": "정면도", "is_drawing": True}],
+                   pending=pending)
+    warning, = pending
+    assert row["requirement_id"] in warning["detail"]
+    assert "통과 요약에서 확인 필요: 두께(처리 전)" in warning["detail"]
+    assert "적용 도면 확인 필요: 치수(도금 후)" in warning["detail"]
+
+
 def test_semantic_duplicates_keep_both_origins_and_conflicting_request():
     client = Scripted(
         ("A2.extract", {"items": [item("7일까지 회신", "S1", "7일까지 회신"),
@@ -483,6 +538,62 @@ def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, r
     ) for row in rows)
 
 
+@pytest.mark.parametrize(("summary", "held"), [
+    ("H2 중심을 장착면 A 위에서 길이방향 +y로 3.0 mm 이동합니다.", False),
+    ("H2는 장착면 A 위에서 상부 자유단 쪽으로 3.0 mm 옮깁니다.", False),
+    ("H2 중심을 장착면 A 위에서 길이방향 -y로 3.0 mm 이동합니다.", True),
+    ("H2 중심을 장착면 A 위에서 +X로 3.0 mm 이동합니다.", True),
+    ("H2 중심을 장착면 A 위에서 하부 자유단 쪽으로 3.0 mm 이동합니다.", True),
+    ("H2 중심을 장착면 A 위에서 하부 자유단 쪽으로 이동하지 않습니다.", False),
+    ("H1 중심을 장착면 A 위에서 길이방향 -y로 이동합니다.", False),
+])
+def test_drawing_explicit_move_direction(summary, held):
+    asked = "H2 중심 이동에 따른 금형 개조 필요 여부를 검토해 주세요."
+    quote = "H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동합니다."
+    client = Scripted(
+        ("A2.extract", {"items": [item(asked, "S1", asked)]}),
+        ("A2.extract", {"items": [item(summary, "S2", quote, "drawing_review",
+                                       {"source_id": "S1", "quote": asked})]}),
+        ("A2.consolidate", {"equivalent": [], "conflicting": []}),
+    )
+    pending = []
+    rows = extract(client, [{"chunk_id": "mail", "text": asked},
+                            {"chunk_id": "drawing", "text": quote, "is_drawing": True}], pending=pending)
+    assert rows[0]["text"] == asked
+    assert len(pending) == int(held)
+    assert any(summary in row["text"] for row in rows) == (not held)
+
+
+D08_TEST = "XRF 제안 위치는 바닥 상면 (x30,y8), (x48,y21), 플랜지 외측 (y14,z6) mm이며 5개×3지점8~12μm 결과를 요청한다. 하네스 접촉부의 공정·검사는 별도 요구 R03을 함께 검토한다. 이번 요청에는 별도의 염수분무시험을 지정하지 않는다."
+D08_ATTACHMENTS = "R03: “하네스 접촉부 날카로운 모서리 없음.” 조립위치 스케치를 참고해 처리방법·검사법·미정항목을 회신한다. 대상 모서리 번호, 허용 수치, 한도견본은 첨부하지 않았다."
+
+
+@pytest.mark.parametrize(("quote", "claim", "held"), [
+    (D08_TEST, "이번 요청에는 별도의 염수분무시험을 지정한다.", True),
+    (D08_TEST, "이번 RFQ에는 염수분무시험을 따로 요청하지 않았다.", False),
+    (D08_TEST, "염수분무시험 필요 여부를 확인해 주세요.", False),
+    (D08_TEST, "염수분무시험을 지정합니다?", False),
+    (D08_TEST, "이전 요청에는 염수분무시험을 지정했다.", False),
+    (D08_ATTACHMENTS, "대상 모서리 번호, 허용 수치, 한도견본은 첨부했다.", True),
+    (D08_ATTACHMENTS, "고객이 모서리 번호와 허용 수치, 한도견본을 제공하지 않았다.", False),
+    (D08_ATTACHMENTS, "한도견본을 제공했습니다.", True),
+    (D08_ATTACHMENTS, "미첨부 한도견본을 요청합니다.", False),
+    (D08_ATTACHMENTS, "공급사가 한도견본을 제공한다.", False),
+    (D08_ATTACHMENTS, "검사성적서를 첨부했다.", False),
+    ("한도견본을 첨부했다.", "한도견본을 제공하지 않았다.", True),
+])
+def test_explicit_request_and_attachment_status(quote, claim, held):
+    client = Scripted(("A2.extract", {"items": [item(claim, "S1", quote)]}),
+                      ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+    pending = []
+    rows = extract(client, [{"chunk_id": "spec", "text": quote}], pending=pending)
+    if held:
+        assert not rows and len(pending) == 1
+        assert pending[0]["proposed_citation"]["quote"] == quote
+    else:
+        assert not pending and rows[0]["text"] == claim
+
+
 def extract_d05_order_claim(claim):
     chunk_id = "rfqs/D05/quantity-schedule.md#L10"
     response = ("A2.extract", {"items": [item(claim, "S1", D05_SCHEDULE_L10)]})
@@ -602,3 +713,218 @@ def test_bad_equivalence_is_quarantined_by_group():
     rows = extract(client, [{"text": q, "chunk_id": str(i)} for i, q in enumerate(quotes)], pending=issues)
     assert [r["text"] for r in rows] == [quotes[2]]
     assert [w["text"] for w in issues] == quotes[:2]
+
+
+@pytest.mark.parametrize('count, due', [(2400, '11/21'), (375, '03/14')])
+def test_shipment_requires_evidence_for_quantity_and_requested_date(count, due):
+    request = f'{due} 도착 희망, 확약 가능일은 공급자가 회신.'
+    schedule = f'첫 출하 {count:,}개, 도착 희망 {due}.'
+    sources = [{'chunk_id': 'request', 'text': request}, {'chunk_id': 'schedule', 'text': schedule}]
+    claim = item(f'첫 출하 {count:,}개의 {due} 도착을 희망하며 확약 가능일 회신을 요청한다.', 'S1', request)
+    for extra, valid in [([], False), ([{'source_id': 'S2', 'quote': schedule}], True),
+                         ([{'source_id': 'S2', 'quote': '다른 출하 999개'}], False)]:
+        pending = []
+        client = Scripted(('A2.extract', {'items': [dict(claim, supporting_citations=extra)]}))
+        rows = extract(client, sources, pending=pending)
+        if valid:
+            assert not pending
+            assert [c['chunk_id'] for c in rows[0]['citations']] == ['request', 'schedule']
+        else:
+            assert pending and not rows
+
+
+def test_model_cannot_merge_date_request_away():
+    first = '03/14 도착 희망.'
+    second = '03/14 도착을 희망하며 공급자는 가능일을 회신해야 한다.'
+    client = Scripted(('A2.extract', {'items': [item(first, 'S1', first), item(second, 'S2', second)]}),
+                      ('A2.consolidate', {'equivalent': [{'left': 'R001', 'right': 'R002'}], 'conflicting': []}))
+    rows = extract(client, [{'chunk_id': 'mail', 'text': first}, {'chunk_id': 'table', 'text': second}])
+    assert [r['text'] for r in rows] == [first, second]
+
+
+@pytest.mark.parametrize(('quote', 'supported'), [
+    ('구멍 지름 φ9.2', False),
+    ('구멍 지름 φ9.20±0.070', True),
+])
+def test_drawing_label_tolerance_without_unit(quote, supported):
+    from optidocu.a_pipeline.a2 import _check_drawing_summary
+
+    summary = '구멍 지름 φ9.2±0.07'
+    if supported:
+        _check_drawing_summary(summary, quote)
+    else:
+        with pytest.raises(ValueError, match='공차'):
+            _check_drawing_summary(summary, quote)
+
+
+@pytest.mark.parametrize(('left', 'right', 'count'), [
+    ('기록에 온도·압력을 적는다.', '기록에 온도·압력·습도를 적는다.', 2),
+    ('시험 결과를 회신한다.', '시험 결과를 설비별로 구분하여 회신한다.', 2),
+    ('기록에 온도·압력을 적는다.', '온도·압력을 기록한다.', 1),
+])
+def test_equivalence_keeps_extra_fields_and_actions(left, right, count):
+    candidates = [item(left, 'S1', left), item(right, 'S2', right)]
+    client = Scripted(('A2.extract', {'items': candidates}), ('A2.consolidate', {
+        'equivalent': [{'left': 'R001', 'right': 'R002'}], 'conflicting': [],
+    }))
+    result = extract(client, [{'chunk_id': 'mail', 'text': left}, {'chunk_id': 'spec', 'text': right}])
+    assert len(result) == count
+    if count == 2:
+        assert [row['text'] for row in result] == [left, right]
+
+
+@pytest.mark.parametrize("embedded,expected", [(["svg-a"], True), (["svg-b"], False)])
+def test_omitted_drawing_use_note_follows_explicit_document_reference(embedded, expected):
+    demand = "홀 치수를 검토하십시오."
+    note = "치수표 우선 · 시험 성공결과 아님"
+    client = Scripted(("A2.extract", {"items": [item(demand, "S1", demand)]}),
+                      ("A2.extract", {"items": []}),
+                      ("A2.consolidate", {"equivalent": [], "conflicting": []}))
+    rows = extract(client, [{"chunk_id": "spec", "document_id": "spec", "text": demand,
+                             "embedded_drawing_ids": embedded},
+                            {"chunk_id": "note", "document_id": "svg-a", "text": note, "is_drawing": True}])
+    request, condition = rows
+    assert condition["text"] == note and not condition["response_required"]
+    assert (condition["requirement_id"] in request["source_requirement_ids"]) == expected
+
+
+def test_drawing_report_keeps_explicit_record_obligation_with_source():
+    from optidocu.a_pipeline.a2 import _drawing_report_rows
+    text = "홀 간격은 12 mm이다. 측정값을 검사보고서에 기록한다."
+    rows = list(_drawing_report_rows([{"id": "drawing", "text": text}],
+                {"drawing": {"chunk_id": "L8", "text": text}}, {"drawing": [text]}))
+    assert [(r["kind"], r["text"], r["citations"][0]["chunk_id"]) for r in rows] == [
+        ("requirement", "측정값을 검사보고서에 기록한다.", "L8")]
+
+
+@pytest.mark.parametrize("model_quote", [None, "치수를 성적서에 기록한다."])
+def test_drawing_report_example_does_not_become_a_current_requirement(model_quote):
+    obsolete = "폐기된 Rev A의 지시 예시: 치수를 성적서에 기록한다."
+    current = "외경을 검사보고서에 기록한다."
+    candidates = [item(model_quote, "S1", model_quote)] if model_quote else []
+    source = {"chunk_id": "drawing", "is_drawing": True, "text": obsolete + "\n" + current}
+    rows = extract(Scripted(("A2.extract", {"items": candidates})), [source])
+    assert [(r["text"], r["response_required"]) for r in rows] == [(current, True)]
+
+
+def test_labelled_package_count_preserves_units_and_rejects_swapped_roles():
+    from optidocu.a_pipeline.a2 import _check_summary
+    refs = [{"quote": "도착 희망: 8월 17일 · 양품수량: 480개 · 상자수: 12"}]
+    _check_summary("양품 480개, 상자 12개", refs)
+    _check_summary("박스 12개", [{"quote": "양품 480개를 12상자로 나누어 출하"}])
+    with pytest.raises(ValueError):
+        _check_summary("상자 480개", [{"quote": "양품수량: 480개"}])
+    with pytest.raises(ValueError):
+        _check_summary("양품 12개, 상자 480개", refs)
+    with pytest.raises(ValueError):
+        _check_summary("상자 13개", refs)
+    with pytest.raises(ValueError):
+        _check_summary("상자 12개", [{"quote": "상자 12개월 보관"}])
+
+
+def test_distinct_schedule_codes_in_same_table_have_distinct_row_keys():
+    from optidocu.a_pipeline.a2 import _table_row_keys
+    sources = [{"chunk_id": str(i), "document_id": "schedule", "kind": "table_row",
+                "locator": {"start": i, "end": i}, "table_header": ["일정번호", "상자수"],
+                "text": f"일정번호: DEL-{i} · 상자수: 12"} for i in [8, 9]]
+    keys = _table_row_keys(sources)
+    assert keys['8'][0][1] == keys['9'][0][1]
+    assert keys['8'][0][2] != keys['9'][0][2]
+
+
+def test_extraneous_count_preserves_complete_customer_requirement_row():
+    quote = "요구ID: P17 · 요구 내용: 개별 포장 및 검사일 라벨 부착 · 대상: 샘플"
+    client = Scripted(("A2.extract", {"items": [item("800개 개별 포장 및 검사일 라벨 부착", "S1", quote)]}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "packing", "text": quote}], pending=pending)
+    assert row["text"] == quote
+    assert row["citations"][0]["quote"] == quote
+    assert row["response_required"] and not pending
+
+
+@pytest.mark.parametrize("part,first,second,process", [
+    ("감속기", "외경", "경도", "열처리"),
+    ("커넥터", "길이", "폭", "세척"),
+])
+def test_partial_drawing_timing_is_linked_as_reference(part, first, second, process):
+    asked = f"{part}의 {process} 후 도면 {first}을 검사한다."
+    drawing = f"{first}은 {process} 후, {second}는 {process} 전 검사한다."
+    client = Scripted(("A2.extract", {"items": [item(asked, "S1", asked)]}),
+                      ("A2.extract", {"items": [item(drawing, "S2", drawing, "source_condition")]}))
+    pending = []
+    row, = extract(client, [{"chunk_id": "request", "text": asked},
+                            {"chunk_id": "note", "filename": "part.md", "is_drawing": True, "text": drawing}], pending=pending)
+    ref, = row["drawing_review_references"]
+    assert row["text"] == asked and row["response_required"]
+    assert ref["chunk_id"] == "note" and ref["quote"] == drawing
+    assert second in pending[0]["detail"]
+
+
+def test_requested_inspection_timing_is_retained_with_both_sources():
+    asked = "슬리브 외경과 경도의 열처리 전후 검사 가능 여부를 회신해 주세요."
+    drawing = "외경은 열처리 후, 경도는 열처리 전 검사한다."
+    client = Scripted(
+        ("A2.extract", {"items": [item(asked, "S1", asked)]}),
+        ("A2.extract", {"items": [item(drawing, "S2", drawing, "drawing_review",
+                                      {"source_id": "S1", "quote": asked})]}),
+        ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}),
+    )
+    pending = []
+    row, = extract(client, [{"chunk_id": "mail", "text": asked},
+                            {"chunk_id": "drawing", "is_drawing": True, "text": drawing}], pending=pending)
+    assert row["response_required"] and drawing in row["text"] and not pending
+    assert {c["chunk_id"] for c in row["citations"]} == {"mail", "drawing"}
+@pytest.mark.parametrize("feature", ["H8", "S14"])
+def test_omitted_dimension_stays_visible_for_review(feature):
+    line = f"특성: {feature} · 전개 x: 23 · 전개 y: 59 · 형식·공칭mm: φ8.5"
+    source = {"chunk_id": "drawing", "text": line, "is_drawing": True}
+    for summary, flagged in [(line, False), (line.replace(feature, "H1"), True)]:
+        from optidocu.a_pipeline.a2 import _review_explicit_fields
+        pending = []
+        _review_explicit_fields([{"text": summary, "citations": [{"chunk_id": "drawing"}]}],
+                                {"S1": source}, pending)
+        assert bool(pending) == flagged
+        if flagged:
+            assert pending[0]["proposed_citation"]["quote"] == line
+
+
+def test_process_codes_can_be_covered_in_separate_rows():
+    from optidocu.a_pipeline.a2 import _review_explicit_fields
+    source = {"chunk_id": "spec", "text": "공정 RT-Z1, 검사 IP-K2, 표면사양 FS-R3."}
+    rows = [{"text": c, "citations": [{"chunk_id": "spec"}]} for c in ("공정 RT-Z1", "검사 IP-K2", "표면사양 FS-R3")]
+    pending = []
+    _review_explicit_fields(rows, {"S1": source}, pending)
+    assert not pending
+    _review_explicit_fields(rows[1:], {"S1": source}, pending)
+    assert "RT-Z1" in pending[0]["detail"]
+
+
+@pytest.mark.parametrize("source,is_drawing", [
+    ("특성: Z9 · 전개 x: 21 · 전개 y: 73 · 형식·공칭mm: φ7", True),
+    ("공정 RT-Z90-R2, 검사 IP-U4, 표면사양 FS-T8.", False),
+])
+def test_omitted_explicit_condition_is_available_to_the_downstream_question(source, is_drawing):
+    from optidocu.a_pipeline.a3 import _questions
+    demand = "첨부 사양으로 검토해 회신해 주세요."
+    items = [item(demand, "S1", demand)]
+    responses = [("A2.extract", {"items": items})]
+    if is_drawing:
+        responses.append(("A2.extract", {"items": []}))
+    responses.append(("A2.consolidate", {"equivalent": [], "conflicting": [],
+                       "dependencies": [{"requirement_id": "R001", "condition_id": "R002"}]}))
+    pending = []
+    rows = extract(Scripted(*responses), [{"chunk_id": "request", "text": demand},
+                   {"chunk_id": "spec", "text": source, "is_drawing": is_drawing}], pending=pending)
+    requirement, condition = rows
+    assert condition["text"] == condition["citations"][0]["quote"] == source
+    assert not condition["response_required"] and not pending
+    assert condition["requirement_id"] in requirement["source_requirement_ids"]
+
+    class Reviewer:
+        def complete(self, stage, prompt, payload, schema):
+            assert source in str(payload)
+            return schema.model_validate({"questions": [{"requirement_id": "R001", "question": demand,
+                "review_points": [{"requirement_id": "R001", "kind": "customer", "text": demand,
+                                  "reason": "명시된 요청", "source_requirement_ids": ["R001", "R002"]}]}]})
+
+    assert _questions(Reviewer(), rows)
