@@ -230,6 +230,41 @@ def _remove_restatements(client, questions, records):
     return result
 
 
+# Historical assignments must be attributable to a case passage. A reply author
+# and the department proposed for the current question are separate facts.
+_PAST_LEAD = re.compile(
+    r"(?:주관|주도|총괄)(?:을)?\s*(?:했(?:다|습니다|으며|고)|하였(?:다|습니다|으며|고)|했던)"
+    r"|(?:주관|주도|총괄)한\s*(?:이력|사례|기록|사실|전례)(?:이|가)?\s*"
+    r"(?:확인(?:된다|됐다|되었다|되어|됩니다)|있(?:다|어|습니다)|명시|기재)"
+    r"|주관\s*(?:부서|조직)?(?:였|이었)(?:다|습니다|으며)"
+    r"|주관(?:\s*부서)?(?:으로|로)\s*(?:지정|배정|기록)(?:됐|되었)(?:다|습니다|으며)"
+)
+
+
+def _ground_past_leads(rationale, history):
+    # Split on sentence boundaries, keeping identifiers, dimensions and quotes intact.
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", rationale)
+    revised = []
+    for sentence in sentences:
+        passages = [hit for hit in history if hit.get("case_id") and hit.get("text") and re.search(
+            rf"(?<![A-Za-z0-9_-]){re.escape(hit['case_id'])}(?![A-Za-z0-9_-])", sentence)]
+        historical = passages or re.search(r"과거|당시|이전 사례", sentence)
+        nominal_role = re.search(r"주관\s*부서[는은]\s+[^.,;!?]{1,30}?(?:이었다|였다|이다|입니다)(?=[.!?\s]|$)", sentence)
+        if not (_PAST_LEAD.search(sentence) or (historical and nominal_role)):
+            revised.append(sentence)
+            continue
+        if not historical and re.search(r"이번|현재 RFQ", sentence):
+            revised.append(sentence)
+            continue
+        # Return only the original wording for historical roles. Never transfer
+        # an assignment from a different actor, case or revision by matching keywords.
+        if passages:
+            revised.extend(f"{hit['case_id']} 인용 원문: «{hit['text']}»" for hit in passages)
+        else:
+            revised.append("과거 주관 부서는 해당 사례의 배정 원문을 확인해야 합니다.")
+    return " ".join(revised) if revised != sentences else rationale
+
+
 _SUPPORT_LIST = r"(?:협조\s*(?:부서|후보)(?:\s*(?:후보|목록))?|support_departments)"
 _EXCLUSION = (r"(?:(?:포함|제안|지정|선정|등록)하지\s*않(?:았다|았습니다|는다|습니다)"
               r"|제외(?:했다|했습니다|한다|합니다|하였다|하였습니다))(?=$|[\s,])")
@@ -304,6 +339,9 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
         instruction = _ROUTE + (
+            " 과거 주관 사실은 해당 사례에서 부서와 역할을 함께 명시한 원문으로만 설명한다."
+            " 회신자와 검사·검토 참여 사실만 있으면 확인된 수행 내용만 서술한다."
+            " 과거 업무 기록과 이번 주관·협조 제안의 이유를 별도 문장에 쓴다."
             " 배정 설명에는 이번 질문의 담당 업무와 그 판단에 필요한 근거만 적는다."
             " 일정이 배정과 무관하면 일정이나 그 유무를 언급하지 않는다."
             " 일정을 확인하는 질문은 제시된 날짜와 그때까지 요청한 행동을 연결한다."
@@ -368,6 +406,8 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                 rf"(?<![A-Za-z0-9_-]){case_id}(?![A-Za-z0-9_-])", decision.rationale
             ):
                 evidence.append(evidence_id)
+        cited_history = [hits[key] for key in evidence if hits[key].get("case_id")]
+        decision.rationale = _ground_past_leads(decision.rationale, cited_history)
         qid = f"Q{len(questions) + 1:03d}"
         questions.append({
             "question_id": qid, "requirement_id": req_id, "question": question,

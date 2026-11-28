@@ -280,3 +280,35 @@ def test_support_retry_can_retain_candidate_when_explanation_is_corrected():
     result, = propose(client, requirements, departments, lambda _: history)
     assert result["support_departments"] == ["정비소"]
     assert result["rationale"] == suggestion["rationale"]
+
+
+@pytest.mark.parametrize("case, department, passage, attribution", [
+    ("CASE-72", "정비소", "정비소가 케이블 검사 조건을 회신했다.", "검토를 주관한 이력이 확인된다"),
+    ("ABC7", "운영처", "운영처는 납기 문의에 회신했다. 정비소가 납기 검토를 주관했다.", "납기 검토를 주도했다"),
+    ("CASE-18", "정비소", "검사 주관 부서: 정비소", "검사의 주관 부서였다"),
+    ("REF-42", "운영처", "운영처는 검토 대상에서 제외됐다.", "검토 주관으로 지정됐다"),
+])
+def test_historical_lead_is_rendered_from_the_named_case(case, department, passage, attribution):
+    current = "이번에는 회수담당을 주관 후보로 제안한다."
+    hits = [dict(history[0], case_id=case, text=passage),
+            dict(history[-1], text=f"{department}가 검토를 주관했다.")]
+    rationale = f"{case}에서 {department}가 {attribution}. {current}"
+    result, = propose(Scripted([questions, dict(suggestion, rationale=rationale)]),
+                      requirements, departments, lambda _: hits)
+    assert result["rationale"] == f"{case} 인용 원문: «{passage}» {current}"
+    assert result["primary_department"] == suggestion["primary_department"]
+
+
+def test_historical_uncertainty_and_current_assignment_are_preserved():
+    rationale = "c1에서 주관한 이력이 확인되지 않았다. 이번 주관 후보는 회수담당이다."
+    result, = propose(Scripted([questions, dict(suggestion, rationale=rationale)]),
+                      requirements, departments, lambda _: history)
+    assert result["rationale"] == rationale
+
+
+def test_historical_lead_without_identified_case_requests_source():
+    answer = dict(suggestion, rationale="당시 주관 부서는 운영처였다. 이번에는 회수담당을 제안한다.")
+    result, = propose(Scripted([questions, answer]), requirements, departments, lambda _: history)
+    assert "과거 주관 부서는 해당 사례의 배정 원문을 확인해야 합니다." in result["rationale"]
+    assert "운영처였다" not in result["rationale"]
+    assert "이번에는 회수담당을 제안한다." in result["rationale"]
