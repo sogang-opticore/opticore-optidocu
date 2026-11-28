@@ -427,6 +427,24 @@ def test_both_scope_drops_an_answer_whose_slot_and_evidence_disagree(index):
     assert misplaced == ["이번 포장 요구는 박스당 50개입니다.", "과거에는 박스당 40개로 했습니다."]
 
 
+def test_both_scope_repairs_a_citation_inside_its_own_source(index):
+    """이번 RFQ 칸의 답이 수치가 없는 R 문장을 인용했을 때, 그 수치를 가진 R 문장이 하나면 보탠다 — 과거 이력 문장에 같은 수치가 있어도."""
+    idx = index
+    idx.register("가상전자", "모듈사업부", [record("PK-04", "예전 포장은 박스당 40개로 했다.", revision="A",
+                                                    start="2025-01-01T00:00:00+09:00")])
+    def reply(payload):
+        other = next(s["id"] for s in payload["current_rfq"]["sentences"] if "박스당 40개" not in s["text"])
+        h = pick(payload, "history", "박스당 40개")
+        return {"on_topic": True, "current_rfq": [{"sentence_ids": [other], "text": "이번 포장 요구는 박스당 40개 · 혼합 금지입니다."}],
+                "history": [{"sentence_ids": [h], "text": "예전에는 박스당 40개로 했습니다."}], "comparison": [],
+                "key_sentence_id": h, "premise_ok": True, "status": "answered"}
+    result = ask(question="이번 포장 요구와 예전 포장은 어떻게 되나요?", company="가상전자", division="모듈사업부", index=idx,
+                 client=Scripted(reply), now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both")
+    first = result["findings"][0]
+    assert first["origins"] == ["current_rfq"] and any("박스당 40개" in q for q in first["quotes"]), result
+    assert not any(d["text"].startswith("이번 포장 요구") for d in result["dropped"])
+
+
 def test_both_scope_finds_history_of_the_same_item_through_the_rfq_codes(index):
     # 질문에는 품번이 없다 — 이번 RFQ 의 품번(VX-MP120)으로 같은 품목의 과거 회신이 과거 업무 이력 묶음에 들어온다
     client = Scripted(lambda p: scoped([{"sentence_ids": [p["history"]["sentences"][0]["id"]], "text": "과거에 외주로 처리했습니다."}]))

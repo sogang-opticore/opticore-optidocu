@@ -117,18 +117,18 @@ question_translated 가 있으면 질문을 문서 언어로 옮긴 글이다 �
 MISPLACED = "답의 칸과 근거 문장의 출처가 맞지 않습니다."
 
 
-def both_findings(result: BothAnswer) -> tuple[list[Finding], list[dict]]:
-    """칸별 답을 한 목록으로(현재 RFQ → 견준 내용 → 과거 이력) — (답, 버린 답). 칸과 근거의 출처가 다르면 버린다.
+def both_findings(result: BothAnswer) -> tuple[list[tuple[str, Finding]], list[dict]]:
+    """칸별 답을 한 목록으로(현재 RFQ → 견준 내용 → 과거 이력) — ([(그 칸이 쓸 수 있는 문장 머리 글자, 답)], 버린 답).
 
-    current_rfq 칸은 R 문장만, history 칸은 H 문장만 근거가 된다. comparison 이 한쪽 문장만 적었으면 견준 것이 아니므로
-    그 출처의 답으로 본다.
+    current_rfq 칸은 R 문장만, history 칸은 H 문장만 근거가 된다 — 칸과 근거의 출처가 다르면 버린다. comparison 이 한쪽
+    문장만 적었으면 견준 것이 아니므로 그 출처의 답으로 본다.
     """
     kept, dropped = [], []
     for allowed, items in (("R", result.current_rfq), ("RH", result.comparison), ("H", result.history)):
         for finding in items:
             marks = {i.strip()[:1] for i in finding.sentence_ids}
             if marks <= set(allowed):
-                kept.append(finding)
+                kept.append((allowed, finding))
             else:
                 dropped.append({"text": finding.text.strip(), "reason": MISPLACED})
     return kept, dropped

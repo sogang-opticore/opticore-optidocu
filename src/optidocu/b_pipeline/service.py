@@ -261,11 +261,21 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         result = client.complete(STAGE[scope], instruction, payload, schema, preamble=A.PREAMBLE)
     except ModelError as exc:
         return empty("evidence_only", NOTICE["evidence_only"] + f" ({exc})")
-    # both 범위는 답을 출처별 칸으로 받는다 — 칸과 근거 문장의 출처가 다른 답(이번 요구를 과거 문장으로 말한 답)은 버린다.
-    raw, misplaced = A.both_findings(result) if scope == "both" else (result.findings, [])
-    findings = [A.Finding(sentence_ids=f.sentence_ids, text=masker.unmask(f.text)) for f in raw]
-    kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers)
-    dropped = [*({**d, "text": masker.unmask(d["text"])} for d in misplaced), *dropped]
+    if scope == "both":
+        # 답을 출처별 칸으로 받는다 — 칸과 근거 문장의 출처가 다른 답(이번 요구를 과거 문장으로 말한 답)은 버린다.
+        # 수치 대조와 인용 보정도 그 칸의 출처 안에서 한다: 같은 수치(「50개/상자」)가 양쪽 묶음에 다 있어도, 이번 RFQ 칸의
+        # 답에 보탤 문장은 R 문장뿐이다.
+        slots, misplaced = A.both_findings(result)
+        kept, dropped = [], [{**d, "text": masker.unmask(d["text"])} for d in misplaced]
+        for allowed, finding in slots:
+            within = {sid: row for sid, row in by_id.items() if sid[:1] in allowed}
+            ok, lost = A.verify([A.Finding(sentence_ids=finding.sentence_ids, text=masker.unmask(finding.text))], within,
+                                check_numbers=options.verify_numbers)
+            kept.extend(ok)
+            dropped.extend(lost)
+    else:
+        findings = [A.Finding(sentence_ids=f.sentence_ids, text=masker.unmask(f.text)) for f in result.findings]
+        kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers)
     if scoped and options.relevance_gate and not anchored and not result.on_topic and kept:
         # 질문 낱말이 어느 근거에도 닿지 않았고 모델도 업무와 관계없는 질문이라고 본다 — 답으로 삼지 않는다.
         dropped.extend({"text": f["text"], "reason": OFF_TOPIC} for f in kept)
