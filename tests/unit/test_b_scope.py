@@ -1,0 +1,347 @@
+"""B 질의응답의 검색 범위 세 갈래 — 검색 설정 · 검색 조각 묶기 · 검색기 둘 · 출처를 붙인 입력. 모델과 임베딩은 가짜다."""
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from optidocu.a_pipeline.history import HistoryIndex
+from optidocu.a_pipeline.retrieval import fusion
+from optidocu.b_pipeline import answer as A
+from optidocu.b_pipeline.chunking import windows
+from optidocu.b_pipeline.retrievers import rfq_pool, search_history, search_rfq, upload_sources
+from optidocu.b_pipeline.service import ONLY_RFQ, ask, resolve_scope
+from optidocu.b_pipeline.settings import QaSettings, RetrieverParams, load_settings, merge
+from optidocu.b_pipeline.vectors import VectorCache
+from optidocu.ingestion.upload import UploadFile, load_upload
+from optidocu.llm import LLMConfig
+
+from tests.unit.test_b_pipeline import HashEmbedder, record
+
+NOW = datetime(2026, 11, 25, 3, 0, tzinfo=timezone.utc)
+NAMES = ["가상전자", "모듈사업부", "생산기술팀", "품질팀"]
+
+MAIL = """# 견적 요청
+
+요청번호: REQ-9001 · 대상: VX-MP120 A
+
+VX-MP120 A 의 다음 기간 가격을 요청합니다. 회신 기한은 2026-12-10 17:00 입니다.
+고객 목표단가는 지정하지 않습니다. 도착 희망일은 공급확약이 아닙니다.
+
+| 요구번호 | 분야 | 요구 |
+| --- | --- | --- |
+| R01 | 소재 | SPCC 1.00mm 유지 |
+| R02 | 표면 | 무도금 · 방청유 도포 |
+| R03 | 포장 | 박스당 40개 · 혼합 금지 |
+
+| 일정번호 | 도착 희망일 | 수량 |
+| --- | --- | --- |
+| SCH-01 | 2026-12-21 | 1,000개 |
+| SCH-02 | 2027-01-11 | 1,000개 |
+""".encode()
+
+
+def rfq_sources():
+    return upload_sources([load_upload(UploadFile("doc-1", "request.md", "markdown", MAIL))])
+
+
+@pytest.fixture
+def index(tmp_path):
+    idx = HistoryIndex(tmp_path / "h.sqlite3", embedder=HashEmbedder())
+    idx.register("가상전자", "모듈사업부", [
+        record("PK-03", "표준 포장은 박스당 50개로 한다.", revision="A", start="2025-01-01T00:00:00+09:00"),
+        record("H07-ENG", "생산기술팀은 VX-MP120 도금 공정을 외주로 처리하며 사내 도금 설비는 없다고 회신했다.",
+               kind="historical_reply", case_id="H07", department="생산기술팀", available="2025-06-01T00:00:00+09:00"),
+        record("H07-ASSIGN", "H07 도금 사양 검토는 생산기술팀이 주관하고 품질팀이 협조했다.", kind="assignment",
+               case_id="H07", department="생산기술팀", available="2025-06-01T00:00:00+09:00"),
+    ])
+    return idx
+
+
+class Scripted:
+    """단계마다 받은 입력을 기록하고, 입력을 보고 답을 만드는 가짜 모델."""
+
+    def __init__(self, reply):
+        self.config = LLMConfig("local", "http://127.0.0.1:9/v1", "fake")
+        self.trace, self.inputs, self.reply = [], [], reply
+
+    def complete(self, stage, instruction, payload, schema, *, preamble=""):
+        self.inputs.append((stage, instruction, payload))
+        self.trace.append({"stage": stage, "status": "ok"})
+        return schema.model_validate(self.reply(payload))
+
+
+def pick(payload, group, needle):
+    return next(s["id"] for s in payload[group]["sentences"] if needle in s["text"])
+
+
+def scoped(findings, **flags):
+    return {"findings": findings, "key_sentence_id": findings[0]["sentence_ids"][0] if findings else None,
+            "on_topic": True, "premise_ok": True, "status": "answered" if findings else "insufficient_evidence", **flags}
+
+
+# ── 검색 설정 ──────────────────────────────────────────────────────────────────────────────────────
+
+def test_settings_defaults_file_env_and_call_overrides(tmp_path):
+    base = QaSettings()
+    assert (base.history.top_k, base.rfq.top_k, base.both_history_top_k, base.both_rfq_top_k) == (5, 5, 3, 3)
+    assert base.history.rrf_k == base.rfq.rrf_k == 60 and base.default_scope == "rfq"
+    assert not base.history.regrouped and base.rfq.regrouped and base.rfq.table_atomic
+    config = tmp_path / "retrieval.json"
+    config.write_text(json.dumps({"_doc": "설명", "history": {"top_k": 7}, "rfq": {"chunk_size": 400, "chunk_overlap": 50},
+                                  "both": {"rfq_top_k": 4}}))
+    env = {"OPTIDOCU_QA_RETRIEVAL_CONFIG": str(config), "OPTIDOCU_QA_HISTORY_RRF_K": "30",
+           "OPTIDOCU_QA_RFQ_TABLE_ATOMIC": "false", "OPTIDOCU_QA_BOTH_HISTORY_TOP_K": "2",
+           "OPTIDOCU_QA_DEFAULT_SCOPE": "both", "OPTIDOCU_QA_MAX_SENTENCES": "12"}
+    loaded = load_settings(env)
+    assert (loaded.history.top_k, loaded.history.rrf_k) == (7, 30)                 # 파일 → 환경 변수
+    assert (loaded.rfq.chunk_size, loaded.rfq.chunk_overlap, loaded.rfq.table_atomic) == (400, 50, False)
+    assert (loaded.both_history_top_k, loaded.both_rfq_top_k, loaded.default_scope, loaded.max_sentences) == (2, 4, "both", 12)
+    once = merge(loaded, {"rfq": {"top_k": 9, "dense_weight": 0.5}})               # 호출마다 덮어쓰기
+    assert (once.rfq.top_k, once.rfq.dense_weight, once.rfq.chunk_size) == (9, 0.5, 400)
+    assert once.describe()["both"] == {"history_top_k": 2, "rfq_top_k": 4}
+    for bad in ({"rfq": {"top_k": 0}}, {"rfq": {"chunk_size": 100, "chunk_overlap": 100}}, {"history": {"nope": 1}},
+                {"unknown": 1}, {"rfq": {"table_atomic": "maybe"}}, {"default_scope": "all"},
+                {"history": {"dense_weight": 0, "sparse_weight": 0}}):
+        with pytest.raises(ValueError):
+            merge(QaSettings(), bad)
+    with pytest.raises(ValueError):
+        load_settings({"OPTIDOCU_QA_RFQ_TOP_K": "many"})
+    with pytest.raises(ValueError):
+        load_settings({"OPTIDOCU_QA_RETRIEVAL_CONFIG": str(tmp_path / "none.json")})   # 이름을 준 설정 파일이 없으면 알린다
+    assert resolve_scope(None, False, base) == "history" and resolve_scope(None, True, base) == "rfq"
+    assert resolve_scope("both", True, base) == "both"
+    with pytest.raises(ValueError):
+        resolve_scope("rfq", False, base)                                           # RFQ 를 고르지 않고는 못 넣는다
+
+
+def test_committed_config_matches_the_built_in_defaults():
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "configs/b-pipeline/retrieval.json"
+    assert merge(QaSettings(), json.loads(path.read_text())) == QaSettings()
+
+
+# ── 검색 조각 묶기 ─────────────────────────────────────────────────────────────────────────────────
+
+def piece(text, kind="paragraph", section=("s",), header=None):
+    return {"text": text, "kind": kind, "section": section, "table_header": header}
+
+
+def test_windows_pack_by_size_and_overlap_without_cutting_a_piece():
+    pieces = [piece("가" * 300), piece("나" * 300), piece("다" * 300), piece("라" * 900), piece("마" * 100)]
+    assert windows(pieces, size=0) == [[0], [1], [2], [3], [4]]                      # 0 = 등록 조각 그대로
+    assert windows(pieces, size=700) == [[0, 1], [2], [3], [4]]                      # 상한을 넘는 조각은 홀로 · 자르지 않는다
+    assert windows(pieces, size=700, overlap=320) == [[0, 1], [1, 2], [3], [4]]      # 앞 조각의 끝 조각으로 시작
+    assert windows([piece("가" * 300), piece("나" * 300, section=("t",))], size=700) == [[0], [1]]   # 제목 경로가 바뀌면 새 조각
+
+
+def test_tables_stay_whole_and_apart_from_prose():
+    header = ("항목", "기준")
+    rows = [piece(f"항목: {i} · 기준: {'값' * 40}", "table_row", header=header) for i in range(6)]
+    pieces = [piece("앞 문단"), *rows, piece("뒤 문단")]
+    assert windows(pieces, size=120, table_atomic=True) == [[0], [1, 2, 3, 4, 5, 6], [7]]   # 크기 상한보다 커도 표는 한 조각
+    assert windows(pieces, size=120, table_atomic=True, table_max=200) == [[0], [1, 2, 3], [4, 5, 6], [7]]   # 큰 표만 행 경계에서
+    assert windows(pieces, size=120, table_atomic=False) == [[0, 1, 2], [3, 4], [5, 6, 7]]   # 끄면 행도 본문처럼 묶인다
+    other = [piece("항목: a", "table_row", header=("다른",)), piece("항목: b", "table_row", header=header)]
+    assert windows(other, size=0, table_atomic=True) == [[0], [1]]                   # 머리행이 다르면 다른 표
+    assert windows(rows[:2], size=0, table_atomic=True) == [[0, 1]]                  # 다시 묶지 않아도 표는 통째로
+
+
+def test_rfq_pool_keeps_each_table_as_one_search_chunk():
+    pool = rfq_pool(rfq_sources(), RetrieverParams(chunk_size=700, chunk_overlap=100))
+    tables = [w for w in pool if w["members"][0]["piece"] == "table_row"]
+    assert [len(w["members"]) for w in tables] == [3, 2]                              # 요구 표 3행 · 일정 표 2행
+    assert all(m["origins"][0]["kind"] == "lines" and m["place"].startswith("L") for w in pool for m in w["members"])
+    by_row = rfq_pool(rfq_sources(), RetrieverParams(chunk_size=0, table_atomic=False))
+    assert sum(len(w["members"]) for w in by_row) == len(by_row)                      # 다시 묶지 않으면 조각 하나씩
+
+
+# ── 결합 순위 파라미터 ─────────────────────────────────────────────────────────────────────────────
+
+def test_fusion_defaults_are_unchanged_and_weights_shift_the_order():
+    passages = ["도금 외주 처리", "포장 박스 기준", "도금 설비 없음 외주", "검사 성적서 제출"]
+    sims = [0.2, 0.9, 0.3, 0.1]
+    assert fusion("도금 외주", passages, sims) == fusion("도금 외주", passages, sims, rrf_k=60, weights=(1.0, 1.0, 1.0))
+    dense_only = fusion("도금 외주", passages, sims, weights=(1.0, 0.0, 1.0))
+    assert dense_only[0] == 1                                                          # 낱말 순위를 끄면 의미 순위 그대로
+    lexical_first = fusion("도금 외주", passages, sims, weights=(0.1, 1.0, 1.0))
+    assert lexical_first[0] in (0, 2)
+    assert fusion("도금 외주", passages, sims, rrf_k=1)[0] in (0, 1, 2)
+    with pytest.raises(ValueError):
+        fusion("도금", passages, sims, rrf_k=0)
+
+
+# ── 검색기 둘 ──────────────────────────────────────────────────────────────────────────────────────
+
+def test_two_retrievers_search_separate_pools(index):
+    rfq = search_rfq(rfq_sources(), "포장은 박스당 몇 개인가요?", embedder=HashEmbedder(), limit=5,
+                     params=RetrieverParams(chunk_size=700), lexical={"~포장", "~박스"})
+    assert rfq and all(h["origin"] == "current_rfq" and h["kind"] == "current_rfq" for h in rfq)
+    assert any("박스당 40개" in h["text"] for h in rfq) and not any("50개" in h["text"] for h in rfq)
+    history = search_history(index, "가상전자", "모듈사업부", "포장은 박스당 몇 개인가요?", as_of=NOW, limit=5,
+                             params=RetrieverParams(table_atomic=False), lexical={"~포장", "~박스"})
+    assert history and all(h["origin"] == "history" for h in history)
+    assert any("50개" in h["text"] for h in history) and not any("40개" in h["text"] for h in history)
+    assert all(len(h["members"]) == 1 for h in history)                               # 등록 조각 그대로
+
+
+def test_history_can_be_regrouped_by_chunk_size(tmp_path):
+    idx = HistoryIndex(tmp_path / "h.sqlite3", embedder=HashEmbedder())
+    rows = [record("WI-01", f"{n}단계 작업 표준 설명이다.", locator=f"L{n}", title="WI-01 / 절차") for n in range(1, 7)]
+    idx.register("가상전자", "모듈사업부", rows)
+    one = search_history(idx, "가상전자", "모듈사업부", "작업 표준", as_of=NOW, limit=10,
+                         params=RetrieverParams(chunk_size=60, chunk_overlap=0, per_document=0))
+    assert [len(h["members"]) for h in sorted(one, key=lambda h: h["members"][0]["locator"])] == [3, 3]
+    assert {m["evidence_id"] for h in one for m in h["members"]} == {r["evidence_id"] for r in idx.records(
+        "가상전자", "모듈사업부", as_of=NOW)}                                            # 등록 조각은 그대로 남는다
+
+
+def test_vector_cache_embeds_each_text_once(tmp_path):
+    class Counting(HashEmbedder):
+        calls = 0
+
+        def encode(self, texts, *, query=False):
+            Counting.calls += len(texts)
+            return super().encode(texts, query=query)
+
+    cache = VectorCache(tmp_path / "v.sqlite3", Counting())
+    first, embedded = cache.encode(["가나다", "라마바", "가나다"])
+    assert embedded == 2 and first[0] == first[2] and Counting.calls == 2
+    again, embedded = VectorCache(tmp_path / "v.sqlite3", Counting()).encode(["라마바", "가나다", "사아자"])
+    assert embedded == 1 and Counting.calls == 3                                       # 저장된 벡터는 다시 만들지 않는다
+    assert [round(v, 6) for v in again[1]] == [round(v, 6) for v in first[0]]
+
+
+# ── 범위마다 다른 입력 · 출처가 남는 답 ─────────────────────────────────────────────────────────────
+
+def test_history_scope_keeps_the_previous_input_shape(index):
+    client = Scripted(lambda p: {"findings": [{"sentence_ids": [next(s["id"] for s in p["sentences"] if "50개" in s["text"])],
+                                               "text": "박스당 50개입니다."}], "premise_ok": True, "status": "answered"})
+    result = ask(question="표준 포장은 박스당 몇 개인가요?", company="가상전자", division="모듈사업부", index=index,
+                 client=client, now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="history")
+    stage, instruction, payload = client.inputs[-1]
+    assert stage == "B.answer" and instruction == A.INSTRUCTION and set(payload) == {"question", "as_of", "sentences"}
+    assert result["scope"] == "history" and result["status"] == "answered"
+    assert [c["origin"] for c in result["citations"]] == ["history"] and "40개" not in json.dumps(payload, ensure_ascii=False)
+    assert all(r["origin"] == "history" for r in result["retrieved"]) and result["retrieval"]["top_k"] == {"history": 5, "rfq": 0}
+
+
+def test_rfq_scope_reads_only_the_current_rfq(index, tmp_path):
+    def reply(payload):
+        return scoped([{"sentence_ids": [pick(payload, "current_rfq", "박스당 40개")], "text": "박스당 40개이며 혼합은 금지입니다."}])
+    client = Scripted(reply)
+    result = ask(question="포장은 박스당 몇 개인가요?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW, names=NAMES, rfq={"intake_id": "x", "as_of": "2026-11-20T00:00:00+00:00", "sources": rfq_sources()},
+                 scope="rfq", cache=VectorCache(tmp_path / "v.sqlite3", HashEmbedder()))
+    stage, instruction, payload = client.inputs[-1]
+    assert stage == "B.answer.rfq" and instruction == A.RFQ_INSTRUCTION and "history" not in payload
+    assert all(s["id"].startswith("R") for s in payload["current_rfq"]["sentences"])
+    assert "50개" not in json.dumps(payload, ensure_ascii=False)                         # 과거 업무 이력은 한 글자도 넘기지 않는다
+    assert result["status"] == "answered" and result["scope_label"] == "현재 RFQ"
+    citation, = result["citations"]
+    assert citation["origin"] == "current_rfq" and citation["kind_label"] == "현재 RFQ"
+    assert citation["document_id"] == "doc-1" and citation["filename"] == "request.md"
+    assert citation["origins"][0]["kind"] == "lines" and citation["place"] == citation["origins"][0]["lines"]
+    assert citation["quotes"] == ["요구번호: R03 · 분야: 포장 · 요구: 박스당 40개 · 혼합 금지"]
+    assert result["key_citation"] == {"n": 1, "quote": citation["quotes"][0]}
+    assert result["findings"][0]["origins"] == ["current_rfq"] and result["notice"] is None
+    assert all(r["origin"] == "current_rfq" for r in result["retrieved"])
+
+
+def test_both_scope_passes_two_labelled_groups_and_one_answer(index):
+    def reply(payload):
+        r, h = pick(payload, "current_rfq", "무도금"), pick(payload, "history", "외주")
+        return scoped([{"sentence_ids": [h], "text": "과거에는 도금 공정을 외주로 처리했습니다."},
+                       {"sentence_ids": [r, h], "text": "이번 RFQ 는 무도금이라 과거의 외주 도금과 조건이 다릅니다."},
+                       {"sentence_ids": [r], "text": "이번 RFQ 의 표면 요구는 무도금 · 방청유 도포입니다."}],
+                      key_sentence_id=r)
+    client = Scripted(reply)
+    result = ask(question="도금은 어떻게 처리하나요?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both")
+    stage, instruction, payload = client.inputs[-1]
+    assert stage == "B.answer.both" and instruction == A.BOTH_INSTRUCTION
+    assert all(s["id"].startswith("R") for s in payload["current_rfq"]["sentences"])
+    assert all(s["id"].startswith("H") for s in payload["history"]["sentences"])
+    assert "생산기술팀" not in json.dumps(payload, ensure_ascii=False)                  # 이름 가림은 두 묶음 모두
+    # 한 답 안에서 현재 RFQ → 둘을 견준 내용 → 과거 업무 이력 차례 · 답마다 출처가 남는다
+    assert [f["origins"] for f in result["findings"]] == [["current_rfq"], ["current_rfq", "history"], ["history"]]
+    origins = {c["n"]: c["origin"] for c in result["citations"]}
+    assert set(origins.values()) == {"current_rfq", "history"}
+    assert result["citations"][result["key_citation"]["n"] - 1]["origin"] == "current_rfq"
+    assert "그때의 사례" in result["notice"] and result["retrieval"]["top_k"] == {"history": 3, "rfq": 3}
+    assert {r["origin"] for r in result["retrieved"]} == {"current_rfq", "history"}
+
+
+def test_both_scope_finds_history_of_the_same_item_through_the_rfq_codes(index):
+    # 질문에는 품번이 없다 — 이번 RFQ 의 품번(VX-MP120)으로 같은 품목의 과거 회신이 과거 업무 이력 묶음에 들어온다
+    client = Scripted(lambda p: scoped([{"sentence_ids": [p["history"]["sentences"][0]["id"]], "text": "과거에 외주로 처리했습니다."}]))
+    ask(question="이 품목은 과거에 어떻게 처리했나요?", company="가상전자", division="모듈사업부", index=index, client=client,
+        now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both")
+    history = client.inputs[-1][2]["history"]["sentences"]
+    assert any("vx-mp120" in s["text"].casefold() for s in history)
+
+
+def test_both_scope_without_related_history_says_so(tmp_path):
+    empty = HistoryIndex(tmp_path / "e.sqlite3", embedder=HashEmbedder())
+    empty.register("가상전자", "모듈사업부", [record("GA-01", "사무실 출입증은 총무팀에서 발급한다.")])
+    client = Scripted(lambda p: scoped([{"sentence_ids": [pick(p, "current_rfq", "회신 기한")], "text": "2026-12-10 17:00 까지입니다."}]))
+    result = ask(question="회신 기한은 언제인가요?", company="가상전자", division="모듈사업부", index=empty, client=client,
+                 now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both")
+    assert client.inputs[-1][2]["history"] == {"sentences": []}
+    assert result["status"] == "answered" and ONLY_RFQ in result["notice"]
+
+
+def test_rfq_scope_passes_ranked_chunks_even_without_a_shared_word(index):
+    # 질문 낱말이 RFQ 원문에 없어도 검색 순위가 높은 조각은 넘긴다 — 관계없는 질문은 모델의 on_topic 으로 거른다
+    def reply(payload):
+        first = payload["current_rfq"]["sentences"][0]["id"]
+        return scoped([{"sentence_ids": [first], "text": "요청 내용입니다."}], on_topic=False)
+    client = Scripted(reply)
+    off = ask(question="오늘 점심 뭐 먹을까?", company="가상전자", division="모듈사업부", index=index, client=client, now=NOW,
+              rfq={"intake_id": "x", "sources": rfq_sources()}, scope="rfq")
+    assert len(client.inputs) == 1 and off["status"] == "insufficient_evidence" and off["retrieved"]
+    assert "현재 RFQ 문서" in off["notice"] and off["dropped"][0]["reason"].startswith("질문이 이 RFQ")
+    assert any("그대로 근거 후보" in note for note in off["interpretation"]["notes"])
+    on = ask(question="간단히 알려 주세요", company="가상전자", division="모듈사업부", index=index, now=NOW,
+             client=Scripted(lambda p: scoped([{"sentence_ids": [p["current_rfq"]["sentences"][0]["id"]],
+                                                "text": "다음 기간 가격 견적 요청입니다."}])),
+             rfq={"intake_id": "x", "sources": rfq_sources()}, scope="rfq")
+    assert on["status"] == "answered" and on["citations"][0]["origin"] == "current_rfq"
+
+
+def test_rfq_scope_drops_values_that_the_rfq_does_not_state(index):
+    client = Scripted(lambda p: scoped([{"sentence_ids": [pick(p, "current_rfq", "목표단가")], "text": "목표단가는 330원입니다."}]))
+    result = ask(question="고객 목표단가는 얼마인가요?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="rfq")
+    assert result["status"] == "insufficient_evidence" and result["dropped"][0]["reason"].startswith("근거 문장에 없는 수치")
+    wrong = Scripted(lambda p: scoped([{"sentence_ids": [pick(p, "current_rfq", "박스당 40개")], "text": "박스당 40개입니다."}]))
+    result = ask(question="포장이 박스당 60개라고 들었는데 맞죠?", company="가상전자", division="모듈사업부", index=index,
+                 client=wrong, now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="rfq")
+    assert result["status"] == "premise_conflict" and "60" not in result["answer"]      # 틀린 전제는 RFQ 의 값으로 바로잡는다
+
+
+def test_rfq_scope_without_readable_text_does_not_call_the_model(index):
+    client = Scripted(lambda p: scoped([]))
+    result = ask(question="회신 기한은?", company="가상전자", division="모듈사업부", index=index, client=client, now=NOW,
+                 rfq={"intake_id": "x", "sources": []}, scope="rfq")
+    assert result["status"] == "insufficient_evidence" and client.inputs == [] and "원문이 없습니다" in result["notice"]
+
+
+def test_default_scope_with_an_rfq_is_the_current_rfq(index):
+    client = Scripted(lambda p: scoped([{"sentence_ids": [pick(p, "current_rfq", "회신 기한")], "text": "2026-12-10 17:00 까지입니다."}]))
+    result = ask(question="회신 기한은 언제인가요?", company="가상전자", division="모듈사업부", index=index, client=client,
+                 now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()})
+    assert result["scope"] == "rfq" and result["interpretation"]["scope"] == "rfq"
+    both = ask(question="회신 기한은 언제인가요?", company="가상전자", division="모듈사업부", index=index, client=client,
+               now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()}, settings=QaSettings(default_scope="both"))
+    assert both["scope"] == "both"
+
+
+def test_sentence_budget_is_shared_between_the_two_groups(index):
+    client = Scripted(lambda p: scoped([]))
+    ask(question="포장 도금 소재 표면 일정 수량 요구를 알려 주세요", company="가상전자", division="모듈사업부", index=index,
+        client=client, now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both",
+        settings=QaSettings(max_sentences=4))
+    payload = client.inputs[-1][2]
+    assert len(payload["current_rfq"]["sentences"]) + len(payload["history"]["sentences"]) <= 4
+    assert len(payload["current_rfq"]["sentences"]) >= 2 and payload["history"]["sentences"]

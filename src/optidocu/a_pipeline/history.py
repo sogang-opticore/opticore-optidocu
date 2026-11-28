@@ -35,6 +35,8 @@ class HistoryRecord(BaseModel):
     department: str = ""
     target: str = ""
     scope_kind: Literal["company_wide", "specific", "unspecified"] = "unspecified"
+    # 조각의 갈래(문단 · 목록 항목 · 표 행) — 검색 조각을 다시 묶을 때 표를 통째로 두는 데 쓴다. 옛 등록분은 비어 있다.
+    piece: Literal["", "paragraph", "list_item", "table_row"] = ""
     available_at: AwareDatetime
     effective_from: AwareDatetime | None = None
     effective_until: AwareDatetime | None = None
@@ -200,12 +202,15 @@ class HistoryIndex:
 
     def passages(self, company: str, division: str, question: str, *, as_of: datetime | str, limit: int = 8,
                  codes: list[str] | tuple = (), kinds: tuple[str, ...] = KINDS, department: str | None = None,
-                 per_document: int = 2, lexical_terms: set[str] | None = None) -> list[dict]:
+                 per_document: int = 2, lexical_terms: set[str] | None = None, rrf_k: int = 60,
+                 weights: tuple[float, float, float] = (1.0, 1.0, 1.0)) -> list[dict]:
         """B 질의응답(1.2.2)용 검색 — A3 · A4 의 search 와 같은 색인 · 같은 결합 순위(E5 + BM25 + 번호).
 
         세 종류(과거 배정 · 과거 회신 · 사내 문서)를 함께 찾고, 기준 시각에 열람 가능했고 효력이 있는 자료만 남긴다.
         한 문서(사례 · 문서 · 개정)에서 per_document 조각까지. 결과마다 의미 유사도 · 낱말 겹침 · 번호 일치를 단다.
         department 를 주면 그 부서가 쓴 과거 기록과 사내 문서만(사내 문서는 부서와 무관하게 남긴다).
+        rrf_k · weights 는 결합 순위(RRF)의 상수와 (의미 · 낱말 · 번호) 순위의 무게 — 기본값은 지금까지의 값이다.
+        per_document 가 0 이면 한 문서에서 고르는 조각 수를 묶지 않는다.
         """
         if not question.strip() or limit < 1 or not set(kinds) <= set(self.KINDS) or not kinds:
             raise ValueError("Passage search requires a question, known kinds and a positive limit.")
@@ -231,7 +236,7 @@ class HistoryIndex:
         vectors = np.stack([np.frombuffer(r["vector"], dtype=np.float32) for r in rows])
         similarities = (vectors @ np.asarray(query_vector, dtype=np.float32)).tolist()
         extra = {"codes": list(codes)} if codes else {}
-        ranking = fusion(question, [r["passage"] for r in rows], similarities, **extra)
+        ranking = fusion(question, [r["passage"] for r in rows], similarities, rrf_k=rrf_k, weights=weights, **extra)
         # 근거 있음 판정 낱말: 부르는 쪽이 조사 · 어미를 뗀 낱말을 주면 그것, 아니면 질문의 낱말.
         query_terms = set(lexical_terms) if lexical_terms is not None else {t for t in terms(question) if len(t) > 2}
         sparse = bm25_scores(question, [r["passage"] for r in rows])
@@ -246,7 +251,7 @@ class HistoryIndex:
         for rank, index in enumerate(ranking, 1):
             row, record = rows[index], records[index]
             key = (row["case_id"], row["doc_id"], row["rev"])
-            if count.get(key, 0) >= per_document:
+            if per_document and count.get(key, 0) >= per_document:
                 continue
             count[key] = count.get(key, 0) + 1
             record.setdefault("scope_kind", "unspecified")
@@ -259,6 +264,31 @@ class HistoryIndex:
             if len(hits) == limit:
                 break
         return hits
+
+
+    def records(self, company: str, division: str, *, as_of: datetime | str, kinds: tuple[str, ...] = KINDS,
+                department: str | None = None) -> list[dict]:
+        """기준 시각에 열람 가능하고 효력이 있는 등록 조각을 등록 차례(문서 · 위치) 그대로 — 벡터 없이.
+
+        B 질의응답이 등록 조각을 검색 조각(크기 · 겹침)으로 다시 묶을 때 쓴다. 거르는 조건은 passages 와 같다.
+        """
+        if not set(kinds) <= set(self.KINDS) or not kinds:
+            raise ValueError("Unknown history kind.")
+        instant = _utc(as_of)
+        marks = ",".join("?" * len(kinds))
+        with closing(self._connect()) as db:
+            rows = db.execute(f"""SELECT id, payload FROM history
+                WHERE company=? AND division=? AND kind IN ({marks}) AND available<=?
+                AND (kind!='company_document' OR ((start IS NULL OR start<=?) AND (end IS NULL OR end>?)))
+                ORDER BY rowid""", (company, division, *kinds, instant, instant, instant)).fetchall()
+        records = []
+        for row in rows:
+            record = json.loads(row["payload"])
+            if department and record["kind"] != "company_document" and record.get("department", "") != department:
+                continue
+            record.setdefault("scope_kind", "unspecified")
+            records.append({**record, "evidence_id": row["id"]})
+        return records
 
 
 def load_dataset_history(dataset_root: Path | str, case_key: str | None = None) -> list[HistoryRecord]:

@@ -159,7 +159,15 @@ def bm25_scores(query: str, passages: list[str]) -> list[float]:
     return scores
 
 
-def fusion(query: str, passages: list[str], similarities: list[float], codes: list[str] | tuple = ()) -> list[int]:
+def fusion(query: str, passages: list[str], similarities: list[float], codes: list[str] | tuple = (), *,
+           rrf_k: int = 60, weights: tuple[float, float, float] = (1.0, 1.0, 1.0)) -> list[int]:
+    """Reciprocal rank fusion of the dense, sparse and item-code rankings.
+
+    rrf_k is the RRF constant and weights scale the (dense, sparse, code) rankings. The defaults are the
+    values every existing caller has always used, so rankings change only when a caller passes others.
+    """
+    if rrf_k < 1 or len(weights) != 3 or any(w < 0 for w in weights):
+        raise ValueError("RRF needs a positive constant and three non-negative weights.")
     frequencies = [terms(p) for p in passages]
     lengths = [sum(f.values()) for f in frequencies]
     average = max(sum(lengths) / len(lengths), 1)
@@ -191,7 +199,7 @@ def fusion(query: str, passages: list[str], similarities: list[float], codes: li
                 code_scores[i] += math.log1p(len(passages) / len(rows))
         rankings.append(sorted(code_scores, key=code_scores.__getitem__, reverse=True))
     scores: Counter[int] = Counter()
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights):
         for rank, index in enumerate(ranking, start=1):
-            scores[index] += 1 / (60 + rank)
+            scores[index] += weight / (rrf_k + rank)
     return sorted(dense, key=lambda i: scores[i], reverse=True)

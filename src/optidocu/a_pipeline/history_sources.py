@@ -39,7 +39,7 @@ def _file_records(content: bytes, metadata: dict) -> list[HistoryRecord]:
         title = metadata.get("title") or loaded.title or Path(source).name
         if chunk.section:
             title += " / " + " / ".join(chunk.section)
-        records.append(HistoryRecord(**{**metadata, "locator": location, "title": title,
+        records.append(HistoryRecord(**{**metadata, "locator": location, "title": title, "piece": chunk.kind,
                                         "target": target, "scope_kind": scope, "department": dept, "text": chunk.text}))
     return records
 
