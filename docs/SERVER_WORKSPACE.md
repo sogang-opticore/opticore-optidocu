@@ -1,6 +1,6 @@
 # 팀원 서버 워크스페이스 사용안내
 
-2026-11-19 기준입니다. **다섯 명 모두 `ubuntu` 계정으로 서버에 접속하고, 각자 폴더의 독립 Git 저장소에서 작업합니다.** 기존 서버 접속키와 서버의 개인별 GitHub 키는 유지했습니다. 저장소·Git 작성자·GitHub 인증키·443 포트 설정과 개인 개발 환경은 준비돼 있으므로 `git init`이나 `clone`을 다시 할 필요가 없습니다.
+2026-11-26 기준입니다. **다섯 명 모두 `ubuntu` 계정으로 서버에 접속하고, 각자 폴더의 독립 Git 저장소에서 작업합니다.** 기존 서버 접속키와 서버의 개인별 GitHub 키는 유지했습니다. 저장소·Git 작성자·GitHub 인증키·443 포트 설정과 개인 개발 환경은 준비돼 있으므로 `git init`이나 `clone`을 다시 할 필요가 없습니다. **새 SSH 접속에서는 DeepSeek 키가 자동으로 로드됩니다.**
 
 이 문서의 **내 PC**는 본인의 노트북·데스크톱 터미널, **서버**는 SSH 로그인한 뒤의 터미널입니다. 예시 폴더는 `jiwoo`이며 아래 표에서 본인 폴더와 포트를 찾아 바꿉니다. 프로젝트 소개는 [README](../README.md), 협업 규칙은 [CONTRIBUTING](../CONTRIBUTING.md)을 따릅니다.
 
@@ -18,7 +18,7 @@ ssh ubuntu@43.201.251.51
 ssh -i ~/.ssh/본인_접속키 ubuntu@43.201.251.51
 ```
 
-로그인한 뒤 **서버**에서 본인 작업 환경을 불러옵니다.
+로그인한 뒤 **서버**에서 본인 작업 환경을 불러옵니다. 아래 명령은 개인 저장소·DB·가상환경을 선택하는 절차입니다. DeepSeek 키만 사용하려면 별도 `source` 명령은 필요하지 않습니다.
 
 ```bash
 source ~/team-workspaces/jiwoo/activate.sh
@@ -26,7 +26,7 @@ pwd
 git status --short --branch
 ```
 
-`activate.sh`는 본인 저장소로 이동하고 개인 DB 환경 변수와 Python 가상환경을 불러옵니다. 이전 셸에 남은 Git 작성자·SSH 환경변수 덮어쓰기도 해제해 해당 저장소의 설정을 사용합니다. `pwd`가 `/home/ubuntu/team-workspaces/jiwoo/optidocu`처럼 본인 경로인지 확인합니다. **새 SSH 연결이나 새 터미널에서도 이 명령을 다시 실행합니다.**
+`activate.sh`는 본인 저장소로 이동하고 개인 DB·모델 환경 변수와 Python 가상환경을 불러옵니다. 이전 셸에 남은 Git 작성자·SSH 환경변수 덮어쓰기도 해제해 해당 저장소의 설정을 사용합니다. `pwd`가 `/home/ubuntu/team-workspaces/jiwoo/optidocu`처럼 본인 경로인지 확인합니다. **새 SSH 연결이나 새 터미널에서 개인 DB·가상환경을 사용하려면 이 명령을 다시 실행합니다.**
 
 단순히 다른 폴더로 `cd`하면 DB·Python 환경은 전환되지 않습니다. 본인 작업을 시작할 때는 `activate.sh`를 사용합니다.
 
@@ -50,6 +50,8 @@ SHA256:CfWJfNsDa1pAskbTfG5CX0Kh0uaBDtoSFxnbVNEvaaA
 
 ```text
 /home/ubuntu/team-workspaces/
+  config/model.env              새 ubuntu 접속에서 읽는 공용 모델 설정
+  configure-deepseek.py          서버 담당자의 키 교체 도구
   jiwoo/
     activate.sh                 개인 작업 환경 진입
     optidocu/                   개인 Git 저장소
@@ -58,6 +60,7 @@ SHA256:CfWJfNsDa1pAskbTfG5CX0Kh0uaBDtoSFxnbVNEvaaA
       data/                     개인 변환본·색인 등
       artifacts/                개인 실행 결과·로그 등
     config/dev.env              개인 개발용 환경 변수
+    config/model.env            개인 모델 설정·DeepSeek 키
     config/pgpass               개인 DB 인증 파일
     ssh/config                  개인 GitHub 키·443 연결 설정
     ssh/id_ed25519_github        기존 GitHub 개인키
@@ -67,7 +70,7 @@ SHA256:CfWJfNsDa1pAskbTfG5CX0Kh0uaBDtoSFxnbVNEvaaA
   github-public-keys/            이름별 공개키 사본과 안내
 ```
 
-각 저장소는 브랜치·수정 파일·staging·가상환경이 독립적입니다. 같은 `ubuntu` 계정을 쓰므로 파일·키·DB 설정과 기존 sudo 권한에는 함께 접근할 수 있습니다. 본인 폴더에서 작업하고 다른 사람의 설정이나 공용 계정의 전역 Git 설정을 변경하지 않습니다. `config/`와 `ssh/`는 저장소 밖에 두며 개인키·비밀번호·인증 파일을 Git에 추가하지 않습니다.
+각 저장소는 브랜치·수정 파일·staging·가상환경이 독립적입니다. 같은 `ubuntu` 계정을 쓰므로 파일·키·DB 설정과 기존 sudo 권한에는 함께 접근할 수 있습니다. 본인 폴더에서 작업하고 다른 사람의 설정이나 공용 계정의 전역 Git 설정을 변경하지 않습니다. `config/`와 `ssh/`는 저장소 밖에 두며 API 키·개인키·비밀번호·인증 파일을 Git에 추가하지 않습니다.
 
 ## 3. Git 작성자와 코드 작업
 
@@ -139,7 +142,48 @@ ssh -N -L 18300:127.0.0.1:18300 ubuntu@43.201.251.51
 
 키 경로를 지정해야 하면 `-i ~/.ssh/본인_접속키`를 추가합니다. 접속을 유지한 채 **내 PC의 브라우저**에서 `http://127.0.0.1:18300`을 엽니다. `-L`의 왼쪽은 내 PC 포트, 오른쪽은 서버 앱 포트입니다. 내 PC의 `18300`이 이미 사용 중이면 `-L 19300:127.0.0.1:18300`으로 연결하고 브라우저에서도 `19300`을 사용합니다. 터널이 종료되면 화면 연결도 끝납니다.
 
-## 5. 공유 데이터와 기존 배포
+## 5. DeepSeek 키와 모델 실행
+
+### 자동 적용과 확인
+
+`ubuntu`의 Bash 시작 설정이 `~/team-workspaces/config/model.env`를 읽습니다. 일반 SSH 명령과 대화형 로그인에서 자동 로딩을 확인했으며, 다섯 명의 개인 `config/model.env`에도 같은 키가 적용돼 있습니다. 모델 설정 파일의 권한은 `0600`입니다. 이 설정은 **서버 환경**에 적용되며 내 PC에서 직접 실행하는 프로그램에는 전달되지 않습니다.
+
+현재 공용 기본값은 공급자 `deepseek`, 모델 `deepseek-flash`, API 주소 `https://api.deepseek.com`, JSON 모드 `object`입니다. 사용 변수는 `DEEPSEEK_API_KEY`, `OPTIDOCU_LLM_PROVIDER`, `OPTIDOCU_LLM_BASE_URL`, `OPTIDOCU_LLM_MODEL`, `OPTIDOCU_LLM_JSON_MODE`이며 이전 코드용 `OPTIDOCU_CHAT_MODEL`도 함께 설정돼 있습니다.
+
+**서버**에서 키 값을 출력하지 않고 현재 셸의 로딩 상태만 확인합니다.
+
+```bash
+python3 - <<'PY'
+import os
+print("key_configured:", bool(os.environ.get("DEEPSEEK_API_KEY")))
+print("provider:", os.environ.get("OPTIDOCU_LLM_PROVIDER"))
+print("model:", os.environ.get("OPTIDOCU_LLM_MODEL"))
+PY
+```
+
+정상 기본값은 `key_configured: True`, `provider: deepseek`, `model: deepseek-flash`입니다. 이 명령은 외부 API를 호출하지 않습니다. 키 원문을 확인하려고 환경 전체를 출력하거나 `model.env`를 화면·채팅·커밋에 복사하지 않습니다.
+
+키 설정 전에 열어 둔 터미널은 재접속합니다. 이미 실행 중인 앱·워커는 변경된 셸 환경을 자동으로 받지 않으므로 본인 개발 프로세스를 새 환경에서 다시 시작해야 합니다. Docker·systemd 등 별도 환경으로 실행되는 서비스의 설정은 해당 실행 안내를 따릅니다.
+
+### 실제 모델을 사용하는 작업
+
+개발 RFQ의 A2 실행 방법은 [개발 8건 테스트 안내](DEV8.md)를 따릅니다. 새 SSH 세션에서는 준비된 키를 그대로 사용합니다. 개인 코드 작업은 먼저 본인 `activate.sh`로 DB·가상환경을 선택합니다.
+
+키 설정만으로 개인 저장소의 코드·패키지나 기존 배포가 갱신되지는 않습니다. 2026-11-26 적용 확인 범위는 키 인증·모델 목록 조회(`HTTP 200`)와 다섯 개발 환경의 로딩입니다. 실제 생성 결과와 파이프라인 동작은 실행한 코드·입력에 맞춰 별도로 검증합니다. 외부 모델에 넣을 자료는 [자료 관리 기준](DATA_POLICY.md)을 따릅니다.
+
+공용 `~/team-workspaces/integration`은 키 없이 고정 응답(stub) 검증을 하는 공간입니다. 자동 테스트 실행기는 최소 환경을 사용하고, `integration/activate.sh`도 모델 인증·공급자 설정을 해제합니다. 이 환경에서 `key_configured: False`는 의도된 상태입니다. 개인 개발로 돌아갈 때는 본인 `activate.sh`를 다시 실행합니다.
+
+### 서버 담당자: 키 교체
+
+공용 키를 교체할 때는 **서버 터미널**에서 다음 도구를 실행합니다. 새 키는 화면에 표시되지 않는 입력란에 붙여넣습니다.
+
+```bash
+python3 ~/team-workspaces/configure-deepseek.py
+```
+
+도구는 새 키 인증과 모델 지원을 확인하고 기존 설정을 서버 내부에 백업한 뒤, 공용 설정과 다섯 개인 설정을 함께 갱신합니다. 개인 환경과 새 로그인 환경을 검사하며 적용·검증 실패 시 변경을 되돌립니다. 완료 후 팀원은 새로 접속하고, 실행 중인 본인 개발 프로세스도 새 환경에서 다시 시작합니다. `model.env` 한 곳만 수동으로 바꾸면 공용·개인 설정이 달라질 수 있으므로 이 도구로 갱신합니다.
+
+## 6. 공유 데이터와 기존 배포
 
 고정 공유 데이터는 `/srv/optidocu/shared/datasets/rfq-history-v1`이며 본인 폴더의 `~/team-workspaces/jiwoo/shared-dataset`으로도 접근할 수 있습니다. 원본 기준 커밋은 `338120e`이고 공유본은 읽기 전용입니다. 개인 실행 결과는 본인 저장소의 `artifacts/`, 변환본·색인 등은 `data/`에 둡니다.
 
@@ -149,7 +193,7 @@ ssh -N -L 18300:127.0.0.1:18300 ubuntu@43.201.251.51
 
 기존 다섯 Linux 계정과 `/home/<개인계정>/workspace/optidocu`는 보존돼 있습니다. 앞으로의 작업은 이 문서의 `ubuntu` 아래 본인 폴더에서 진행합니다. 통합 배포는 `/opt/optidocu/app`에서 기존대로 실행하며 개인 폴더의 코드 변경·GitHub push가 재배포를 뜻하지는 않습니다. 통합 DB·배포 컨테이너·전체 시스템 배포는 배포 담당자가 관리합니다.
 
-## 6. 연결 문제가 있을 때
+## 7. 연결 문제가 있을 때
 
 | 증상 | 확인할 내용 |
 | --- | --- |
@@ -158,6 +202,9 @@ ssh -N -L 18300:127.0.0.1:18300 ubuntu@43.201.251.51
 | GitHub 연결 시간 초과·인증 실패 | 본인 `activate.sh`로 진입한 뒤 아래 명령으로 선택된 설정과 실제 인증 계정을 확인합니다. |
 | 커밋 작성자·이메일이 다름 | 본인 저장소인지 확인하고 `git config --local --get user.name`·`user.email`을 확인합니다. |
 | DB·Python 환경이 다르거나 패키지를 찾지 못함 | 같은 터미널에서 본인 `activate.sh`를 다시 실행하고 Python·DB 결과를 확인합니다. |
+| DeepSeek 키가 없다고 나옴 | `ubuntu`로 재접속한 뒤 5절의 키 존재 여부만 확인합니다. 공용 integration에서는 키가 없는 것이 정상이며 개인 개발로 돌아갈 때는 본인 `activate.sh`를 실행합니다. |
+| 키가 있는데 모델 인증이 실패함 | 키 존재 여부와 API 인증은 다릅니다. 키 값 없이 오류 코드·사용 모델·실행 경로를 서버 담당자에게 전달합니다. |
+| 키 교체 뒤 실행 중인 앱이 이전 설정을 사용함 | 앱을 띄운 환경이 유지된 상태입니다. 본인 개발 프로세스를 새 SSH 환경에서 다시 시작하고 별도 서비스 환경은 해당 실행 안내를 확인합니다. |
 | 브라우저 연결 실패 | 서버 앱이 본인 포트에서 실행 중인지, SSH 터널의 오른쪽 포트가 일치하는지 확인합니다. |
 | `git pull --ff-only` 실패 | 로컬 변경·브랜치 이력을 확인하고 작업을 보존한 채 조율합니다. |
 
@@ -174,3 +221,4 @@ git ls-remote origin refs/heads/dev
 `Permission denied (publickey)`가 나오면 새 키를 만들기 전에 현재 서버가 선택하는 공개키와 본인 GitHub에 등록된 공개키가 같은지 확인합니다. 본인 공개키는 `../ssh/id_ed25519_github.pub` 또는 `~/team-workspaces/github-public-keys/jiwoo.pub`에서 확인할 수 있습니다. 인증은 성공했는데 저장소에 접근하지 못하면 해당 GitHub 계정의 팀 저장소 권한을 확인합니다. 키·비밀번호를 보내지 말고 실행한 명령과 오류 문구를 서버 담당자에게 전달합니다.
 
 추가 참고: [GitHub SSH 443 연결](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port) · [GitHub SSH 키 설정](https://github.com/settings/keys) · [SSH 연결 테스트](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
+
