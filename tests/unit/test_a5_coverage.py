@@ -170,3 +170,12 @@ def test_d01_final_review_preserves_process_and_exclusions(quote_mode):
     assert report["status"] == "ready_for_review"
     assert process in report["customer_draft"]
     assert exclusions in report["customer_draft"]
+
+
+def test_additional_signed_counts_reach_comparison():
+    p = point("P", "r", depts=("QA", "Sales"))
+    replies = [reply(CERT + " 로트별 검사 수량은 " + count + "개입니다.", dept=d)
+               for d, count in [("QA", "11"), ("Sales", "13")]]
+    report = run([p], [req("r")], replies, {("P", d): ("answered", [CERT]) for d in ("QA", "Sales")})
+    assert report["status"] == "interim" and report["requery_targets"]
+    assert "11개" not in report["customer_draft"]

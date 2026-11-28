@@ -145,8 +145,15 @@ def _project(client, requirements, questions, points, submissions):
             observed[pid, dept] = {**row, "department": dept, "submitted_by": reply["submitted_by"],
                                    "submission_ordinal": ordinal}
             if row["status"] == "answered":
+                quotes = list(row["quotes"])
+                if len(chosen) == 1:
+                    answer = reply["answer"].strip()
+                    for start, end in a5.sentence_spans(answer):
+                        sentence = answer[start:end]
+                        if a5._measurements(sentence)[0] and not any(sentence in q for q in quotes):
+                            quotes.append(sentence)
                 projected.append({**reply, "question_id": pid, "answer_status": "answered",
-                                  "submitted_context": reply["answer"], "quoted_answers": row["quotes"]})
+                                  "submitted_context": reply["answer"], "quoted_answers": quotes})
     return observed, projected
 
 
@@ -266,7 +273,12 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
         if status == "verified":
             for p in direct:
                 for group in p["groups"]:
-                    eligible[group["group_id"]] = (item, group)
+                    # Extra signed quantities are compared internally. Only coverage-approved
+                    # quotations may enter the customer draft.
+                    approved = {(r["department"], q) for r in p["reviewers"] for q in r["quotes"]}
+                    claims = [c for c in group["claims"] if (c["department"], c["text"]) in approved]
+                    if claims:
+                        eligible[group["group_id"]] = (item, {**group, "claims": claims})
         elif not conflicts:
             for p in relevant:
                 if p["status"] == "verified":
