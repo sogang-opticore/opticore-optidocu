@@ -101,19 +101,21 @@ def terms(text: str) -> Counter[str]:
 def identifiers(text: str, limit: int = 12) -> list[str]:
     """Item codes in an RFQ — part, drawing, spec or request numbers such as B-MP120, DWG-B-MP120/A.
 
-    A code is Latin letters and digits joined by - . / _, starts with a letter, and has both a run of two
-    or more letters and a digit. Dates and times (2025-10-01T08), row numbers (L01/L02), form numbers
-    (B-03), Korean words on a date (희망10/20) and file paths are not codes. The most frequent codes
-    come first; a code with a /revision suffix also yields its base number.
+    Accept compact and segmented alphanumeric identifiers. Exclude date, short row and path forms.
+    A slash revision also contributes its base identifier.
     """
     def is_code(token: str) -> bool:
-        return (4 <= len(token) <= 40 and re.fullmatch(r"[a-z][a-z0-9]*(?:[-./_][a-z0-9]+)+", token) is not None
-                and token.count("/") <= 1 and re.search(r"\d", token) is not None
+        if not 4 <= len(token) <= 40:
+            return False
+        if re.fullmatch(r"[a-z]{2,}[0-9]+|[0-9]+-[a-z]{2,}", token):
+            return True
+        return (re.fullmatch(r"[a-z][a-z0-9]*(?:[-./_][a-z0-9]+)+", token) is not None
+                and token.count("/") <= 1 and re.search(r"[0-9]", token) is not None
                 and re.search(r"[a-z]{2,}", token) is not None)
 
     counts: Counter[str] = Counter()
-    for token in re.findall(r"[^\W_]+(?:[-./_][^\W_]+)+", text.casefold()):
-        token = token.strip("./")
+    for token in re.findall(r"[^\W_]+(?:[-./_][^\W_]+)*", text.casefold()):
+        token = re.sub(r"(?<=[a-z0-9])(?:으로|에서|에는|의|은|는|이|가|을|를|에)$", "", token.strip("./"))
         if is_code(token):
             counts[token] += 1
             base = token.split("/", 1)[0]
