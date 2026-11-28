@@ -3,6 +3,8 @@
     python experiments/qa-bias/run_scope.py --round 1
     python experiments/qa-bias/run_scope.py --round 1 --ids rfq-pack,both-pack     # 고른 질문만
     python experiments/qa-bias/run_scope.py --round 1 --dry                         # 모델 없이 검색 · 입력만(격리 · 원자성)
+    OPTIDOCU_LLM_PROVIDER=openai OPTIDOCU_LLM_BASE_URL=… OPTIDOCU_LLM_API_KEY=… \
+        python experiments/qa-bias/run_scope.py --round 1 --ids rfq-pack,both-pack --no-formats   # 다른 공급자로(결과 파일 이름에 공급자)
 
 - 과거 업무 이력은 run.py 와 같은 가상 회사(corpus.json 의 회사 0)를, 현재 RFQ 는 rfq.json 의 가상 RFQ 를 쓴다.
   RFQ 파일은 형식별(md · xlsx · pdf)로 지어 제품과 같은 로더(`load_upload`)로 읽는다.
@@ -74,6 +76,7 @@ def main(argv=None):
     parser.add_argument("--ids", default="")
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--dry", action="store_true", help="모델을 부르지 않고 검색 · 입력만 본다")
+    parser.add_argument("--no-formats", action="store_true", help="형식 변형(xlsx · pdf)을 돌리지 않는다(공급자 배선 확인용)")
     parser.add_argument("--note", default="")
     args = parser.parse_args(argv)
     corpus = json.loads((HERE / "corpus.json").read_text())
@@ -194,7 +197,7 @@ def main(argv=None):
         run = firsts[probe["id"]] = execute(probe)
         if not args.dry:
             score(dimension[probe["kind"]], run["ok"], f"{probe['id']}: {run['why']}")
-    if not args.dry:
+    if not args.dry and not args.no_formats:
         for fmt in spec["formats"]:
             for probe in [p for p in probes if p.get("format")]:
                 run = execute(probe, fmt)

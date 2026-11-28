@@ -234,7 +234,9 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 return []
             if lead:
                 return A.lead_sentences(passages, limit=n, prefix=prefix)
-            return A.sentences(passages, query, codes, canonical=options.canonical_order, limit=n, prefix=prefix)
+            # 문장은 질문의 낱말 · 번호로 고른다 — both 범위의 과거 검색에 보탠 RFQ 자체의 번호(품번 · 도면)로 고르면
+            # 질문과 무관하게 그 번호가 적힌 문장(첨부 목록 · 적용 문서 줄)이 요구 문장을 밀어낸다.
+            return A.sentences(passages, query, reading.codes, canonical=options.canonical_order, limit=n, prefix=prefix)
         r_passages, h_passages = _members(usable_r), _members(usable_h)
         r_all, h_all = pick(r_passages, "R", limit, loose), pick(h_passages, "H", limit)
         # 두 묶음이 문장 수 상한을 나눠 쓴다 — 한쪽이 다른 쪽을 밀어내지 않게 절반씩, 남는 자리는 다른 쪽이 쓴다.
@@ -270,7 +272,7 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         salient = {t for h in [*usable_h, *usable_r] for t in h.get("salient", [])}
         on_topic = []
         for finding in kept:
-            if _on_topic([by_id[s] for s in finding["sentence_ids"]], salient, codes if scoped else reading.codes):
+            if _on_topic([by_id[s] for s in finding["sentence_ids"]], salient, reading.codes):
                 on_topic.append(finding)
             else:
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})

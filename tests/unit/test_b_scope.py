@@ -382,6 +382,18 @@ def test_both_scope_passes_two_labelled_groups_and_one_answer(index):
     assert {r["origin"] for r in result["retrieved"]} == {"current_rfq", "history"}
 
 
+def test_both_scope_picks_sentences_by_the_question_not_by_the_rfq_own_numbers(index):
+    """RFQ 자체의 품번 · 요청번호가 적힌 줄(머리 · 가격 요청)이 질문이 묻는 요구 줄을 밀어내지 않는다."""
+    client = Scripted(lambda payload: scoped([]))
+    ask(question="포장 요구는 무엇이고 과거에는 어떻게 했나요?", company="가상전자", division="모듈사업부", index=index,
+        client=client, now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both",
+        settings=merge(QaSettings(), {"max_sentences": 2}))
+    payload = client.inputs[-1][2]
+    current = [s["text"] for s in payload["current_rfq"]["sentences"]]
+    assert len(current) == 1 and "박스당 40개" in current[0], current
+    assert any("박스당 50개" in s["text"] for s in payload["history"]["sentences"])
+
+
 def test_both_scope_finds_history_of_the_same_item_through_the_rfq_codes(index):
     # 질문에는 품번이 없다 — 이번 RFQ 의 품번(VX-MP120)으로 같은 품목의 과거 회신이 과거 업무 이력 묶음에 들어온다
     client = Scripted(lambda p: scoped([{"sentence_ids": [p["history"]["sentences"][0]["id"]], "text": "과거에 외주로 처리했습니다."}]))
