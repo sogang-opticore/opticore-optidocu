@@ -929,3 +929,13 @@ def test_status_is_scoped_to_named_subject_and_customer(subject, verb):
     assert _explicit_statuses(f"고객이 {subject}{particle} {verb}합니다.")[name] == {True}
     assert not _explicit_statuses(f"이전 요청에는 {subject}{particle} {verb}합니다.")
     assert not _explicit_statuses(f"{subject}{particle} {verb}합니까?")
+
+
+@pytest.mark.parametrize("quote,partial", [
+    ("검사표에 온도와 습도를 기록하십시오.", "검사표에 온도를 기록하십시오."),
+    ("회차와 작업자를 일지에 기재하십시오.", "일지에 작업자를 기재하십시오."),
+])
+def test_preserve_enumerated_record_fields(quote, partial):
+    model = Scripted(("A2.extract", {"items": [item(partial, "S1", quote)]}))
+    row, = extract(model, [{"chunk_id": "doc", "text": quote}])
+    assert quote in row["text"] and row["citations"][0]["quote"] == quote

@@ -713,6 +713,26 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                 continue
             note = _citation(_Quote(source_id=sid, quote=sentence), {sid: [source["text"]]}, known)
             candidates.append({"kind": "source_condition", "text": note["quote"], "citations": [note], "drawing_conditions": []})
+    # A standalone customer instruction may enumerate multiple fields in either order.
+    for sid, src in known.items():
+        if src.get("is_drawing"):
+            continue
+        for sentence in re.split(r"(?<=[.!?。])\s+|[\r\n]+", src["text"]):
+            sentence = sentence.strip()
+            if not re.fullmatch(r"[^|:：!?]+(?:기재|표시|기록|표기|명시)(?:하십시오|해\s*주십시오|해\s*주세요|해야\s*합니다)[.。]?", sentence):
+                continue
+            if not re.search(r"(?:에|에는)\s", sentence) or not re.search(r"(?:와|과|및|하고|,)\s", sentence):
+                continue
+            related = [r for r in candidates if r["kind"] == "requirement" and any(
+                c["chunk_id"] == src["chunk_id"] and sentence in c["quote"] for c in r["citations"])]
+            instruction = re.split(r"(?:하십시오|해\s*주십시오|해\s*주세요|해야\s*합니다)[.。]?$", sentence)[0]
+            if any(instruction in r["text"] for r in related):
+                continue
+            if len(related) == 1:
+                related[0]["text"] += " " + sentence
+            else:
+                cite = _citation(_Quote(source_id=sid, quote=sentence), {sid: [src["text"]]}, known)
+                candidates.append({"kind": "requirement", "text": sentence, "citations": [cite], "drawing_conditions": []})
     _review_explicit_fields(candidates, known, pending, restore=True)
     result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
     by_chunk = {s["chunk_id"]: s for s in known.values()}
