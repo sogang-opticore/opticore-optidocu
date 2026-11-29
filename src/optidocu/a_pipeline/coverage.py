@@ -154,7 +154,69 @@ def _project(client, requirements, questions, points, submissions):
                             quotes.append(sentence)
                 projected.append({**reply, "question_id": pid, "answer_status": "answered",
                                   "submitted_context": reply["answer"], "quoted_answers": quotes})
+            elif (row["status"] == "partial" and len(chosen) == 1 and points[pid]["kind"] == "customer"
+                  and len(points[pid]["departments"]) > 1 and reply["answer_status"] == "answered"):
+                # A partial reply is ineligible for release but its firm counts still need comparison.
+                answer = reply["answer"].strip()
+                quoted = [sentence for _, sentence, _ in _signed_counts(answer)]
+                if quoted:
+                    projected.append({**reply, "question_id": pid, "partial_coverage": True,
+                                      "submitted_context": answer, "quoted_answers": quoted})
     return observed, projected
+
+
+def _signed_counts(answer):
+    if a5._BOUNDS.search(answer) or re.search(r"예상|전망|미정|잠정|조건부|검토 중|경우|가정|희망 수량", answer):
+        return
+    for start, end in a5.sentence_spans(answer):
+        sentence = answer[start:end]
+        matches = list(re.finditer(r"(?<![A-Za-z0-9_.,+-])([0-9]+(?:,[0-9]{3})*)\s*개(?![월년])", sentence))
+        if len(matches) == 1 and re.search(r"(?:납품|공급|출하|생산|견적)(?:이? 가능합니다|합니다|하겠습니다)", sentence):
+            yield start, sentence, matches[0]
+
+
+def _compare_signed_counts(results, submissions):
+    """Compare like-for-like firm counts even when coverage marked one reply partial."""
+    comparisons = {}
+    for ordinal, reply in enumerate(submissions, 1):
+        targets = reply.get("target_point_ids", [])
+        if len(targets) != 1 or targets[0] not in results or reply["answer_status"] != "answered":
+            continue
+        point = results[targets[0]]
+        answer = reply["answer"].strip()
+        if point["kind"] != "customer":
+            continue
+        for start, sentence, count in _signed_counts(answer):
+            template = answer[:start + count.start(1)] + "{수량}" + answer[start + count.end(1):]
+            key = targets[0], " ".join(template.split())
+            claim = {"claim_id": f"signed-{ordinal}-{start}", "question_id": targets[0],
+                     "department": reply["department"], "text": sentence,
+                     "evidence_ids": reply.get("evidence_ids", []), "submitted_context": answer,
+                     "polarity": "unknown", "condition_quote": ""}
+            comparisons.setdefault(key, []).append((int(count[1].replace(",", "")), claim))
+    for (pid, _), entries in comparisons.items():
+        if len({value for value, _ in entries}) < 2:
+            continue
+        point = results[pid]
+        claims = [claim for _, claim in entries]
+        departments = {claim["department"] for claim in claims}
+        if len(departments) < 2:
+            continue
+        detail = ", ".join(f"{claim['department']} {value:,}개" for value, claim in entries)
+        message = f"같은 조건의 부서별 회신 수량이 다릅니다. {detail}. 적용 수량을 재확인해 주세요."
+        witnesses = {(c["department"], c["text"]) for c in claims}
+        already_compared = any(g["status"] == "conflict" and witnesses <= {
+            (c["department"], c["text"]) for c in g["claims"]} for g in point["groups"])
+        if not already_compared:
+            point["groups"].append({"group_id": f"{pid}-count-{len(point['groups']) + 1}", "relationship": "conflict",
+                                    "status": "conflict", "reason": message, "requery": message,
+                                    "scope_check": None, "claims": claims})
+        point["status"] = "conflict"
+        point["requery"].append(message)
+        for reviewer in point["reviewers"]:
+            for claim in claims:
+                if claim["department"] == reviewer["department"] and claim["text"] not in reviewer["quotes"]:
+                    reviewer["quotes"].append(claim["text"])
 
 
 def _source_conflicts(source_ids, requirements):
@@ -245,6 +307,7 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
                         "departments": p["departments"], "kind": p["kind"]} for pid, p in points.items()}
     assessments, cross, atoms = a5.assess_claims(client, comparison, projected, point_review=True)
     results = _point_results(points, assessments, observed)
+    _compare_signed_counts(results, submissions)
     for p in results.values():
         sources = set(p.get("source_requirement_ids", [])) | {p["requirement_id"]}
         sources.update(requirements[p["requirement_id"]].get("source_requirement_ids", []))
@@ -295,13 +358,15 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
                 if p["status"] == "verified":
                     continue
                 answered = all(r["status"] == "answered" for r in p["reviewers"])
+                conflicting = {c["department"] for g in p["groups"] if g["status"] == "conflict" for c in g["claims"]}
                 for reviewer in p["reviewers"]:
-                    if reviewer["status"] == "pending" or (reviewer["status"] == "answered" and not answered):
+                    in_conflict = reviewer["department"] in conflicting
+                    if reviewer["status"] == "pending" or (reviewer["status"] == "answered" and not answered and not in_conflict):
                         continue
                     targets.append({"requirement_id": rid, "point_id": p["point_id"],
                                     "question_id": p["question_id"], "department": reviewer["department"],
                                     "message": p["text"], "reason": (
-                                        "; ".join(p["requery"]) if answered else reviewer["reason"])})
+                                        "; ".join(p["requery"]) if answered or in_conflict else reviewer["reason"])})
 
     chosen = a5.selected_claims(client, {gid: group for gid, (_, group) in eligible.items()})
     lines = ["요청하신 RFQ 검토 결과를 안내드립니다."]

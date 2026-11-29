@@ -157,6 +157,9 @@ def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None, *
         return "needs_review", "조건 인용이 제출된 문장과 일치하지 않습니다."
     conditions = {r.condition_quote.strip().casefold() for r in refs}
     same_scope = len(conditions) == 1 or bool(scope and scope["verified_relation"] == "same")
+    if any(e.get("partial_coverage") for e in entries) and len(entries) > 1:
+        if not (scope and scope["verified_relation"] == "same"):
+            return "needs_review", "부분 회신과 다른 부서 회신이 같은 대상과 조건인지 확인해 주세요."
     if group.relationship == "conflict":
         if len({e["department"] for e in entries}) < 2 or not same_scope:
             return "needs_review", "동일한 조건에서 부서의 답변이 충돌하는지 확인해야 합니다."
@@ -232,6 +235,8 @@ def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
                 cid = f"C{len(atoms) + 1}"
                 atoms[cid] = {"claim_id": cid, "question_id": qid, "department": department,
                               "text": sentence.strip(), "evidence_ids": reply.get("evidence_ids", [])}
+                if reply.get("partial_coverage"):
+                    atoms[cid]["partial_coverage"] = True
                 if "submitted_context" in reply:
                     atoms[cid]["submitted_context"] = reply["submitted_context"]
     return accepted, atoms
