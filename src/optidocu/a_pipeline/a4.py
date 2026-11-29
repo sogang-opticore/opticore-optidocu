@@ -373,6 +373,34 @@ def _unverified_feature_link(question, claim, citations):
     return name
 
 
+def _restore_recording_instructions(statements):
+    """Use one cited instruction for simple affirmative restatements of its fields."""
+    result = []
+    shown = set()
+    for row in statements:
+        citations = row["citations"]
+        if row["basis"] == "customer_requirement" and len(citations) == 1:
+            cite = citations[0]
+            quote = cite["quote"]
+            # A full match excludes qualifications, exceptions and multi-clause instructions.
+            source = re.fullmatch(r"([가-힣\w]+(?:[와과] [가-힣\w]+)+)[을를] ([\w]+)에 (표시|기재|기록)하십시오[.]?", quote)
+            if source:
+                fields, document, action = source.groups()
+                summary = re.fullmatch(
+                    rf"(?:고객은 )?{re.escape(document)}에 ([\w ]+)[을를] {action}하도록 요구합니다[.]?",
+                    row["text"],
+                )
+                if summary and set(re.split(r"[와과] ", summary[1])) <= set(re.split(r"[와과] ", fields)):
+                    row = dict(row, text=quote)
+                if row["text"] == quote:
+                    key = (cite["source_id"], quote)
+                    if key in shown:
+                        continue
+                    shown.add(key)
+        result.append(row)
+    return result
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -524,6 +552,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             statements.append(Statement(basis="customer_requirement", text=citation.quote,
                                         citations=[citation]).model_dump())
             shown.add(key)
+    statements = _restore_recording_instructions(statements)
     _review_drawing_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")

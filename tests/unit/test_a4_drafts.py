@@ -464,3 +464,17 @@ def test_open_question_preserves_only_source_attributed_numbers():
     result = draft_reply(Model([], ["R701·R801 연계 여부를 확인하십시오."]), question=question,
                          department="시험실", rfq_chunks=[dict(chunk_id="form", text="고객 항목 R701")], evidence=[])
     assert "R701" in result["open_questions"][0] and "R801" not in result["open_questions"][0]
+
+
+@pytest.mark.parametrize("texts, expected", [
+    (["고객은 점검표에 작업일자와 검사자를 기록하도록 요구합니다.", "작업일자와 검사자를 점검표에 기록하십시오."], ["작업일자와 검사자를 점검표에 기록하십시오."]),
+    (["고객은 점검표에 작업일자를 기록하도록 요구합니다."], ["작업일자와 검사자를 점검표에 기록하십시오."]),
+    (["표시 위치는 별도 확인이 필요합니다."], ["표시 위치는 별도 확인이 필요합니다."]),
+])
+def test_cited_recording_instruction(texts, expected):
+    quote = "작업일자와 검사자를 점검표에 기록하십시오."
+    rows = [dict(basis="customer_requirement", text=text, citations=[dict(source_id="s", quote=quote)]) for text in texts]
+    result = draft_reply(Model(rows), question=QUESTION, department="시험실",
+                         rfq_chunks=[dict(chunk_id="s", text=quote)], evidence=[])
+    assert [s["text"] for s in result["statements"]] == expected
+    assert all(s["citations"] == rows[0]["citations"] for s in result["statements"])
