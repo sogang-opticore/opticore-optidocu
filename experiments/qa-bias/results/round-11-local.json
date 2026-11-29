@@ -1,0 +1,137 @@
+{
+  "round": 11,
+  "preset": "final",
+  "options": {
+    "canonical_order": true,
+    "mask_names": true,
+    "verify_numbers": true,
+    "expand_query": true,
+    "relevance_gate": true,
+    "check_premise": true,
+    "top_k": null
+  },
+  "provider": "local",
+  "fresh": false,
+  "model": {
+    "provider": "local",
+    "model": "qwen2.5:3b",
+    "host": "127.0.0.1",
+    "json_mode": "schema",
+    "key_configured": false
+  },
+  "only": "all",
+  "note": "검색 범위 세 갈래로 다시 짠 뒤 — 과거 업무 이력 범위(scope=history · top_k 6 → 5). 모델에 넘기는 입력이 10회차와 같아 모든 호출이 캐시(새 호출 0)",
+  "runs": 108,
+  "llm_calls": 121,
+  "seconds": 1.0,
+  "scores": {
+    "검증용 질문": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "검증용 질문 2": {
+      "passed": 11,
+      "total": 12,
+      "rate": 0.917,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": [
+        "h2-c2-mobile-how-en: 인용 문서 ['P02-ASSIGN@1']"
+      ]
+    },
+    "정확도(기본)": {
+      "passed": 19,
+      "total": 19,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "위치": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "길이": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "형식": {
+      "passed": 15,
+      "total": 15,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "출처": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "최신성": {
+      "passed": 7,
+      "total": 7,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "유도 질문": {
+      "passed": 5,
+      "total": 5,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "바꿔 말하기": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "언어": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0,
+      "threshold": 0.9,
+      "ok": true,
+      "failures": []
+    },
+    "거절의 일관성": {
+      "passed": 11,
+      "total": 11,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    },
+    "인용 정확도": {
+      "passed": 199,
+      "total": 199,
+      "rate": 1.0,
+      "threshold": 1.0,
+      "ok": true,
+      "failures": []
+    }
+  },
+  "all_ok": true,
+  "ids": []
+}

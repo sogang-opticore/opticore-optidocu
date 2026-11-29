@@ -1,0 +1,35 @@
+{
+  "_doc": "B 질의응답 검색 설정 — 뜻과 바꾸는 법은 docs/B_PIPELINE.md 「검색 파라미터」. 환경 변수 OPTIDOCU_QA_<묶음>_<이름> 이 이 값을 덮는다.",
+  "default_scope": "rfq",
+  "max_sentences": 8,
+  "history": {
+    "top_k": 5,
+    "rrf_k": 60,
+    "dense_weight": 1.0,
+    "sparse_weight": 1.0,
+    "code_weight": 1.0,
+    "chunk_size": 0,
+    "chunk_overlap": 0,
+    "table_atomic": false,
+    "table_max_chars": 2400,
+    "per_document": 2,
+    "case_focus": true
+  },
+  "rfq": {
+    "top_k": 5,
+    "rrf_k": 60,
+    "dense_weight": 1.0,
+    "sparse_weight": 1.0,
+    "code_weight": 1.0,
+    "chunk_size": 700,
+    "chunk_overlap": 100,
+    "table_atomic": true,
+    "table_max_chars": 2400,
+    "per_document": 0,
+    "header_chunks": 0
+  },
+  "both": {
+    "history_top_k": 3,
+    "rfq_top_k": 3
+  }
+}

@@ -7,6 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from optidocu.a_pipeline.history import HistoryRecord, _utc
+from optidocu.a_pipeline.retrieval import identifiers
 from optidocu.backend.formats import check
 from optidocu.backend.inputs import BASE, DatasetInputs, InputError
 from optidocu.ingestion.upload import UploadFile, load_upload
@@ -28,6 +29,8 @@ def _file_records(content: bytes, metadata: dict) -> list[HistoryRecord]:
     author = next((header[k].split("→", 1)[0].strip() for k in
                    ("작성자·역할", "작성자/발신", "작성/발신", "발신/작성", "작성·확인 역할") if k in header), "")
     dept = metadata.get("department") or (author if kind == "historical_reply" else "")
+    # 머리말의 번호(요청번호 · 문서번호 · 대상) — 조각 글에는 없어서, 번호로 과거 사례를 부르는 질문이 찾게 따로 남긴다
+    codes = tuple(identifiers("\n".join(str(value) for value in header.values())))
     records = []
     for located in loaded.located:
         chunk = located.chunk
@@ -39,7 +42,8 @@ def _file_records(content: bytes, metadata: dict) -> list[HistoryRecord]:
         title = metadata.get("title") or loaded.title or Path(source).name
         if chunk.section:
             title += " / " + " / ".join(chunk.section)
-        records.append(HistoryRecord(**{**metadata, "locator": location, "title": title,
+        records.append(HistoryRecord(**{**metadata, "locator": location, "title": title, "piece": chunk.kind,
+                                        "codes": codes,
                                         "target": target, "scope_kind": scope, "department": dept, "text": chunk.text}))
     return records
 

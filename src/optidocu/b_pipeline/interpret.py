@@ -178,11 +178,13 @@ class Interpretation(BaseModel):
     as_of_source: Literal["request", "question", "now"]
     department: str | None = None
     rfq_id: str | None = None
+    scope: str = "history"           # 검색 범위 — history · rfq · both(b_pipeline.settings)
     notes: list[str] = Field(default_factory=list)
 
 
 def interpret(question: str, *, now: datetime, client=None, as_of: datetime | None = None, department: str | None = None,
-              rfq_id: str | None = None, masked_question: str | None = None, expand: bool = True) -> Interpretation:
+              rfq_id: str | None = None, masked_question: str | None = None, expand: bool = True,
+              scope: str = "history") -> Interpretation:
     text = normalize(question)
     if not text:
         raise ValueError("질문이 비어 있습니다.")
@@ -237,4 +239,4 @@ def interpret(question: str, *, now: datetime, client=None, as_of: datetime | No
             notes.append("질문 번역 · 검색어 모델을 부르지 못해 질문 글만으로 찾았습니다.")
     return Interpretation(question=text, translation=translation, language=language(text), codes=identifiers(text), keywords=keywords,
                           topic=topic, as_of=moment.isoformat(timespec="seconds"), as_of_source=source,
-                          department=department, rfq_id=rfq_id, notes=notes)
+                          department=department, rfq_id=rfq_id, scope=scope, notes=notes)

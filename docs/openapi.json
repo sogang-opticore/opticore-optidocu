@@ -3393,7 +3393,7 @@
             }
           },
           "422": {
-            "description": "Invalid question",
+            "description": "Invalid question or search scope",
             "content": {
               "application/json": {
                 "schema": {
@@ -3413,7 +3413,104 @@
             }
           },
           "503": {
-            "description": "Actor directory or search model unavailable",
+            "description": "Actor directory, search model or retrieval settings unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qa/settings": {
+      "get": {
+        "summary": "Settings",
+        "description": "지금 서버가 쓰는 검색 범위 기본값과 검색기 파라미터(설정 파일 · 환경 변수를 읽은 결과).",
+        "operationId": "settings_api_v1_qa_settings_get",
+        "parameters": [
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaSettingsView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor outside the company or RFQ scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RFQ workflow not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid question or search scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory, search model or retrieval settings unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -3499,7 +3596,7 @@
             }
           },
           "422": {
-            "description": "Invalid question",
+            "description": "Invalid question or search scope",
             "content": {
               "application/json": {
                 "schema": {
@@ -3519,7 +3616,114 @@
             }
           },
           "503": {
-            "description": "Actor directory or search model unavailable",
+            "description": "Actor directory, search model or retrieval settings unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qa/retrieve": {
+      "post": {
+        "summary": "Search",
+        "description": "검색만 한다(모델을 부르지 않는다) — 검색기 튜닝 · 평가용. params 로 이 호출의 파라미터를 바꿔 볼 수 있다.",
+        "operationId": "search_api_v1_qa_retrieve_post",
+        "parameters": [
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Retrieve"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaRetrieved"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor outside the company or RFQ scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RFQ workflow not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid question or search scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory, search model or retrieval settings unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -3563,6 +3767,23 @@
               }
             ],
             "title": "Rfq Id"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "history",
+                  "rfq",
+                  "both"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope",
+            "description": "검색 범위 — history(과거 업무 이력) · rfq(현재 RFQ) · both. 비우면 RFQ 가 없을 때 history, 있을 때 서버 설정의 default_scope"
           },
           "as_of": {
             "anyOf": [
@@ -6067,6 +6288,19 @@
             "type": "string",
             "title": "Question"
           },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "history",
+              "rfq",
+              "both"
+            ],
+            "title": "Scope"
+          },
+          "scope_label": {
+            "type": "string",
+            "title": "Scope Label"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -6097,6 +6331,18 @@
             "type": "array",
             "title": "Citations"
           },
+          "key_citation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Citation"
+          },
           "notice": {
             "anyOf": [
               {
@@ -6120,6 +6366,11 @@
             },
             "type": "array",
             "title": "Retrieved"
+          },
+          "retrieval": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Retrieval"
           },
           "dropped": {
             "items": {
@@ -6152,19 +6403,121 @@
         "type": "object",
         "required": [
           "question",
+          "scope",
+          "scope_label",
           "status",
           "answer",
           "findings",
           "citations",
+          "key_citation",
           "notice",
           "interpretation",
           "retrieved",
+          "retrieval",
           "dropped",
           "model",
           "calls",
           "timing_ms"
         ],
         "title": "QaAnswer"
+      },
+      "QaRetrieved": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "history",
+              "rfq",
+              "both"
+            ],
+            "title": "Scope"
+          },
+          "scope_label": {
+            "type": "string",
+            "title": "Scope Label"
+          },
+          "interpretation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Interpretation"
+          },
+          "retrieval": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Retrieval"
+          },
+          "chunks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Chunks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "scope",
+          "scope_label",
+          "interpretation",
+          "retrieval",
+          "chunks"
+        ],
+        "title": "QaRetrieved"
+      },
+      "QaSettingsView": {
+        "properties": {
+          "scopes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Scopes"
+          },
+          "history": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "History"
+          },
+          "rfq": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Rfq"
+          },
+          "both": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Both"
+          },
+          "default_scope": {
+            "type": "string",
+            "enum": [
+              "history",
+              "rfq",
+              "both"
+            ],
+            "title": "Default Scope"
+          },
+          "max_sentences": {
+            "type": "integer",
+            "title": "Max Sentences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scopes",
+          "history",
+          "rfq",
+          "both",
+          "default_scope",
+          "max_sentences"
+        ],
+        "title": "QaSettingsView"
       },
       "Question": {
         "properties": {
@@ -6429,6 +6782,100 @@
           "sha256"
         ],
         "title": "ResultResponse"
+      },
+      "Retrieve": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Company"
+          },
+          "division": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Division"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "rfq_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rfq Id"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "history",
+                  "rfq",
+                  "both"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope",
+            "description": "검색 범위 — history(과거 업무 이력) · rfq(현재 RFQ) · both. 비우면 RFQ 가 없을 때 history, 있을 때 서버 설정의 default_scope"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params",
+            "description": "이 호출에만 쓰는 검색 파라미터 — 설정과 같은 꼴({\"history\": {\"top_k\": 5, \"rrf_k\": 60, ...}, \"rfq\": {...}, \"both\": {...}})"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company",
+          "division",
+          "question"
+        ],
+        "title": "Retrieve"
       },
       "ReviewContent": {
         "properties": {

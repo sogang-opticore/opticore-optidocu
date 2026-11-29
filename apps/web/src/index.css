@@ -1094,6 +1094,100 @@ details.mini[open] > summary {
   background: var(--info-soft);
 }
 
+/* Search scope: two toggles (current RFQ, past work history) and the RFQ they apply to */
+.scope-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scope-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.scope-toggle {
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  font-weight: 600;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.scope-toggle[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.scope-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.scope-rfq {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* Which source a sentence of the answer or a piece of evidence came from */
+.origin-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.origin-current_rfq {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.origin-history {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+.evidence-group + .evidence-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.evidence-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.evidence.key {
+  border-color: var(--border);
+}
+
+.key-mark {
+  margin-left: 8px;
+}
+
+.key-quote {
+  background: var(--warn-soft);
+  box-shadow: inset 3px 0 0 var(--warn-line);
+}
+
 /* The chatbot in its own window: the two panes fill it */
 .chat-window {
   height: 100vh;

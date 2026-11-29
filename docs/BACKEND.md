@@ -171,6 +171,28 @@ python -m pytest -q tests/unit/test_backend_*.py \
 
 새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
 
+### 2026-11-29 B 질의응답 검색 범위 세 갈래 · 검색 파라미터
+
+- `POST /api/v1/qa/ask` 에 `scope`(`history` · `rfq` · `both`)를 더했다. 비우면 RFQ 가 없을 때 `history`, 있을 때 설정의
+  `default_scope`(기본 `rfq`)다. `rfq` · `both` 에 `rfq_id` 가 없으면 422 `scope_requires_rfq`.
+  **RFQ 를 고르고 `scope` 를 안 준 요청의 동작이 바뀐다** — 전에는 과거 이력에 고객 요구 인용을 섞어 찾았고, 이제는 그 RFQ 의
+  원문에서만 찾는다(과거 이력까지 보려면 `both`).
+- 응답에 `scope` · `scope_label` · `key_citation` · `retrieval`, 인용 · 찾은 자료에 `origin`(`current_rfq` | `history`)을 더했다.
+  현재 RFQ 인용에는 `document_id` · `filename` · `chunk_id` · `origins` 가 있다. 있던 칸은 그대로다.
+- `POST /api/v1/qa/retrieve`(검색만 · `params` 로 호출마다 검색 파라미터) · `GET /api/v1/qa/settings`(지금 서버 값)를 더했다.
+  잘못된 `params` 는 422 `invalid_retrieval_settings`, 서버 설정 파일 · 환경 변수가 잘못됐으면 503 으로 같은 코드를 낸다.
+- 검색 파라미터는 `configs/b-pipeline/retrieval.json` · 환경 변수 `OPTIDOCU_QA_<묶음>_<이름>` 으로 바꾼다. 과거 업무 이력의
+  조각 수 기본값이 6 → 5 가 됐다(회의 값 · 5 · 3+3). 표와 바꾸는 법은 [B 파이프라인](B_PIPELINE.md) 「검색 파라미터」.
+- 이력 색인에 조각 갈래(`piece` · 표 원자성용)와 문서 머리말의 번호(`codes` · 요청번호로 과거 사례를 부르는 질문용)를 함께
+  남긴다. 검색 글(passage) · 임베딩 · 근거 ID 는 그대로라 옛 색인도 그대로 읽히고, **한 번 다시 등록하면**(`register-history` ·
+  벡터는 다시 만들지 않는다) 두 가지가 듣는다. `HistoryIndex.records` · `named_cases` 를 더했고 `fusion` · `passages` 에
+  `rrf_k` · `weights` · `cases` 인자가 생겼다(기본값은 지금까지의 값 — A3 · A4 의 결과는 바뀌지 않는다).
+- 과거 업무 이력 검색기는 질문이 직접 부른 과거 사례(사례 번호 · 그 사례에만 나오는 요청번호) 안에서 먼저 찾는다
+  (`history.case_focus`). 현재 RFQ 검색기는 문서 머리말 조각을 `rfq.header_chunks`(기본 0)개까지만 고른다.
+- 팀 검색 평가 개발 150문항(`experiments/b-retrieval`)을 제품 검색기로 돌리는 `tools/product_hits.py` 를 더했다.
+- 현재 RFQ 검색 조각의 벡터는 `OPTIDOCU_STORAGE_ROOT/b-qa-vectors.sqlite3` 에 저장한다(RFQ 마다 첫 질문에서만 임베딩).
+- `docs/openapi.json`을 다시 생성했다. 경로 2개와 스키마 3개가 추가됐고 `Ask` · `QaAnswer` 에 칸이 늘었다.
+
 ### 2026-11-25 B 파이프라인 질의응답
 
 - `POST /api/v1/qa/ask` · `GET /api/v1/qa/model`을 더했다(A 파이프라인과 같은 담당자 인증 · 회사/사업부 범위). 흐름 · 상태 · 편향 장치는 [B 파이프라인](B_PIPELINE.md).
