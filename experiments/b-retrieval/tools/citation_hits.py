@@ -12,6 +12,7 @@
   - rerank: 같은 문장 후보를 교차 인코더(기본 Dongjin-kr/ko-reranker 를 ONNX int8 로 바꾼 것 — export_reranker.py)로
     질문과 함께 다시 매김. --rerank-pool N 이면 fusion 순위 상위 N개만 다시 매긴다(0 = 전부)
   - 문장 수 상한(max_sentences), 혼합의 출처별 자리 나누기(절반씩 · 남는 자리는 다른 쪽), 240자 절단은 제품과 같다.
+- 같은 원문에서 사이가 공백뿐인 구간은 잇는다(이웃 두 문장을 모두 넘기면 그 사이 띄어쓰기도 넘긴 것으로 본다).
 - 고른 문장은 원문 좌표로 되돌린다. 원문에 글자 그대로 있으면 그 자리, 아니면(링크 이름 변환 등) 글자 맞춤으로 옮긴다.
   표 행은 그 행의 원문 줄(240자에 잘렸으면 들어간 칸까지)과, 행 글에 열 이름이 모두 있으면 머리행 줄까지 낸다.
 - 정답(gold.jsonl)은 읽지 않는다. 채점은 score.py 로, 요약은 citation_report.py 로 한다.
@@ -173,6 +174,21 @@ class CrossEncoder:
             for text, value in zip(batch, out):
                 self.cache[(query, text)] = float(value)
         return [self.cache[(query, t)] for t in texts]
+
+
+def merge_whitespace(hits: list[dict], raw: dict[str, str]) -> list[dict]:
+    """같은 원문에서 사이가 공백 · 줄바꿈뿐인 구간을 하나로 잇는다. 이웃한 두 문장을 모두 넘겼으면 그 사이 띄어쓰기도
+    넘긴 것으로 본다 — 정답 인용이 「문장1. 문장2」처럼 두 문장에 걸치면 사이 공백 한 칸 때문에 미회수가 되지 않게."""
+    merged: list[dict] = []
+    for hit in sorted(hits, key=lambda h: (h["path"], h["start"], h["end"])):
+        last = merged[-1] if merged else None
+        if last and last["path"] == hit["path"] and hit["start"] <= last["end"] + 64 \
+                and not raw[hit["path"]][last["end"]:hit["start"]].strip():
+            last["end"] = max(last["end"], hit["end"])
+            last["sids"] = sorted(set(last.get("sids", [])) | set(hit.get("sids", [])))
+        else:
+            merged.append({**hit, "sids": list(hit.get("sids", []))})
+    return merged
 
 
 class Selector:
@@ -397,8 +413,8 @@ def main(argv=None):
             for sentence, source in chosen:
                 for span in mapper.sentence(sentence["passage"], sentence["text"], source, paths):
                     if span["end"] > span["start"]:
-                        hits.append({**span, "source": source, "sid": sentence["id"]})
-            outputs[f"stage3-{kind}"].append({"id": question["id"], "hits": hits})
+                        hits.append({**span, "source": source, "sids": [sentence["id"]]})
+            outputs[f"stage3-{kind}"].append({"id": question["id"], "hits": merge_whitespace(hits, raw)})
             row["selected"][kind] = [{"id": s["id"], "source": src, "text": s["text"],
                                       "eid": s["passage"]["evidence_id"]} for s, src in chosen]
             if kind == "lexical":
