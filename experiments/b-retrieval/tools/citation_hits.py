@@ -1,0 +1,377 @@
+"""인용 담당 실험(NUM5 실험 3 · 5)의 측정 도구 — 같은 질문 · 같은 검색 결과에서 세 지점을 원문 좌표로 저장한다.
+
+    python experiments/b-retrieval/tools/citation_hits.py --preset common --out artifacts/b-retrieval/citation/common
+    python experiments/b-retrieval/tools/citation_hits.py --preset product --out artifacts/b-retrieval/citation/product
+
+- ① stage1 — 검색 상위 청크(출처별 예산: 단일 top_k · 혼합 both.*_top_k). 제품 `retrieve` 그대로.
+- ② stage2 — 관련성 필터(`service._relevant`)와 현재 RFQ 의 후보 복구(낱말이 하나도 닿지 않으면 상위 청크를 그대로) 직후.
+- ③ stage3-<선택기> — 같은 ② 후보에서 문장을 골라 모델에 실제로 넘기는 원문 구간. 선택기마다 파일 하나.
+  - lexical: 제품의 문장 선택(`answer.sentences` · 복구 경로면 `answer.lead_sentences`) 그대로
+  - semantic: 같은 문장 후보(`answer._candidates`)를 질문과의 E5 유사도로 정렬
+  - fusion: 낱말 겹침 · 번호 일치 · 의미 유사도의 문장 순위를 RRF(상수 60, 무게 1)로 합침
+  - 문장 수 상한(max_sentences), 혼합의 출처별 자리 나누기(절반씩 · 남는 자리는 다른 쪽), 240자 절단은 제품과 같다.
+- 고른 문장은 원문 좌표로 되돌린다. 원문에 글자 그대로 있으면 그 자리, 아니면(링크 이름 변환 등) 글자 맞춤으로 옮긴다.
+  표 행은 그 행의 원문 줄(240자에 잘렸으면 들어간 칸까지)과, 행 글에 열 이름이 모두 있으면 머리행 줄까지 낸다.
+- 정답(gold.jsonl)은 읽지 않는다. 채점은 score.py 로, 요약은 citation_report.py 로 한다.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import hashlib
+import json
+import statistics
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[2]
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(TOOLS))
+
+import product_hits as PH  # noqa: E402
+from optidocu.a_pipeline.history import HistoryIndex, HistoryRecord  # noqa: E402
+from optidocu.a_pipeline.history_sources import _file_records  # noqa: E402
+from optidocu.a_pipeline.retrieval import terms  # noqa: E402
+from optidocu.b_pipeline import answer as A  # noqa: E402
+from optidocu.b_pipeline import service  # noqa: E402
+from optidocu.b_pipeline.interpret import content_terms, interpret  # noqa: E402
+from optidocu.b_pipeline.retrievers import upload_sources  # noqa: E402
+from optidocu.b_pipeline.settings import load_settings, merge  # noqa: E402
+from optidocu.b_pipeline.vectors import VectorCache  # noqa: E402
+from optidocu.ingestion.upload import UploadFile, load_upload  # noqa: E402
+
+SELECTORS = ("lexical", "semantic", "fusion")
+COMMON = {"chunk_size": 400, "chunk_overlap": 80, "rrf_k": 60, "per_document": 0, "table_atomic": False}
+PRESETS = {
+    # NUM5 공통 비교점 — 400자 · 겹침 80 · RRF 60 · 단일 6 · 혼합 3+3 · 사례 우선 · RFQ 번호 보강 · 문서당 상한 끔
+    "common": {"params": {"history": {**COMMON, "top_k": 6, "case_focus": False},
+                          "rfq": {**COMMON, "top_k": 6, "header_chunks": 50},
+                          "both": {"history_top_k": 3, "rfq_top_k": 3}}, "rfq_codes": False},
+    "product": {"params": {}, "rfq_codes": True},       # 제품 설정 그대로(configs/b-pipeline/retrieval.json)
+}
+
+
+def _cut(text: str, start: int, end: int, limit: int) -> int:
+    """text[start:end] 를 정규화했을 때 앞 limit 글자에 해당하는 원문 끝 위치."""
+    if len(A._norm(text[start:end])) <= limit:
+        return end
+    low, high = start, end
+    while low < high:                                   # 정규화 길이가 limit 이상이 되는 가장 짧은 끝
+        mid = (low + high) // 2
+        if len(A._norm(text[start:mid])) >= limit:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+
+
+class Mapper:
+    """고른 문장(등록 조각 + 문장 글) → 원문 구간들."""
+
+    def __init__(self, raw: dict[str, str], lines: dict[str, list[tuple[int, int]]], catalog: dict):
+        self.raw, self.lines, self.catalog = raw, lines, catalog
+        self.unmapped = 0
+
+    def path_of(self, member: dict, source: str, paths: dict[str, str]) -> str:
+        return paths[member["document_id"]] if source == "current" else member["source"]
+
+    def sentence(self, member: dict, text: str, source: str, paths: dict[str, str]) -> list[dict]:
+        path = self.path_of(member, source, paths)
+        span = PH.line_span(member)
+        if span is None:
+            self.unmapped += 1
+            return []
+        table, raw = self.lines[path], self.raw[path]
+        seg_start, seg_end = table[span[0] - 1][0], table[span[1] - 1][1]
+        segment, ptext = raw[seg_start:seg_end], member["text"]
+        located = None
+        for start, end in A.sentence_spans(ptext) or [(0, len(ptext))]:
+            norm = A._norm(ptext[start:end])
+            if norm[:A.MAX_SENTENCE_CHARS] == text:
+                located = (start, _cut(ptext, start, end, A.MAX_SENTENCE_CHARS), len(norm) > A.MAX_SENTENCE_CHARS)
+                break
+        if located is None:
+            self.unmapped += 1
+            return []
+        start, end, truncated = located
+        sha = self.catalog["files"][path]["sha256"]
+        if member.get("piece") == "table_row":
+            return self._row(member, ptext, end, truncated, path, sha, span)
+        piece = ptext[start:end]
+        found = segment.find(piece)
+        if found >= 0:
+            return [{"path": path, "sha256": sha, "start": seg_start + found, "end": seg_start + found + len(piece)}]
+        # 글자가 다르다(링크 이름 변환 등) — 조각 글과 원문을 맞춰 시작 · 끝을 옮긴다
+        blocks = difflib.SequenceMatcher(None, ptext, segment, autojunk=False).get_matching_blocks()
+
+        def to_raw(index: int, last: bool) -> int | None:
+            for a, b, size in blocks:
+                if size and a <= index < a + size or (last and size and a < index <= a + size):
+                    return b + (index - a)
+            return None
+        left, right = to_raw(start, False), to_raw(end, True)
+        if left is None or right is None or right <= left:
+            self.unmapped += 1
+            return []
+        return [{"path": path, "sha256": sha, "start": seg_start + left, "end": seg_start + right}]
+
+    def _row(self, member, ptext, end, truncated, path, sha, span) -> list[dict]:
+        """표 행 — 그 원문 줄(잘렸으면 들어간 칸까지) + 행 글에 열 이름이 다 있으면 머리행 줄."""
+        table, lines = self.lines[path], self.raw[path].split("\n")
+        hits = []
+        top = span[0]
+        while top > 1 and lines[top - 2].lstrip().startswith("|"):
+            top -= 1
+        names = [c.strip() for c in lines[top - 1].strip().strip("|").split("|")]
+        if top < span[0] and any(names) and all(n in member["text"] for n in names if n):
+            hits.append({"path": path, "sha256": sha, "start": table[top - 1][0], "end": table[top - 1][1]})
+        row_start, row_end = table[span[0] - 1][0], table[span[1] - 1][1]
+        if truncated:
+            kept = ptext[:end].count(" · ") + 1                # 잘린 행 글에 들어간 칸 수(마지막 칸은 일부일 수 있다)
+            line = self.raw[path][row_start:row_end]
+            bars = [i for i, ch in enumerate(line) if ch == "|"]
+            if len(bars) > kept:
+                row_end = row_start + bars[min(kept, len(bars) - 1)]
+        hits.append({"path": path, "sha256": sha, "start": row_start, "end": row_end})
+        return hits
+
+
+class Selector:
+    def __init__(self, embedder, query_encoder):
+        self.embedder, self.query_encoder = embedder, query_encoder
+
+    def pick(self, kind: str, passages: list[dict], query_text: str, codes: list[str], n: int, prefix: str,
+             loose: bool) -> list[dict]:
+        if not passages or n < 1:
+            return []
+        if kind == "lexical":
+            if loose:
+                return A.lead_sentences(passages, limit=n, prefix=prefix)
+            return A.sentences(passages, query_text, codes, canonical=True, limit=n, prefix=prefix)
+        query = {t for t in terms(query_text) if len(t) > 2}
+        lowered = [c.casefold() for c in codes]
+        candidates = A._candidates(passages, query, lowered, canonical=True)
+        if not candidates:
+            return []
+        vectors = self.embedder.encode([c["text"] for c in candidates])
+        q_vec, = self.query_encoder([query_text])
+        sims = [sum(a * b for a, b in zip(v, q_vec)) for v in vectors]
+        if kind == "semantic":
+            order = sorted(range(len(candidates)), key=lambda i: (-sims[i], candidates[i]["p"], candidates[i]["s"]))
+        else:                                               # fusion — 낱말 · 번호 · 의미 순위의 RRF
+            lex = [len(query & set(terms(c["text"]))) for c in candidates]
+            code = [sum(1 for x in lowered if x in c["text"].casefold()) for c in candidates]
+            score = [0.0] * len(candidates)
+            for values, positive_only in ((lex, True), (code, True), (sims, False)):
+                ranked = sorted((i for i in range(len(candidates)) if not positive_only or values[i] > 0),
+                                key=lambda i: (-values[i], candidates[i]["p"], candidates[i]["s"]))
+                for rank, i in enumerate(ranked, 1):
+                    score[i] += 1 / (60 + rank)
+            order = sorted(range(len(candidates)), key=lambda i: (-score[i], candidates[i]["p"], candidates[i]["s"]))
+        return A._numbered([candidates[i] for i in order[:n]], prefix)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--split", default="dev")
+    parser.add_argument("--data-root", type=Path, default=REPO / "datasets/automotive-rfq/evaluation/b-retrieval/v1.2")
+    parser.add_argument("--dataset-root", type=Path, default=REPO / "datasets/automotive-rfq")
+    parser.add_argument("--preset", choices=sorted(PRESETS), default="common")
+    parser.add_argument("--params", default="{}", help="프리셋 위에 덮을 검색 파라미터(JSON, /qa/retrieve 의 params 꼴)")
+    parser.add_argument("--selectors", default=",".join(SELECTORS))
+    parser.add_argument("--out", type=Path, required=True, help="결과 폴더")
+    parser.add_argument("--work", type=Path, default=REPO / "artifacts/b-retrieval/work")
+    args = parser.parse_args(argv)
+    selectors = [s for s in args.selectors.split(",") if s]
+    if set(selectors) - set(SELECTORS):
+        parser.error(f"선택기는 {', '.join(SELECTORS)} 중에서")
+
+    directory = args.data_root / args.split
+    catalog = json.loads((directory / "corpus.json").read_text(encoding="utf-8"))
+    questions = [json.loads(line) for line in (directory / "questions.jsonl").read_text(encoding="utf-8").splitlines()
+                 if line.strip()]
+    preset = PRESETS[args.preset]
+    settings = merge(merge(load_settings(), preset["params"], source=f"preset {args.preset}"),
+                     json.loads(args.params), source="--params")
+    budget = {"history": (settings.history.top_k, 0), "rfq": (0, settings.rfq.top_k),
+              "both": (settings.both_history_top_k, settings.both_rfq_top_k)}
+    limit = settings.max_sentences
+
+    raw, lines = {}, {}
+
+    def text_of(path: str) -> bytes:
+        content = (args.dataset_root / path).read_bytes()
+        if hashlib.sha256(content).hexdigest() != catalog["files"][path]["sha256"]:
+            raise SystemExit(f"원문이 카탈로그와 다르다: {path}")
+        raw[path] = content.decode("utf-8")
+        lines[path] = PH.line_table(raw[path])
+        return content
+
+    args.work.mkdir(parents=True, exist_ok=True)
+    stamp = hashlib.sha256(json.dumps([sorted(catalog["files"].items()), sorted({q["case"] for q in questions}),
+                                       sorted(HistoryRecord.model_fields)], ensure_ascii=False).encode()).hexdigest()[:12]
+    index_path = args.work / f"history-{args.split}-{stamp}.sqlite3"
+    fresh = not index_path.exists()
+    index = HistoryIndex(index_path)
+    embedder = PH.CachedEmbedder(index._model(), args.work / "vectors.sqlite3")
+    index = HistoryIndex(index_path, embedder=embedder)
+    vectors = VectorCache(args.work / "vectors.sqlite3", index._model())
+    sentence_cache = VectorCache(args.work / "sentence-vectors.sqlite3", embedder.base)
+    selector = Selector(type("E", (), {"encode": lambda self, t: sentence_cache.encode(list(t))[0]})(),
+                        lambda texts: embedder.base.encode(texts, query=True))
+
+    started = time.monotonic()
+    rfq_sources = {}
+    for case in sorted({q["case"] for q in questions}):
+        allowed = catalog["cases"][case]
+        records = []
+        for path in allowed["history"]:
+            content = text_of(path)
+            parts = Path(path).parts
+            past = parts[1] if parts[0] == "histories" and len(parts) > 2 else ""
+            metadata = {"source": path, "doc_id": path, "revision": "1", "available_at": PH.EARLY, "case_id": past,
+                        "kind": "historical_reply" if past else "company_document"}
+            try:
+                records.extend(_file_records(content, metadata))
+            except ValueError:
+                pass
+        if fresh:
+            index.register(PH.COMPANY, case, records)
+        loaded, originals = [], {}
+        for number, path in enumerate(allowed["current"]):
+            originals[f"F{number}"] = text_of(path)
+            item = load_upload(UploadFile(f"F{number}", Path(path).name, "markdown", originals[f"F{number}"]))
+            if item.status == "processed":
+                loaded.append(item)
+        rfq_sources[case] = (upload_sources(loaded, originals), {f"F{n}": p for n, p in enumerate(allowed["current"])})
+    indexing = time.monotonic() - started
+
+    mapper = Mapper(raw, lines, catalog)
+
+    def chunk_spans(chunk, source, paths):
+        """검색 조각 하나가 전달한 원문 구간들 — product_hits.spans_of 와 같은 규칙(이어진 줄은 한 구간, 표 행이
+        열 이름을 모두 담으면 머리행 줄도 전달한 것으로 본다)."""
+        member = chunk["members"][0]
+        path = mapper.path_of(member, source, paths)
+        table, text = lines[path], raw[path].split("\n")
+        covered: set[int] = set()
+        for member in chunk["members"]:
+            span = PH.line_span(member)
+            if span is None:
+                continue
+            covered |= set(range(span[0], span[1] + 1))
+            if member.get("piece") != "table_row":
+                continue
+            top = span[0]
+            while top > 1 and text[top - 2].lstrip().startswith("|"):
+                top -= 1
+            names = [cell.strip() for cell in text[top - 1].strip().strip("|").split("|")]
+            if top < span[0] and top not in covered and any(names) and all(n in member["text"] for n in names if n):
+                covered.add(top)
+        if not covered:
+            return []
+        ordered = sorted(covered)
+        groups = [[ordered[0], ordered[0]]]
+        for number in ordered[1:]:
+            between = text[groups[-1][1]:number - 1]
+            if all(not line.strip() or PH._RULE.fullmatch(line) for line in between):
+                groups[-1][1] = number
+            else:
+                groups.append([number, number])
+        return [{"path": path, "sha256": catalog["files"][path]["sha256"], "start": table[a - 1][0],
+                 "end": table[b - 1][1]} for a, b in groups if table[b - 1][1] > table[a - 1][0]]
+
+    outputs = {"stage1": [], "stage2": [], **{f"stage3-{s}": [] for s in selectors}}
+    per_question, timing = [], {s: [] for s in ["search", *selectors]}
+    for question in questions:
+        case, scope = question["case"], PH.SCOPE[question["mode"]]
+        sources, paths = rfq_sources[case]
+        moment = datetime.fromisoformat(question["as_of"])
+        reading = interpret(question["question"], now=moment, as_of=moment, scope=scope)
+        lexical = content_terms(reading.question) | set(reading.codes)
+        current = {"intake_id": case, "as_of": question["as_of"], "sources": sources}
+        began = time.monotonic()
+
+        def search(scope_, settings_, **extra):
+            return service.retrieve(query=reading.question, reading=reading, lexical=lexical, company=PH.COMPANY,
+                                    division=case, index=index, scope=scope_, department=None, settings=settings_,
+                                    cache=vectors, rfq=None if scope_ == "history" else current, **extra)
+
+        if scope == "both" and not preset["rfq_codes"]:     # 두 검색기를 따로 부른다(RFQ 번호 보강 없음)
+            found = {"rfq": search("rfq", merge(settings, {"rfq": {"top_k": settings.both_rfq_top_k}}))["rfq"],
+                     "history": search("history", settings, history_top_k=settings.both_history_top_k)["history"]}
+        else:
+            found = search(scope, settings)
+        timing["search"].append(time.monotonic() - began)
+        want_h, want_r = budget[scope]
+        history_hits, rfq_hits = found["history"][:want_h], found["rfq"][:want_r]
+        scoped = scope != "history"
+
+        # ② 관련성 필터 · 현재 RFQ 후보 복구 — service.ask 와 같은 순서
+        usable_h = [h for h in history_hits if service._relevant(h)]
+        usable_r = [h for h in rfq_hits if service._relevant(h)]
+        loose = bool(scoped and not usable_r and rfq_hits)
+        if loose:
+            usable_r = rfq_hits
+
+        def spans(hits, source):
+            return [{**s, "source": source} for h in hits for s in chunk_spans(h, source, paths)]
+        outputs["stage1"].append({"id": question["id"], "hits": spans(history_hits, "history") + spans(rfq_hits, "current")})
+        outputs["stage2"].append({"id": question["id"], "hits": spans(usable_h, "history") + spans(usable_r, "current")})
+
+        r_passages, h_passages = service._members(usable_r), service._members(usable_h)
+        row = {"id": question["id"], "mode": question["mode"], "loose": loose, "chunks": [len(history_hits), len(rfq_hits)],
+               "usable": [len(usable_h), len(usable_r)], "selected": {}}
+        for kind in selectors:
+            began = time.monotonic()
+            query_text = reading.question
+            if not scoped:
+                chosen = [(s, "history") for s in selector.pick(kind, h_passages, query_text, reading.codes, limit, "S", False)]
+            else:
+                r_all = selector.pick(kind, r_passages, query_text, reading.codes, limit, "R", loose)
+                h_all = selector.pick(kind, h_passages, query_text, reading.codes, limit, "H", False) if scope == "both" else []
+                r_n = min(len(r_all), max((limit + 1) // 2, limit - len(h_all)))
+                h_n = min(len(h_all), limit - r_n)
+                chosen = ([(s, "current") for s in selector.pick(kind, r_passages, query_text, reading.codes, r_n, "R", loose)]
+                          + [(s, "history") for s in selector.pick(kind, h_passages, query_text, reading.codes, h_n, "H", False)])
+            timing[kind].append(time.monotonic() - began)
+            hits = []
+            for sentence, source in chosen:
+                for span in mapper.sentence(sentence["passage"], sentence["text"], source, paths):
+                    if span["end"] > span["start"]:
+                        hits.append({**span, "source": source, "sid": sentence["id"]})
+            outputs[f"stage3-{kind}"].append({"id": question["id"], "hits": hits})
+            row["selected"][kind] = [{"id": s["id"], "source": src, "text": s["text"]} for s, src in chosen]
+        per_question.append(row)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name, rows in outputs.items():
+        (args.out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                                encoding="utf-8")
+    (args.out / "questions.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in per_question),
+                                              encoding="utf-8")
+
+    def ms(values):
+        ordered = sorted(values)
+        return {"p50": round(statistics.median(ordered) * 1000, 1),
+                "p95": round(ordered[max(0, int(len(ordered) * 0.95) - 1)] * 1000, 1)} if ordered else {}
+    commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    meta = {"split": args.split, "preset": args.preset, "params": json.loads(args.params), "settings": settings.describe(),
+            "rfq_codes_in_mixed": preset["rfq_codes"], "max_sentences": limit, "selectors": selectors,
+            "commit": commit.stdout.strip(), "embedding": index._model().signature, "index_seconds": round(indexing, 1),
+            "index_reused": not fresh, "latency_ms": {k: ms(v) for k, v in timing.items()},
+            "loose_questions": sum(r["loose"] for r in per_question), "unmapped_sentences": mapper.unmapped,
+            "characters": {name: sum(h["end"] - h["start"] for r in rows for h in r["hits"]) for name, rows in outputs.items()},
+            "max_hits": {name: max((len(r["hits"]) for r in rows), default=0) for name, rows in outputs.items()}}
+    (args.out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: meta[k] for k in ("preset", "loose_questions", "unmapped_sentences", "characters", "max_hits",
+                                           "latency_ms")}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
