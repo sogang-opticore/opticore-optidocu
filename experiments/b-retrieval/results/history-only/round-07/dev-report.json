@@ -1,0 +1,524 @@
+{
+  "phase": "dev",
+  "engine": "d7b07ed82f7f0bb3db52c3028f1bc69f250a0b62459bb17f1ee903f1dbd1294f",
+  "embedding": "e5-mean-l2-v1:f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+  "primary_top_k": 6,
+  "char_cap": 2400,
+  "baseline": "rrf-1-1-1",
+  "reference": "sparse-2",
+  "candidate": "sparse-2",
+  "settings": {
+    "rrf-1-1-1": {
+      "sparse_weight": 1,
+      "document_slot": false,
+      "companion_slot": false
+    },
+    "sparse-2": {
+      "sparse_weight": 2,
+      "document_slot": false,
+      "companion_slot": false
+    },
+    "document-slot": {
+      "sparse_weight": 2,
+      "document_slot": true,
+      "companion_slot": false
+    },
+    "companion-slot": {
+      "sparse_weight": 2,
+      "document_slot": false,
+      "companion_slot": true
+    },
+    "document-and-companion": {
+      "sparse_weight": 2,
+      "document_slot": true,
+      "companion_slot": true
+    }
+  },
+  "versus_sparse2": {
+    "document-slot": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1823.36,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "companion-slot": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1803.72,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "document-and-companion": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1817.86,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "sparse-2": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1800.4,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "rrf-1-1-1": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1843.9,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    }
+  },
+  "versus_rrf111": {
+    "rrf-1-1-1": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1843.9,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "sparse-2": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1800.4,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "document-slot": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1823.36,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "companion-slot": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1803.72,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "document-and-companion": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1817.86,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    }
+  },
+  "run_stats": {
+    "rrf-1-1-1": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 132.9,
+        "p95": 155.2
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 34.46,
+      "slot_questions": 0
+    },
+    "sparse-2": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 134.7,
+        "p95": 151.0
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 8.1,
+      "slot_questions": 0
+    },
+    "document-slot": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 152.8,
+        "p95": 203.7
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 9.76,
+      "slot_questions": 18
+    },
+    "companion-slot": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 161.1,
+        "p95": 181.5
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 9.77,
+      "slot_questions": 14
+    },
+    "document-and-companion": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 166.9,
+        "p95": 218.5
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 10.59,
+      "slot_questions": 24
+    }
+  },
+  "by_rfq": {
+    "D01": {
+      "n": 7,
+      "complete": 7,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1622.86,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 3,
+        "complete": 3
+      }
+    },
+    "D02": {
+      "n": 7,
+      "complete": 7,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 2042.57,
+      "case_reference": {
+        "n": 3,
+        "complete": 3
+      },
+      "no_case_reference": {
+        "n": 4,
+        "complete": 4
+      }
+    },
+    "D03": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1778.33,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 2
+      }
+    },
+    "D04": {
+      "n": 6,
+      "complete": 5,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1878,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 1
+      }
+    },
+    "D05": {
+      "n": 6,
+      "complete": 5,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1584.33,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 1
+      }
+    },
+    "D06": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1866.83,
+      "case_reference": {
+        "n": 5,
+        "complete": 5
+      },
+      "no_case_reference": {
+        "n": 1,
+        "complete": 1
+      }
+    },
+    "D07": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1834.17,
+      "case_reference": {
+        "n": 6,
+        "complete": 6
+      },
+      "no_case_reference": {
+        "n": 0,
+        "complete": 0
+      }
+    },
+    "D08": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1785.33,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 2
+      }
+    }
+  },
+  "grouped_dev_holdout": {
+    "folds": [
+      {
+        "held_rfqs": [
+          "D01"
+        ],
+        "selected": "sparse-2",
+        "n": 7,
+        "complete": 7,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1622.86,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 3,
+          "complete": 3
+        }
+      },
+      {
+        "held_rfqs": [
+          "D02"
+        ],
+        "selected": "sparse-2",
+        "n": 7,
+        "complete": 7,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 2042.57,
+        "case_reference": {
+          "n": 3,
+          "complete": 3
+        },
+        "no_case_reference": {
+          "n": 4,
+          "complete": 4
+        }
+      },
+      {
+        "held_rfqs": [
+          "D03"
+        ],
+        "selected": "sparse-2",
+        "n": 6,
+        "complete": 6,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1778.33,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 2
+        }
+      },
+      {
+        "held_rfqs": [
+          "D04"
+        ],
+        "selected": "sparse-2",
+        "n": 6,
+        "complete": 5,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1878,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 1
+        }
+      },
+      {
+        "held_rfqs": [
+          "D05"
+        ],
+        "selected": "sparse-2",
+        "n": 6,
+        "complete": 5,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1584.33,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 1
+        }
+      },
+      {
+        "held_rfqs": [
+          "D06"
+        ],
+        "selected": "sparse-2",
+        "n": 6,
+        "complete": 6,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1866.83,
+        "case_reference": {
+          "n": 5,
+          "complete": 5
+        },
+        "no_case_reference": {
+          "n": 1,
+          "complete": 1
+        }
+      },
+      {
+        "held_rfqs": [
+          "D07",
+          "D08"
+        ],
+        "selected": "sparse-2",
+        "n": 12,
+        "complete": 12,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1809.75,
+        "case_reference": {
+          "n": 10,
+          "complete": 10
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 2
+        }
+      }
+    ],
+    "held_total": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1800.4,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    }
+  },
+  "elapsed_seconds": 72.76
+}

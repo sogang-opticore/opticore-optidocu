@@ -1,0 +1,272 @@
+{
+  "phase": "validation",
+  "engine": "a1c2bf1afd9ac980f9a49bec85f3ba06e20950f5dfe667a6d481cb0f7866c94b",
+  "embedding": "e5-mean-l2-v1:f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+  "baseline": "round2-candidate",
+  "candidate": "past-clause",
+  "char_cap": 2400,
+  "fixed_history_k": {
+    "history": 6,
+    "mixed": 3
+  },
+  "fixed_mixed_rfq_k": 3,
+  "baseline_misses": [
+    {
+      "id": "B-VALIDATION-HISTORY-012",
+      "case": "E07",
+      "mode": "history",
+      "case_reference": true,
+      "history": false,
+      "characters": 1787,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 16
+    },
+    {
+      "id": "B-VALIDATION-HISTORY-002",
+      "case": "E14",
+      "mode": "history",
+      "case_reference": false,
+      "history": false,
+      "characters": 1738,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 12
+    },
+    {
+      "id": "B-VALIDATION-HISTORY-028",
+      "case": "E01",
+      "mode": "history",
+      "case_reference": true,
+      "history": false,
+      "characters": 2076,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 8
+    },
+    {
+      "id": "B-VALIDATION-MIXED-035",
+      "case": "E12",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 1523,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 5
+    },
+    {
+      "id": "B-VALIDATION-MIXED-036",
+      "case": "E12",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2302,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-VALIDATION-HISTORY-010",
+      "case": "E14",
+      "mode": "history",
+      "case_reference": false,
+      "history": false,
+      "characters": 1839,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-VALIDATION-HISTORY-048",
+      "case": "E06",
+      "mode": "history",
+      "case_reference": false,
+      "history": false,
+      "characters": 1734,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 7
+    },
+    {
+      "id": "B-VALIDATION-MIXED-049",
+      "case": "E14",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2346,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-VALIDATION-MIXED-001",
+      "case": "E01",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2190,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-VALIDATION-MIXED-003",
+      "case": "E01",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 1544,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 4
+    },
+    {
+      "id": "B-VALIDATION-MIXED-028",
+      "case": "E09",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2111,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-VALIDATION-MIXED-008",
+      "case": "E04",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 1382,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-VALIDATION-MIXED-026",
+      "case": "E07",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2156,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    }
+  ],
+  "results": {
+    "round2-candidate": {
+      "metrics": {
+        "history": {
+          "success": 45,
+          "n": 50
+        },
+        "mixed": {
+          "success": 42,
+          "n": 50
+        },
+        "total": {
+          "success": 87,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 76,
+          "n": 86
+        },
+        "without_case_reference": {
+          "success": 11,
+          "n": 14
+        },
+        "mean_characters": 1785.88
+      },
+      "recovered": [],
+      "lost": []
+    },
+    "past-clause": {
+      "metrics": {
+        "history": {
+          "success": 45,
+          "n": 50
+        },
+        "mixed": {
+          "success": 42,
+          "n": 50
+        },
+        "total": {
+          "success": 87,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 76,
+          "n": 86
+        },
+        "without_case_reference": {
+          "success": 11,
+          "n": 14
+        },
+        "mean_characters": 1793.35
+      },
+      "recovered": [
+        "B-VALIDATION-MIXED-003",
+        "B-VALIDATION-MIXED-035"
+      ],
+      "lost": [
+        "B-VALIDATION-MIXED-004",
+        "B-VALIDATION-MIXED-025"
+      ]
+    }
+  },
+  "settings": {
+    "round2-candidate": [
+      "full",
+      false,
+      0
+    ],
+    "past-clause": [
+      "clause",
+      false,
+      0
+    ]
+  },
+  "run_metadata": {
+    "round2-candidate": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 130.7,
+        "p95": 270.5
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "past-clause": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 128.4,
+        "p95": 162.7
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    }
+  },
+  "excluding_E07": {
+    "metrics": {
+      "history": {
+        "success": 40,
+        "n": 44
+      },
+      "mixed": {
+        "success": 38,
+        "n": 44
+      },
+      "total": {
+        "success": 78,
+        "n": 88
+      },
+      "with_case_reference": {
+        "success": 67,
+        "n": 74
+      },
+      "without_case_reference": {
+        "success": 11,
+        "n": 14
+      },
+      "mean_characters": 1772.99
+    },
+    "recovered": [
+      "B-VALIDATION-MIXED-003",
+      "B-VALIDATION-MIXED-035"
+    ],
+    "lost": [
+      "B-VALIDATION-MIXED-004"
+    ]
+  },
+  "elapsed_seconds": 62.56
+}

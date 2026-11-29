@@ -1,0 +1,677 @@
+{
+  "phase": "dev",
+  "engine": "a1c2bf1afd9ac980f9a49bec85f3ba06e20950f5dfe667a6d481cb0f7866c94b",
+  "embedding": "e5-mean-l2-v1:f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+  "baseline": "round2-candidate",
+  "candidate": "past-clause",
+  "char_cap": 2400,
+  "fixed_history_k": {
+    "history": 6,
+    "mixed": 3
+  },
+  "fixed_mixed_rfq_k": 3,
+  "baseline_misses": [
+    {
+      "id": "B-DEV-MIXED-035",
+      "case": "D06",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2288,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 5
+    },
+    {
+      "id": "B-DEV-MIXED-028",
+      "case": "D05",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 1873,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-DEV-HISTORY-047",
+      "case": "D05",
+      "mode": "history",
+      "case_reference": false,
+      "history": false,
+      "characters": 1873,
+      "miss_stage": "gold_file_absent_at_16",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-DEV-MIXED-005",
+      "case": "D01",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 1976,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 4
+    },
+    {
+      "id": "B-DEV-HISTORY-048",
+      "case": "D04",
+      "mode": "history",
+      "case_reference": false,
+      "history": false,
+      "characters": 1575,
+      "miss_stage": "file_present_span_missing",
+      "first_uncapped_k": null
+    },
+    {
+      "id": "B-DEV-MIXED-014",
+      "case": "D02",
+      "mode": "mixed",
+      "case_reference": true,
+      "history": false,
+      "characters": 2191,
+      "miss_stage": "past_rank_below_cutoff",
+      "first_uncapped_k": 5
+    }
+  ],
+  "results": {
+    "round2-candidate": {
+      "metrics": {
+        "history": {
+          "success": 48,
+          "n": 50
+        },
+        "mixed": {
+          "success": 46,
+          "n": 50
+        },
+        "total": {
+          "success": 94,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 80,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1902.55
+      },
+      "recovered": [],
+      "lost": []
+    },
+    "past-clause": {
+      "metrics": {
+        "history": {
+          "success": 48,
+          "n": 50
+        },
+        "mixed": {
+          "success": 48,
+          "n": 50
+        },
+        "total": {
+          "success": 96,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 82,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1893.14
+      },
+      "recovered": [
+        "B-DEV-MIXED-005",
+        "B-DEV-MIXED-014"
+      ],
+      "lost": []
+    },
+    "past-clause-reserve": {
+      "metrics": {
+        "history": {
+          "success": 48,
+          "n": 50
+        },
+        "mixed": {
+          "success": 48,
+          "n": 50
+        },
+        "total": {
+          "success": 96,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 82,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1894.02
+      },
+      "recovered": [
+        "B-DEV-MIXED-005",
+        "B-DEV-MIXED-014"
+      ],
+      "lost": []
+    },
+    "document-metadata": {
+      "metrics": {
+        "history": {
+          "success": 47,
+          "n": 50
+        },
+        "mixed": {
+          "success": 37,
+          "n": 50
+        },
+        "total": {
+          "success": 84,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 70,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1722.43
+      },
+      "recovered": [
+        "B-DEV-MIXED-028"
+      ],
+      "lost": [
+        "B-DEV-HISTORY-050",
+        "B-DEV-MIXED-013",
+        "B-DEV-MIXED-017",
+        "B-DEV-MIXED-022",
+        "B-DEV-MIXED-023",
+        "B-DEV-MIXED-025",
+        "B-DEV-MIXED-029",
+        "B-DEV-MIXED-043",
+        "B-DEV-MIXED-045",
+        "B-DEV-MIXED-046",
+        "B-DEV-MIXED-050"
+      ]
+    },
+    "metadata-and-clause": {
+      "metrics": {
+        "history": {
+          "success": 47,
+          "n": 50
+        },
+        "mixed": {
+          "success": 37,
+          "n": 50
+        },
+        "total": {
+          "success": 84,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 70,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1717.72
+      },
+      "recovered": [
+        "B-DEV-MIXED-028"
+      ],
+      "lost": [
+        "B-DEV-HISTORY-050",
+        "B-DEV-MIXED-013",
+        "B-DEV-MIXED-017",
+        "B-DEV-MIXED-022",
+        "B-DEV-MIXED-023",
+        "B-DEV-MIXED-025",
+        "B-DEV-MIXED-029",
+        "B-DEV-MIXED-043",
+        "B-DEV-MIXED-045",
+        "B-DEV-MIXED-046",
+        "B-DEV-MIXED-050"
+      ]
+    },
+    "metadata-and-reserve": {
+      "metrics": {
+        "history": {
+          "success": 47,
+          "n": 50
+        },
+        "mixed": {
+          "success": 36,
+          "n": 50
+        },
+        "total": {
+          "success": 83,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 69,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1714.06
+      },
+      "recovered": [
+        "B-DEV-MIXED-028"
+      ],
+      "lost": [
+        "B-DEV-HISTORY-050",
+        "B-DEV-MIXED-013",
+        "B-DEV-MIXED-017",
+        "B-DEV-MIXED-022",
+        "B-DEV-MIXED-023",
+        "B-DEV-MIXED-025",
+        "B-DEV-MIXED-029",
+        "B-DEV-MIXED-043",
+        "B-DEV-MIXED-045",
+        "B-DEV-MIXED-046",
+        "B-DEV-MIXED-047",
+        "B-DEV-MIXED-050"
+      ]
+    },
+    "max-two-per-document": {
+      "metrics": {
+        "history": {
+          "success": 48,
+          "n": 50
+        },
+        "mixed": {
+          "success": 44,
+          "n": 50
+        },
+        "total": {
+          "success": 92,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 78,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1932.72
+      },
+      "recovered": [],
+      "lost": [
+        "B-DEV-MIXED-017",
+        "B-DEV-MIXED-029"
+      ]
+    }
+  },
+  "settings": {
+    "round2-candidate": [
+      "full",
+      false,
+      0
+    ],
+    "past-clause": [
+      "clause",
+      false,
+      0
+    ],
+    "past-clause-reserve": [
+      "reserve",
+      false,
+      0
+    ],
+    "document-metadata": [
+      "full",
+      true,
+      0
+    ],
+    "metadata-and-clause": [
+      "clause",
+      true,
+      0
+    ],
+    "metadata-and-reserve": [
+      "reserve",
+      true,
+      0
+    ],
+    "max-two-per-document": [
+      "full",
+      false,
+      2
+    ]
+  },
+  "run_metadata": {
+    "round2-candidate": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 129.7,
+        "p95": 192.9
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "past-clause": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 127.9,
+        "p95": 171.9
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "past-clause-reserve": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 131.5,
+        "p95": 322.9
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "document-metadata": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 143.2,
+        "p95": 208.2
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "metadata-and-clause": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 134.5,
+        "p95": 189.0
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "metadata-and-reserve": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 143.0,
+        "p95": 353.9
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    },
+    "max-two-per-document": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 126.1,
+        "p95": 171.9
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0
+    }
+  },
+  "grouped_dev_holdout": {
+    "folds": [
+      {
+        "held_rfqs": [
+          "D01"
+        ],
+        "selected": "past-clause",
+        "metrics": {
+          "history": {
+            "success": 7,
+            "n": 7
+          },
+          "mixed": {
+            "success": 7,
+            "n": 7
+          },
+          "total": {
+            "success": 14,
+            "n": 14
+          },
+          "with_case_reference": {
+            "success": 11,
+            "n": 11
+          },
+          "without_case_reference": {
+            "success": 3,
+            "n": 3
+          },
+          "mean_characters": 1765.64
+        },
+        "recovered": [
+          "B-DEV-MIXED-005"
+        ],
+        "lost": []
+      },
+      {
+        "held_rfqs": [
+          "D02"
+        ],
+        "selected": "past-clause",
+        "metrics": {
+          "history": {
+            "success": 7,
+            "n": 7
+          },
+          "mixed": {
+            "success": 7,
+            "n": 7
+          },
+          "total": {
+            "success": 14,
+            "n": 14
+          },
+          "with_case_reference": {
+            "success": 10,
+            "n": 10
+          },
+          "without_case_reference": {
+            "success": 4,
+            "n": 4
+          },
+          "mean_characters": 2146.43
+        },
+        "recovered": [
+          "B-DEV-MIXED-014"
+        ],
+        "lost": []
+      },
+      {
+        "held_rfqs": [
+          "D03"
+        ],
+        "selected": "past-clause",
+        "metrics": {
+          "history": {
+            "success": 6,
+            "n": 6
+          },
+          "mixed": {
+            "success": 6,
+            "n": 6
+          },
+          "total": {
+            "success": 12,
+            "n": 12
+          },
+          "with_case_reference": {
+            "success": 10,
+            "n": 10
+          },
+          "without_case_reference": {
+            "success": 2,
+            "n": 2
+          },
+          "mean_characters": 1991.17
+        },
+        "recovered": [],
+        "lost": []
+      },
+      {
+        "held_rfqs": [
+          "D04"
+        ],
+        "selected": "past-clause",
+        "metrics": {
+          "history": {
+            "success": 5,
+            "n": 6
+          },
+          "mixed": {
+            "success": 6,
+            "n": 6
+          },
+          "total": {
+            "success": 11,
+            "n": 12
+          },
+          "with_case_reference": {
+            "success": 10,
+            "n": 10
+          },
+          "without_case_reference": {
+            "success": 1,
+            "n": 2
+          },
+          "mean_characters": 1955.42
+        },
+        "recovered": [],
+        "lost": []
+      },
+      {
+        "held_rfqs": [
+          "D05"
+        ],
+        "selected": "past-clause",
+        "metrics": {
+          "history": {
+            "success": 5,
+            "n": 6
+          },
+          "mixed": {
+            "success": 5,
+            "n": 6
+          },
+          "total": {
+            "success": 10,
+            "n": 12
+          },
+          "with_case_reference": {
+            "success": 9,
+            "n": 10
+          },
+          "without_case_reference": {
+            "success": 1,
+            "n": 2
+          },
+          "mean_characters": 1728.08
+        },
+        "recovered": [],
+        "lost": []
+      },
+      {
+        "held_rfqs": [
+          "D06"
+        ],
+        "selected": "past-clause",
+        "metrics": {
+          "history": {
+            "success": 6,
+            "n": 6
+          },
+          "mixed": {
+            "success": 5,
+            "n": 6
+          },
+          "total": {
+            "success": 11,
+            "n": 12
+          },
+          "with_case_reference": {
+            "success": 10,
+            "n": 11
+          },
+          "without_case_reference": {
+            "success": 1,
+            "n": 1
+          },
+          "mean_characters": 1912.17
+        },
+        "recovered": [],
+        "lost": []
+      },
+      {
+        "held_rfqs": [
+          "D07",
+          "D08"
+        ],
+        "selected": "past-clause-reserve",
+        "metrics": {
+          "history": {
+            "success": 12,
+            "n": 12
+          },
+          "mixed": {
+            "success": 12,
+            "n": 12
+          },
+          "total": {
+            "success": 24,
+            "n": 24
+          },
+          "with_case_reference": {
+            "success": 22,
+            "n": 22
+          },
+          "without_case_reference": {
+            "success": 2,
+            "n": 2
+          },
+          "mean_characters": 1823.08
+        },
+        "recovered": [],
+        "lost": []
+      }
+    ],
+    "all_held_questions": {
+      "metrics": {
+        "history": {
+          "success": 48,
+          "n": 50
+        },
+        "mixed": {
+          "success": 48,
+          "n": 50
+        },
+        "total": {
+          "success": 96,
+          "n": 100
+        },
+        "with_case_reference": {
+          "success": 82,
+          "n": 84
+        },
+        "without_case_reference": {
+          "success": 14,
+          "n": 16
+        },
+        "mean_characters": 1895.65
+      },
+      "recovered": [
+        "B-DEV-MIXED-005",
+        "B-DEV-MIXED-014"
+      ],
+      "lost": []
+    }
+  },
+  "elapsed_seconds": 194.84
+}

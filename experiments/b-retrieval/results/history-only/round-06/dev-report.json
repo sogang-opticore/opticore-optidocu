@@ -1,0 +1,723 @@
+{
+  "experiment": "structure",
+  "phase": "dev",
+  "engine": "8ca66c0def0e62ab26b66327d1b13b036d792fdb56f154cebe9940a518a6ecae",
+  "embedding": "e5-mean-l2-v1:f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+  "primary_top_k": 6,
+  "char_cap": 2400,
+  "candidate": "atomic-table-400",
+  "results": {
+    "baseline": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1843.9,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "document-max-1": {
+      "n": 50,
+      "complete": 39,
+      "recovered": [],
+      "lost": [
+        "B-DEV-HISTORY-001",
+        "B-DEV-HISTORY-006",
+        "B-DEV-HISTORY-012",
+        "B-DEV-HISTORY-013",
+        "B-DEV-HISTORY-014",
+        "B-DEV-HISTORY-016",
+        "B-DEV-HISTORY-036",
+        "B-DEV-HISTORY-042",
+        "B-DEV-HISTORY-050"
+      ],
+      "mean_characters": 1968.04,
+      "case_reference": {
+        "n": 34,
+        "complete": 29
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 10
+      }
+    },
+    "document-max-2": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1869.84,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "document-max-3": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1839.98,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "atomic-table-400": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1587.56,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "atomic-table-800": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1749.72,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "atomic-table-1600": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1756.4,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "global-only": {
+      "n": 50,
+      "complete": 32,
+      "recovered": [],
+      "lost": [
+        "B-DEV-HISTORY-003",
+        "B-DEV-HISTORY-015",
+        "B-DEV-HISTORY-016",
+        "B-DEV-HISTORY-020",
+        "B-DEV-HISTORY-027",
+        "B-DEV-HISTORY-028",
+        "B-DEV-HISTORY-029",
+        "B-DEV-HISTORY-030",
+        "B-DEV-HISTORY-032",
+        "B-DEV-HISTORY-035",
+        "B-DEV-HISTORY-036",
+        "B-DEV-HISTORY-037",
+        "B-DEV-HISTORY-038",
+        "B-DEV-HISTORY-042",
+        "B-DEV-HISTORY-046",
+        "B-DEV-HISTORY-050"
+      ],
+      "mean_characters": 1940.58,
+      "case_reference": {
+        "n": 34,
+        "complete": 18
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "one-slot-outside-named": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1863.84,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    },
+    "two-slots-outside-named": {
+      "n": 50,
+      "complete": 47,
+      "recovered": [],
+      "lost": [
+        "B-DEV-HISTORY-050"
+      ],
+      "mean_characters": 1864.68,
+      "case_reference": {
+        "n": 34,
+        "complete": 33
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    }
+  },
+  "settings": {
+    "baseline": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": false,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 0
+    },
+    "document-max-1": {
+      "history": {
+        "per_document": 1,
+        "table_atomic": false,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 0
+    },
+    "document-max-2": {
+      "history": {
+        "per_document": 2,
+        "table_atomic": false,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 0
+    },
+    "document-max-3": {
+      "history": {
+        "per_document": 3,
+        "table_atomic": false,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 0
+    },
+    "atomic-table-400": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": true,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1,
+        "table_max_chars": 400
+      },
+      "outside_slots": 0
+    },
+    "atomic-table-800": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": true,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1,
+        "table_max_chars": 800
+      },
+      "outside_slots": 0
+    },
+    "atomic-table-1600": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": true,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1,
+        "table_max_chars": 1600
+      },
+      "outside_slots": 0
+    },
+    "global-only": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": false,
+        "case_focus": false,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 0
+    },
+    "one-slot-outside-named": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": false,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 1
+    },
+    "two-slots-outside-named": {
+      "history": {
+        "per_document": 0,
+        "table_atomic": false,
+        "case_focus": true,
+        "top_k": 16,
+        "chunk_size": 400,
+        "chunk_overlap": 0,
+        "rrf_k": 20,
+        "dense_weight": 1,
+        "sparse_weight": 1,
+        "code_weight": 1
+      },
+      "outside_slots": 2
+    }
+  },
+  "run_stats": {
+    "baseline": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 132.4,
+        "p95": 164.4
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 34.6
+    },
+    "document-max-1": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 132.7,
+        "p95": 152.0
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 8.06
+    },
+    "document-max-2": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 133.3,
+        "p95": 154.1
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 8.09
+    },
+    "document-max-3": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 133.3,
+        "p95": 151.8
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 8.04
+    },
+    "atomic-table-400": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 136.6,
+        "p95": 169.0
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 11.02
+    },
+    "atomic-table-800": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 132.2,
+        "p95": 151.0
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 13.13
+    },
+    "atomic-table-1600": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 131.1,
+        "p95": 149.1
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 10.11
+    },
+    "global-only": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 119.3,
+        "p95": 137.7
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 7.36
+    },
+    "one-slot-outside-named": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 226.0,
+        "p95": 286.3
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 12.28
+    },
+    "two-slots-outside-named": {
+      "commit": "cfe1d39",
+      "query_ms": {
+        "p50": 223.7,
+        "p95": 283.8
+      },
+      "unreadable_files": [],
+      "unmapped_chunks": 0,
+      "wall_seconds": 12.25
+    }
+  },
+  "by_rfq": {
+    "D01": {
+      "n": 7,
+      "complete": 7,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1638.71,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 3,
+        "complete": 3
+      }
+    },
+    "D02": {
+      "n": 7,
+      "complete": 7,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1444.14,
+      "case_reference": {
+        "n": 3,
+        "complete": 3
+      },
+      "no_case_reference": {
+        "n": 4,
+        "complete": 4
+      }
+    },
+    "D03": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1682.67,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 2
+      }
+    },
+    "D04": {
+      "n": 6,
+      "complete": 5,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1792.83,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 1
+      }
+    },
+    "D05": {
+      "n": 6,
+      "complete": 5,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1369.83,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 1
+      }
+    },
+    "D06": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1602.67,
+      "case_reference": {
+        "n": 5,
+        "complete": 5
+      },
+      "no_case_reference": {
+        "n": 1,
+        "complete": 1
+      }
+    },
+    "D07": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1631,
+      "case_reference": {
+        "n": 6,
+        "complete": 6
+      },
+      "no_case_reference": {
+        "n": 0,
+        "complete": 0
+      }
+    },
+    "D08": {
+      "n": 6,
+      "complete": 6,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1554,
+      "case_reference": {
+        "n": 4,
+        "complete": 4
+      },
+      "no_case_reference": {
+        "n": 2,
+        "complete": 2
+      }
+    }
+  },
+  "grouped_dev_holdout": {
+    "folds": [
+      {
+        "held_rfqs": [
+          "D01"
+        ],
+        "selected": "atomic-table-400",
+        "n": 7,
+        "complete": 7,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1638.71,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 3,
+          "complete": 3
+        }
+      },
+      {
+        "held_rfqs": [
+          "D02"
+        ],
+        "selected": "baseline",
+        "n": 7,
+        "complete": 7,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 2068.57,
+        "case_reference": {
+          "n": 3,
+          "complete": 3
+        },
+        "no_case_reference": {
+          "n": 4,
+          "complete": 4
+        }
+      },
+      {
+        "held_rfqs": [
+          "D03"
+        ],
+        "selected": "atomic-table-800",
+        "n": 6,
+        "complete": 6,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1982.5,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 2
+        }
+      },
+      {
+        "held_rfqs": [
+          "D04"
+        ],
+        "selected": "atomic-table-400",
+        "n": 6,
+        "complete": 5,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1792.83,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 1
+        }
+      },
+      {
+        "held_rfqs": [
+          "D05"
+        ],
+        "selected": "atomic-table-400",
+        "n": 6,
+        "complete": 5,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1369.83,
+        "case_reference": {
+          "n": 4,
+          "complete": 4
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 1
+        }
+      },
+      {
+        "held_rfqs": [
+          "D06"
+        ],
+        "selected": "atomic-table-400",
+        "n": 6,
+        "complete": 6,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1602.67,
+        "case_reference": {
+          "n": 5,
+          "complete": 5
+        },
+        "no_case_reference": {
+          "n": 1,
+          "complete": 1
+        }
+      },
+      {
+        "held_rfqs": [
+          "D07",
+          "D08"
+        ],
+        "selected": "atomic-table-400",
+        "n": 12,
+        "complete": 12,
+        "recovered": [],
+        "lost": [],
+        "mean_characters": 1592.5,
+        "case_reference": {
+          "n": 10,
+          "complete": 10
+        },
+        "no_case_reference": {
+          "n": 2,
+          "complete": 2
+        }
+      }
+    ],
+    "held_total": {
+      "n": 50,
+      "complete": 48,
+      "recovered": [],
+      "lost": [],
+      "mean_characters": 1710.96,
+      "case_reference": {
+        "n": 34,
+        "complete": 34
+      },
+      "no_case_reference": {
+        "n": 16,
+        "complete": 14
+      }
+    }
+  },
+  "elapsed_seconds": 125.1
+}

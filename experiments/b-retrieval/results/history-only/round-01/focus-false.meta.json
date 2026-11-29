@@ -1,0 +1,69 @@
+{
+  "split": "dev",
+  "questions": 150,
+  "budget": "plan",
+  "settings": {
+    "history": {
+      "top_k": 6,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "table_atomic": false,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": false,
+      "header_chunks": 0
+    },
+    "rfq": {
+      "top_k": 6,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "table_atomic": false,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": true,
+      "header_chunks": 50
+    },
+    "both": {
+      "history_top_k": 3,
+      "rfq_top_k": 3
+    },
+    "default_scope": "rfq",
+    "max_sentences": 8
+  },
+  "rfq_codes_in_mixed": false,
+  "commit": "cfe1d39",
+  "embedding": "e5-mean-l2-v1:f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+  "history_pieces_per_case": {
+    "D01": 1176,
+    "D02": 1165,
+    "D03": 827,
+    "D04": 968,
+    "D05": 952,
+    "D06": 1119,
+    "D07": 1105,
+    "D08": 1105
+  },
+  "unreadable_files": [],
+  "index_seconds": 18.7,
+  "index_reused": false,
+  "query_ms": {
+    "p50": 115.3,
+    "p95": 167.5
+  },
+  "chunks": 900,
+  "hits": 1063,
+  "max_hits_per_question": 10,
+  "table_header": true,
+  "table_header_spans": 817,
+  "duplicate_refills": 2,
+  "unmapped_chunks": 0,
+  "characters": 296442
+}
