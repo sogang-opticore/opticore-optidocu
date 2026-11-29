@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable
 from decimal import Decimal
+from .revisions import compatible_revision_notes, drawing_headers
 from itertools import combinations_with_replacement
 from typing import Annotated, Literal
 
@@ -870,7 +871,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                 cite = _citation(_Quote(source_id=sid, quote=sentence), {sid: [src["text"]]}, known)
                 candidates.append({"kind": "requirement", "text": sentence, "citations": [cite], "drawing_conditions": []})
     _review_explicit_fields(candidates, known, pending, restore=True)
-    result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    result = _consolidate(client, candidates, _table_row_keys(known.values()), pending, sources=known.values())
     by_chunk = {s["chunk_id"]: s for s in known.values()}
     use_notes = defaultdict(set)
     for row in result:
@@ -896,7 +897,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
     return result
 
 
-def _consolidate(client, candidates, table_rows, pending=None):
+def _consolidate(client, candidates, table_rows, pending=None, *, sources=()):
     # Repeated input windows and drawing contexts may produce exact copies.
     unique = {}
     for row in candidates:
@@ -953,6 +954,8 @@ def _consolidate(client, candidates, table_rows, pending=None):
         parents[right] = left
         labels[left].update(labels[right])
 
+    chunks = {c["chunk_id"]: c for c in sources}
+    headers = drawing_headers(chunks.values())
     conflicts, dependencies = [], []
     for first, second in combinations_with_replacement(blocks, 2):
         items = first if first is second else first + second
@@ -976,7 +979,8 @@ def _consolidate(client, candidates, table_rows, pending=None):
             first_id, second_id = sorted((lroot, rroot), key=lambda k: int(k[1:]))
             merge(first_id, second_id)
         conflicts.extend((p.left, p.right) for p in output.conflicting
-                         if not _separate_quantity_stages(rows[p.left], rows[p.right]))
+                         if not _separate_quantity_stages(rows[p.left], rows[p.right])
+                         and not compatible_revision_notes(rows[p.left], rows[p.right], chunks, headers))
         for link in output.dependencies:
             demand, condition = link.requirement_id, link.condition_id
             # A link written the other way round still names one demand and one condition.

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from optidocu.a_pipeline.provider import ModelClient, ModelError
 from optidocu.a_pipeline.retrieval import contains_target
+from .revisions import stale_coordinate
 
 
 class Citation(BaseModel):
@@ -468,8 +469,28 @@ def _restore_additional_samples(statements, question, sources):
                 break
 
 
+def _correct_revision_coordinates(statements, gaps, sources, comparisons):
+    for feature, (chunk, old, new, before, after) in comparisons.items():
+        def stale(text):
+            return stale_coordinate(text, feature, old, before, after)
+
+        affected = [row for row in statements if row['basis'] == 'customer_requirement' and stale(row['text'])]
+        questions = [i for i, gap in enumerate(gaps) if stale(gap)]
+        if not affected and not questions:
+            continue
+        for row in affected:
+            statements.remove(row)
+        sources.update(_source_views([chunk], []))
+        comparison = {'basis': 'customer_requirement', 'text': chunk['text'],
+                      'citations': [{'source_id': chunk['chunk_id'], 'quote': chunk['text']}]}
+        if comparison not in statements:
+            statements.append(comparison)
+        for i in questions:
+            gaps[i] = f"{feature}의 전개 좌표는 개정 {new}의 비교표를 기준으로 측정 방법과 적용 범위를 확인해 주세요."
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
-                rfq_chunks: list[dict], evidence: list[dict]) -> dict:
+                rfq_chunks: list[dict], evidence: list[dict], comparisons=None) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
     assigned = {question.get("primary_department"), *question.get("support_departments", [])}
     if question.get("status") != "confirmed" or not department or department not in assigned:
@@ -626,6 +647,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     _restore_additional_samples(statements, question, sources)
     statements = _restore_recording_instructions(statements, sources)
     _review_drawing_radius(question["question"], rfq_chunks, statements, gaps)
+    _correct_revision_coordinates(statements, gaps, sources, comparisons or {})
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
     source_texts = [s["text"] for s in sources.values() if s["kind"] == "current_rfq"]

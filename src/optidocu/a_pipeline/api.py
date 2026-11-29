@@ -10,6 +10,7 @@ from optidocu.backend.schemas import ErrorEnvelope
 from optidocu.backend.service import ServiceError
 
 from . import a2, a3, a4, a5, export
+from .revisions import coordinate_comparisons
 from .contacts import draft_contact_context, link_inquiry_contacts
 from .history import HistoryIndex
 from .retrieval import identifiers
@@ -386,7 +387,9 @@ def _department_action(action, state, data, actor, backend, client):
         evidence = index.search(state["company"], state["division"], question["question"],
                                 purpose="evidence", as_of=state["as_of"], codes=rfq_codes(state),
                                 rfq_excerpts=tuple(c["text"] for c in excerpts if c["chunk_id"] in ids))
-        draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence)
+        comparisons = coordinate_comparisons(state["sources"], excerpts, question["question"])
+        draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence,
+                               comparisons=comparisons)
         draft["target_point_ids"] = [point_id] if point_id else list(points)
         if point_id:
             draft["point_id"] = point_id
