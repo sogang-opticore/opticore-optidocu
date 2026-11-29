@@ -91,12 +91,55 @@ def pair(gold, stages, a: str, b: str) -> tuple[list[str], dict]:
     return lines, only
 
 
+REASONS = ("후보에 없음", "240자 절단", "여러 문장 필요", "선택에서 밀림")
+
+
+def losses(folder: Path, gold, stages, selector: str):
+    """② 에서 찾았는데 ③ 에서 잃은 필수 사실을 까닭별로 나눈다(후보 문장 기록 candidates.jsonl 사용)."""
+    cands = {r["id"]: r for r in SC.read_lines(folder / "candidates.jsonl")}
+    picked = {r["id"]: r for r in SC.read_lines(folder / "questions.jsonl")}
+    before, after = stages["stage2"], stages[f"stage3-{selector}"]
+    counts, examples = Counter(), {}
+    for qid, g in gold.items():
+        lost = [f for f, f3 in zip(before[qid]["facts"], after[qid]["facts"]) if f["found"] and not f3["found"]]
+        if not lost:
+            continue
+        found2 = set(before[qid]["found_evidence"])
+        chosen = {(x["eid"], x["text"]) for x in picked[qid]["selected"][selector]}
+        seats = Counter(x["source"] for x in picked[qid]["selected"][selector])
+        for fact in lost:
+            spec = next(f for f in g["required_evidence"]["all_of"] if f["id"] == fact["id"])
+            alt = next((a["all_of"] for a in spec["any_of"] if set(a["all_of"]) <= found2), spec["any_of"][0]["all_of"])
+            worst = 3
+            for ref in alt:
+                e = g["evidence"][ref]
+                rows = cands[qid]["sources"].get(e["source"], [])
+                targets = [(p["start"], p["end"]) for p in e.get("required_spans", [])] or [(e["start"], e["end"])]
+                for start, end in targets:
+                    over = [r for r in rows if any(p == e["path"] and a < end and start < b for p, a, b in r["spans"])]
+                    single = [r for r in over if any(p == e["path"] and a <= start and end <= b for p, a, b in r["spans"])]
+                    if not over:
+                        worst = min(worst, 0)
+                    elif not single:
+                        union = sorted((a, b) for r in over for p, a, b in r["spans"] if p == e["path"])
+                        worst = min(worst, 2 if SC.covered(start, end, union) else (1 if any(r["truncated"] for r in over) else 2))
+                    elif not any((r["eid"], r["text"]) in chosen for r in single):
+                        worst = min(worst, 3)
+            reason = REASONS[worst]
+            src = "+".join(fact["sources"])
+            seat = f"{seats.get(src, 0)}자리" if src in seats else "자리 없음"
+            counts[(src, reason)] += 1
+            examples.setdefault(reason, []).append(f"{qid}/{fact['id']}({src}, {seat})")
+    return counts, examples
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--split", default="dev")
     parser.add_argument("--match", choices=SC.MATCH_MODES, default="reviewed")
     parser.add_argument("--json", type=Path, help="문항별 승패표(JSON)")
+    parser.add_argument("--losses", action="store_true", help="② → ③ 에서 잃은 사실의 까닭(candidates.jsonl 필요)")
     args = parser.parse_args(argv)
     gold, stages = load(args.folder, args.split, args.match)
     selectors = [s.split("-", 1)[1] for s in stages if s.startswith("stage3-")]
@@ -106,12 +149,24 @@ def main(argv=None):
     for s in selectors:
         print("- " + survival(stages, s))
     record = {}
-    for a, b in (("lexical", "semantic"), ("lexical", "fusion"), ("semantic", "fusion")):
+    for a, b in (("lexical", "semantic"), ("lexical", "fusion"), ("semantic", "fusion"), ("lexical", "rerank"),
+                 ("fusion", "rerank"), ("semantic", "rerank")):
         if a in selectors and b in selectors:
             lines, only = pair(gold, stages, a, b)
             print("\n" + "\n".join(lines))
             print(f"\n- {a}만 성공: {', '.join(only[a]) or '없음'}\n- {b}만 성공: {', '.join(only[b]) or '없음'}")
             record[f"{a}_vs_{b}"] = only
+    if args.losses and (args.folder / "candidates.jsonl").exists():
+        print("\n## ② → ③ 에서 잃은 필수 사실의 까닭\n")
+        print("| 선택기 | 출처 | " + " | ".join(REASONS) + " |")
+        print("|---|---|" + "---|" * len(REASONS))
+        for sel in selectors:
+            counts, examples = losses(args.folder, gold, stages, sel)
+            for src in sorted({k[0] for k in counts}):
+                print(f"| {sel} | {src} | " + " | ".join(str(counts[(src, r)]) for r in REASONS) + " |")
+            if sel == "lexical":
+                for reason in REASONS:
+                    print(f"\n- lexical · {reason}: " + ", ".join(examples.get(reason, [])[:8]))
     if args.json:
         rows = {i: {"mode": gold[i]["mode"], **{name: res[i]["complete"] for name, res in stages.items()}} for i in gold}
         args.json.write_text(json.dumps({"pairs": record, "items": rows}, ensure_ascii=False, indent=1), encoding="utf-8")

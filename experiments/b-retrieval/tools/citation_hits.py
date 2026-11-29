@@ -9,6 +9,8 @@
   - lexical: 제품의 문장 선택(`answer.sentences` · 복구 경로면 `answer.lead_sentences`) 그대로
   - semantic: 같은 문장 후보(`answer._candidates`)를 질문과의 E5 유사도로 정렬
   - fusion: 낱말 겹침 · 번호 일치 · 의미 유사도의 문장 순위를 RRF(상수 60, 무게 1)로 합침
+  - rerank: 같은 문장 후보를 교차 인코더(기본 Dongjin-kr/ko-reranker 를 ONNX int8 로 바꾼 것 — export_reranker.py)로
+    질문과 함께 다시 매김. --rerank-pool N 이면 fusion 순위 상위 N개만 다시 매긴다(0 = 전부)
   - 문장 수 상한(max_sentences), 혼합의 출처별 자리 나누기(절반씩 · 남는 자리는 다른 쪽), 240자 절단은 제품과 같다.
 - 고른 문장은 원문 좌표로 되돌린다. 원문에 글자 그대로 있으면 그 자리, 아니면(링크 이름 변환 등) 글자 맞춤으로 옮긴다.
   표 행은 그 행의 원문 줄(240자에 잘렸으면 들어간 칸까지)과, 행 글에 열 이름이 모두 있으면 머리행 줄까지 낸다.
@@ -44,7 +46,7 @@ from optidocu.b_pipeline.settings import load_settings, merge  # noqa: E402
 from optidocu.b_pipeline.vectors import VectorCache  # noqa: E402
 from optidocu.ingestion.upload import UploadFile, load_upload  # noqa: E402
 
-SELECTORS = ("lexical", "semantic", "fusion")
+SELECTORS = ("lexical", "semantic", "fusion", "rerank")
 COMMON = {"chunk_size": 400, "chunk_overlap": 80, "rrf_k": 60, "per_document": 0, "table_atomic": False}
 PRESETS = {
     # NUM5 공통 비교점 — 400자 · 겹침 80 · RRF 60 · 단일 6 · 혼합 3+3 · 사례 우선 · RFQ 번호 보강 · 문서당 상한 끔
@@ -79,11 +81,11 @@ class Mapper:
     def path_of(self, member: dict, source: str, paths: dict[str, str]) -> str:
         return paths[member["document_id"]] if source == "current" else member["source"]
 
-    def sentence(self, member: dict, text: str, source: str, paths: dict[str, str]) -> list[dict]:
+    def sentence(self, member: dict, text: str, source: str, paths: dict[str, str], count: bool = True) -> list[dict]:
         path = self.path_of(member, source, paths)
         span = PH.line_span(member)
         if span is None:
-            self.unmapped += 1
+            self.unmapped += count
             return []
         table, raw = self.lines[path], self.raw[path]
         seg_start, seg_end = table[span[0] - 1][0], table[span[1] - 1][1]
@@ -95,7 +97,7 @@ class Mapper:
                 located = (start, _cut(ptext, start, end, A.MAX_SENTENCE_CHARS), len(norm) > A.MAX_SENTENCE_CHARS)
                 break
         if located is None:
-            self.unmapped += 1
+            self.unmapped += count
             return []
         start, end, truncated = located
         sha = self.catalog["files"][path]["sha256"]
@@ -115,7 +117,7 @@ class Mapper:
             return None
         left, right = to_raw(start, False), to_raw(end, True)
         if left is None or right is None or right <= left:
-            self.unmapped += 1
+            self.unmapped += count
             return []
         return [{"path": path, "sha256": sha, "start": seg_start + left, "end": seg_start + right}]
 
@@ -140,9 +142,48 @@ class Mapper:
         return hits
 
 
+class CrossEncoder:
+    """ONNX 교차 인코더 — (질문, 문장) 쌍의 관련도 점수. 같은 쌍은 한 번만 계산한다."""
+
+    def __init__(self, directory: Path, threads: int = 0):
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        options = ort.SessionOptions()
+        if threads:
+            options.intra_op_num_threads = threads
+        model = directory / "model_quantized.onnx"
+        self.signature = f"{directory.name}:{hashlib.sha256(model.read_bytes()[:1 << 20]).hexdigest()[:12]}"
+        self.session = ort.InferenceSession(str(model), options, providers=["CPUExecutionProvider"])
+        self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
+        self.tokenizer.enable_truncation(max_length=512)
+        self.tokenizer.enable_padding(pad_id=self.tokenizer.token_to_id("<pad>"), pad_token="<pad>")
+        self.cache: dict[tuple[str, str], float] = {}
+
+    def scores(self, query: str, texts: list[str]) -> list[float]:
+        import numpy as np
+
+        missing = list(dict.fromkeys(t for t in texts if (query, t) not in self.cache))
+        for start in range(0, len(missing), 16):
+            batch = missing[start:start + 16]
+            enc = self.tokenizer.encode_batch([(query, t) for t in batch])
+            feed = {"input_ids": np.asarray([e.ids for e in enc], dtype=np.int64),
+                    "attention_mask": np.asarray([e.attention_mask for e in enc], dtype=np.int64)}
+            out = np.asarray(self.session.run(None, feed)[0]).reshape(-1)
+            for text, value in zip(batch, out):
+                self.cache[(query, text)] = float(value)
+        return [self.cache[(query, t)] for t in texts]
+
+
 class Selector:
-    def __init__(self, embedder, query_encoder):
+    def __init__(self, embedder, query_encoder, reranker: CrossEncoder | None = None, rerank_pool: int = 0):
         self.embedder, self.query_encoder = embedder, query_encoder
+        self.reranker, self.rerank_pool = reranker, rerank_pool
+
+    def sims(self, candidates: list[dict], query_text: str) -> list[float]:
+        vectors = self.embedder.encode([c["text"] for c in candidates])
+        q_vec, = self.query_encoder([query_text])
+        return [sum(a * b for a, b in zip(v, q_vec)) for v in vectors]
 
     def pick(self, kind: str, passages: list[dict], query_text: str, codes: list[str], n: int, prefix: str,
              loose: bool) -> list[dict]:
@@ -157,22 +198,30 @@ class Selector:
         candidates = A._candidates(passages, query, lowered, canonical=True)
         if not candidates:
             return []
-        vectors = self.embedder.encode([c["text"] for c in candidates])
-        q_vec, = self.query_encoder([query_text])
-        sims = [sum(a * b for a, b in zip(v, q_vec)) for v in vectors]
+        sims = self.sims(candidates, query_text)
+        if kind == "rerank":
+            pool = self.fusion_order(candidates, query, lowered, sims)
+            pool = pool[:self.rerank_pool] if self.rerank_pool else pool
+            scored = self.reranker.scores(query_text, [candidates[i]["text"] for i in pool])
+            order = [i for _, i in sorted(zip(scored, pool), key=lambda x: (-x[0], candidates[x[1]]["p"], candidates[x[1]]["s"]))]
+            return A._numbered([candidates[i] for i in order[:n]], prefix)
         if kind == "semantic":
             order = sorted(range(len(candidates)), key=lambda i: (-sims[i], candidates[i]["p"], candidates[i]["s"]))
         else:                                               # fusion — 낱말 · 번호 · 의미 순위의 RRF
-            lex = [len(query & set(terms(c["text"]))) for c in candidates]
-            code = [sum(1 for x in lowered if x in c["text"].casefold()) for c in candidates]
-            score = [0.0] * len(candidates)
-            for values, positive_only in ((lex, True), (code, True), (sims, False)):
-                ranked = sorted((i for i in range(len(candidates)) if not positive_only or values[i] > 0),
-                                key=lambda i: (-values[i], candidates[i]["p"], candidates[i]["s"]))
-                for rank, i in enumerate(ranked, 1):
-                    score[i] += 1 / (60 + rank)
-            order = sorted(range(len(candidates)), key=lambda i: (-score[i], candidates[i]["p"], candidates[i]["s"]))
+            order = self.fusion_order(candidates, query, lowered, sims)
         return A._numbered([candidates[i] for i in order[:n]], prefix)
+
+    @staticmethod
+    def fusion_order(candidates, query, lowered, sims) -> list[int]:
+        lex = [len(query & set(terms(c["text"]))) for c in candidates]
+        code = [sum(1 for x in lowered if x in c["text"].casefold()) for c in candidates]
+        score = [0.0] * len(candidates)
+        for values, positive_only in ((lex, True), (code, True), (sims, False)):
+            ranked = sorted((i for i in range(len(candidates)) if not positive_only or values[i] > 0),
+                            key=lambda i: (-values[i], candidates[i]["p"], candidates[i]["s"]))
+            for rank, i in enumerate(ranked, 1):
+                score[i] += 1 / (60 + rank)
+        return sorted(range(len(candidates)), key=lambda i: (-score[i], candidates[i]["p"], candidates[i]["s"]))
 
 
 def main(argv=None):
@@ -185,6 +234,9 @@ def main(argv=None):
     parser.add_argument("--selectors", default=",".join(SELECTORS))
     parser.add_argument("--out", type=Path, required=True, help="결과 폴더")
     parser.add_argument("--work", type=Path, default=REPO / "artifacts/b-retrieval/work")
+    parser.add_argument("--reranker", type=Path, default=REPO / "artifacts/models/ko-reranker-onnx",
+                        help="export_reranker.py 결과 폴더(model_quantized.onnx · tokenizer.json)")
+    parser.add_argument("--rerank-pool", type=int, default=0, help="fusion 상위 N개만 다시 매김(0 = 후보 전부)")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
     if set(selectors) - set(SELECTORS):
@@ -221,8 +273,9 @@ def main(argv=None):
     index = HistoryIndex(index_path, embedder=embedder)
     vectors = VectorCache(args.work / "vectors.sqlite3", index._model())
     sentence_cache = VectorCache(args.work / "sentence-vectors.sqlite3", embedder.base)
+    reranker = CrossEncoder(args.reranker) if "rerank" in selectors else None
     selector = Selector(type("E", (), {"encode": lambda self, t: sentence_cache.encode(list(t))[0]})(),
-                        lambda texts: embedder.base.encode(texts, query=True))
+                        lambda texts: embedder.base.encode(texts, query=True), reranker, args.rerank_pool)
 
     started = time.monotonic()
     rfq_sources = {}
@@ -286,7 +339,7 @@ def main(argv=None):
                  "end": table[b - 1][1]} for a, b in groups if table[b - 1][1] > table[a - 1][0]]
 
     outputs = {"stage1": [], "stage2": [], **{f"stage3-{s}": [] for s in selectors}}
-    per_question, timing = [], {s: [] for s in ["search", *selectors]}
+    per_question, candidate_rows, timing = [], [], {s: [] for s in ["search", *selectors]}
     for question in questions:
         case, scope = question["case"], PH.SCOPE[question["mode"]]
         sources, paths = rfq_sources[case]
@@ -339,19 +392,59 @@ def main(argv=None):
                 chosen = ([(s, "current") for s in selector.pick(kind, r_passages, query_text, reading.codes, r_n, "R", loose)]
                           + [(s, "history") for s in selector.pick(kind, h_passages, query_text, reading.codes, h_n, "H", False)])
             timing[kind].append(time.monotonic() - began)
+            row.setdefault("ms", {})[kind] = round((time.monotonic() - began) * 1000, 1)
             hits = []
             for sentence, source in chosen:
                 for span in mapper.sentence(sentence["passage"], sentence["text"], source, paths):
                     if span["end"] > span["start"]:
                         hits.append({**span, "source": source, "sid": sentence["id"]})
             outputs[f"stage3-{kind}"].append({"id": question["id"], "hits": hits})
-            row["selected"][kind] = [{"id": s["id"], "source": src, "text": s["text"]} for s, src in chosen]
+            row["selected"][kind] = [{"id": s["id"], "source": src, "text": s["text"],
+                                      "eid": s["passage"]["evidence_id"]} for s, src in chosen]
+            if kind == "lexical":
+                row["allocated"] = {"current": sum(src == "current" for _, src in chosen),
+                                    "history": sum(src == "history" for _, src in chosen)}
+        # 후보 문장 전체 — 잃은 까닭 분류 · 라우터 신호 · 리랭커 입력(실험 3 · 5)
+        query = {t for t in terms(reading.question) if len(t) > 2}
+        lowered = [c.casefold() for c in reading.codes]
+        candidates_row = {"id": question["id"], "loose": loose, "codes": reading.codes, "sources": {}}
+        for source, passages in (("current", r_passages), ("history", h_passages)):
+            cands = A._candidates(passages, query, lowered, canonical=True) if passages else []
+            sims = selector.sims(cands, reading.question) if cands else []
+            rows = []
+            for c, sim in zip(cands, sims):
+                matched = query & set(terms(c["text"]))
+                plain = {t for t in matched if not any(t in x or x in t for x in lowered)}
+                rows.append({"p": c["p"], "s": c["s"], "eid": c["passage"]["evidence_id"], "text": c["text"],
+                             "truncated": len(c["text"]) >= A.MAX_SENTENCE_CHARS,      # 240자에서 잘린 문장
+                             "lex": c["score"], "plain": len(plain),
+                             "code": sum(1 for x in lowered if x in c["text"].casefold()), "sim": round(sim, 4),
+                             "rr": (round(reranker.cache[(reading.question, c["text"])], 3)
+                                    if reranker and (reading.question, c["text"]) in reranker.cache else None),
+                             "spans": [[h["path"], h["start"], h["end"]]
+                                       for h in mapper.sentence(c["passage"], c["text"], source, paths, count=False)]})
+            if rows:
+                candidates_row["sources"][source] = rows
+        # 라우터 신호(선택 시점에 볼 수 있는 값만) — 낱말 점수 분포 · 같은 번호에만 걸린 후보
+        signals = {}
+        for source, rows in candidates_row["sources"].items():
+            n = row.get("allocated", {}).get(source, 0)
+            ranked = sorted((r["lex"] for r in rows), reverse=True)
+            top = ranked + [0, 0]
+            signals[source] = {"candidates": len(rows), "n": n, "max_lex": top[0], "gap12": top[0] - top[1],
+                               "cutoff_tie": bool(n and len(ranked) > n and ranked[n - 1] == ranked[n] and ranked[n] > 0),
+                               "positive": sum(1 for x in ranked if x > 0),
+                               "code_only": sum(1 for r in rows if r["code"] and not r["plain"])}
+        row["signals"] = signals
+        candidate_rows.append(candidates_row)
         per_question.append(row)
 
     args.out.mkdir(parents=True, exist_ok=True)
     for name, rows in outputs.items():
         (args.out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                                 encoding="utf-8")
+    (args.out / "candidates.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in candidate_rows),
+                                               encoding="utf-8")
     (args.out / "questions.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in per_question),
                                               encoding="utf-8")
 
@@ -362,7 +455,8 @@ def main(argv=None):
     commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
     meta = {"split": args.split, "preset": args.preset, "params": json.loads(args.params), "settings": settings.describe(),
             "rfq_codes_in_mixed": preset["rfq_codes"], "max_sentences": limit, "selectors": selectors,
-            "commit": commit.stdout.strip(), "embedding": index._model().signature, "index_seconds": round(indexing, 1),
+            "commit": commit.stdout.strip(), "embedding": index._model().signature,
+            "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool, "index_seconds": round(indexing, 1),
             "index_reused": not fresh, "latency_ms": {k: ms(v) for k, v in timing.items()},
             "loose_questions": sum(r["loose"] for r in per_question), "unmapped_sentences": mapper.unmapped,
             "characters": {name: sum(h["end"] - h["start"] for r in rows for h in r["hits"]) for name, rows in outputs.items()},
