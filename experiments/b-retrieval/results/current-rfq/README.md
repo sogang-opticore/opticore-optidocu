@@ -16,3 +16,19 @@ B450 v1.2의 현재 단독 50문항, 혼합 50문항을 개발·검증에서 각
 ## 판정 범위
 
 제품·팀 기준점, 통제된 표 경계 비교, 문항별 득실, 실제 입력량, 표·본문·여러 행 분류, 개발 공통 격자와 검증 후보 비교를 완료했다. 실제 제품 필터 통과 후의 생존율, 최종 선택 문장·화면에서 단위와 예외가 남는지, 생성 답변 정확도와 서비스 전체 p95는 이번 검색 채점으로 판정할 수 없다. 기존 기록의 토큰은 E5 기준이고 지연은 입력 조립 단계다. 예산 동률 후보의 결정에는 전체 지연을 사용하지 않았다.
+
+## 청킹 구현 비교
+
+[청킹 코드](../../../../artifacts/experiment2/round10-1-overlap/windows.py)의 windows 함수는 Markdown 원문에서 400자를 목표로 자르고 표 행의 중간에서 끝나면 행 시작으로 당긴다. 한 행이 창보다 길면 그 행 끝까지 포함한다. 다음 창은 80자를 겹치되 표 행 경계로 시작 위치를 조정한다. 머리행은 복제하지 않는다. [입력 구성 코드](../../../../artifacts/experiment2/round09-current/shared.py)의 pack은 검색 후 같은 원문 위치를 한 번만 전달한다. [실험 설정](../../../../artifacts/experiment2/round10-current/settings.json)과 [공통 격자 코드](../../../../artifacts/experiment2/final-grid/grid.py)도 함께 비교할 수 있다.
+
+### 두 행 사례 재현
+
+저장소 루트에서 프로젝트 검색 의존성이 설치된 Python을 사용하고 OPTIDOCU_E5_DIR을 로컬 multilingual-e5-small 폴더로 지정한다.
+
+```sh
+export PYTHONPATH=src
+python artifacts/experiment2/round09-6-row-pair/windows.py
+python artifacts/experiment2/round09-6-row-pair/score.py
+```
+
+개발 D05 사례의 원래 문단은 4번째 후보까지, 두 행 사본은 2번째 후보까지 읽으면 수량과 예외가 모두 담겼다. 후속 집계 스크립트는 앞 회차에서 생성한 검색 결과와 서버의 벡터 캐시를 참조할 수 있다.
