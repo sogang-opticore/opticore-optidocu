@@ -237,7 +237,7 @@ def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
     return accepted, atoms
 
 
-def assess_claims(client: ModelClient, questions: dict, submissions: list[dict]):
+def assess_claims(client: ModelClient, questions: dict, submissions: list[dict], *, point_review=False):
     """Compare grounded facts; the point-level caller provides the complete original reply for context."""
     accepted, atoms = _collect(questions, submissions)
     mapped = (client.complete("A5.compare", _MAP, {"questions": questions, "claims": list(atoms.values())}, Mapping)
@@ -289,7 +289,7 @@ def assess_claims(client: ModelClient, questions: dict, submissions: list[dict])
             issues.append("일부 회신 문장이 누락되거나 중복되어 원문 대조가 필요합니다.")
         if clarify:
             issues.append(f"{', '.join(clarify)} 부서에서 추가 확인을 요청했습니다.")
-        if missing:
+        if missing and not point_review:
             issues.append(f"{', '.join(missing)} 부서의 회신을 기다리고 있습니다.")
         status = "conflict" if any(g["status"] == "conflict" for g in [*groups, *compared]) else (
             "pending" if missing else "needs_review" if issues else "verified")

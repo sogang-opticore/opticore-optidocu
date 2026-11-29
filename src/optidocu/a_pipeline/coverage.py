@@ -208,6 +208,15 @@ def _hold_mixed_customer_quotes(results):
                 p["status"] = "needs_review"
 
 
+def _add_reply_notices(point):
+    missing = point["missing_departments"]
+    if missing:
+        point["requery"].append(f"{', '.join(missing)} 부서의 회신을 기다리고 있습니다.")
+    for reviewer in point["reviewers"]:
+        if reviewer["status"] not in {"answered", "pending"}:
+            point["requery"].append(f"{reviewer['department']} 부서 회신 보완 요청. {reviewer['reason']}")
+
+
 def _question_summaries(questions, results):
     rows = []
     for qid, question in questions.items():
@@ -218,7 +227,7 @@ def _question_summaries(questions, results):
         rows.append({**question, "question_id": qid, "status": status,
                      "missing_departments": sorted({d for p in required for d in p["missing_departments"]}),
                      "clarification_departments": sorted({r["department"] for p in required for r in p["reviewers"]
-                                                          if r["status"] in {"uncertain", "partial"}}),
+                                                          if r["status"] not in {"answered", "pending"}}),
                      "unmapped_claim_ids": [cid for p in required for cid in p["unmapped_claim_ids"]],
                      "requery": list(dict.fromkeys(reason for p in required for reason in p["requery"])),
                      "point_ids": [p["point_id"] for p in all_points],
@@ -234,7 +243,7 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
     observed, projected = _project(client, requirements, questions, points, submissions)
     comparison = {pid: {"question": p["text"], "requirement_id": p["requirement_id"],
                         "departments": p["departments"], "kind": p["kind"]} for pid, p in points.items()}
-    assessments, cross, atoms = a5.assess_claims(client, comparison, projected)
+    assessments, cross, atoms = a5.assess_claims(client, comparison, projected, point_review=True)
     results = _point_results(points, assessments, observed)
     for p in results.values():
         sources = set(p.get("source_requirement_ids", [])) | {p["requirement_id"]}
@@ -244,6 +253,8 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
             p["status"] = "source_conflict"
 
     _hold_mixed_customer_quotes(results)
+    for point in results.values():
+        _add_reply_notices(point)
     customer_items, targets, clarifications, eligible = [], [], {}, {}
     for rid, req in requirements.items():
         if not req.get("response_required", req.get("kind") not in {"drawing_identity", "source_condition"}):
