@@ -542,6 +542,7 @@ def test_development_rfq_summary_meaning(case, quote, correct, reversed_claim, r
     ("H2 중심을 장착면 A 위에서 길이방향 +y로 3.0 mm 이동합니다.", False),
     ("H2는 장착면 A 위에서 상부 자유단 쪽으로 3.0 mm 옮깁니다.", False),
     ("H2 중심을 장착면 A 위에서 길이방향 -y로 3.0 mm 이동합니다.", True),
+    ("H2 중심을 장착면 A 위에서 +X로 3.0 mm 이동합니다.", True),
     ("H2 중심을 장착면 A 위에서 하부 자유단 쪽으로 3.0 mm 이동합니다.", True),
     ("H2 중심을 장착면 A 위에서 하부 자유단 쪽으로 이동하지 않습니다.", False),
     ("H1 중심을 장착면 A 위에서 길이방향 -y로 이동합니다.", False),
@@ -791,9 +792,19 @@ def test_drawing_report_keeps_explicit_record_obligation_with_source():
     from optidocu.a_pipeline.a2 import _drawing_report_rows
     text = "홀 간격은 12 mm이다. 측정값을 검사보고서에 기록한다."
     rows = list(_drawing_report_rows([{"id": "drawing", "text": text}],
-                {"drawing": {"chunk_id": "L8"}}, {"drawing": [text]}))
+                {"drawing": {"chunk_id": "L8", "text": text}}, {"drawing": [text]}))
     assert [(r["kind"], r["text"], r["citations"][0]["chunk_id"]) for r in rows] == [
         ("requirement", "측정값을 검사보고서에 기록한다.", "L8")]
+
+
+@pytest.mark.parametrize("model_quote", [None, "치수를 성적서에 기록한다."])
+def test_drawing_report_example_does_not_become_a_current_requirement(model_quote):
+    obsolete = "폐기된 Rev A의 지시 예시: 치수를 성적서에 기록한다."
+    current = "외경을 검사보고서에 기록한다."
+    candidates = [item(model_quote, "S1", model_quote)] if model_quote else []
+    source = {"chunk_id": "drawing", "is_drawing": True, "text": obsolete + "\n" + current}
+    rows = extract(Scripted(("A2.extract", {"items": candidates})), [source])
+    assert [(r["text"], r["response_required"]) for r in rows] == [(current, True)]
 
 
 def test_labelled_package_count_preserves_units_and_rejects_swapped_roles():

@@ -153,6 +153,33 @@ def _review_drawing_radius(question, rfq_chunks, statements, gaps):
                     gaps[i] = (f"도면의 ‘{quote}’에서 지정한 부위가 이번 검토 대상과 일치합니까? "
                                f"일치한다면 {radius}도 적용합니까?")
 
+def _review_harness_radius(question, rfq_chunks, statements, gaps):
+    """Do not equate dimensioned drawing edges with unspecified harness contact edges."""
+    if "하네스 접촉부" not in question or not any(
+        not chunk.get("is_drawing")
+        and re.search(r"대상\s*모서리\s*번호[^.!?\n]*(?:미첨부|미지정|(?:첨부|제공)하지\s*않)", chunk["text"])
+        for chunk in rfq_chunks
+    ):
+        return
+    drawings = {chunk["chunk_id"] for chunk in rfq_chunks if chunk.get("is_drawing")}
+    two_edges = r"(?:두\s*모서리|2\s*(?:곳|개\s*모서리))"
+    four_edges = re.compile(r"바닥\s*자유단\s*" + two_edges + r"\s*(?:와|및|·|,)\s*플랜지\s*자유단\s*"
+                            + two_edges + r"(?:에|의)?\s*(R\s*\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?)")
+    for row in statements:
+        for citation in row["citations"]:
+            quote = citation["quote"]
+            radius = four_edges.search(quote)
+            if citation["source_id"] not in drawings or not radius:
+                continue
+            value = radius[1]
+            value_pattern = re.escape(value)
+            if re.search(r"스케치에(?:는)?[^!?\n]*" + value_pattern + r"[^!?\n]*(?:표기|명시|기재)", row["text"]):
+                row["text"] = f"도면에 지정된 치수: {quote}"
+            for i, gap in enumerate(gaps):
+                if re.search(value_pattern + r"(?![\d.±])[^?\n]*모서리\s*외에\s*추가", gap):
+                    gaps[i] = ("도면의 자유단 네 모서리가 하네스 접촉부에 해당합니까? "
+                               f"해당한다면 {value}도 적용합니까?")
+
 
 class HistoricalReview(BaseModel):
     decision: Literal["keep", "rewrite", "hold"]
@@ -227,17 +254,40 @@ def _review_history(client, statement, cited):
 
 _PART_CODE = re.compile(r"(?<![A-Za-z0-9-])[A-Za-z]+(?:-[A-Za-z0-9]+)+(?![A-Za-z0-9-])")
 _VALUE = r"[+-]?\d+(?:\.\d+)?"
-_AXIS = re.compile(rf"(?<![a-zA-Z0-9/-])([xy])\s*[:=]?\s*({_VALUE})", re.I)
-_XY = re.compile(rf"(?<![a-zA-Z])x/y\s*[:=]?\s*({_VALUE})\s*/\s*({_VALUE})", re.I)
-_DIAMETER = re.compile(rf"(?:[φΦØ⌀]|(?:지름|직경)\s*[:=]?)\s*({_VALUE})")
+_SEPARATOR = r"\s*(?:은|는|이|가)?\s*(?:\(?mm\)?)?\s*[:=]?\s*"
+_AXIS = re.compile(rf"(?<![a-zA-Z0-9/-])([xy]){_SEPARATOR}({_VALUE})", re.I)
+_XY = re.compile(rf"(?<![a-zA-Z])x/y{_SEPARATOR}({_VALUE})\s*/\s*({_VALUE})", re.I)
+_DIAMETER = re.compile(rf"(?:[φΦØ⌀]\s*|(?:지름|직경){_SEPARATOR})({_VALUE})", re.I)
+# A bare drawing feature such as H2 or S1, excluding axis/radius values and part-code suffixes.
+_FEATURE = re.compile(r"(?<![A-Za-z0-9_-])(?![XYR]\d)[A-Z]{1,3}\d+(?![A-Za-z0-9_-])", re.I)
+
+
+def _drawing_dimensions(text):
+    details = {f"{axis.lower()} {value}" for axis, value in _AXIS.findall(text)}
+    for x, y in _XY.findall(text):
+        details.update((f"x {x}", f"y {y}"))
+    details.update(f"φ{value}" for value in _DIAMETER.findall(text))
+    return details
 
 
 def _technical_details(text):
     details = {code.upper() for code in _PART_CODE.findall(text) if any(c.isdigit() for c in code)}
-    details.update(f"{axis.lower()} {value}" for axis, value in _AXIS.findall(text))
-    for x, y in _XY.findall(text):
-        details.update((f"x {x}", f"y {y}"))
-    details.update(f"φ{value}" for value in _DIAMETER.findall(text))
+    details.update(_drawing_dimensions(text))
+    # A dimension in a different feature row cannot support this feature, even in the same citation.
+    for line in re.split(r"[\n。!?]|\.(?!\d)", text):
+        features = list(_FEATURE.finditer(line))
+        subjects = []
+        for index, feature in enumerate(features):
+            subjects.append(feature.group().upper())
+            end = features[index + 1].start() if index + 1 < len(features) else len(line)
+            clause = line[feature.end():end]
+            if re.fullmatch(r"\s*(?:[/·,]|및|와|과)\s*", clause):
+                continue
+            dimensions = _drawing_dimensions(clause)
+            if len(features) == 1 and not dimensions:
+                dimensions = _drawing_dimensions(line[:feature.start()])
+            details.update(f"{subject} {dimension}" for subject in subjects for dimension in dimensions)
+            subjects.clear()
     return details
 
 
@@ -562,7 +612,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             for citation in statement.citations:
                 if sources[citation.source_id]["kind"] == "historical_reply":
                     quoted_counts.update(_inspection_counts(citation.quote))
-            if quoted_counts and _inspection_counts(statement.text) - quoted_counts:
+            if _inspection_counts(statement.text) - quoted_counts:
                 gaps.append(f"{department}에서 과거 검사 수량을 인용 원문과 대조해 확인해 주세요.")
                 continue
         if statement.basis == "precedent" and (
@@ -647,6 +697,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
     _restore_additional_samples(statements, question, sources)
     statements = _restore_recording_instructions(statements, sources)
     _review_drawing_radius(question["question"], rfq_chunks, statements, gaps)
+    _review_harness_radius(question["question"], rfq_chunks, statements, gaps)
     _correct_revision_coordinates(statements, gaps, sources, comparisons or {})
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:
         gaps.append("현재 RFQ에 적용할 대응 가능 여부와 조건을 담당자가 확인해 주세요.")
