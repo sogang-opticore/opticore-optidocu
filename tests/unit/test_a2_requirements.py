@@ -939,3 +939,19 @@ def test_preserve_enumerated_record_fields(quote, partial):
     model = Scripted(("A2.extract", {"items": [item(partial, "S1", quote)]}))
     row, = extract(model, [{"chunk_id": "doc", "text": quote}])
     assert quote in row["text"] and row["citations"][0]["quote"] == quote
+
+
+@pytest.mark.parametrize(("order", "expected"), [
+    ("확정 주문 0", "확정 주문 수량은 0개입니다."),
+    ("확정 주문 수량 미기재", ""),
+    ("샘플 발주 0개", "샘플 발주 수량은 0개입니다."),
+    ("확정 주문 0.5개", ""),
+    ("확정 주문 0개가 아닙니다", ""),
+])
+def test_quoted_zero_order_in_requirement_body(order, expected):
+    quote = f"견적 수량 350개, {order}."
+    body = "견적 수량은 350개입니다."
+    client = Scripted(("A2.extract", {"items": [item(body, "S1", quote)]}))
+    row, = extract(client, [{"chunk_id": "quote", "text": quote}])
+    assert row["text"] == (body + " " + expected).rstrip()
+    assert row["citations"][0]["quote"] == quote

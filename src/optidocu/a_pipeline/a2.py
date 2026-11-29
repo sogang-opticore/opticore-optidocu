@@ -470,6 +470,29 @@ def _review_timing_coverage(rows, sources, pending):
 
 
 _DRAWING_USE = re.compile(r"(?:표|도면|사양서|규격서|목록)(?:를|을|가|이)? *우선|(?:입증|증명|보증|의미)하지 *않|(?:결과|근거|증빙)(?:가|이)? *(?:아님|아닙)")
+_QUOTE_QUANTITY = r"(?:추가\s*)?견적(?:\s*(?:총량|수량|량))?"
+_QUOTE_ORDER_PAIR = re.compile(
+    r"(?:^|(?<=[.!?])\s+)" + _QUOTE_QUANTITY + r"\s*([0-9]+(?:,[0-9]{3})*)\s*개\s*[,;]\s*"
+    r"(?P<role>(?:확정|샘플|시료|시제품)\s*(?:주문|발주))"
+    r"(?:\s*수량)?\s*[:：]?\s*0(?:\s*개)?(?=\s*(?:$|[.;](?!\d)))"
+)
+
+
+def _restore_quoted_zero_orders(row):
+    if row["kind"] != "requirement":
+        return
+    for cite in row["citations"]:
+        for pair in _QUOTE_ORDER_PAIR.finditer(cite["quote"]):
+            role = pair["role"]
+            amount = pair[1].replace(",", "")
+            compact = re.sub(r"[\s,]", "", row["text"])
+            if not re.search(_QUOTE_QUANTITY + r"(?:은|는|이|가)?" + amount + r"개", compact):
+                continue
+            if re.sub(r"\s", "", role) in compact:
+                continue
+            row["text"] = row["text"].rstrip() + f" {role} 수량은 0개입니다."
+
+
 def _review_explicit_fields(rows, sources, pending, *, restore=False):
     """Preserve explicit source facts without inferring a new customer obligation."""
     for sid, src in sources.items():
@@ -751,6 +774,8 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                     for rid in sorted(use_notes.get(doc, ())):
                         if rid not in row["source_requirement_ids"]:
                             row["source_requirement_ids"].append(rid)
+    for row in result:
+        _restore_quoted_zero_orders(row)
     _review_timing_coverage(result, known, pending)
     _review_explicit_fields(result, known, pending)
     return result
