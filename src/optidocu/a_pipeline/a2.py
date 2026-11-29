@@ -63,7 +63,7 @@ class _Comparison(BaseModel):
     dependencies: list[_Dependency] = Field(default_factory=list)
 
 
-_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
+_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 기한과 함께 제출 경로·수신처·지정 산출물이나 서식이 있으면 각각 요구 본문에 남긴다. 이미 다른 요구 본문과 원문 인용에 있는 동일 조건은 반복하지 않는다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
 고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
 정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
 답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
@@ -414,6 +414,45 @@ def _mentions_timing(text, subject, step, when):
     timing = rf"(?<![가-힣]){re.escape(step)}\s*{direction}(?=\s|에|[,，.]|$)"
     target = rf"(?<![가-힣]){re.escape(subject)}(?:은|는|을|를|이|가)?"
     return re.search(rf"{target}\s+{timing}|{timing}(?:에)?\s+(?:도면\s+)?{target}(?![가-힣])", text)
+
+
+def _review_submission_coverage(rows, sources, pending):
+    """Compare explicit dispatch and form clauses against grounded requirement bodies."""
+    for sid, src in sources.items():
+        if src.get("is_drawing"):
+            continue
+        bodies = [row["text"] for row in rows if row["kind"] == "requirement" and any(
+            c["chunk_id"] == src["chunk_id"] for c in row["citations"])]
+        for line in src["text"].splitlines():
+            if not re.search(r"(?:제출|회신|응답|송부)\s*(?:기한|마감)", line):
+                continue
+            for clause in re.split(r"(?<=[.。])\s+|;\s*", line):
+                clause = clause.strip()
+                route = re.fullmatch(r"(이메일|전자우편|메일|등기우편|팩스)(?:으)?로\s+"
+                                     r"([\w@.-]+?)에(?:게)?\s*(?:송부|발송|제출)[.。]?", clause)
+                form = re.fullmatch(r"([^:：;?!。]+?)\s+(?:형식|양식)[.。]?", clause)
+                if route:
+                    channel, recipient = route.groups()
+                    channels = ("메일", "전자우편") if channel in {"메일", "이메일", "전자우편"} else (channel,)
+                    recipient_pattern = r"(?<![A-Za-z0-9_.-])" + re.escape(recipient) + r"(?![A-Za-z0-9_.-])"
+                    covered = any(any(c in body for c in channels) and re.search(recipient_pattern, body)
+                                  and re.search(r"송부|발송|제출|전송|보내", body) for body in bodies)
+                elif form and re.search(r"견적서|제안서|답변표|회신서|명세서|보고서|신청서|계획서", form[1]):
+                    names = re.split(r"(?:와|과)\s+|\s+및\s+|,\s*", form[1])
+                    covered = all(any(name.strip() in body for body in bodies) for name in names)
+                else:
+                    continue
+                if covered:
+                    continue
+                detail = "제출 조건이 요구 본문에 보존됐는지 확인해 주세요."
+                if pending is None:
+                    raise ModelError(detail + " " + clause)
+                if not any(p.get("chunk_id") == src["chunk_id"] and p.get("text") == clause for p in pending):
+                    pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                                    "text": clause, "detail": detail, "chunk_id": src["chunk_id"],
+                                    "document_id": src.get("document_id"), "filename": src.get("filename"),
+                                    "origins": src.get("origins", []),
+                                    "proposed_citation": {"source_id": sid, "quote": clause}})
 
 
 def _review_timing_coverage(rows, sources, pending):
@@ -779,6 +818,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                             row["source_requirement_ids"].append(rid)
     for row in result:
         _restore_quoted_zero_orders(row)
+    _review_submission_coverage(result, known, pending)
     _review_timing_coverage(result, known, pending)
     _review_explicit_fields(result, known, pending)
     return result

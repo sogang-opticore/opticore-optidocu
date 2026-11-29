@@ -966,3 +966,32 @@ def test_abbreviated_additional_quantity_preserves_its_order_status(body, restor
     client = Scripted(("A2.extract", {"items": [item(body, "S1", quote)]}))
     row, = extract(client, [{"chunk_id": "quote", "text": quote}])
     assert ("확정주문 수량은 0개" in row["text"]) == restored
+
+
+@pytest.mark.parametrize(("body", "missing"), [
+    ("제출기한은 금요일입니다.", ["팩스로 B-QA에 송부.", "검사 보고서와 비용 명세서 형식."]),
+    ("팩스로 B-QA에 제출하고 검사 보고서를 냅니다.", ["검사 보고서와 비용 명세서 형식."]),
+    ("팩스로 B-QA2에 제출하고 검사 보고서와 비용 명세서를 냅니다.", ["팩스로 B-QA에 송부."]),
+    ("팩스로 B-QA에 제출하고 검사 보고서와 비용 명세서를 냅니다.", []),
+])
+def test_submission_conditions_are_checked_against_body(body, missing):
+    source = "제출기한은 금요일입니다. 팩스로 B-QA에 송부. 검사 보고서와 비용 명세서 형식."
+    client = Scripted(("A2.extract", {"items": [item(body, "S1", source)]}))
+    pending = []
+    extract(client, [{"chunk_id": "request", "text": source}], pending=pending)
+    assert [p["proposed_citation"]["quote"] for p in pending] == missing
+
+
+@pytest.mark.parametrize("merge", [False, True])
+def test_submission_coverage_after_consolidation(merge):
+    deadline = "회신기한은 금요일입니다."
+    route = "전자우편으로 검토팀에 송부."
+    forms = "제안서 및 결과 보고서 양식."
+    source = " ".join([deadline, route, forms])
+    candidates = [item(text, "S1", source) for text in [deadline, route, "제안서 제출", "결과 보고서 제출"]]
+    equivalent = [{"left": "R001", "right": "R002"}] if merge else []
+    client = Scripted(("A2.extract", {"items": candidates}),
+                      ("A2.consolidate", {"equivalent": equivalent, "conflicting": []}))
+    pending = []
+    extract(client, [{"chunk_id": "request", "text": source}], pending=pending)
+    assert [p["text"] for p in pending] == ([route] if merge else [])
