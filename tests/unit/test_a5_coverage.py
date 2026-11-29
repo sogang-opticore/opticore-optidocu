@@ -205,3 +205,29 @@ def test_d01_final_review_preserves_process_and_exclusions(quote_mode):
     assert report["status"] == "ready_for_review"
     assert process in report["customer_draft"]
     assert exclusions in report["customer_draft"]
+
+
+def test_additional_signed_counts_reach_comparison():
+    p = point("P", "r", depts=("QA", "Sales"))
+    replies = [reply(CERT + " 로트별 검사 수량은 " + count + "개입니다.", dept=d)
+               for d, count in [("QA", "11"), ("Sales", "13")]]
+    report = run([p], [req("r")], replies, {("P", d): ("answered", [CERT]) for d in ("QA", "Sales")})
+    assert report["status"] == "interim" and report["requery_targets"]
+    assert "11개" not in report["customer_draft"]
+
+
+@pytest.mark.parametrize(("second", "conflict"), [("시제품 18개를 납품합니다.", True),
+                                                ("양산품 18개를 납품합니다.", False),
+                                                ("시제품 최대 18개를 납품합니다.", False)])
+def test_partial_quantity_is_compared_only_under_matching_terms(second, conflict):
+    first = "시제품 12개를 납품합니다."
+    points = [point("P", "qty", depts=["QA", "Sales"])]
+    replies = [reply(first, targets=["P"]), reply(second, dept="Sales", targets=["P"])]
+    report = run(points, [req("qty")], replies, {("P", "QA"): ("answered", [first]),
+                                                 ("P", "Sales"): ("partial", [])})
+    review = report["review_points"][0]
+    assert (review["status"] == "conflict") == conflict
+    if conflict:
+        group, = [g for g in review["groups"] if g["status"] == "conflict"]
+        assert {c["text"] for c in group["claims"]} == {first, second}
+        assert {r["department"] for r in report["requery_targets"]} == {"QA", "Sales"}

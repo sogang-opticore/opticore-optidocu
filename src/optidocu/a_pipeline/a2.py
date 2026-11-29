@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable
 from decimal import Decimal
+from .revisions import compatible_revision_notes, drawing_headers
 from itertools import combinations_with_replacement
 from typing import Annotated, Literal
 
@@ -63,7 +64,7 @@ class _Comparison(BaseModel):
     dependencies: list[_Dependency] = Field(default_factory=list)
 
 
-_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
+_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 표 한 행에 납품 대상과 식별 정보·측정값·증빙 문서가 열거되면 각 조건과 제출 시점을 본문에 보존한다. 기한과 함께 제출 경로·수신처·지정 산출물이나 서식이 있으면 각각 요구 본문에 남긴다. 이미 다른 요구 본문과 원문 인용에 있는 동일 조건은 반복하지 않는다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
 고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
 정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
 답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
@@ -365,11 +366,11 @@ def _check_drawing_summary(text, quote):
             raise ValueError("도면 요약의 치수와 공차의 조합이 인용 원문과 다릅니다.")
 
 
-_MATERIAL_NAME = r"(?:대상\s*)?모서리\s*번호|허용\s*수치|한도\s*견본"
+_MATERIAL_NAME = r"(?:대상\s*)?모서리\s*번호|허용\s*수치|[가-힣A-Za-z0-9-]*(?:견본|성적서|사양서|보고서|도면|목록)"
 _MATERIAL_LIST = rf"(?:{_MATERIAL_NAME})(?:(?:\s*[,·]\s*|\s*(?:와|과|및)\s*)(?:{_MATERIAL_NAME}))*"
 _STATUS_END = (r"(?P<negative>하지\s*(?:않는다|않았다|않습니다|않았습니다))"
                r"|(?P<positive>한다|했다|합니다|했습니다|하였다|하였습니다)")
-_TEST_STATUS = re.compile(r"(?P<subject>염수\s*분무\s*시험)(?:을|은|이|는)?\s*"
+_TEST_STATUS = re.compile(r"(?P<subject>[가-힣A-Za-z0-9-]+(?:\s+[가-힣A-Za-z0-9-]+)?\s*시험)(?:을|은|이|는)?\s*"
                           r"(?:(?:별도(?:로)?|따로)\s*)?(?:지정|요청)(?:" + _STATUS_END + r")$")
 _MATERIAL_STATUS = re.compile(rf"(?P<subject>{_MATERIAL_LIST})(?:을|를|은|는)?\s*"
                               r"(?:첨부|제공)(?:" + _STATUS_END + r")$")
@@ -381,14 +382,14 @@ def _explicit_statuses(text):
         if sentence.endswith(("?", "？")):
             continue
         statement = sentence.strip().rstrip(".!。").strip()
+        statement = re.sub(r"^(?:R\d+:\s*)?(?:이번\s*(?:요청|RFQ)(?:에는|에서|에선)?\s*)?"
+                           r"(?:고객(?:이|은|사에서)\s*)?(?:별도의?\s+)?", "", statement, count=1, flags=re.I)
+        if re.match(r"(?:이전|과거|공급사|당사|지난)", statement):
+            continue
         for pattern in (_TEST_STATUS, _MATERIAL_STATUS):
-            match = pattern.search(statement)
-            # Compare only the current customer's statement. A supplier's offer or
-            # an assertion about an earlier RFQ can mention the very same object.
-            if match and re.fullmatch(r"(?:R\d+:\s*)?(?:이번\s*(?:요청|RFQ)(?:에는|에서|에선)?\s*)?"
-                                      r"(?:고객(?:이|은|사에서)\s*)?(?:별도의?\s*)?",
-                                      statement[:match.start()], re.I):
-                subjects = (["염수분무시험"] if pattern is _TEST_STATUS else
+            match = pattern.fullmatch(statement)
+            if match:
+                subjects = ([match["subject"]] if pattern is _TEST_STATUS else
                             re.findall(_MATERIAL_NAME, match["subject"]))
                 for subject in subjects:
                     name = re.sub(r"\s+", "", subject).removeprefix("대상")
@@ -414,6 +415,71 @@ def _mentions_timing(text, subject, step, when):
     timing = rf"(?<![가-힣]){re.escape(step)}\s*{direction}(?=\s|에|[,，.]|$)"
     target = rf"(?<![가-힣]){re.escape(subject)}(?:은|는|을|를|이|가)?"
     return re.search(rf"{target}\s+{timing}|{timing}(?:에)?\s+(?:도면\s+)?{target}(?![가-힣])", text)
+
+
+def _record_submission_gap(pending, sid, src, clause, detail):
+    if pending is None:
+        raise ModelError(detail + " " + clause)
+    if not any(p.get("chunk_id") == src["chunk_id"] and p.get("text") == clause for p in pending):
+        pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                        "text": clause, "detail": detail, "chunk_id": src["chunk_id"],
+                        "document_id": src.get("document_id"), "filename": src.get("filename"),
+                        "origins": src.get("origins", []),
+                        "proposed_citation": {"source_id": sid, "quote": clause}})
+
+
+def _listed_submission_gap(line, grounded):
+    fields = {}
+    for cell in re.split(r'\s+·\s+', line):
+        key, sep, value = cell.partition(':')
+        if sep:
+            fields[key.strip()] = value.strip()
+    if not fields.get('제출 시점'):
+        return []
+    parts = re.split(r'(?<![0-9]),|,(?![0-9])|\s+및\s+', fields.get('내용', ''))
+    if len(parts) < 2:
+        return []
+    summaries = [''.join(body.split()).casefold() for body, quote in grounded
+                 if line in quote or quote in line]
+    return [part for part in parts if part and not any(
+        ''.join(part.split()).casefold() in body for body in summaries)]
+
+
+def _review_submission_coverage(rows, sources, pending):
+    """Check listed deliverables, dispatch instructions and required forms after consolidation."""
+    for sid, src in sources.items():
+        if src.get("is_drawing"):
+            continue
+        grounded = [(row["text"], citation["quote"]) for row in rows if row["kind"] == "requirement"
+                    for citation in row["citations"] if citation["chunk_id"] == src["chunk_id"]]
+        bodies = [body for body, _ in grounded]
+        for line in src["text"].splitlines():
+            missing = _listed_submission_gap(line, grounded)
+            if missing:
+                detail = "열거된 항목의 본문 보존 여부를 확인해 주세요. 확인 대상: " + ", ".join(missing)
+                _record_submission_gap(pending, sid, src, line, detail)
+            if not re.search(r"(?:제출|회신|응답|송부)\s*(?:기한|마감)", line):
+                continue
+            for clause in re.split(r"(?<=[.。])\s+|;\s*", line):
+                clause = clause.strip()
+                route = re.fullmatch(r"(이메일|전자우편|메일|등기우편|팩스)(?:으)?로\s+"
+                                     r"([\w@.-]+?)에(?:게)?\s*(?:송부|발송|제출)[.。]?", clause)
+                form = re.fullmatch(r"([^:：;?!。]+?)\s+(?:형식|양식)[.。]?", clause)
+                if route:
+                    channel, recipient = route.groups()
+                    channels = ("메일", "전자우편") if channel in {"메일", "이메일", "전자우편"} else (channel,)
+                    recipient_pattern = r"(?<![A-Za-z0-9_.-])" + re.escape(recipient) + r"(?![A-Za-z0-9_.-])"
+                    covered = any(any(c in body for c in channels) and re.search(recipient_pattern, body)
+                                  and re.search(r"송부|발송|제출|전송|보내", body) for body in bodies)
+                elif form and re.search(r"견적서|제안서|답변표|회신서|명세서|보고서|신청서|계획서", form[1]):
+                    names = re.split(r"(?:와|과)\s+|\s+및\s+|,\s*", form[1])
+                    covered = all(any(name.strip() in body for body in bodies) for name in names)
+                else:
+                    continue
+                if covered:
+                    continue
+                detail = "제출 조건이 요구 본문에 보존됐는지 확인해 주세요."
+                _record_submission_gap(pending, sid, src, clause, detail)
 
 
 def _review_timing_coverage(rows, sources, pending):
@@ -470,6 +536,77 @@ def _review_timing_coverage(rows, sources, pending):
 
 
 _DRAWING_USE = re.compile(r"(?:표|도면|사양서|규격서|목록)(?:를|을|가|이)? *우선|(?:입증|증명|보증|의미)하지 *않|(?:결과|근거|증빙)(?:가|이)? *(?:아님|아닙)")
+_QUOTE_QUANTITY = r"(?:추가\s*)?견적(?:\s*(?:총량|수량|량))?"
+_QUOTE_ORDER_PAIR = re.compile(
+    r"(?:^|(?<=[.!?])\s+)" + _QUOTE_QUANTITY + r"\s*([0-9]+(?:,[0-9]{3})*)\s*개\s*[,;]\s*"
+    r"(?P<role>(?:확정|샘플|시료|시제품)\s*(?:주문|발주))"
+    r"(?:\s*수량)?\s*[:：]?\s*0(?:\s*개)?(?=\s*(?:$|[.;](?!\d)))"
+)
+
+
+def _restore_explicit_exclusions(rows, by_chunk):
+    """Keep negative declarations with the requirement quoting the same paragraph."""
+    for row in rows:
+        if row["kind"] != "requirement":
+            continue
+        cite = row["citations"][0]
+        source = by_chunk[cite["chunk_id"]]
+        if source.get("is_drawing"):
+            continue
+        words = set(re.findall(r"[가-힣A-Za-z0-9]{2,}", row["text"]))
+        for paragraph in source["text"].splitlines():
+            sentences = re.split(r"(?<=[.!?])\s+", paragraph.strip())
+            opening = sentences[0]
+            if not (opening in cite["quote"] or cite["quote"] in opening):
+                continue
+            if len(words.intersection(re.findall(r"[가-힣A-Za-z0-9]{2,}", opening))) < 2:
+                continue
+            for sentence in sentences[1:]:
+                statuses = _explicit_statuses(sentence)
+                if not statuses or not all(values == {False} for values in statuses.values()):
+                    continue
+                if all(subject in re.sub(r"\s+", "", row["text"]) for subject in statuses):
+                    continue
+                row["text"] += " " + sentence
+                if not any(sentence in c["quote"] and c["chunk_id"] == cite["chunk_id"] for c in row["citations"]):
+                    row["citations"].append({**cite, "quote": sentence})
+
+
+def _separate_quantity_stages(left, right):
+    def stage(row):
+        quote = row["citations"][0]["quote"]
+        meaning = re.search(r"수량의 뜻\s*:\s*([^·|\n]+)", quote)
+        if not meaning:
+            return None
+        value = re.sub(r"\s+", "", meaning[1])
+        if "시제품" in value and "양산" not in value:
+            return "prototype"
+        if "양산" in value and "전망" in value and "시제품" not in value:
+            return "production_forecast"
+        return None
+    first, second = left["citations"][0], right["citations"][0]
+    return (first["filename"] == second["filename"] and first["chunk_id"] != second["chunk_id"]
+            and {stage(left), stage(right)} == {"prototype", "production_forecast"})
+
+
+def _restore_quoted_zero_orders(row):
+    if row["kind"] != "requirement":
+        return
+    for cite in row["citations"]:
+        for pair in _QUOTE_ORDER_PAIR.finditer(cite["quote"]):
+            role = pair["role"]
+            amount = pair[1].replace(",", "")
+            compact = re.sub(r"[\s,]", "", row["text"])
+            label = _QUOTE_QUANTITY
+            if pair.group().lstrip().startswith("추가"):
+                label = rf"(?:{label}|추가(?:수량|량)?)"
+            if not re.search(label + r"(?:은|는|이|가)?" + amount + r"개", compact):
+                continue
+            if re.sub(r"\s", "", role) in compact:
+                continue
+            row["text"] = row["text"].rstrip() + f" {role} 수량은 0개입니다."
+
+
 def _review_explicit_fields(rows, sources, pending, *, restore=False):
     """Preserve explicit source facts without inferring a new customer obligation."""
     for sid, src in sources.items():
@@ -729,8 +866,28 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                 continue
             note = _citation(_Quote(source_id=sid, quote=sentence), {sid: [source["text"]]}, known)
             candidates.append({"kind": "source_condition", "text": note["quote"], "citations": [note], "drawing_conditions": []})
+    # A standalone customer instruction may enumerate multiple fields in either order.
+    for sid, src in known.items():
+        if src.get("is_drawing"):
+            continue
+        for sentence in re.split(r"(?<=[.!?。])\s+|[\r\n]+", src["text"]):
+            sentence = sentence.strip()
+            if not re.fullmatch(r"[^|:：!?]+(?:기재|표시|기록|표기|명시)(?:하십시오|해\s*주십시오|해\s*주세요|해야\s*합니다)[.。]?", sentence):
+                continue
+            if not re.search(r"(?:에|에는)\s", sentence) or not re.search(r"(?:와|과|및|하고|,)\s", sentence):
+                continue
+            related = [r for r in candidates if r["kind"] == "requirement" and any(
+                c["chunk_id"] == src["chunk_id"] and sentence in c["quote"] for c in r["citations"])]
+            instruction = re.split(r"(?:하십시오|해\s*주십시오|해\s*주세요|해야\s*합니다)[.。]?$", sentence)[0]
+            if any(instruction in r["text"] for r in related):
+                continue
+            if len(related) == 1:
+                related[0]["text"] += " " + sentence
+            else:
+                cite = _citation(_Quote(source_id=sid, quote=sentence), {sid: [src["text"]]}, known)
+                candidates.append({"kind": "requirement", "text": sentence, "citations": [cite], "drawing_conditions": []})
     _review_explicit_fields(candidates, known, pending, restore=True)
-    result = _consolidate(client, candidates, _table_row_keys(known.values()), pending)
+    result = _consolidate(client, candidates, _table_row_keys(known.values()), pending, sources=known.values())
     by_chunk = {s["chunk_id"]: s for s in known.values()}
     use_notes = defaultdict(set)
     for row in result:
@@ -747,12 +904,16 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                     for rid in sorted(use_notes.get(doc, ())):
                         if rid not in row["source_requirement_ids"]:
                             row["source_requirement_ids"].append(rid)
+    for row in result:
+        _restore_quoted_zero_orders(row)
+    _restore_explicit_exclusions(result, by_chunk)
+    _review_submission_coverage(result, known, pending)
     _review_timing_coverage(result, known, pending)
     _review_explicit_fields(result, known, pending)
     return result
 
 
-def _consolidate(client, candidates, table_rows, pending=None):
+def _consolidate(client, candidates, table_rows, pending=None, *, sources=()):
     # Repeated input windows and drawing contexts may produce exact copies.
     unique = {}
     for row in candidates:
@@ -809,6 +970,8 @@ def _consolidate(client, candidates, table_rows, pending=None):
         parents[right] = left
         labels[left].update(labels[right])
 
+    chunks = {c["chunk_id"]: c for c in sources}
+    headers = drawing_headers(chunks.values())
     conflicts, dependencies = [], []
     for first, second in combinations_with_replacement(blocks, 2):
         items = first if first is second else first + second
@@ -831,7 +994,9 @@ def _consolidate(client, candidates, table_rows, pending=None):
             lroot, rroot = root(pair.left), root(pair.right)
             first_id, second_id = sorted((lroot, rroot), key=lambda k: int(k[1:]))
             merge(first_id, second_id)
-        conflicts.extend((p.left, p.right) for p in output.conflicting)
+        conflicts.extend((p.left, p.right) for p in output.conflicting
+                         if not _separate_quantity_stages(rows[p.left], rows[p.right])
+                         and not compatible_revision_notes(rows[p.left], rows[p.right], chunks, headers))
         for link in output.dependencies:
             demand, condition = link.requirement_id, link.condition_id
             # A link written the other way round still names one demand and one condition.

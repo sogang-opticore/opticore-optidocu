@@ -230,6 +230,72 @@ def _remove_restatements(client, questions, records):
     return result
 
 
+# Historical assignments must be attributable to a case passage. A reply author
+# and the department proposed for the current question are separate facts.
+_PAST_LEAD = re.compile(
+    r"(?:주관|주도|총괄)(?:을)?\s*(?:했(?:다|습니다|으며|고)|하였(?:다|습니다|으며|고)|했던)"
+    r"|(?:주관|주도|총괄)한\s*(?:이력|사례|기록|사실|전례)(?:이|가)?\s*"
+    r"(?:확인(?:된다|됐다|되었다|되어|됩니다)|있(?:다|어|습니다)|명시|기재)"
+    r"|주관\s*(?:부서|조직)?(?:였|이었)(?:다|습니다|으며)"
+    r"|주관(?:\s*부서)?(?:으로|로)\s*(?:지정|배정|기록)(?:됐|되었)(?:다|습니다|으며)"
+)
+
+
+def _ground_past_leads(rationale, history):
+    # Split on sentence boundaries, keeping identifiers, dimensions and quotes intact.
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", rationale)
+    revised = []
+    for sentence in sentences:
+        passages = [hit for hit in history if hit.get("case_id") and hit.get("text") and re.search(
+            rf"(?<![A-Za-z0-9_-]){re.escape(hit['case_id'])}(?![A-Za-z0-9_-])", sentence)]
+        historical = passages or re.search(r"과거|당시|이전 사례", sentence)
+        nominal_role = re.search(r"주관\s*부서[는은]\s+[^.,;!?]{1,30}?(?:이었다|였다|이다|입니다)(?=[.!?\s]|$)", sentence)
+        if not (_PAST_LEAD.search(sentence) or (historical and nominal_role)):
+            revised.append(sentence)
+            continue
+        if not historical and re.search(r"이번|현재 RFQ", sentence):
+            revised.append(sentence)
+            continue
+        # Return only the original wording for historical roles. Never transfer
+        # an assignment from a different actor, case or revision by matching keywords.
+        if passages:
+            revised.extend(f"{hit['case_id']} 인용 원문: «{hit['text']}»" for hit in passages)
+        else:
+            revised.append("과거 주관 부서는 해당 사례의 배정 원문을 확인해야 합니다.")
+    return " ".join(revised) if revised != sentences else rationale
+
+
+_SUPPORT_LIST = r"(?:협조\s*(?:부서|후보)(?:\s*(?:후보|목록))?|support_departments)"
+_EXCLUSION = (r"(?:(?:포함|제안|지정|선정|등록)하지\s*않(?:았다|았습니다|는다|습니다)"
+              r"|제외(?:했다|했습니다|한다|합니다|하였다|하였습니다))(?=$|[\s,])")
+
+
+def _excluded_support(rationale, active_support, directory):
+    """Match explicit exclusions from this proposal, scoped to the named department."""
+    if not active_support:
+        return []
+    names = "|".join(re.escape(name) for name in sorted(directory, key=len, reverse=True))
+    excluded = set()
+    for sentence in re.split(r"[.!?;\n]", rationale):
+        mentions = list(re.finditer(rf"(?<![가-힣A-Za-z0-9])(?:{names})", sentence))
+        for index, mention in enumerate(mentions):
+            department = mention.group()
+            if department not in active_support:
+                continue
+            end = mentions[index + 1].start() if index + 1 < len(mentions) else len(sentence)
+            clause = sentence[mention.end():end]
+            scope = sentence[:mention.start()]
+            periods = re.findall(r"과거|이전|당시|사례에서|H[0-9]+에서|이번|현재 제안|support_departments",
+                                 scope + clause)
+            if periods and periods[-1] not in {"이번", "현재 제안", "support_departments"}:
+                continue
+            if re.search(rf"{_SUPPORT_LIST}(?:에[서도는]*|[으]?로[는도]?)?\s*(?:{_EXCLUSION})", clause):
+                excluded.add(department)
+            elif re.search(rf"{_SUPPORT_LIST}에서\s*$", scope) and re.match(rf"(?:을|를)\s*(?:{_EXCLUSION})", clause):
+                excluded.add(department)
+    return [name for name in active_support if name in excluded]
+
+
 def _check_departments(primary, support, directory):
     if primary is not None and primary not in directory:
         raise ValueError("등록 조직 목록에 없는 주관 부서다")
@@ -273,6 +339,13 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
         hits = _history_for_question(search, question)
         payload = {"question": question, "departments": departments, "historical_cases": list(hits.values())}
         instruction = _ROUTE + (
+            " 과거 주관 사실은 해당 사례에서 부서와 역할을 함께 명시한 원문으로만 설명한다."
+            " 회신자와 검사·검토 참여 사실만 있으면 확인된 수행 내용만 서술한다."
+            " 과거 업무 기록과 이번 주관·협조 제안의 이유를 별도 문장에 쓴다."
+            " 배정 설명에는 이번 질문의 담당 업무와 그 판단에 필요한 근거만 적는다."
+            " 일정이 배정과 무관하면 일정이나 그 유무를 언급하지 않는다."
+            " 일정을 확인하는 질문은 제시된 날짜와 그때까지 요청한 행동을 연결한다."
+            " 필요한 날짜를 확인할 수 없으면 확인할 항목으로 남긴다. 질문에 날짜가 없다는 이유로 RFQ 전체에 일정이 없다고 단정하지 않는다."
             " 날짜마다 고객이 그때까지 요청한 행동과 대상을 확인한다. 회신이나 견적 제출 기한만 있으면"
             " 고객 회신·제출 책임을 맡는 부서를 근거에서 찾는다. 날짜만으로 생산 또는 납품 일정 검토를 추가하지 않는다."
             " 납품·출하 가능성을 묻는 경우에는 그 가능성을 판단하는 부서를 주관으로 검토한다."
@@ -303,6 +376,16 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                         decision.rationale = "주관 필드와 배정 설명이 재검토 후에도 달라 담당자가 배정을 확인해야 합니다."
                     else:
                         raise ValueError("주관 필드와 설명의 미지정 결론이 서로 다릅니다. 해당 질문의 근거를 다시 대조하세요.")
+                excluded = _excluded_support(decision.rationale, active_support, directory)
+                if excluded:
+                    names = ", ".join(excluded)
+                    if not attempt:
+                        raise ValueError(f"협조 목록에는 {names}이(가) 있지만 설명에서는 제외했습니다. "
+                                         "같은 근거로 이번 협조 목록과 설명을 다시 대조하세요.")
+                    active_support = [name for name in active_support if name not in excluded]
+                    decision.rationale = (f"담당자 확인 필요 — {names} 협조 여부. "
+                                          "재검토 후에도 목록과 설명이 달라 협조 제안을 보류했습니다. "
+                                          + decision.rationale)
                 if any(e not in hits for e in decision.evidence_ids):
                     raise ValueError("검색 결과에 없는 배정 근거 ID다")
                 if (decision.primary_department or active_support or conditional) and not decision.evidence_ids:
@@ -323,6 +406,8 @@ def propose(client: ModelClient, requirements: list[dict], departments: list[str
                 rf"(?<![A-Za-z0-9_-]){case_id}(?![A-Za-z0-9_-])", decision.rationale
             ):
                 evidence.append(evidence_id)
+        cited_history = [hits[key] for key in evidence if hits[key].get("case_id")]
+        decision.rationale = _ground_past_leads(decision.rationale, cited_history)
         qid = f"Q{len(questions) + 1:03d}"
         questions.append({
             "question_id": qid, "requirement_id": req_id, "question": question,

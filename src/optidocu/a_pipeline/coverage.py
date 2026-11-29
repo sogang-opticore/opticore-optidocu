@@ -145,9 +145,78 @@ def _project(client, requirements, questions, points, submissions):
             observed[pid, dept] = {**row, "department": dept, "submitted_by": reply["submitted_by"],
                                    "submission_ordinal": ordinal}
             if row["status"] == "answered":
+                quotes = list(row["quotes"])
+                if len(chosen) == 1:
+                    answer = reply["answer"].strip()
+                    for start, end in a5.sentence_spans(answer):
+                        sentence = answer[start:end]
+                        if a5._measurements(sentence)[0] and not any(sentence in q for q in quotes):
+                            quotes.append(sentence)
                 projected.append({**reply, "question_id": pid, "answer_status": "answered",
-                                  "submitted_context": reply["answer"], "quoted_answers": row["quotes"]})
+                                  "submitted_context": reply["answer"], "quoted_answers": quotes})
+            elif (row["status"] == "partial" and len(chosen) == 1 and points[pid]["kind"] == "customer"
+                  and len(points[pid]["departments"]) > 1 and reply["answer_status"] == "answered"):
+                # A partial reply is ineligible for release but its firm counts still need comparison.
+                answer = reply["answer"].strip()
+                quoted = [sentence for _, sentence, _ in _signed_counts(answer)]
+                if quoted:
+                    projected.append({**reply, "question_id": pid, "partial_coverage": True,
+                                      "submitted_context": answer, "quoted_answers": quoted})
     return observed, projected
+
+
+def _signed_counts(answer):
+    if a5._BOUNDS.search(answer) or re.search(r"예상|전망|미정|잠정|조건부|검토 중|경우|가정|희망 수량", answer):
+        return
+    for start, end in a5.sentence_spans(answer):
+        sentence = answer[start:end]
+        matches = list(re.finditer(r"(?<![A-Za-z0-9_.,+-])([0-9]+(?:,[0-9]{3})*)\s*개(?![월년])", sentence))
+        if len(matches) == 1 and re.search(r"(?:납품|공급|출하|생산|견적)(?:이? 가능합니다|합니다|하겠습니다)", sentence):
+            yield start, sentence, matches[0]
+
+
+def _compare_signed_counts(results, submissions):
+    """Compare like-for-like firm counts even when coverage marked one reply partial."""
+    comparisons = {}
+    for ordinal, reply in enumerate(submissions, 1):
+        targets = reply.get("target_point_ids", [])
+        if len(targets) != 1 or targets[0] not in results or reply["answer_status"] != "answered":
+            continue
+        point = results[targets[0]]
+        answer = reply["answer"].strip()
+        if point["kind"] != "customer":
+            continue
+        for start, sentence, count in _signed_counts(answer):
+            template = answer[:start + count.start(1)] + "{수량}" + answer[start + count.end(1):]
+            key = targets[0], " ".join(template.split())
+            claim = {"claim_id": f"signed-{ordinal}-{start}", "question_id": targets[0],
+                     "department": reply["department"], "text": sentence,
+                     "evidence_ids": reply.get("evidence_ids", []), "submitted_context": answer,
+                     "polarity": "unknown", "condition_quote": ""}
+            comparisons.setdefault(key, []).append((int(count[1].replace(",", "")), claim))
+    for (pid, _), entries in comparisons.items():
+        if len({value for value, _ in entries}) < 2:
+            continue
+        point = results[pid]
+        claims = [claim for _, claim in entries]
+        departments = {claim["department"] for claim in claims}
+        if len(departments) < 2:
+            continue
+        detail = ", ".join(f"{claim['department']} {value:,}개" for value, claim in entries)
+        message = f"같은 조건의 부서별 회신 수량이 다릅니다. {detail}. 적용 수량을 재확인해 주세요."
+        witnesses = {(c["department"], c["text"]) for c in claims}
+        already_compared = any(g["status"] == "conflict" and witnesses <= {
+            (c["department"], c["text"]) for c in g["claims"]} for g in point["groups"])
+        if not already_compared:
+            point["groups"].append({"group_id": f"{pid}-count-{len(point['groups']) + 1}", "relationship": "conflict",
+                                    "status": "conflict", "reason": message, "requery": message,
+                                    "scope_check": None, "claims": claims})
+        point["status"] = "conflict"
+        point["requery"].append(message)
+        for reviewer in point["reviewers"]:
+            for claim in claims:
+                if claim["department"] == reviewer["department"] and claim["text"] not in reviewer["quotes"]:
+                    reviewer["quotes"].append(claim["text"])
 
 
 def _source_conflicts(source_ids, requirements):
@@ -201,6 +270,15 @@ def _hold_mixed_customer_quotes(results):
                 p["status"] = "needs_review"
 
 
+def _add_reply_notices(point):
+    missing = point["missing_departments"]
+    if missing:
+        point["requery"].append(f"{', '.join(missing)} 부서의 회신을 기다리고 있습니다.")
+    for reviewer in point["reviewers"]:
+        if reviewer["status"] not in {"answered", "pending"}:
+            point["requery"].append(f"{reviewer['department']} 부서 회신 보완 요청. {reviewer['reason']}")
+
+
 def _question_summaries(questions, results):
     rows = []
     for qid, question in questions.items():
@@ -211,7 +289,7 @@ def _question_summaries(questions, results):
         rows.append({**question, "question_id": qid, "status": status,
                      "missing_departments": sorted({d for p in required for d in p["missing_departments"]}),
                      "clarification_departments": sorted({r["department"] for p in required for r in p["reviewers"]
-                                                          if r["status"] in {"uncertain", "partial"}}),
+                                                          if r["status"] not in {"answered", "pending"}}),
                      "unmapped_claim_ids": [cid for p in required for cid in p["unmapped_claim_ids"]],
                      "requery": list(dict.fromkeys(reason for p in required for reason in p["requery"])),
                      "point_ids": [p["point_id"] for p in all_points],
@@ -227,8 +305,9 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
     observed, projected = _project(client, requirements, questions, points, submissions)
     comparison = {pid: {"question": p["text"], "requirement_id": p["requirement_id"],
                         "departments": p["departments"], "kind": p["kind"]} for pid, p in points.items()}
-    assessments, cross, atoms = a5.assess_claims(client, comparison, projected)
+    assessments, cross, atoms = a5.assess_claims(client, comparison, projected, point_review=True)
     results = _point_results(points, assessments, observed)
+    _compare_signed_counts(results, submissions)
     for p in results.values():
         sources = set(p.get("source_requirement_ids", [])) | {p["requirement_id"]}
         sources.update(requirements[p["requirement_id"]].get("source_requirement_ids", []))
@@ -237,6 +316,8 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
             p["status"] = "source_conflict"
 
     _hold_mixed_customer_quotes(results)
+    for point in results.values():
+        _add_reply_notices(point)
     customer_items, targets, clarifications, eligible = [], [], {}, {}
     for rid, req in requirements.items():
         if not req.get("response_required", req.get("kind") not in {"drawing_identity", "source_condition"}):
@@ -266,19 +347,26 @@ def reconcile_requirements(client, requirement_rows, assignments, submissions):
         if status == "verified":
             for p in direct:
                 for group in p["groups"]:
-                    eligible[group["group_id"]] = (item, group)
+                    # Extra signed quantities are compared internally. Only coverage-approved
+                    # quotations may enter the customer draft.
+                    approved = {(r["department"], q) for r in p["reviewers"] for q in r["quotes"]}
+                    claims = [c for c in group["claims"] if (c["department"], c["text"]) in approved]
+                    if claims:
+                        eligible[group["group_id"]] = (item, {**group, "claims": claims})
         elif not conflicts:
             for p in relevant:
                 if p["status"] == "verified":
                     continue
                 answered = all(r["status"] == "answered" for r in p["reviewers"])
+                conflicting = {c["department"] for g in p["groups"] if g["status"] == "conflict" for c in g["claims"]}
                 for reviewer in p["reviewers"]:
-                    if reviewer["status"] == "pending" or (reviewer["status"] == "answered" and not answered):
+                    in_conflict = reviewer["department"] in conflicting
+                    if reviewer["status"] == "pending" or (reviewer["status"] == "answered" and not answered and not in_conflict):
                         continue
                     targets.append({"requirement_id": rid, "point_id": p["point_id"],
                                     "question_id": p["question_id"], "department": reviewer["department"],
                                     "message": p["text"], "reason": (
-                                        "; ".join(p["requery"]) if answered else reviewer["reason"])})
+                                        "; ".join(p["requery"]) if answered or in_conflict else reviewer["reason"])})
 
     chosen = a5.selected_claims(client, {gid: group for gid, (_, group) in eligible.items()})
     lines = ["요청하신 RFQ 검토 결과를 안내드립니다."]

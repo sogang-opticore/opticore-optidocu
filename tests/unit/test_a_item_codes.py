@@ -121,3 +121,11 @@ def test_a3_routing_and_a4_evidence_search_with_the_rfq_codes(tmp_path, monkeypa
     for call in purposes.values():
         assert "B-MP120" not in call["question"]          # the question itself has no part number …
         assert {"b-mp120", "dwg-b-mp120"} <= set(call["codes"])   # … but the search still uses the RFQ's codes
+
+
+@pytest.mark.parametrize("code", ["AB123", "123-AB"])
+def test_item_code_variants_can_lift_the_exact_item(code):
+    assert identifiers(f"대상: {code} · 12mm · 2026-09-01 · L01/L02") == [code.lower()]
+    assert identifiers(f"{code}의 도면") == [code.lower()]
+    passages = [code + "0", code + " 검사 기록"]
+    assert fusion("x", passages, [0.6, 0.5], identifiers(code))[0] == 1

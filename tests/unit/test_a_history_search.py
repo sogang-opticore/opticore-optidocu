@@ -176,3 +176,21 @@ def test_routing_rules_require_current_registered_company_scope(tmp_path):
     as_of = "2026-03-01T00:00:00Z"
     assert [rule["doc_id"] for rule in index.routing_rules("A", "X", as_of)] == ["valid"]
     assert index.routing_rules("A", "Y", as_of) == []
+
+
+def test_named_reference_requires_customer_revision_validity_and_target(tmp_path):
+    pytest.importorskip("numpy")
+    index = HistoryIndex(tmp_path / "refs.sqlite", embedder=Encoder())
+    def standard(doc, **kwargs):
+        return record(doc, kind="company_document", case="", **kwargs)
+
+    index.register("A", "X", [
+        standard("SPEC", revision="1.0"), standard("SPEC", revision="1.01"),
+        standard("OLD", effective_until="2026-01-02T00:00:00+09:00"),
+        standard("OTHER", scope_kind="specific", target="P-2"), standard("NO-RFQ"),
+    ])
+    hits = index.search("A", "X", "NO-RFQ/B SPEC/1.0", purpose="evidence",
+                        as_of="2026-01-03T00:00:00+09:00", codes=["P-1"],
+                        rfq_excerpts=("SPEC/1.0, OLD/B, OTHER/B",))
+    assert [(h["doc_id"], h["revision"]) for h in hits if h.get("rfq_named_reference")] == [("SPEC", "1.0")]
+    assert hits[0]["doc_id"] == "SPEC"

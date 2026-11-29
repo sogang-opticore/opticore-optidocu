@@ -23,7 +23,7 @@ def _drawing_directives(source):
             match = _DIRECTIVE.fullmatch(quote)
             if not match:
                 continue
-            subject = match["subject"].strip()
+            subject = re.sub(r"\s+(?:문의|질의)$", "", match["subject"].strip())
             # A short reference can point back to a more specific part in this paragraph.
             # Keep the qualifier so e.g. two kinds of contact surface are not conflated.
             if " " not in subject:
@@ -43,6 +43,14 @@ def _drawing_directives(source):
                             "origins": source.get("origins", []), "quote": quote}
 
 
+def _states_subject(mention, text):
+    for sentence in re.split(r"[.!?。\n]", text):
+        if (mention.search(sentence)
+                and not re.search(r"(?:별도|다른)\s*(?:요구|항목).{0,32}(?:함께\s*검토|참조|참고)", sentence)):
+            return True
+    return False
+
+
 def link_inquiry_contacts(requirements, sources):
     """Require a named recipient, an explicit topic and a matching original citation."""
     drawings = [directive for source in sources if source.get("is_drawing")
@@ -58,9 +66,9 @@ def link_inquiry_contacts(requirements, sources):
         quotes = [cite["quote"] for cite in row.get("citations", []) if cite.get("quote")
                   and any(cite["quote"] in source["text"] and
                           (not cite.get("chunk_id") or cite["chunk_id"] == source["chunk_id"])
-                          for source in by_filename[cite.get("filename")])]
-        contacts = [contact for topic, contact in drawings if topic.search(row["text"])
-                    and any(topic.search(quote) for quote in quotes)]
+                          for source in (by_filename[cite["filename"]] if cite.get("filename") else sources))]
+        contacts = [contact for topic, contact in drawings if _states_subject(topic, row["text"])
+                    and any(_states_subject(topic, quote) for quote in quotes)]
         if contacts:
             linked[row["requirement_id"]] = contacts
     return linked

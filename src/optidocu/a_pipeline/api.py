@@ -10,6 +10,7 @@ from optidocu.backend.schemas import ErrorEnvelope
 from optidocu.backend.service import ServiceError
 
 from . import a2, a3, a4, a5, export
+from .revisions import coordinate_comparisons
 from .contacts import draft_contact_context, link_inquiry_contacts
 from .history import HistoryIndex
 from .retrieval import identifiers
@@ -372,7 +373,9 @@ def _department_action(action, state, data, actor, backend, client):
             sources.add(question["requirement_id"])
         ids = {c["chunk_id"] for r in state["requirements"] if r["requirement_id"] in sources for c in r["citations"]}
         selected, excerpts = draft_contact_context(selected, state["requirements"], state["sources"], ids)
-        question = {**question, "review_points": selected}
+        question = {**question, "review_points": selected, "requirement_citations": {
+            r["requirement_id"]: r["citations"] for r in state["requirements"] if r["requirement_id"] in sources
+        }}
         if point_id:
             question = {**question, "requirement_id": points[point_id]["requirement_id"],
                         "question": points[point_id]["text"], "review_points": selected}
@@ -382,8 +385,11 @@ def _department_action(action, state, data, actor, backend, client):
             question = {**question, "question": question["question"] + "\n주관 담당 재질의: " + latest["message"]}
         index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
         evidence = index.search(state["company"], state["division"], question["question"],
-                                purpose="evidence", as_of=state["as_of"], codes=rfq_codes(state))
-        draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence)
+                                purpose="evidence", as_of=state["as_of"], codes=rfq_codes(state),
+                                rfq_excerpts=tuple(c["text"] for c in excerpts if c["chunk_id"] in ids))
+        comparisons = coordinate_comparisons(state["sources"], excerpts, question["question"])
+        draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence,
+                               comparisons=comparisons)
         draft["target_point_ids"] = [point_id] if point_id else list(points)
         if point_id:
             draft["point_id"] = point_id

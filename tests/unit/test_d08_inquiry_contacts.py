@@ -118,6 +118,45 @@ def test_d08_draft_preserves_radius_scope_and_document(source_text, question):
     assert MISSING in result["draft_text"]
     assert WRONG_SOURCE not in result["draft_text"]
     assert ASSUMED_OVERLAP not in result["draft_text"]
-    assert GOOD_QUESTION in result["open_questions"]
+    if question == ASSUMED_OVERLAP:
+        assert any(RADIUS in q and "검토 대상과 일치" in q and "R2±0.5도 적용" in q
+                   for q in result["open_questions"])
+    else:
+        assert GOOD_QUESTION in result["open_questions"]
     assert result["statements"][0]["text"] == "도면에 지정된 치수: " + RADIUS
     assert result["statements"][0]["citations"] == [{"source_id": "radius", "quote": RADIUS}]
+
+
+def test_contacts_follow_cited_subject_and_explicit_instruction():
+    directive = "실링부 문의는 기구팀·검사팀에 문의하십시오."
+    source = dict(chunk_id="d", filename="renamed.svg", is_drawing=True, text=directive)
+
+    def requirement(subject):
+        return dict(requirement_id=subject, text=subject, citations=[dict(quote=subject)])
+
+    rows = [requirement("실링부"), requirement("고정부")]
+    linked = link_inquiry_contacts(rows, [source])
+    assert list(linked) == ["실링부"]
+    assert linked["실링부"][0]["departments"] == ["기구팀", "검사팀"]
+    assert linked["실링부"][0]["quote"] == directive
+    assert not link_inquiry_contacts([requirement("실링부 검사는 별도 요구 A7을 함께 검토한다.")], [source])
+    assert not link_inquiry_contacts(rows, [dict(source, text="실링부 검사에는 기구팀·검사팀이 참여한다.")])
+    assert not link_inquiry_contacts([dict(rows[0], citations=[dict(quote="고정부")])], [source])
+
+
+@pytest.mark.parametrize("quote,correct_gap", [("좌측 모서리 R3±0.2", True), ("실링부 모서리 R3±0.2", False)])
+def test_radius_uses_cited_feature_and_actual_dimension(quote, correct_gap):
+    from optidocu.a_pipeline.a4 import _review_drawing_radius
+
+    chunks = [dict(chunk_id="d", is_drawing=True, filename="new.svg", text=quote),
+              dict(chunk_id="s", filename="request.txt", text="실링부 모서리 검토. 대상은 미지정.")]
+    rows = [dict(basis="customer_requirement", text="스케치에는 R3±0.2가 명시되어 있다.",
+                 citations=[dict(source_id="d", quote=quote)])]
+    original = "R3±0.2가 적용되는 모서리 외에 추가 대상은?"
+    gaps = [original]
+    _review_drawing_radius("실링부 모서리 검토", chunks, rows, gaps)
+    assert rows[0]["text"] == "도면에 지정된 치수: " + quote
+    assert (gaps[0] != original) == correct_gap
+    rows[0]["text"] = "스케치에는 R3±0.2가 명시되어 있다."
+    _review_drawing_radius("실링부 모서리 검토", [dict(chunks[0], is_drawing=False)], rows, [original])
+    assert rows[0]["text"].startswith("스케치")

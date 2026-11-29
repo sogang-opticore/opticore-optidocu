@@ -928,3 +928,145 @@ def test_omitted_explicit_condition_is_available_to_the_downstream_question(sour
                                   "reason": "명시된 요청", "source_requirement_ids": ["R001", "R002"]}]}]})
 
     assert _questions(Reviewer(), rows)
+
+
+@pytest.mark.parametrize("subject,verb", [("진동시험", "지정"), ("진동 시험", "요청"), ("검사성적서", "첨부")])
+def test_status_is_scoped_to_named_subject_and_customer(subject, verb):
+    from optidocu.a_pipeline.a2 import _explicit_statuses
+
+    name = subject.replace(" ", "")
+    particle = "를" if subject.endswith("서") else "을"
+    assert _explicit_statuses(f"이번 요청에는 별도의 {subject}{particle} {verb}하지 않습니다.")[name] == {False}
+    assert _explicit_statuses(f"고객이 {subject}{particle} {verb}합니다.")[name] == {True}
+    assert not _explicit_statuses(f"이전 요청에는 {subject}{particle} {verb}합니다.")
+    assert not _explicit_statuses(f"{subject}{particle} {verb}합니까?")
+
+
+@pytest.mark.parametrize("quote,partial", [
+    ("검사표에 온도와 습도를 기록하십시오.", "검사표에 온도를 기록하십시오."),
+    ("회차와 작업자를 일지에 기재하십시오.", "일지에 작업자를 기재하십시오."),
+])
+def test_preserve_enumerated_record_fields(quote, partial):
+    model = Scripted(("A2.extract", {"items": [item(partial, "S1", quote)]}))
+    row, = extract(model, [{"chunk_id": "doc", "text": quote}])
+    assert quote in row["text"] and row["citations"][0]["quote"] == quote
+
+
+@pytest.mark.parametrize(("order", "expected"), [
+    ("확정 주문 0", "확정 주문 수량은 0개입니다."),
+    ("확정 주문 수량 미기재", ""),
+    ("샘플 발주 0개", "샘플 발주 수량은 0개입니다."),
+    ("확정 주문 0.5개", ""),
+    ("확정 주문 0개가 아닙니다", ""),
+])
+def test_quoted_zero_order_in_requirement_body(order, expected):
+    quote = f"견적 수량 350개, {order}."
+    body = "견적 수량은 350개입니다."
+    client = Scripted(("A2.extract", {"items": [item(body, "S1", quote)]}))
+    row, = extract(client, [{"chunk_id": "quote", "text": quote}])
+    assert row["text"] == (body + " " + expected).rstrip()
+    assert row["citations"][0]["quote"] == quote
+
+
+@pytest.mark.parametrize(("body", "restored"), [
+    ("추가 350개는 기존 주문과 별개입니다.", True),
+    ("기존 주문 350개에 대해 문의합니다.", False),
+])
+def test_abbreviated_additional_quantity_preserves_its_order_status(body, restored):
+    quote = "추가견적총량350개, 확정주문0. 기존 주문 350개와 별개입니다."
+    client = Scripted(("A2.extract", {"items": [item(body, "S1", quote)]}))
+    row, = extract(client, [{"chunk_id": "quote", "text": quote}])
+    assert ("확정주문 수량은 0개" in row["text"]) == restored
+
+
+@pytest.mark.parametrize(("body", "missing"), [
+    ("제출기한은 금요일입니다.", ["팩스로 B-QA에 송부.", "검사 보고서와 비용 명세서 형식."]),
+    ("팩스로 B-QA에 제출하고 검사 보고서를 냅니다.", ["검사 보고서와 비용 명세서 형식."]),
+    ("팩스로 B-QA2에 제출하고 검사 보고서와 비용 명세서를 냅니다.", ["팩스로 B-QA에 송부."]),
+    ("팩스로 B-QA에 제출하고 검사 보고서와 비용 명세서를 냅니다.", []),
+])
+def test_submission_conditions_are_checked_against_body(body, missing):
+    source = "제출기한은 금요일입니다. 팩스로 B-QA에 송부. 검사 보고서와 비용 명세서 형식."
+    client = Scripted(("A2.extract", {"items": [item(body, "S1", source)]}))
+    pending = []
+    extract(client, [{"chunk_id": "request", "text": source}], pending=pending)
+    assert [p["proposed_citation"]["quote"] for p in pending] == missing
+
+
+@pytest.mark.parametrize("merge", [False, True])
+def test_submission_coverage_after_consolidation(merge):
+    deadline = "회신기한은 금요일입니다."
+    route = "전자우편으로 검토팀에 송부."
+    forms = "제안서 및 결과 보고서 양식."
+    source = " ".join([deadline, route, forms])
+    candidates = [item(text, "S1", source) for text in [deadline, route, "제안서 제출", "결과 보고서 제출"]]
+    equivalent = [{"left": "R001", "right": "R002"}] if merge else []
+    client = Scripted(("A2.extract", {"items": candidates}),
+                      ("A2.consolidate", {"equivalent": equivalent, "conflicting": []}))
+    pending = []
+    extract(client, [{"chunk_id": "request", "text": source}], pending=pending)
+    assert [p["text"] for p in pending] == ([route] if merge else [])
+
+
+@pytest.mark.parametrize('summary, missing', [
+    ('초도 부품을 보내 주세요.', True),
+    ('초도부품, 검사 사진을 보내 주세요.', True),
+    ('시험 기록과 검사사진 및 초도 부품을 보내 주세요.', False),
+])
+def test_listed_submission_body_coverage(summary, missing):
+    source = '요구ID: A17 · 내용: 초도 부품, 검사 사진 및 시험 기록 · 제출 시점: 입고 시'
+    client = Scripted(('A2.extract', {'items': [item(summary, 'S1', source)]}))
+    pending = []
+    extract(client, [{'chunk_id': 'row17', 'text': source}], pending=pending)
+    assert [(p['chunk_id'], p['proposed_citation']['quote']) for p in pending] == (
+        [('row17', source)] if missing else [])
+    if missing:
+        assert '시험 기록' in pending[0]['detail']
+
+
+def test_thousands_separator_is_not_a_submission_list():
+    source = '요구ID: B5 · 내용: 1,000개 · 제출 시점: 입고 시'
+    client = Scripted(('A2.extract', {'items': [item('입고 수량을 확인해 주세요.', 'S1', source)]}))
+    pending = []
+    extract(client, [{'chunk_id': 'request', 'text': source}], pending=pending)
+    assert not pending
+
+
+def test_listed_submission_checks_each_source_line():
+    from optidocu.a_pipeline.a2 import _review_submission_coverage
+
+    line = '내용: 검사 기록, 검사 사진 · 제출 시점: 입고 시'
+    other = '별도 품번의 검사 사진'
+    source = {'chunk_id': 'table', 'text': line + chr(10) + other}
+    rows = [{'kind': 'requirement', 'text': text, 'citations': [{'chunk_id': 'table', 'quote': quote}]}
+            for text, quote in [('검사 기록 제출', line), ('검사 사진 제출', other)]]
+    pending = []
+    _review_submission_coverage(rows, {'S1': source}, pending)
+    assert len(pending) == 1
+    assert pending[0]['proposed_citation']['quote'] == line
+    assert pending[0]['detail'].endswith('검사 사진')
+    rows[1]['citations'][0]['quote'] = line
+    pending = []
+    _review_submission_coverage(rows, {'S1': source}, pending)
+    assert not pending
+
+
+def test_same_paragraph_exclusion_keeps_its_own_quote():
+    main = "표면 검사 방법을 회신한다."
+    excluded = "이번 요청에는 별도의 염수분무시험을 지정하지 않는다."
+    source = {"chunk_id": "spec", "text": main + " " + excluded}
+    row, = extract(Scripted(("A2.extract", {"items": [item(main, "S1", main)]})), [source])
+    assert excluded in row["text"]
+    assert any(c["quote"] == excluded for c in row["citations"])
+
+
+def test_quantity_stages_leave_same_stage_disputes_intact():
+    from optidocu.a_pipeline.a2 import _separate_quantity_stages
+
+    def row(key, meaning):
+        return {"citations": [{"filename": "schedule", "chunk_id": key, "quote": f"수량의 뜻: {meaning} · 수량: 32개"}]}
+
+    sample = row("a", "시제품 납품양품")
+    forecast = row("b", "후속 양산전망")
+    assert _separate_quantity_stages(sample, forecast)
+    assert not _separate_quantity_stages(sample, row("b", "시제품 납품양품"))

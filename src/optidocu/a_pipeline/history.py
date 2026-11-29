@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections import Counter
 from array import array
@@ -145,7 +146,8 @@ class HistoryIndex:
         return rules
 
     def search(self, company: str, division: str, question: str, *, purpose: str,
-               as_of: datetime | str, limit: int = 5, codes: list[str] | tuple = ()) -> list[dict]:
+               as_of: datetime | str, limit: int = 5, codes: list[str] | tuple = (),
+               rfq_excerpts: tuple[str, ...] = ()) -> list[dict]:
         """codes: item codes of the RFQ (retrieval.identifiers) that rank same-item history higher."""
         if purpose not in {"routing", "evidence"} or not question.strip() or limit < 1:
             raise ValueError("Search requires a question, purpose and positive limit.")
@@ -168,6 +170,26 @@ class HistoryIndex:
         # Without codes the call is exactly the previous one, so existing rankings are unchanged.
         extra = {"codes": list(codes)} if codes else {}
         ranking = fusion(question, [r["passage"] for r in rows], similarities, **extra)
+        # Prefer the exact revision named by the customer, within the time-filtered pool.
+        referenced = set()
+        if purpose == "evidence" and rfq_excerpts:
+            priorities = {}
+            for index in ranking:
+                record = json.loads(rows[index]["payload"])
+                if record["kind"] != "company_document" or not record.get("revision"):
+                    continue
+                if record.get("target") and not any(
+                    code.strip().casefold() == record["target"].strip().casefold() for code in codes
+                ):
+                    continue
+                ref = re.escape(record["doc_id"]) + r"\s*/\s*" + re.escape(record["revision"])
+                pattern = re.compile(r"(?<![A-Za-z0-9_.-])" + ref + r"(?![A-Za-z0-9_-]|\.[A-Za-z0-9])")
+                if any(pattern.search(text) for text in rfq_excerpts):
+                    priorities[index] = 0 if pattern.search(question) else 1
+            if priorities:
+                best = min(priorities.values())
+                referenced = {i for i, priority in priorities.items() if priority == best}
+                ranking = sorted(ranking, key=lambda index: index not in referenced)
         hits: list[dict] = []
         seen = set()
         for index in ranking:
@@ -179,6 +201,8 @@ class HistoryIndex:
             seen.add(key)
             record = json.loads(row["payload"])
             record.setdefault("scope_kind", "unspecified")  # Entries registered before scope metadata.
+            if index in referenced:
+                record["rfq_named_reference"] = True
             hits.append({**record, "evidence_id": row["id"]})
             if purpose == "routing" and len(hits) == limit:
                 break
@@ -193,7 +217,7 @@ class HistoryIndex:
                 for i in reversed(range(len(selected))):
                     hit = selected[i]
                     target = hit["target"]
-                    if hit["kind"] != "company_document":
+                    if hit["kind"] != "company_document" or hit.get("rfq_named_reference"):
                         continue
                     if target and (contains_target(question, target) or
                                    any(code.casefold() == target.strip().casefold() for code in codes)):

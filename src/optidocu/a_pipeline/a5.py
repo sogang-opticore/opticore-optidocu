@@ -160,6 +160,9 @@ def _verify(group: Group, atoms: dict, expected: set[str], scope: dict | None, *
         return "needs_review", "조건 인용이 제출된 문장과 일치하지 않습니다."
     conditions = {r.condition_quote.strip().casefold() for r in refs}
     same_scope = len(conditions) == 1 or bool(scope and scope["verified_relation"] == "same")
+    if any(e.get("partial_coverage") for e in entries) and len(entries) > 1:
+        if not (scope and scope["verified_relation"] == "same"):
+            return "needs_review", "부분 회신과 다른 부서 회신이 같은 대상과 조건인지 확인해 주세요."
     if group.relationship == "conflict":
         if len({e["department"] for e in entries}) < 2 or not same_scope:
             return "needs_review", "동일한 조건에서 부서의 답변이 충돌하는지 확인해야 합니다."
@@ -235,6 +238,8 @@ def _collect(questions: dict, submissions: list[dict]) -> tuple[dict, dict]:
                 cid = f"C{len(atoms) + 1}"
                 atoms[cid] = {"claim_id": cid, "question_id": qid, "department": department,
                               "text": sentence.strip(), "evidence_ids": reply.get("evidence_ids", [])}
+                if reply.get("partial_coverage"):
+                    atoms[cid]["partial_coverage"] = True
                 if "submitted_context" in reply:
                     atoms[cid]["submitted_context"] = reply["submitted_context"]
     return accepted, atoms
@@ -245,7 +250,7 @@ def _comparison_key(group: Group) -> tuple:
     return group.question_id, group.relationship, group.customer_suitable, claims
 
 
-def assess_claims(client: ModelClient, questions: dict, submissions: list[dict]):
+def assess_claims(client: ModelClient, questions: dict, submissions: list[dict], *, point_review=False):
     """Compare grounded facts; the point-level caller provides the complete original reply for context."""
     accepted, atoms = _collect(questions, submissions)
     mapped = (client.complete("A5.compare", _MAP, {"questions": questions, "claims": list(atoms.values())}, Mapping)
@@ -306,7 +311,7 @@ def assess_claims(client: ModelClient, questions: dict, submissions: list[dict])
             issues.append("일부 회신 문장이 누락되거나 중복되어 원문 대조가 필요합니다.")
         if clarify:
             issues.append(f"{', '.join(clarify)} 부서에서 추가 확인을 요청했습니다.")
-        if missing:
+        if missing and not point_review:
             issues.append(f"{', '.join(missing)} 부서의 회신을 기다리고 있습니다.")
         status = "conflict" if any(g["status"] == "conflict" for g in [*groups, *compared]) else (
             "pending" if missing else "needs_review" if issues else "verified")
