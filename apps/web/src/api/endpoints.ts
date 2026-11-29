@@ -57,6 +57,7 @@ export const startWorkflow = (intakeId: string, body: { company: string; divisio
 
 export type WorkflowAction =
   | 'a2'
+  | 'a2/review'
   | 'a3/propose'
   | 'a3/confirm'
   | 'a4/draft'

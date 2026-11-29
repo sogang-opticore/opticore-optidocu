@@ -324,6 +324,7 @@ export interface SourceWarning {
   filename?: string
   text?: string
   proposed_citation?: { quote?: string }
+  review_options?: { citation: Citation; covered_by: string[]; drawing_reference: boolean }
   reason?: string
   code?: string
   detail?: string
@@ -345,6 +346,7 @@ export interface WorkflowView {
   owner?: string
   drawing_ids?: string[]
   warnings?: SourceWarning[]
+  a2_reviews?: { revision: number; actor: string; decision: 'covered' | 'drawing_reference'; requirement_id?: string | null; rationale: string; citation: Citation }[]
   events?: WorkflowEvent[]
   trace?: ModelTrace[]
   previous_reports?: Report[]

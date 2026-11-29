@@ -59,6 +59,7 @@ export const BASIS_LABELS: Record<string, string> = {
 /** What each step does while the page waits (model calls take seconds to minutes). */
 export const ACTION_PROGRESS: Record<string, string> = {
   a2: '원문에서 고객 요구를 추출하는 중',
+  'a2/review': '원문 검토 판정을 기록하는 중',
   'a3/propose': '과거 사례를 찾아 부서 배정을 제안하는 중',
   'a3/confirm': '배정을 확정하는 중',
   'a4/draft': '근거를 찾아 회신 초안을 만드는 중',
