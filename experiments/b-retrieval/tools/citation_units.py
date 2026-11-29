@@ -154,6 +154,7 @@ def main(argv=None):
     parser.add_argument("--work", type=Path, default=REPO / "artifacts/b-retrieval/work")
     parser.add_argument("--reranker", type=Path, default=REPO / "artifacts/models/ko-reranker-onnx")
     parser.add_argument("--selectors", default=",".join(SELECTORS))
+    parser.add_argument("--json", type=Path, help="결과 JSON(기본 <폴더>/units.json)")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
 
@@ -254,17 +255,18 @@ def main(argv=None):
     for unit, k, expand in BUDGET:
         cells, chars_all, counts_all, record = [], [], [], {"unit": unit, "k": k, "expand": expand}
         for kind in selectors:
-            done, chars, counts, spread_done = 0, [], [], 0
+            done, chars, counts, spread_done, by_mode = 0, [], [], 0, {}
             for qid, q in questions.items():
                 chosen = allocate(kind, q["mode"], prepared[qid]["units"][unit], prepared[qid]["loose"], k)
                 ok, size, count = complete(qid, chosen, expand)
                 done += ok
                 spread_done += ok and qid in spread
+                by_mode[q["mode"]] = by_mode.get(q["mode"], 0) + ok
                 chars.append(size)
                 counts.append(count)
             chars_all += chars
             counts_all += counts
-            record[kind] = {"complete": done, "spread": spread_done, "chars": summary(chars), "sentences": summary(counts)}
+            record[kind] = {"complete": done, "by_mode": by_mode, "spread": spread_done, "chars": summary(chars), "sentences": summary(counts)}
             cells.append(f"{done} · {statistics.median(chars):,.0f}자")
         c, n = summary(chars_all), summary(counts_all)
         print(f"| {unit} | {k} | {expand} | " + " | ".join(cells) + f" | {c['p95']:,} / {c['max']:,} | {n['median']:.0f} / {n['max']} |")
@@ -297,7 +299,7 @@ def main(argv=None):
             cells.append(f"{top1} / {union} / {oracle} ({s_top1} / {s_union} / {s_oracle})")
         print(f"| {unit} | {expand} | " + " | ".join(cells) + f" | {statistics.median(chars_all):,.0f}자 |")
         results["top3"].append(record)
-    (args.folder / "units.json").write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (args.json or args.folder / "units.json").write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 
 
