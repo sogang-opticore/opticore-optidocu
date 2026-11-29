@@ -995,3 +995,46 @@ def test_submission_coverage_after_consolidation(merge):
     pending = []
     extract(client, [{"chunk_id": "request", "text": source}], pending=pending)
     assert [p["text"] for p in pending] == ([route] if merge else [])
+
+
+@pytest.mark.parametrize('summary, missing', [
+    ('초도 부품을 보내 주세요.', True),
+    ('초도부품, 검사 사진을 보내 주세요.', True),
+    ('시험 기록과 검사사진 및 초도 부품을 보내 주세요.', False),
+])
+def test_listed_submission_body_coverage(summary, missing):
+    source = '요구ID: A17 · 내용: 초도 부품, 검사 사진 및 시험 기록 · 제출 시점: 입고 시'
+    client = Scripted(('A2.extract', {'items': [item(summary, 'S1', source)]}))
+    pending = []
+    extract(client, [{'chunk_id': 'row17', 'text': source}], pending=pending)
+    assert [(p['chunk_id'], p['proposed_citation']['quote']) for p in pending] == (
+        [('row17', source)] if missing else [])
+    if missing:
+        assert '시험 기록' in pending[0]['detail']
+
+
+def test_thousands_separator_is_not_a_submission_list():
+    source = '요구ID: B5 · 내용: 1,000개 · 제출 시점: 입고 시'
+    client = Scripted(('A2.extract', {'items': [item('입고 수량을 확인해 주세요.', 'S1', source)]}))
+    pending = []
+    extract(client, [{'chunk_id': 'request', 'text': source}], pending=pending)
+    assert not pending
+
+
+def test_listed_submission_checks_each_source_line():
+    from optidocu.a_pipeline.a2 import _review_submission_coverage
+
+    line = '내용: 검사 기록, 검사 사진 · 제출 시점: 입고 시'
+    other = '별도 품번의 검사 사진'
+    source = {'chunk_id': 'table', 'text': line + chr(10) + other}
+    rows = [{'kind': 'requirement', 'text': text, 'citations': [{'chunk_id': 'table', 'quote': quote}]}
+            for text, quote in [('검사 기록 제출', line), ('검사 사진 제출', other)]]
+    pending = []
+    _review_submission_coverage(rows, {'S1': source}, pending)
+    assert len(pending) == 1
+    assert pending[0]['proposed_citation']['quote'] == line
+    assert pending[0]['detail'].endswith('검사 사진')
+    rows[1]['citations'][0]['quote'] = line
+    pending = []
+    _review_submission_coverage(rows, {'S1': source}, pending)
+    assert not pending

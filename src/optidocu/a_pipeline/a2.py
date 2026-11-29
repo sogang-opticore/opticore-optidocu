@@ -63,7 +63,7 @@ class _Comparison(BaseModel):
     dependencies: list[_Dependency] = Field(default_factory=list)
 
 
-_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 기한과 함께 제출 경로·수신처·지정 산출물이나 서식이 있으면 각각 요구 본문에 남긴다. 이미 다른 요구 본문과 원문 인용에 있는 동일 조건은 반복하지 않는다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
+_EXTRACT = """고객 RFQ 요구의 원자적 체크리스트를 한국어로 추출한다. 표 한 행에 납품 대상과 식별 정보·측정값·증빙 문서가 열거되면 각 조건과 제출 시점을 본문에 보존한다. 기한과 함께 제출 경로·수신처·지정 산출물이나 서식이 있으면 각각 요구 본문에 남긴다. 이미 다른 요구 본문과 원문 인용에 있는 동일 조건은 반복하지 않는다. 견적·전망·주문을 나눠 제시한 수량표는 각 수량의 용도를 요약에 남긴다. 명시된 0도 값이므로 단위와 주문 상태를 보존하고, 미기재나 미확정에서 0을 추정하지 않는다. 메일 본문, 표의 각 행과 첨부에서
 고객이 실제로 요청한 모든 독립된 행동·산출물·회신 조건을 분리한다. 품번, 수치, 단위, 조건, 기한을
 정확히 보존하고 현재 조직이나 정답을 추측하지 않는다. 같은 문장에서 수량과 성적서처럼 독립적으로
 답할 수 있는 요청은 각각 항목으로 만든다. 제출·납품 요청과 제출·납품 가능 여부 문의를 구분한다.
@@ -416,14 +416,47 @@ def _mentions_timing(text, subject, step, when):
     return re.search(rf"{target}\s+{timing}|{timing}(?:에)?\s+(?:도면\s+)?{target}(?![가-힣])", text)
 
 
+def _record_submission_gap(pending, sid, src, clause, detail):
+    if pending is None:
+        raise ModelError(detail + " " + clause)
+    if not any(p.get("chunk_id") == src["chunk_id"] and p.get("text") == clause for p in pending):
+        pending.append({"reason": "a2_pending_review", "status": "pending_review",
+                        "text": clause, "detail": detail, "chunk_id": src["chunk_id"],
+                        "document_id": src.get("document_id"), "filename": src.get("filename"),
+                        "origins": src.get("origins", []),
+                        "proposed_citation": {"source_id": sid, "quote": clause}})
+
+
+def _listed_submission_gap(line, grounded):
+    fields = {}
+    for cell in re.split(r'\s+·\s+', line):
+        key, sep, value = cell.partition(':')
+        if sep:
+            fields[key.strip()] = value.strip()
+    if not fields.get('제출 시점'):
+        return []
+    parts = re.split(r'(?<![0-9]),|,(?![0-9])|\s+및\s+', fields.get('내용', ''))
+    if len(parts) < 2:
+        return []
+    summaries = [''.join(body.split()).casefold() for body, quote in grounded
+                 if line in quote or quote in line]
+    return [part for part in parts if part and not any(
+        ''.join(part.split()).casefold() in body for body in summaries)]
+
+
 def _review_submission_coverage(rows, sources, pending):
-    """Compare explicit dispatch and form clauses against grounded requirement bodies."""
+    """Check listed deliverables, dispatch instructions and required forms after consolidation."""
     for sid, src in sources.items():
         if src.get("is_drawing"):
             continue
-        bodies = [row["text"] for row in rows if row["kind"] == "requirement" and any(
-            c["chunk_id"] == src["chunk_id"] for c in row["citations"])]
+        grounded = [(row["text"], citation["quote"]) for row in rows if row["kind"] == "requirement"
+                    for citation in row["citations"] if citation["chunk_id"] == src["chunk_id"]]
+        bodies = [body for body, _ in grounded]
         for line in src["text"].splitlines():
+            missing = _listed_submission_gap(line, grounded)
+            if missing:
+                detail = "열거된 항목의 본문 보존 여부를 확인해 주세요. 확인 대상: " + ", ".join(missing)
+                _record_submission_gap(pending, sid, src, line, detail)
             if not re.search(r"(?:제출|회신|응답|송부)\s*(?:기한|마감)", line):
                 continue
             for clause in re.split(r"(?<=[.。])\s+|;\s*", line):
@@ -445,14 +478,7 @@ def _review_submission_coverage(rows, sources, pending):
                 if covered:
                     continue
                 detail = "제출 조건이 요구 본문에 보존됐는지 확인해 주세요."
-                if pending is None:
-                    raise ModelError(detail + " " + clause)
-                if not any(p.get("chunk_id") == src["chunk_id"] and p.get("text") == clause for p in pending):
-                    pending.append({"reason": "a2_pending_review", "status": "pending_review",
-                                    "text": clause, "detail": detail, "chunk_id": src["chunk_id"],
-                                    "document_id": src.get("document_id"), "filename": src.get("filename"),
-                                    "origins": src.get("origins", []),
-                                    "proposed_citation": {"source_id": sid, "quote": clause}})
+                _record_submission_gap(pending, sid, src, clause, detail)
 
 
 def _review_timing_coverage(rows, sources, pending):
