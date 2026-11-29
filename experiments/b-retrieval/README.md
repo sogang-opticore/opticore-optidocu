@@ -1,8 +1,10 @@
-# B 챗봇 검색 평가 · 개발 150문항
+# B 챗봇 검색 평가 · 개발·검증 각 150문항
 
 5번 담당자는 개발용 RFQ 8건의 같은 질문 150개에 통합 검색, 통합 순위의 출처별 선별, 출처별 독립 검색을 적용한다. 세 방식과 청크 길이·RRF 상수의 조합, 비교 순서와 의사결정 기준은 [5번 실험 계획](PLAN.md)에 있다. 검색 비교 결과는 실험을 실행한 뒤 작성한다.
 
-설정 선택을 마친 뒤 사용할 검증셋은 RFQ 8건, 150문항이다. 개발과 같은 채점기에서 분할 인자를 `validation`으로 지정한다. 서버에서 검증 자료는 `/home/ubuntu/team-workspaces/dev8-lab/b-retrieval-v1.2/validation`에 있다. [검증 질문·정답·카탈로그 및 파일 지문](../../datasets/automotive-rfq/evaluation/b-retrieval/v1.2/validation/)
+검증셋도 RFQ 8건, 150문항이다. 이력·RFQ·인용 담당자는 각 실험에서 고른 후보와 기준 방식을 검증 질문에 적용해 비교할 수 있다. 실험별 목적과 진행 예시, 개발·검증을 전환하는 명령은 [3인 실험 실행안](NUM5_EXPERIMENTS.md)에 있다.
+
+서버의 검증 자료는 `/home/ubuntu/team-workspaces/dev8-lab/b-retrieval-v1.2/validation`에 있다. [저장소의 검증 데이터와 파일 지문](../../datasets/automotive-rfq/evaluation/b-retrieval/v1.2/validation/)
 
 ## 파일과 버전
 
