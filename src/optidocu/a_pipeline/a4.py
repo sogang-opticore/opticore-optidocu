@@ -402,6 +402,33 @@ def _restore_recording_instructions(statements, sources):
     return result
 
 
+def _submission_source_rows(row, sources, missing, points):
+    """Recover verbatim submission instructions when a form ID needs a second source."""
+    if row["basis"] != "customer_requirement" or not all(
+            sources[c["source_id"]]["kind"] == "current_rfq" for c in row["citations"]):
+        return []
+    names = re.compile(r"[가-힣]*(?:답변표|요구표|견적서|성적서|신청서|보고서|양식|서식)")
+    action = re.compile(r"제출|회신|송부|보내")
+    cited = " ".join(c["quote"] for c in row["citations"])
+    shared = set(names.findall(row["text"])) & set(names.findall(cited))
+    if not shared or not action.search(cited) or not any(
+            missing <= _technical_details(p["text"]) and action.search(p["text"])
+            and shared.intersection(names.findall(p["text"])) for p in points):
+        return []
+    matches = []
+    for source in sources.values():
+        if source["kind"] != "current_rfq" or source.get("current_use") == "reference_only":
+            continue
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", source["text"]):
+            if (missing <= _technical_details(sentence) and shared.intersection(names.findall(sentence))
+                    and action.search(sentence)):
+                matches.append({"source_id": source["source_id"], "quote": sentence.strip()})
+    if len(matches) != 1:
+        return []
+    return [{"basis": row["basis"], "text": c["quote"], "citations": [c]}
+            for c in [*row["citations"], *matches]]
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -539,6 +566,10 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         if missing:
             passages = [sources[c["source_id"]]["text"] for c in row["citations"]]
             if missing.difference(*map(_technical_details, passages)):
+                recovered = _submission_source_rows(row, sources, missing, question.get("review_points", []))
+                if recovered:
+                    statements.extend(recovered)
+                    continue
                 gaps.append(f"{department}에서 식별자·치수 {', '.join(sorted(missing))}의 원문 근거를 확인해 주세요.")
                 continue
             for citation, passage in zip(row["citations"], passages):
