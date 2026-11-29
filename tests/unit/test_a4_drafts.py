@@ -297,6 +297,9 @@ def test_draft_keeps_scope_of_the_quoted_source(claim, quote, keep):
     ("희망 납품일이 명시되지 않았습니다.", "시제품 도착 희망일 2027-01-12", True),
     ("납기일이 미기재 상태입니다.", "납기일이 미기재 상태입니다.", False),
     ("납품일의 선행조건이 명시되지 않았습니다.", "납기 7월", False),
+    ("도착일과 그에 필요한 선행조건이 고객 요청에 명시되지 않았다.", "Z-91 도착 희망일 3월 8일", True),
+    ("납기 및 전제 조건은 원문에 미기재", "B-22 희망 납기 8월 9일", True),
+    ("납기는 8월 9일이고 선행조건은 원문에 미기재", "B-22 희망 납기 8월 9일", False),
     ("희망 납품일은 제안 일정이다.", "도착 희망일 2027-01-12", False),
 ])
 def test_scope_of_delivery_and_commercial_fields(claim, quote, flagged):

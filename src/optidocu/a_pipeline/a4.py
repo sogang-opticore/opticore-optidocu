@@ -261,7 +261,10 @@ def _missing_delivery_date(text):
     no_date = r"(?:미기재|미명시|없|(?:제시|명시|기재|표시)되지|(?:제시|명시|기재|표시)되어\s*있지)"
     direct = r"(?:이|가|은|는|도)?\s*(?:(?:구체적|명시적)(?:으로)?\s*)?"
     qualified = r"[^.!?\n]{0,55}(?:일자|날짜|일정|일시)[^.!?\n]{0,18}"
-    return re.search(delivery + "(?:" + direct + "|" + qualified + ")" + no_date, text)
+    paired = r"(?:과|와|\s+및)\s*(?:그에\s*필요한\s*)?(?:선행|전제)\s*조건"
+    source = r"(?:(?:고객\s*)?(?:요청(?:서)?|원문|사양서)(?:에서|에)(?:는|도)?\s*)?"
+    subject = rf"(?:{paired})?{direct}{source}"
+    return re.search(rf"{delivery}(?:{subject}|{qualified}){no_date}", text)
 
 
 
