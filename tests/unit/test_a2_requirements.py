@@ -107,6 +107,57 @@ def test_drawings_require_traceable_explicit_review_request():
     assert [c["chunk_id"] for c in result[1]["citations"]] == ["drawing", "mail"]
 
 
+@pytest.mark.parametrize(("note", "accepted"), [
+    ("H2: Ø6±0.1", False),
+    ("H2 위치 (30, 10)", False),
+    ("측정 기준점 H2", False),
+    ("검사 홀 좌표 (30, 10)", False),
+    ("검토 이력: 완료", False),
+    ("참고용 검사 결과 (확인 불필요)", False),
+    ("H2 측정 결과 회신 요청 없음", False),
+    ("inspection point / reference measurement H2", False),
+    ("Do not inspect the reference hole H2.", False),
+    ("H2 검토 결과를 회신하십시오.", True),
+    ("H2 위치는 반드시 확인할 것.", True),
+    ("전개 길이·벤드얼로언스·금형 보정값은 공급사 검토 대상이다.", True),
+    ("폭 치수는 확인 불필요. H2 치수는 별도로 측정해 주세요.", True),
+    ("Inspect H2 and record the value.", True),
+    ("Please verify H2 position and report the result.", True),
+])
+def test_drawing_review_request_must_offer_more_than_a_dimension(note, accepted):
+    dimension = "H2: Ø6±0.1"
+    sources = [{"chunk_id": "hole", "text": dimension, "is_drawing": True}]
+    request_id = "S1"
+    if note != dimension:
+        sources.append({"chunk_id": "note", "text": note, "is_drawing": True})
+        request_id = "S2"
+    candidate = item("H2: Ø6±0.1 검토", "S1", dimension, "drawing_review",
+                     {"source_id": request_id, "quote": note})
+    pending = []
+    rows = extract(Scripted(("A2.extract", {"items": [candidate]})), sources, pending=pending)
+    if accepted:
+        assert not pending
+        assert [c["chunk_id"] for c in rows[0]["citations"]] == ["hole", "note"]
+    else:
+        assert not rows
+        assert pending[0]["review_request"] == candidate["review_request"]
+
+
+def test_d07_hole_position_can_use_the_drawing_report_instruction():
+    location = "특성: H2 · x mm: 35±0.15 · y mm: 24±0.15 · 요구: Ø5.5±0.10"
+    instruction = "기준 A에 대한 바닥각도와 세 홀 위치를 치수성적서에 기록한다."
+    candidate = item("H2 위치를 치수성적서에 기록한다.", "S1", location, "drawing_review",
+                     {"source_id": "S2", "quote": instruction})
+    pending = []
+    rows = extract(Scripted(("A2.extract", {"items": [candidate]}),
+                            ("A2.consolidate", {"equivalent": [], "conflicting": []})),
+                   [{"chunk_id": "L15", "is_drawing": True, "text": location},
+                    {"chunk_id": "L19", "is_drawing": True, "text": instruction}], pending=pending)
+    review, = [row for row in rows if row["kind"] == "drawing_review"]
+    assert not pending
+    assert [c["chunk_id"] for c in review["citations"]] == ["L15", "L19"]
+
+
 def test_drawing_pass_skips_requests_repeated_from_its_context():
     # A real DeepSeek run (D04, 2026-11-23) answered the drawing pass by re-extracting every mail request it got
     # as context; those repeats cited ids outside the drawing batch and failed the whole A2 step twice.

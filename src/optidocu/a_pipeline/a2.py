@@ -81,7 +81,7 @@ context는 앞선 메일·첨부에 실제로 등장한 요청 인용이다. con
 
 _MAINTAINED_DRAWING_CONDITIONS = """이번 sources는 도면뿐이다. 일반 도면 항목은 drawing_identity 또는 drawing_review로 기록한다. 도면을 읽을 때 따를 자료 우선순위와 이 도면으로 입증할 수 없는 사항은 source_condition으로 빠짐없이 기록한다. 같은 주석 안에 두 제한이 있으면 양쪽을 함께 인용한다. 독립 회신 요구를 생성하지 않는다. context의 유지 요청마다 대응하는 도면 조건을 찾아 kind=drawing_review로 기록하고 review_request에 그 요청의 source_id와 quote를 넣는다. 고객이 소재·형상·치수 등 특정 대상을 유지하도록 명시한 경우 해당 요청과 도면을 대조한다.
 요청 대상에 직접 대응하는 기준값·공차·적용 시점이 도면에 있으면 drawing_review의 text에 함께 기록한다.
-citation에는 대응을 보여주는 도면 원문을, review_request에는 유지 요청 원문을 인용한다.
+citation에는 대응을 보여주는 도면 원문을, review_request에는 고객이 확인·유지·회신 등을 요청하는 구절을 인용한다. 도면 자체의 주석을 요청으로 인용할 때는 검토할 행동까지 포함한다. 좌표·공차·형상 표기만 있는 행은 요청을 입증하지 못한다.
 도면 인용 한 곳에서 확인되는 사실만 한 항목에 쓴다. 개별 형상 행의 위치와 명목치는 단위가 좌표 앞에 적힌 경우를 포함해 도면 행의 표기를 그대로 복사한다. 명시된 각 형상의 위치·명목치를 유지 요청의 조건으로 남기고, 별도 행의 공차는 그 행에 적힌 대상 명칭 그대로 별도 조건으로 추출한다. 다른 대상의 조건을 옮기거나 관련 요청이 없는 치수를 새 요구로 만들지 않는다."""
 
 _SUPPORTING_QUOTES = """일반 요구의 같은 납품·행동에 속한 조건이 서로 다른 원문에 있으면 주된 요청을 citation에, 추가 사실을 직접 뒷받침하는 현재 sources의 원문을 supporting_citations에 넣는다. 예를 들어 희망 일정과 공급자의 가능일 회신 요청을 구분하며, 수량을 함께 쓰면 같은 출하의 수량 근거도 인용한다. 숫자만 같은 다른 대상이나 전망을 연결하지 않는다. 별도 근거가 필요 없으면 빈 목록이다.
@@ -658,6 +658,28 @@ def _review_explicit_fields(rows, sources, pending, *, restore=False):
                             "proposed_citation": {"source_id": sid, "quote": line}})
 
 
+# A supplier instruction on a drawing can qualify a review. A dimension,
+# inspection label, or record of a completed check cannot establish that duty.
+_REVIEW_VERB = r"(?:review|confirm|verify|inspect|measure|maintain|report|record|submit|check)"
+_DRAWING_DIRECTIVE = re.compile(
+    r"(?:검토|확인|검사|측정|점검|대조|유지|회신|보고|제출|기록|기재|명시|제시|통보|답변)"
+    r"(?:을|를)?\s*(?:해\s*|하여\s*|하시기\s*)?"
+    r"(?:요청|부탁|바람|바랍니다|주세요|주십시오|주시기|하십시오|하시오|하세요|하라|할\s*것|해야|필수)"
+    r"|(?:공급사|공급자|협력사)의?\s*검토\s*대상(?:이다|입니다)"
+    r"|(?:성적서|검사보고서|측정보고서)에\s*(?:기록|기재)한다"
+    rf"|\b(?:please|must|shall)\s+{_REVIEW_VERB}\b"
+    rf"|^\s*{_REVIEW_VERB}\s+(?:the\b|this\b|each\b|all\b|H\d+\b)", re.I)
+_NO_DRAWING_DIRECTIVE = re.compile(
+    r"(?:요청|필요|의무)(?:이|가|는)?\s*(?:없|아[님니])|불필요|요청하지\s*않"
+    r"|\b(?:not required|no need to|do not|must not|shall not)\b", re.I)
+
+
+def _drawing_requests_review(quote):
+    clauses = re.split(r"[\n;。!?]|[.]\s+|,\s+", quote)
+    return any(_DRAWING_DIRECTIVE.search(clause) and not _NO_DRAWING_DIRECTIVE.search(clause)
+               for clause in clauses)
+
+
 def _validated_item(item, body, requests, context_only, sources):
     if not item.text.strip():
         raise ValueError("요구 본문이 비어 있다")
@@ -687,6 +709,8 @@ def _validated_item(item, body, requests, context_only, sources):
         if not item.review_request:
             raise ValueError("drawing_review는 고객의 명시적 검토 요청 원문이 필요하다")
         explicit = _citation(item.review_request, requests, sources)
+        if sources[item.review_request.source_id].get("is_drawing") and not _drawing_requests_review(explicit["quote"]):
+            raise ValueError("도면 인용에서 고객의 명시적 검토 요청을 확인할 수 없습니다. 요청한 행동의 원문을 인용하세요.")
         if explicit != main:
             citations.append(explicit)
     try:
