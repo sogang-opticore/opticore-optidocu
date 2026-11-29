@@ -1,0 +1,82 @@
+{
+  "started_at": "2026-11-29T16:46:17.946071+00:00",
+  "commit": "cfe1d39e52cb62cae86fa29c480c15730155ea3c",
+  "a2_sha256": "49e0612ff50fd51744afc5c53102a0df57406f16994b60f53c44d6d21610fff6",
+  "runner_sha256": "3c54f34679ff650a37856d7bf52bd1a1095f3ca8b3f0abde79460fc104fdb375",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "temperature": 0,
+  "seed": 7,
+  "max_tokens": 2048,
+  "timeout_s": 90,
+  "request_limit": 2,
+  "scenarios": [
+    {
+      "name": "D07-dimension",
+      "source_path": "datasets/automotive-rfq/rfqs/D07/DWG-B-EM310.md",
+      "line": 14,
+      "file_sha256": "1decc27e506b9ad6a108f3737d68ac6e6587bbeca560a2731d387db61d98468c",
+      "chunk_text_sha256": "93b5eb4dc65b9385d2cb13e3b5c93f20e2534198dcb63b1ffdbf7938dcc834e8",
+      "status": "ok",
+      "requirements": 1,
+      "reply_required": 0,
+      "with_source_quote": 0,
+      "pending": 1,
+      "checks": {
+        "no_standalone_reply": true
+      },
+      "calls": [
+        {
+          "stage": "A2.extract",
+          "attempt": 1,
+          "status": "ok",
+          "usage": {
+            "prompt_tokens": 1449,
+            "completion_tokens": 139,
+            "total_tokens": 1588
+          },
+          "duration_ms": 2700
+        }
+      ]
+    },
+    {
+      "name": "D07-report",
+      "source_path": "datasets/automotive-rfq/rfqs/D07/DWG-B-EM310.md",
+      "line": 19,
+      "file_sha256": "1decc27e506b9ad6a108f3737d68ac6e6587bbeca560a2731d387db61d98468c",
+      "chunk_text_sha256": "b6d103bd75f4a71b9509b06be86518e82a4c74320985b5c8e94c7cf0a5d17233",
+      "status": "ok",
+      "requirements": 1,
+      "reply_required": 1,
+      "with_source_quote": 1,
+      "pending": 3,
+      "checks": {
+        "angle_in_report": true,
+        "holes_in_report": true
+      },
+      "calls": [
+        {
+          "stage": "A2.extract",
+          "attempt": 1,
+          "status": "ok",
+          "usage": {
+            "prompt_tokens": 1485,
+            "completion_tokens": 293,
+            "total_tokens": 1778
+          },
+          "duration_ms": 4455
+        }
+      ]
+    },
+    {
+      "name": "D03-delivery",
+      "source_path": "datasets/automotive-rfq/rfqs/D03/rfq.md",
+      "line": 19,
+      "file_sha256": "d26500dfab0410bd3eb9544989b30bb36c45c9caf56abd89c06937eccf7338aa",
+      "chunk_text_sha256": "92232faf8392039594ee4f73b42242089188a17808173dedcba92de03c7b9d6e",
+      "status": "skipped_limit",
+      "calls": []
+    }
+  ],
+  "model_requests": 2
+}
