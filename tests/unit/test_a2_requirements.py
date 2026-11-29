@@ -955,3 +955,14 @@ def test_quoted_zero_order_in_requirement_body(order, expected):
     row, = extract(client, [{"chunk_id": "quote", "text": quote}])
     assert row["text"] == (body + " " + expected).rstrip()
     assert row["citations"][0]["quote"] == quote
+
+
+@pytest.mark.parametrize(("body", "restored"), [
+    ("추가 350개는 기존 주문과 별개입니다.", True),
+    ("기존 주문 350개에 대해 문의합니다.", False),
+])
+def test_abbreviated_additional_quantity_preserves_its_order_status(body, restored):
+    quote = "추가견적총량350개, 확정주문0. 기존 주문 350개와 별개입니다."
+    client = Scripted(("A2.extract", {"items": [item(body, "S1", quote)]}))
+    row, = extract(client, [{"chunk_id": "quote", "text": quote}])
+    assert ("확정주문 수량은 0개" in row["text"]) == restored

@@ -486,7 +486,10 @@ def _restore_quoted_zero_orders(row):
             role = pair["role"]
             amount = pair[1].replace(",", "")
             compact = re.sub(r"[\s,]", "", row["text"])
-            if not re.search(_QUOTE_QUANTITY + r"(?:은|는|이|가)?" + amount + r"개", compact):
+            label = _QUOTE_QUANTITY
+            if pair.group().lstrip().startswith("추가"):
+                label = rf"(?:{label}|추가(?:수량|량)?)"
+            if not re.search(label + r"(?:은|는|이|가)?" + amount + r"개", compact):
                 continue
             if re.sub(r"\s", "", role) in compact:
                 continue
