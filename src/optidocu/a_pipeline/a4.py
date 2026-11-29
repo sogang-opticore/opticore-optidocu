@@ -387,7 +387,7 @@ def _restore_recording_instructions(statements):
             if source:
                 fields, document, action = source.groups()
                 summary = re.fullmatch(
-                    rf"(?:고객은 )?{re.escape(document)}에 ([\w ]+)[을를] {action}하도록 요구합니다[.]?",
+                    rf"(?:고객은 )?{re.escape(document)}에 ([\w ]+)[을를] {action}하도록 요구(?:합니다|하고 있습니다)[.]?",
                     row["text"],
                 )
                 if summary and set(re.split(r"[와과] ", summary[1])) <= set(re.split(r"[와과] ", fields)):

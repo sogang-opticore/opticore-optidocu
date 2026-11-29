@@ -478,3 +478,14 @@ def test_cited_recording_instruction(texts, expected):
                          rfq_chunks=[dict(chunk_id="s", text=quote)], evidence=[])
     assert [s["text"] for s in result["statements"]] == expected
     assert all(s["citations"] == rows[0]["citations"] for s in result["statements"])
+
+
+def test_restated_instruction_and_internal_review_fallback_share_one_row():
+    quote = "작업일자와 검사자를 점검표에 기록하십시오."
+    cite = dict(source_id="s", quote=quote)
+    texts = ["고객은 점검표에 작업일자와 검사자를 기록하도록 요구하고 있습니다.",
+             "해당 조건의 충족 여부를 검토하라는 요청입니다."]
+    rows = [dict(basis="customer_requirement", text=text, citations=[cite]) for text in texts]
+    result = draft_reply(Model(rows), question=QUESTION, department="시험실",
+                         rfq_chunks=[dict(chunk_id="s", text=quote)], evidence=[])
+    assert [s["text"] for s in result["statements"]] == [quote]
