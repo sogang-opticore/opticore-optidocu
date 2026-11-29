@@ -152,6 +152,7 @@ export interface DraftSource {
   revision?: string
   locator?: string
   title?: string
+  rfq_named_reference?: boolean
   current_use?: 'eligible' | 'reference_only'
   use_label?: string
 }

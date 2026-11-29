@@ -133,8 +133,14 @@ function DraftEditor({ task, runner }: { task: ReplyTask; runner: StepRunner }) 
                 />
                 <SourceLine source={s} />
               </label>
-              {s.text && <p className="muted small">{excerpt(s.text, 200)}</p>}
-              {s.current_use === 'reference_only' && (
+              {s.rfq_named_reference && s.current_use === 'reference_only' ? (
+                <div>
+                  <strong>RFQ 지정 기준서 원문 · 부서 검토용</strong>
+                  <p>{s.text}</p>
+                  <p className="hint">이번 품번의 적용 및 충족 여부는 담당 부서 확인이 필요합니다.</p>
+                </div>
+              ) : s.text && <p className="muted small">{excerpt(s.text, 200)}</p>}
+              {s.current_use === 'reference_only' && !s.rfq_named_reference && (
                 <p className="hint">적용 범위가 확인되지 않아 초안 작성에는 쓰지 않았습니다.</p>
               )}
             </li>

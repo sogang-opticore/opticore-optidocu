@@ -90,6 +90,8 @@ def _source_views(rfq_chunks: list[dict], evidence: list[dict]) -> dict[str, dic
             "effective_from", "effective_until", "department", "target", "title", "scope_kind")}
         entry = sources[key]
         entry["source_id"] = key
+        if hit.get("rfq_named_reference"):
+            entry["rfq_named_reference"] = True
         if entry["kind"] == "company_document":
             entry["scope_kind"] = entry["scope_kind"] or "unspecified"
             target = entry["target"] or ""

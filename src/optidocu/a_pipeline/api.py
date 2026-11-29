@@ -382,7 +382,8 @@ def _department_action(action, state, data, actor, backend, client):
             question = {**question, "question": question["question"] + "\n주관 담당 재질의: " + latest["message"]}
         index = HistoryIndex(backend.settings.storage_root / "a-history.sqlite3")
         evidence = index.search(state["company"], state["division"], question["question"],
-                                purpose="evidence", as_of=state["as_of"], codes=rfq_codes(state))
+                                purpose="evidence", as_of=state["as_of"], codes=rfq_codes(state),
+                                rfq_excerpts=tuple(c["text"] for c in excerpts if c["chunk_id"] in ids))
         draft = a4.draft_reply(client, question=question, department=dept, rfq_chunks=excerpts, evidence=evidence)
         draft["target_point_ids"] = [point_id] if point_id else list(points)
         if point_id:
