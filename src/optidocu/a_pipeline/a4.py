@@ -566,7 +566,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
         if missing:
             passages = [sources[c["source_id"]]["text"] for c in row["citations"]]
             if missing.difference(*map(_technical_details, passages)):
-                recovered = _submission_source_rows(row, sources, missing, question.get("review_points", []))
+                recovered = _submission_source_rows(statement.model_dump(), sources, missing, question.get("review_points", []))
                 if recovered:
                     statements.extend(recovered)
                     continue
