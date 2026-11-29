@@ -230,4 +230,26 @@ def test_partial_quantity_is_compared_only_under_matching_terms(second, conflict
     if conflict:
         group, = [g for g in review["groups"] if g["status"] == "conflict"]
         assert {c["text"] for c in group["claims"]} == {first, second}
+        assert review["requery"].count(group["requery"]) == 1
         assert {r["department"] for r in report["requery_targets"]} == {"QA", "Sales"}
+
+
+@pytest.mark.parametrize(("second", "conflict"), [
+    ("A로트 2차분 공급 수량은 950개입니다.", True),
+    ("A로트 2차분\n950개를 공급하겠습니다.", True),
+    ("B로트 2차분 공급 수량은 950개입니다.", False),
+    ("A로트 2차분 출하 수량은 950개입니다.", False),
+    ("A로트 2차분 공급 수량은 1,010개입니다.", False),
+    ("A로트 2차분 공급 수량은 950개입니다. 승인 후에만 적용합니다.", False),
+    ("A로트 2차분 공급 수량은\n950개입니다.", False),
+])
+def test_scoped_count_declarations_route_partial_replies(second, conflict):
+    first = "A로트 2차분 1010개를 공급하겠습니다."
+    points = [point("P", "qty", depts=["QA", "Sales"])]
+    replies = [reply(first, targets=["P"]), reply(second, dept="Sales", targets=["P"])]
+    report = run(points, [req("qty")], replies, {("P", "QA"): ("answered", [first]),
+                                                 ("P", "Sales"): ("partial", [])})
+    item, = report["customer_items"]
+    assert item["status"] == ("conflict" if conflict else "needs_review")
+    assert item["released_claims"] == []
+    assert {r["department"] for r in report["requery_targets"]} == ({"QA", "Sales"} if conflict else {"Sales"})
