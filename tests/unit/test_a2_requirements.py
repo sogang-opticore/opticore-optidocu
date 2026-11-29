@@ -1038,3 +1038,24 @@ def test_listed_submission_checks_each_source_line():
     pending = []
     _review_submission_coverage(rows, {'S1': source}, pending)
     assert not pending
+
+
+def test_same_paragraph_exclusion_keeps_its_own_quote():
+    main = "표면 검사 방법을 회신한다."
+    excluded = "이번 요청에는 별도의 염수분무시험을 지정하지 않는다."
+    source = {"chunk_id": "spec", "text": main + " " + excluded}
+    row, = extract(Scripted(("A2.extract", {"items": [item(main, "S1", main)]})), [source])
+    assert excluded in row["text"]
+    assert any(c["quote"] == excluded for c in row["citations"])
+
+
+def test_quantity_stages_leave_same_stage_disputes_intact():
+    from optidocu.a_pipeline.a2 import _separate_quantity_stages
+
+    def row(key, meaning):
+        return {"citations": [{"filename": "schedule", "chunk_id": key, "quote": f"수량의 뜻: {meaning} · 수량: 32개"}]}
+
+    sample = row("a", "시제품 납품양품")
+    forecast = row("b", "후속 양산전망")
+    assert _separate_quantity_stages(sample, forecast)
+    assert not _separate_quantity_stages(sample, row("b", "시제품 납품양품"))

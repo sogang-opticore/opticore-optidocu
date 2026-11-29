@@ -543,6 +543,51 @@ _QUOTE_ORDER_PAIR = re.compile(
 )
 
 
+def _restore_explicit_exclusions(rows, by_chunk):
+    """Keep negative declarations with the requirement quoting the same paragraph."""
+    for row in rows:
+        if row["kind"] != "requirement":
+            continue
+        cite = row["citations"][0]
+        source = by_chunk[cite["chunk_id"]]
+        if source.get("is_drawing"):
+            continue
+        words = set(re.findall(r"[가-힣A-Za-z0-9]{2,}", row["text"]))
+        for paragraph in source["text"].splitlines():
+            sentences = re.split(r"(?<=[.!?])\s+", paragraph.strip())
+            opening = sentences[0]
+            if not (opening in cite["quote"] or cite["quote"] in opening):
+                continue
+            if len(words.intersection(re.findall(r"[가-힣A-Za-z0-9]{2,}", opening))) < 2:
+                continue
+            for sentence in sentences[1:]:
+                statuses = _explicit_statuses(sentence)
+                if not statuses or not all(values == {False} for values in statuses.values()):
+                    continue
+                if all(subject in re.sub(r"\s+", "", row["text"]) for subject in statuses):
+                    continue
+                row["text"] += " " + sentence
+                if not any(sentence in c["quote"] and c["chunk_id"] == cite["chunk_id"] for c in row["citations"]):
+                    row["citations"].append({**cite, "quote": sentence})
+
+
+def _separate_quantity_stages(left, right):
+    def stage(row):
+        quote = row["citations"][0]["quote"]
+        meaning = re.search(r"수량의 뜻\s*:\s*([^·|\n]+)", quote)
+        if not meaning:
+            return None
+        value = re.sub(r"\s+", "", meaning[1])
+        if "시제품" in value and "양산" not in value:
+            return "prototype"
+        if "양산" in value and "전망" in value and "시제품" not in value:
+            return "production_forecast"
+        return None
+    first, second = left["citations"][0], right["citations"][0]
+    return (first["filename"] == second["filename"] and first["chunk_id"] != second["chunk_id"]
+            and {stage(left), stage(right)} == {"prototype", "production_forecast"})
+
+
 def _restore_quoted_zero_orders(row):
     if row["kind"] != "requirement":
         return
@@ -844,6 +889,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                             row["source_requirement_ids"].append(rid)
     for row in result:
         _restore_quoted_zero_orders(row)
+    _restore_explicit_exclusions(result, by_chunk)
     _review_submission_coverage(result, known, pending)
     _review_timing_coverage(result, known, pending)
     _review_explicit_fields(result, known, pending)
@@ -929,7 +975,8 @@ def _consolidate(client, candidates, table_rows, pending=None):
             lroot, rroot = root(pair.left), root(pair.right)
             first_id, second_id = sorted((lroot, rroot), key=lambda k: int(k[1:]))
             merge(first_id, second_id)
-        conflicts.extend((p.left, p.right) for p in output.conflicting)
+        conflicts.extend((p.left, p.right) for p in output.conflicting
+                         if not _separate_quantity_stages(rows[p.left], rows[p.right]))
         for link in output.dependencies:
             demand, condition = link.requirement_id, link.condition_id
             # A link written the other way round still names one demand and one condition.
