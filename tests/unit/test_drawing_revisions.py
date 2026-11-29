@@ -45,3 +45,12 @@ def test_revision_table_scopes_correction_to_feature_document_and_axis():
     assert claims[-1]['citations'] == [dict(source_id='table', quote=sources['table']['text'])]
     assert '43' not in gaps[0] and '개정 F' in gaps[0]
     assert gaps[1] == 'P3의 x 12를 확인해 주세요.'
+
+
+def test_old_pair_in_question_after_move_has_no_axis_labels():
+    from optidocu.a_pipeline.revisions import stale_coordinate
+    def stale(text):
+        return stale_coordinate(text, 'P3', 'D', ('12', '43'), ('12', '46'))
+    assert stale('P3 이동 후 검사 기준(전개 좌표 12 / 43)이 맞습니까?')
+    assert not stale('P3의 기존 전개 좌표 12 / 43에서 이번 좌표 12 / 46으로 바뀝니까?')
+    assert not stale('P3의 전개 좌표 99 / 43은 어느 개정입니까?')

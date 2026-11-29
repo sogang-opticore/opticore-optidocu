@@ -69,14 +69,20 @@ def coordinate_comparisons(chunks, excerpts, question):
 def stale_coordinate(text, feature, old, before, after):
     if not re.search(r'(?<![A-Za-z0-9])'+re.escape(feature)+r'(?![A-Za-z0-9])', text, re.I):
         return False
+    def historical_reference(position):
+        prefix = re.split(r"[;\n]|(?<!\d)\.\s+", text[:position])[-1]
+        roles = list(re.finditer(rf"기존|이전|종전|{re.escape(old)}판|이번|현재|현행|(?:변경|이동)\s*후", prefix))
+        return bool(roles and re.fullmatch(rf"기존|이전|종전|{re.escape(old)}판", roles[-1][0]))
+
+    # A coordinate pair may be written without separate axis labels in review questions.
+    for pair in re.finditer(rf"(?:좌표|x\s*/\s*y)\s*[:=(]?\s*({_NUM})\s*[/,]\s*({_NUM})(?!\d|\.\d)", text, re.I):
+        values = tuple(map(Decimal, pair.groups()))
+        if values == tuple(map(Decimal, before)) and values != tuple(map(Decimal, after)) and not historical_reference(pair.start()):
+            return True
     for axis, previous, current in zip('xy', before, after):
         if Decimal(previous) == Decimal(current):
             continue
-        for hit in re.finditer(rf'(?<![A-Za-z]){axis}(?:좌표)?\s*[:=]?\s*({_NUM})(?![\d.])', text,re.I):
-            if Decimal(hit[1]) != Decimal(previous):
-                continue
-            prefix=re.split(r'[.;\n]',text[:hit.start()])[-1]
-            roles=list(re.finditer(rf'(기존|이전|종전|{re.escape(old)}판|이번|현재|현행|변경\s*후)',prefix))
-            if not roles or re.fullmatch(r"이번|현재|현행|변경\s*후", roles[-1][0]):
+        for hit in re.finditer(rf'(?<![A-Za-z]){axis}(?:좌표)?\s*[:=]?\s*({_NUM})(?!\d|\.\d)', text, re.I):
+            if Decimal(hit[1]) == Decimal(previous) and not historical_reference(hit.start()):
                 return True
     return False
