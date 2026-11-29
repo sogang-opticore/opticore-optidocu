@@ -469,7 +469,7 @@ def test_open_question_preserves_only_source_attributed_numbers():
 @pytest.mark.parametrize("texts, expected", [
     (["고객은 점검표에 작업일자와 검사자를 기록하도록 요구합니다.", "작업일자와 검사자를 점검표에 기록하십시오."], ["작업일자와 검사자를 점검표에 기록하십시오."]),
     (["고객은 점검표에 작업일자를 기록하도록 요구합니다."], ["작업일자와 검사자를 점검표에 기록하십시오."]),
-    (["표시 위치는 별도 확인이 필요합니다."], ["표시 위치는 별도 확인이 필요합니다."]),
+    (["점검표에 기록할 항목은 작업일자와 검사자입니다."], ["작업일자와 검사자를 점검표에 기록하십시오."]),
 ])
 def test_cited_recording_instruction(texts, expected):
     quote = "작업일자와 검사자를 점검표에 기록하십시오."
