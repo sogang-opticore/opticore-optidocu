@@ -429,6 +429,45 @@ def _submission_source_rows(row, sources, missing, points):
             for c in [*row["citations"], *matches]]
 
 
+def _scoped_question(question):
+    # The draft sees excerpts selected for this point, not the entire RFQ.
+    if _missing_delivery_date(question):
+        return _DELIVERY_CHECK
+    sentences = re.split(r"(?<=[.?!])\s+", question.strip())
+    kept = []
+    for sentence in sentences:
+        if (re.search(r"(?:이번|해당|고객)\s*(?:RFQ|요청서)\s*(?:원문)?에", sentence, re.I)
+                and re.search(r"(?:명시|기재|제시)(?:되어\s*있지|되지)\s*않", sentence)):
+            _, separator, request = sentence.partition("으므로,")
+            if separator and request.strip():
+                kept.append(request.strip())
+            continue
+        kept.append(sentence)
+    return " ".join(kept) or "해당 검토 항목의 적용 조건과 근거 위치를 확인해 주세요."
+
+
+def _restore_additional_samples(statements, question, sources):
+    allocation = re.compile(r"(?:비납품|시험용|시험편|시편)\s*[\d,]+\s*개.{0,15}납품(?:량|수량)\s*(?:외|이외|별도).{0,10}추가")
+    for point in question.get("review_points", []):
+        condition = allocation.search(point.get("text", ""))
+        if not condition:
+            continue
+        explicit = re.sub(r"\s+", "", condition[0])
+        if any(row["basis"] == "customer_requirement" and explicit in re.sub(r"\s+", "", row["text"])
+               for row in statements):
+            continue
+        for cite in question.get("requirement_citations", {}).get(point["requirement_id"], []):
+            source = sources.get(cite["chunk_id"])
+            if not source or source["kind"] != "current_rfq" or not _has_quote(source["text"], cite["quote"]):
+                continue
+            sentence = next((s for s in re.split(r"(?<=[.!?])\s+|\n+", cite["quote"])
+                             if explicit in re.sub(r"\s+", "", s)), None)
+            if sentence:
+                statements.append(Statement(basis="customer_requirement", text=sentence,
+                                            citations=[Citation(source_id=cite["chunk_id"], quote=sentence)]).model_dump())
+                break
+
+
 def draft_reply(client: ModelClient, *, question: dict, department: str,
                 rfq_chunks: list[dict], evidence: list[dict]) -> dict:
     """The caller retrieves tenant/date-scoped evidence and RFQ chunks for this requirement."""
@@ -447,7 +486,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
                      "precedent": "historical_reply"}
     statements = []
     assignment_quotes = []
-    gaps = [_DELIVERY_CHECK if _missing_delivery_date(q) else q.strip() for q in draft.open_questions if q.strip()]
+    gaps = [_scoped_question(q) for q in draft.open_questions if q.strip()]
     for statement in draft.statements:
         if not all(c.source_id in sources and _has_quote(sources[c.source_id]["text"], c.quote)
                    for c in statement.citations):
@@ -584,6 +623,7 @@ def draft_reply(client: ModelClient, *, question: dict, department: str,
             statements.append(Statement(basis="customer_requirement", text=citation.quote,
                                         citations=[citation]).model_dump())
             shown.add(key)
+    _restore_additional_samples(statements, question, sources)
     statements = _restore_recording_instructions(statements, sources)
     _review_drawing_radius(question["question"], rfq_chunks, statements, gaps)
     if not any(row["basis"] == "company_document" for row in statements) and not gaps:

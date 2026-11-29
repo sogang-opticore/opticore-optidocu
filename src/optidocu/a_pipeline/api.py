@@ -372,7 +372,9 @@ def _department_action(action, state, data, actor, backend, client):
             sources.add(question["requirement_id"])
         ids = {c["chunk_id"] for r in state["requirements"] if r["requirement_id"] in sources for c in r["citations"]}
         selected, excerpts = draft_contact_context(selected, state["requirements"], state["sources"], ids)
-        question = {**question, "review_points": selected}
+        question = {**question, "review_points": selected, "requirement_citations": {
+            r["requirement_id"]: r["citations"] for r in state["requirements"] if r["requirement_id"] in sources
+        }}
         if point_id:
             question = {**question, "requirement_id": points[point_id]["requirement_id"],
                         "question": points[point_id]["text"], "review_points": selected}

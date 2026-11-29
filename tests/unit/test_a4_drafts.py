@@ -493,3 +493,20 @@ def test_restated_instruction_and_internal_review_fallback_share_one_row(ending)
     result = draft_reply(Model(rows), question=QUESTION, department="시험실",
                          rfq_chunks=[dict(chunk_id="s", text=quote)], evidence=[])
     assert [s["text"] for s in result["statements"]] == [quote]
+
+
+def test_extra_sample_allocation_requires_the_assigned_source():
+    text = "비납품 7개를 납품량 외 추가한다."
+    query = dict(QUESTION, review_points=[{"requirement_id": "R1", "text": text}],
+                 requirement_citations={"R1": [{"chunk_id": "spec", "quote": text}]})
+    result = draft_reply(Model([], ["시편 준비 방법을 확인해 주세요."]), question=query, department="시험실",
+                         rfq_chunks=[dict(chunk_id="other", text=text), dict(chunk_id="spec", text=text)], evidence=[])
+    assert result["statements"] == [{"basis": "customer_requirement", "text": text,
+                                      "citations": [{"source_id": "spec", "quote": text}]}]
+
+
+def test_question_retains_request_without_an_unverified_document_wide_claim():
+    question = "사용 도면의 적용 범위를 확인해 주세요. 이번 RFQ 원문에는 품번이 명시되어 있지 않습니다."
+    result = draft_reply(Model([], [question]), question=QUESTION, department="시험실", rfq_chunks=[], evidence=[])
+    assert "사용 도면의 적용 범위를 확인해 주세요." in result["open_questions"]
+    assert "명시되어 있지" not in result["draft_text"]
