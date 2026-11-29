@@ -1,0 +1,305 @@
+"""NUM5 실험 4 · 인용 단위 모의 — citation_hits.py 가 남긴 후보 문장 기록으로 문장 선택을 다시 해 본다.
+
+    export OPTIDOCU_E5_DIR=$PWD/artifacts/models/multilingual-e5-small
+    python experiments/b-retrieval/tools/citation_units.py artifacts/b-retrieval/citation/product
+
+같은 ② 후보에서, 선택기 규칙(정렬 · 동점 처리 · 혼합 자리 나누기 · 낱말 0점일 때 첫 문장 채우기)은 citation_hits.Selector 와
+같게 두고 셋을 바꾼다.
+- 단위
+  - sentence: 제품 후보 문장(answer._candidates) 그대로
+  - merged: 문장 나누기 보정. 같은 조각에서 바로 앞 후보에 붙인다 — 30자 미만이거나, 이어짐 표지(단 · 다만 · 이 경우 · 해당 …)로
+    시작하거나, 앞 문장이 ':' 로 끝날 때(한 단위 최대 3문장)
+  - window: 같은 조각의 이웃한 두 후보 문장 묶음(조각에 문장이 하나면 그 문장)
+  - 단위 점수는 단위 글 전체로 다시 매긴다(낱말 겹침 · 번호 · E5 유사도 · 교차 인코더). 이웃 묶음끼리 문장을 나눠 가지면
+    뒤의 것은 건너뛴다.
+- 자리 수: 문항당 단위 수 상한(제품 8). 혼합은 제품처럼 현재 RFQ 쪽이 절반(올림), 남는 자리는 다른 쪽
+- 확장: none · pm1(고른 단위의 앞뒤 한 문장을 같은 조각에서 붙여 넘김)
+
+'상위 3개 중 모델이 하나 고르기'도 잰다. 출처마다 상위 3단위를 넘겼을 때
+- 1위만: 상위 1단위(혼합은 출처마다 1)만 넘기면 완전 회수인가
+- 3개 합: 셋을 모두 넘기면 완전 회수인가
+- 하나 고르기 상한: 셋 중 하나(혼합은 출처마다 하나)만으로 완전 회수가 되는 것이 있는가 — 모델이 가장 잘 골랐을 때의 상한
+
+정답은 채점에만 쓴다. 단위 규칙과 상수는 결과를 보기 전에 정했다. 개발셋 결과로 고치면 검증셋에서 다시 확인한다.
+"""
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import re
+import statistics
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+REPO = TOOLS.parents[2]
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(TOOLS))
+
+import product_hits as PH  # noqa: E402
+import score as SC  # noqa: E402
+from citation_hits import CrossEncoder, merge_whitespace  # noqa: E402
+from optidocu.a_pipeline.retrieval import local_embedder, terms  # noqa: E402
+from optidocu.b_pipeline.interpret import interpret  # noqa: E402
+from optidocu.b_pipeline.vectors import VectorCache  # noqa: E402
+
+SELECTORS = ("lexical", "semantic", "fusion", "rerank")
+SHORT = 30
+LEADS = re.compile(r"(?:단[,\s]|단서|다만|이 ?경우|이 ?때|그 ?경우|해당 |위 |상기 |또한|그러나|하지만|즉[,\s]|※|\()")
+# (단위, 자리 수, 확장) — 첫 줄이 제품과 같은 조건(검증용)
+BUDGET = [("sentence", 8, "none"), ("sentence", 6, "none"), ("sentence", 5, "none"), ("sentence", 4, "none"),
+          ("sentence", 8, "pm1"), ("sentence", 6, "pm1"), ("sentence", 5, "pm1"), ("sentence", 4, "pm1"),
+          ("sentence", 3, "pm1"),
+          ("merged", 8, "none"), ("merged", 6, "none"), ("merged", 5, "pm1"),
+          ("window", 6, "none"), ("window", 5, "none"), ("window", 4, "none"), ("window", 3, "none")]
+TOP3 = [("sentence", "none"), ("sentence", "pm1"), ("merged", "none"), ("window", "none"), ("window", "pm1")]
+
+
+def units_of(rows: list[dict], unit: str) -> list[dict]:
+    """출처 하나의 후보 문장 기록 → 단위들(조각 차례 · 문장 차례)."""
+    pieces: dict[int, list[dict]] = {}
+    for row in sorted(rows, key=lambda r: (r["p"], r["s"])):
+        pieces.setdefault(row["p"], []).append(row)
+    out = []
+    for p, piece in pieces.items():
+        if unit == "sentence":
+            groups = [[r] for r in piece]
+        elif unit == "window":
+            groups = [piece[i:i + 2] for i in range(max(1, len(piece) - 1))]
+        else:
+            groups = []
+            for r in piece:
+                if groups and len(groups[-1]) < 3 and (len(r["text"]) < SHORT or LEADS.match(r["text"])
+                                                       or groups[-1][-1]["text"].endswith(":")):
+                    groups[-1].append(r)
+                else:
+                    groups.append([r])
+        out += [{"p": p, "s": g[0]["s"], "members": g, "text": " ".join(r["text"] for r in g)} for g in groups]
+    return out
+
+
+def take(order: list[dict], n: int, chosen: list[dict] | None = None) -> list[dict]:
+    """차례대로 n개 — 이미 고른 단위와 문장을 나눠 가지는 단위는 건너뛴다."""
+    chosen = list(chosen or [])
+    used = {(m["p"], m["s"]) for u in chosen for m in u["members"]}
+    for unit in order:
+        if len(chosen) >= n:
+            break
+        keys = {(m["p"], m["s"]) for m in unit["members"]}
+        if not keys & used:
+            chosen.append(unit)
+            used |= keys
+    return chosen
+
+
+def fusion(units: list[dict]) -> list[dict]:
+    score = {id(u): 0.0 for u in units}
+    for field, positive_only in (("overlap", True), ("code", True), ("sim", False)):
+        ranked = sorted((u for u in units if not positive_only or u[field] > 0), key=lambda u: (-u[field], u["p"], u["s"]))
+        for rank, unit in enumerate(ranked, 1):
+            score[id(unit)] += 1 / (60 + rank)
+    return sorted(units, key=lambda u: (-score[id(u)], u["p"], u["s"]))
+
+
+def pick(kind: str, units: list[dict], n: int, loose: bool) -> list[dict]:
+    if not units or n < 1:
+        return []
+    if kind == "lexical" and loose:                      # answer.lead_sentences — 조각마다 앞에서부터 돌아가며
+        pieces: dict[int, list[dict]] = {}
+        for unit in units:
+            pieces.setdefault(unit["p"], []).append(unit)
+        order, depth = [], 0
+        while any(depth < len(v) for v in pieces.values()):
+            order += [v[depth] for v in pieces.values() if depth < len(v)]
+            depth += 1
+        return take(order, n)
+    if kind == "lexical":                                # answer.sentences — 낱말 점수, 모자라면 조각 첫 문장 최대 3
+        ranked = sorted((u for u in units if u["lex"] > 0), key=lambda u: (-u["lex"], u["p"], u["s"]))
+        chosen = take(ranked, n)
+        if len(chosen) < n:
+            firsts = [u for u in units if u["s"] == 0 and u not in chosen]
+            chosen = take(firsts, len(chosen) + max(0, min(n - len(chosen), 3)), chosen)
+        return chosen
+    if kind == "semantic":
+        return take(sorted(units, key=lambda u: (-u["sim"], u["p"], u["s"])), n)
+    if kind == "rerank":
+        return take(sorted(units, key=lambda u: (-u["rr"], u["p"], u["s"])), n)
+    return take(fusion(units), n)
+
+
+def allocate(kind: str, mode: str, units: dict, loose: bool, k: int, per_source: bool = False) -> list[tuple]:
+    h, r = units.get("history", []), units.get("current", [])
+    if mode == "history":
+        return [("history", u) for u in pick(kind, h, k, False)]
+    if mode == "current":
+        return [("current", u) for u in pick(kind, r, k, loose)]
+    if per_source:
+        r_n, h_n = k, k
+    else:                                                # service.ask 의 혼합 자리 나누기
+        r_all, h_all = pick(kind, r, k, loose), pick(kind, h, k, False)
+        r_n = min(len(r_all), max((k + 1) // 2, k - len(h_all)))
+        h_n = min(len(h_all), k - r_n)
+    return [("current", u) for u in pick(kind, r, r_n, loose)] + [("history", u) for u in pick(kind, h, h_n, False)]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path, help="citation_hits.py 결과 폴더(candidates.jsonl · questions.jsonl)")
+    parser.add_argument("--split", default="dev")
+    parser.add_argument("--data-root", type=Path, default=REPO / "datasets/automotive-rfq/evaluation/b-retrieval/v1.2")
+    parser.add_argument("--dataset-root", type=Path, default=REPO / "datasets/automotive-rfq")
+    parser.add_argument("--work", type=Path, default=REPO / "artifacts/b-retrieval/work")
+    parser.add_argument("--reranker", type=Path, default=REPO / "artifacts/models/ko-reranker-onnx")
+    parser.add_argument("--selectors", default=",".join(SELECTORS))
+    args = parser.parse_args(argv)
+    selectors = [s for s in args.selectors.split(",") if s]
+
+    directory = args.data_root / args.split
+    catalog = json.loads((directory / "corpus.json").read_text(encoding="utf-8"))
+    questions = {q["id"]: q for q in SC.read_lines(directory / "questions.jsonl")}
+    gold = {g["id"]: g for g in SC.read_lines(directory / "gold.jsonl")}
+    candidates = {r["id"]: r for r in SC.read_lines(args.folder / "candidates.jsonl")}
+    raw: dict[str, str] = {}
+
+    e5 = local_embedder()
+    vectors = VectorCache(args.work / "sentence-vectors.sqlite3", e5)
+    reranker = CrossEncoder(args.reranker) if "rerank" in selectors else None
+
+    # 문항마다 단위를 만들고 점수를 매긴다(정답은 보지 않는다)
+    started, mismatch, prepared = time.monotonic(), 0, {}
+    for qid, question in questions.items():
+        row = candidates[qid]
+        moment = datetime.fromisoformat(question["as_of"])
+        reading = interpret(question["question"], now=moment, as_of=moment, scope=PH.SCOPE[question["mode"]])
+        query = {t for t in terms(reading.question) if len(t) > 2}
+        lowered = [c.casefold() for c in row["codes"]]
+        q_vec, = e5.encode([reading.question], query=True)
+        per_unit = {}
+        for unit in ("sentence", "merged", "window"):
+            per_unit[unit] = {src: units_of(rows, unit) for src, rows in row["sources"].items()}
+        everything = [u for by in per_unit.values() for us in by.values() for u in us]
+        texts = list(dict.fromkeys(u["text"] for u in everything))
+        sims = dict(zip(texts, (sum(a * b for a, b in zip(v, q_vec)) for v in vectors.encode(texts)[0])))
+        if reranker:
+            for rows in row["sources"].values():             # citation_hits 에서 이미 매긴 문장 점수는 그대로 쓴다
+                for r in rows:
+                    reranker.cache.setdefault((reading.question, r["text"]), r["rr"])
+            rr = dict(zip(texts, reranker.scores(reading.question, texts)))
+        for u in everything:
+            u["overlap"] = len(query & set(terms(u["text"])))
+            u["code"] = sum(1 for c in lowered if c in u["text"].casefold())
+            u["lex"] = u["overlap"] + 2 * u["code"]
+            u["sim"] = sims[u["text"]]
+            u["rr"] = rr[u["text"]] if reranker else 0.0
+            if len(u["members"]) == 1 and u["lex"] != u["members"][0]["lex"]:
+                mismatch += 1
+        pieces = {src: {} for src in row["sources"]}
+        for src, rows in row["sources"].items():
+            for r in sorted(rows, key=lambda r: (r["p"], r["s"])):
+                pieces[src].setdefault(r["p"], []).append(r)
+        prepared[qid] = {"units": per_unit, "pieces": pieces, "loose": row["loose"]}
+    scoring_seconds = time.monotonic() - started
+
+    def spans_of(qid: str, chosen: list[tuple], expand: str) -> tuple[list[dict], int]:
+        pieces, rows = prepared[qid]["pieces"], {}
+        for src, unit in chosen:
+            piece = pieces[src][unit["p"]]
+            index = [piece.index(m) for m in unit["members"]]
+            keep = set(index)
+            if expand == "pm1":
+                keep |= {i for i in (min(index) - 1, max(index) + 1) if 0 <= i < len(piece)}
+            for i in keep:
+                rows[(src, unit["p"], piece[i]["s"])] = piece[i]
+        hits = []
+        for r in rows.values():
+            for path, a, b in r["spans"]:
+                if path not in raw:
+                    raw[path] = (args.dataset_root / path).read_text(encoding="utf-8")
+                hits.append({"path": path, "sha256": catalog["files"][path]["sha256"], "start": a, "end": b})
+        return merge_whitespace(hits, raw), len(rows)
+
+    def complete(qid: str, chosen: list[tuple], expand: str) -> tuple[bool, int, int]:
+        hits, count = spans_of(qid, chosen, expand)
+        return SC.evaluate(gold[qid], hits)["complete"], sum(h["end"] - h["start"] for h in hits), count
+
+    # 정답 근거가 두 문장 이상에 걸친 문항(② 후보 문장 기준) — 걸친 문장을 한 단위에 담아야 하는 문항
+    spread = set()
+    for qid, g in gold.items():
+        for fact in g["required_evidence"]["all_of"]:
+            for alternative in fact["any_of"]:
+                for ref in alternative["all_of"]:
+                    e = g["evidence"][ref]
+                    rows = candidates[qid]["sources"].get(e["source"], [])
+                    for start, end in [(p["start"], p["end"]) for p in e.get("required_spans", [])] or [(e["start"], e["end"])]:
+                        over = [r for r in rows if any(p == e["path"] and a < end and start < b for p, a, b in r["spans"])]
+                        whole = [r for r in over if any(p == e["path"] and a <= start and end <= b for p, a, b in r["spans"])]
+                        if len(over) >= 2 and not whole:
+                            spread.add(qid)
+
+    def summary(values):
+        ordered = sorted(values)
+        return {"median": statistics.median(ordered), "p95": ordered[max(0, int(len(ordered) * 0.95) - 1)], "max": ordered[-1]}
+
+    results = {"budget": [], "top3": [], "spread": sorted(spread), "lex_mismatch": mismatch,
+               "scoring_seconds": round(scoring_seconds, 1)}
+    print(f"# 인용 단위 모의 · {args.folder.name}\n")
+    print(f"- 단위 점수 매기기 {scoring_seconds:.0f}초 · 문장 단위 낱말 점수 불일치 {mismatch}(0이어야 함)")
+    print(f"- 정답 근거가 두 문장 이상에 걸친 문항: {len(spread)}\n")
+    print("## 자리 수 · 단위 · 확장 (완전 회수 · 넘긴 글자 중앙값)\n")
+    print("| 단위 | 자리 | 확장 | " + " | ".join(selectors) + " | 글자 p95 / 최대 | 넘긴 문장 중앙 / 최대 |")
+    print("|---|---|---|" + "---|" * len(selectors) + "---|---|")
+    for unit, k, expand in BUDGET:
+        cells, chars_all, counts_all, record = [], [], [], {"unit": unit, "k": k, "expand": expand}
+        for kind in selectors:
+            done, chars, counts, spread_done = 0, [], [], 0
+            for qid, q in questions.items():
+                chosen = allocate(kind, q["mode"], prepared[qid]["units"][unit], prepared[qid]["loose"], k)
+                ok, size, count = complete(qid, chosen, expand)
+                done += ok
+                spread_done += ok and qid in spread
+                chars.append(size)
+                counts.append(count)
+            chars_all += chars
+            counts_all += counts
+            record[kind] = {"complete": done, "spread": spread_done, "chars": summary(chars), "sentences": summary(counts)}
+            cells.append(f"{done} · {statistics.median(chars):,.0f}자")
+        c, n = summary(chars_all), summary(counts_all)
+        print(f"| {unit} | {k} | {expand} | " + " | ".join(cells) + f" | {c['p95']:,} / {c['max']:,} | {n['median']:.0f} / {n['max']} |")
+        results["budget"].append(record)
+
+    print(f"\n## 출처마다 상위 3단위 — 1위만 / 3개 합 / 하나 고르기 상한 (괄호: 두 문장 걸친 {len(spread)}문항 중)\n")
+    print("| 단위 | 확장 | " + " | ".join(selectors) + " | 3개 합 글자 중앙 |")
+    print("|---|---|" + "---|" * len(selectors) + "---|")
+    for unit, expand in TOP3:
+        cells, chars_all, record = [], [], {"unit": unit, "expand": expand}
+        for kind in selectors:
+            top1 = union = oracle = 0
+            s_top1 = s_union = s_oracle = 0
+            for qid, q in questions.items():
+                chosen = allocate(kind, q["mode"], prepared[qid]["units"][unit], prepared[qid]["loose"], 3, per_source=True)
+                by = {}
+                for src, u in chosen:
+                    by.setdefault(src, []).append((src, u))
+                first = [items[0] for items in by.values()]
+                ok1 = complete(qid, first, expand)[0] if first else False
+                ok3, size, _ = complete(qid, chosen, expand)
+                chars_all.append(size)
+                ok_one = any(complete(qid, list(combo), expand)[0] for combo in itertools.product(*by.values())) \
+                    if ok3 else False
+                top1, union, oracle = top1 + ok1, union + ok3, oracle + ok_one
+                if qid in spread:
+                    s_top1, s_union, s_oracle = s_top1 + ok1, s_union + ok3, s_oracle + ok_one
+            record[kind] = {"top1": top1, "union": union, "pick_one": oracle,
+                            "spread": {"top1": s_top1, "union": s_union, "pick_one": s_oracle}}
+            cells.append(f"{top1} / {union} / {oracle} ({s_top1} / {s_union} / {s_oracle})")
+        print(f"| {unit} | {expand} | " + " | ".join(cells) + f" | {statistics.median(chars_all):,.0f}자 |")
+        results["top3"].append(record)
+    (args.folder / "units.json").write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
