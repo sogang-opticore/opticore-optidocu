@@ -27,11 +27,21 @@ class OneCandidate:
         return schema.model_validate({"items": [self.candidate]})
 
 
+def validate_candidate(sources, candidate):
+    """Validate one proposed item before independent source coverage and consolidation."""
+    known = {f"S{index}": source for index, source in enumerate(sources, 1)}
+    model_rows = a2._model_rows(known)
+    if any(row["drawing"] for row in model_rows):
+        raise ValueError("These controls require ordinary business sources")
+    pending = []
+    rows = a2._extract_batch(OneCandidate(candidate), model_rows, [], known, pending)
+    return rows, pending
+
+
 def probe(label, sid, text, quote, sources):
     candidate = {"kind": "requirement", "text": text, "citation": {"source_id": sid, "quote": quote}}
-    pending = []
-    rows = a2.extract(OneCandidate(candidate), sources, pending=pending)
-    adopted = sum(row["response_required"] is True for row in rows)
+    rows, pending = validate_candidate(sources, candidate)
+    adopted = sum(row["kind"] == "requirement" for row in rows)
     print(f"{label}\t{adopted}\t{len(pending)}")
 
 
@@ -43,7 +53,7 @@ if __name__ == "__main__":
         source = by_id[sid]
         if source["filename"] != filename or not source["chunk_id"].endswith(f"#L{line}"):
             raise ValueError(f"{sid} no longer refers to {filename} line {line}")
-    print("후보\t회신 요구 채택\t검토 대기")
+    print("후보\t후보 검증 통과\t검토 대기")
     for label, sid, text in CASES:
         probe(label, sid, text, by_id[sid]["text"], sources)
     changed_quote = by_id["S8"]["text"].replace("도착 희망", "도착 흐름")
