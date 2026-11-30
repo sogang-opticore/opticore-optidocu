@@ -13,6 +13,13 @@ from run import ROOT, digest, intake, write_json
 from ssh_api import SSHTransport
 
 
+DELIVERY_WORDING = (
+    "고객이 희망한 도착일은 각 물량·날짜·목적지와 함께 고객의 희망으로 명시한다. "
+    "희망을 해당 날짜에 납품해 달라는 지시나 공급자 확약으로 바꾸지 말고, "
+    "가능일 또는 확약일에 대한 회신을 별도로 요청한 경우에만 그 회신 요청을 적는다."
+)
+
+
 class APIClient(ModelClient):
     def __init__(self, config, log_path, transport=None):
         super().__init__(config)
@@ -31,8 +38,16 @@ class APIClient(ModelClient):
         return body
 
 
-def run_arm(config, directory, arm, chunks, summary, transport=None):
-    client = APIClient(config, directory / f"{arm}.calls.json", transport)
+class DeliveryWordingClient(APIClient):
+    def complete(self, stage, instruction, payload, schema, **kwargs):
+        if stage == "A2.extract":
+            instruction += "\n" + DELIVERY_WORDING
+        return super().complete(stage, instruction, payload, schema, **kwargs)
+
+
+def run_arm(config, directory, arm, chunks, summary, transport=None, *, delivery_wording=False):
+    client_type = DeliveryWordingClient if delivery_wording else APIClient
+    client = client_type(config, directory / f"{arm}.calls.json", transport)
     result = {"sources": chunks, "requirements": [], "pending_review": []}
     try:
         result["requirements"] = a2.extract(client, chunks, pending=result["pending_review"])
@@ -63,6 +78,7 @@ def run_arm(config, directory, arm, chunks, summary, transport=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-number", type=int, required=True)
+    parser.add_argument("--delivery-wording", action="store_true", help="Test delivery wording during A2 extraction")
     parser.add_argument("--ssh-host", help="Team server SSH destination running the model client")
     parser.add_argument("--server-checkout", help="Existing server checkout with its .venv and src")
     parser.add_argument("--ssh-identity", help="Optional SSH identity file on the local machine")
@@ -84,7 +100,8 @@ def main():
         if checksum != baseline["arms"][arm]["sources_sha256"]:
             raise ValueError(f"{arm} source contents differ from the local comparison")
         summary[arm] = {"status": "not_started", "source_count": len(chunks), "sources_sha256": checksum}
-    directory = ROOT / "artifacts/d03-delivery" / f"api-{args.run_number:02d}"
+    prefix = "wording" if args.delivery_wording else "api"
+    directory = ROOT / "artifacts/d03-delivery" / f"{prefix}-{args.run_number:02d}"
     directory.mkdir(parents=True, exist_ok=False)
     meta = {**provenance, "started_at": datetime.now(timezone.utc).isoformat(),
             "git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
@@ -92,14 +109,16 @@ def main():
             "provider": config.provider, "model": config.model, "json_mode": config.json_mode,
             "max_tokens": config.max_tokens, "http_timeout_seconds": config.timeout,
             "transport": "ssh" if transport else "direct", "product_json_attempts_per_stage": 2,
-            "arms": summary}
+            "variant": "delivery-wording" if args.delivery_wording else "baseline", "arms": summary}
+    if args.delivery_wording:
+        meta["added_instruction_sha256"] = hashlib.sha256(DELIVERY_WORDING.encode()).hexdigest()
     if transport:
         meta["model_client_sha256"] = transport.client_sha256
         meta["ssh_adapter_sha256"] = hashlib.sha256(Path(__file__).with_name("ssh_api.py").read_bytes()).hexdigest()
     write_json(directory / "metadata.json", meta)
     for arm, chunks in arms.items():
         try:
-            run_arm(config, directory, arm, chunks, summary[arm], transport)
+            run_arm(config, directory, arm, chunks, summary[arm], transport, delivery_wording=args.delivery_wording)
         finally:
             write_json(directory / "metadata.json", meta)
     print(directory / "metadata.json")
