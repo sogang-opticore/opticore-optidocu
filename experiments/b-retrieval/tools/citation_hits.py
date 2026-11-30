@@ -288,6 +288,10 @@ def main(argv=None):
     parser.add_argument("--mixed-queries", choices=("single", "separate", "decompose"), default="single")
     parser.add_argument("--case-route", action="store_true",
                         help="사례 번호가 없는 질문에 과거 사례 자동 선택(citation_caseroute, 실험 1 의 9회차 규칙)")
+    parser.add_argument("--focus-unfiltered", action="store_true",
+                        help="사례 우선으로 찾은 과거 조각(case_focus)은 관련성 필터를 건너뛴다(기록 #33, 검증을 참고한 탐색)")
+    parser.add_argument("--mixed-focus-k", type=int, default=0,
+                        help="혼합 질문이 과거 사례를 지목하면 그 사례 조각을 N 개까지(나머지는 기본 자리, 기록 #33)")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
     chunk_keep = tuple(int(x) for x in args.chunk_rerank.split(",")) if args.chunk_rerank else None
@@ -433,12 +437,17 @@ def main(argv=None):
             found = {"rfq": search("rfq", merge(settings, {"rfq": {"top_k": settings.both_rfq_top_k}}),
                                    readings["current"])["rfq"],
                      "history": search("history", settings, readings["history"],
-                                       history_top_k=settings.both_history_top_k)["history"]}
+                                       history_top_k=max(settings.both_history_top_k, args.mixed_focus_k))["history"]}
         else:
             found = search(scope, settings)
         timing["search"].append(time.monotonic() - began)
         want_h, want_r = budget[scope]
         history_hits, rfq_hits = found["history"][:want_h], found["rfq"][:want_r]
+        if scope == "both" and args.mixed_focus_k:          # 지목한 사례의 조각은 N 개까지, 그 밖은 기본 자리 안에서만
+            focused = [h for h in found["history"] if h.get("case_focus")][:args.mixed_focus_k]
+            if focused:
+                rest = [h for h in found["history"] if not h.get("case_focus")]
+                history_hits = focused + rest[:max(0, want_h - len(focused))]
         chunk_ms = 0.0
         if chunk_keep and scope == "both":                  # 넉넉히 찾은 조각을 교차 인코더로 다시 매겨 줄인다
             began = time.monotonic()
@@ -449,7 +458,7 @@ def main(argv=None):
         scoped = scope != "history"
 
         # ② 관련성 필터 · 현재 RFQ 후보 복구 — service.ask 와 같은 순서
-        usable_h = [h for h in history_hits if service._relevant(h)]
+        usable_h = [h for h in history_hits if service._relevant(h) or (args.focus_unfiltered and h.get("case_focus"))]
         usable_r = [h for h in rfq_hits if service._relevant(h)]
         loose = bool(scoped and not usable_r and rfq_hits)
         if loose:
@@ -549,6 +558,7 @@ def main(argv=None):
             "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool,
             "chunk_rerank": {"keep": chunk_keep, "mode": args.chunk_rerank_mode} if chunk_keep else None,
             "mixed_queries": args.mixed_queries,
+            "focus_unfiltered": args.focus_unfiltered, "mixed_focus_k": args.mixed_focus_k,
             "case_route": {"routed": sum(1 for t in index.trace if t["selected"]), "tried": len(index.trace)}
             if args.case_route else None,
             "decomposed": sum(1 for r in per_question if r.get("queries")), "index_seconds": round(indexing, 1),

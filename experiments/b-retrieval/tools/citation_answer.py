@@ -144,8 +144,20 @@ def prepare(args):
         if by_id:
             calls.append({"key": key, "stage": STAGE[scope], "instruction": instruction, "schema": schema,
                           "preamble": "optidocu.b_pipeline.answer:PREAMBLE", "payload": payload})
-        items.append({"key": key, "id": qid, "mode": q["mode"], "scope": scope, "question": reading.question,
-                      "by_id": by_id, "chars": sum(len(r["text"]) for r in by_id.values()), "units": len(by_id)})
+        item = {"key": key, "id": qid, "mode": q["mode"], "scope": scope, "question": reading.question,
+                "by_id": by_id, "chars": sum(len(r["text"]) for r in by_id.values()), "units": len(by_id)}
+        if args.history_pass and scope == "both" and grouped["history"]:
+            # 과거 칸 2단계(기록 #33) — 과거 문장만 · 질문의 과거 부분만으로 한 번 더 묻는다. 번호는 S 로 바꿔 넘긴다
+            queries = candidates[qid].get("queries")
+            asked = queries["history"]["question"] if queries else reading.question
+            h_map = {f"S{n}": row["id"] for n, row in enumerate(grouped["history"], 1)}
+            sentences = [{**row, "id": sid} for sid, row in zip(h_map, grouped["history"])]
+            calls.append({"key": f"{args.name or args.condition}-h:{qid}", "stage": STAGE["history"],
+                          "instruction": SPEC["history"][0], "schema": SPEC["history"][1],
+                          "preamble": "optidocu.b_pipeline.answer:PREAMBLE",
+                          "payload": {"question": asked, "as_of": reading.as_of[:10], "sentences": sentences}})
+            item["h_pass"] = {"question": asked, "map": h_map}
+        items.append(item)
     args.out.mkdir(parents=True, exist_ok=True)
     name = args.name or args.condition
     (args.out / f"calls-{name}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in calls),
@@ -193,6 +205,22 @@ def score(args):
             else:
                 kept, dropped = A.verify(list(result.findings), by_id, question=item["question"])
             status = A.decide(result, kept, question=item["question"])
+        extra = responses.get(f"{name}-h:{item['id']}") if args.history_merge != "off" and item.get("h_pass") else None
+        added = []
+        if extra and extra["ok"]:                           # 과거 칸 2단계 답을 보탠다(기록 #33)
+            h_map = item["h_pass"]["map"]
+            within = {sid: row for sid, row in by_id.items() if sid.startswith("H")}
+            moved = [A.Finding(sentence_ids=[h_map.get(i.strip(), i) for i in f.sentence_ids], text=f.text)
+                     for f in A.Answer.model_validate(extra["result"]).findings]
+            ok, lost = A.verify(moved, within, question=item["h_pass"]["question"])
+            main_h = {sid for f in kept for sid in f["sentence_ids"] if sid.startswith("H")}
+            if args.history_merge == "empty":
+                added = ok if not main_h else []
+            else:                                           # new — 본답이 인용하지 않은 과거 문장을 쓴 답만
+                added = [f for f in ok if set(f["sentence_ids"]) - main_h]
+            kept = kept + added
+            if added and status == "insufficient_evidence":
+                status = "answered"
         cited = {sid for f in kept for sid in f["sentence_ids"]}
         evidence = [(e["path"], s, t) for e in g["evidence"].values()
                     for s, t in ([(p["start"], p["end"]) for p in e.get("required_spans", [])] or [(e["start"], e["end"])])]
@@ -201,9 +229,10 @@ def score(args):
         rows.append({"key": key, "id": item["id"], "mode": item["mode"], "status": status,
                      "answer": "\n".join(f["text"] for f in kept), "kept": kept, "dropped": len(dropped),
                      "evidence_complete": evidence_complete, "cited": len(cited), "cited_on_gold": len(on_gold),
-                     "chars": item["chars"], "units": item["units"],
+                     "chars": item["chars"], "units": item["units"], "history_added": len(added),
                      "error": (response or {}).get("error") if response else "응답 없음",
                      "usage": (response or {}).get("usage", {}), "duration_ms": (response or {}).get("duration_ms")})
+    name = args.save_as or name
     (args.out / f"answers-{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                                              encoding="utf-8")
     answered = [r for r in rows if r["status"] != "insufficient_evidence"]
@@ -234,6 +263,13 @@ def main(argv=None):
             p.add_argument("--scope-name", default="v1")
             p.add_argument("--method", default="pm1", help="sentence 조건에서 쓸 citation_scope 방식")
             p.add_argument("--prompt", choices=("base", "p1"), default="base", help="p1 = citation_prompts 지시문 보강안")
+            p.add_argument("--history-pass", action="store_true",
+                           help="혼합 질문에 과거 칸 2단계 호출을 더한다(과거 문장만 · 질문의 과거 부분, 기록 #33)")
+        else:
+            p.add_argument("--history-merge", choices=("off", "new", "empty"), default="off",
+                           help="과거 칸 2단계 답 합치기 — new: 본답이 인용하지 않은 과거 문장을 쓴 답만 · "
+                                "empty: 본답의 과거 칸이 비었을 때만")
+            p.add_argument("--save-as", default="", help="answers-<이름>.jsonl 의 이름(비우면 --name)")
     args = parser.parse_args(argv)
     return prepare(args) if args.command == "prepare" else score(args)
 
