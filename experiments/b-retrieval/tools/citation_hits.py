@@ -14,6 +14,10 @@
   - 문장 수 상한(max_sentences), 혼합의 출처별 자리 나누기(절반씩 · 남는 자리는 다른 쪽), 240자 절단은 제품과 같다.
 - --chunk-rerank H,R: 혼합(both) 질문에서 검색 조각을 설정의 both_*_top_k 만큼 넉넉히 찾은 뒤, 교차 인코더로 조각 글을 다시 매겨
   과거 H개 · 현재 R개만 남긴다(①부터 그 결과). --chunk-rerank-mode rrf 면 원래 검색 순위와 교차 인코더 순위의 RRF(60)로 정렬
+- --mixed-queries: 혼합(both) 질문의 검색어. single = 원 질문 하나로(프리셋 그대로), separate = 원 질문으로 두 검색기를 따로,
+  decompose = 출처별 분해 질문으로 따로 찾고 문장도 출처마다 그 질문으로 고른다. 분해는 실험 1 의 「과거 질문절」 규칙(문장 경계 ·
+  「그리고 · 반면 · 아울러 · 한편」에서 나누고, 사례 번호 · 요청번호 · 과거 표지가 든 부분은 과거, 「이번 · 현재」가 든 부분은 현재,
+  경계가 뚜렷하지 않으면 원 질문)이다
 - 같은 원문에서 사이가 공백뿐인 구간은 잇는다(이웃 두 문장을 모두 넘기면 그 사이 띄어쓰기도 넘긴 것으로 본다).
 - 고른 문장은 원문 좌표로 되돌린다. 원문에 글자 그대로 있으면 그 자리, 아니면(링크 이름 변환 등) 글자 맞춤으로 옮긴다.
   표 행은 그 행의 원문 줄(240자에 잘렸으면 들어간 칸까지)과, 행 글에 열 이름이 모두 있으면 머리행 줄까지 낸다.
@@ -23,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import re
 import hashlib
 import json
 import statistics
@@ -50,6 +55,29 @@ from optidocu.b_pipeline.vectors import VectorCache  # noqa: E402
 from optidocu.ingestion.upload import UploadFile, load_upload  # noqa: E402
 
 SELECTORS = ("lexical", "semantic", "fusion", "rerank")
+_BOUNDARY = re.compile(r"(?<=[?!.。！？])\s+|\s+(?:그리고|반면|아울러|한편)\s+")
+_CURRENT = re.compile(r"이번|금번|현재|이\s*RFQ", re.I)
+_PAST = re.compile(r"과거|예전|지난|이전|당시")
+_CASE = re.compile(r"(?<![A-Za-z0-9])H\d{2}(?![A-Za-z0-9])", re.I)
+_REQUEST = re.compile(r"REQ-[A-Z]+-\d{4}-\d{4}", re.I)
+
+
+def split_question(question: str) -> tuple[str, str]:
+    """(과거 질문절, 현재 질문절) — 경계가 뚜렷하지 않으면 둘 다 원 질문(실험 1 의 past_clause 와 같은 규칙)."""
+    parts = [x.strip() for x in _BOUNDARY.split(question) if x.strip()]
+    if len(parts) < 2:
+        return question, question
+    past, current = [], []
+    for part in parts:
+        if _CASE.search(part) or _PAST.search(part) or (_REQUEST.search(part) and not _CURRENT.search(part)):
+            if _CURRENT.search(part):
+                return question, question
+            past.append(part)
+        else:
+            current.append(part)
+    if past and current and all(_CURRENT.search(part) for part in current):
+        return " ".join(past), " ".join(current)
+    return question, question
 COMMON = {"chunk_size": 400, "chunk_overlap": 80, "rrf_k": 60, "per_document": 0, "table_atomic": False}
 PRESETS = {
     # NUM5 공통 비교점 — 400자 · 겹침 80 · RRF 60 · 단일 6 · 혼합 3+3 · 사례 우선 · RFQ 번호 보강 · 문서당 상한 끔
@@ -257,6 +285,7 @@ def main(argv=None):
     parser.add_argument("--rerank-pool", type=int, default=0, help="fusion 상위 N개만 다시 매김(0 = 후보 전부)")
     parser.add_argument("--chunk-rerank", default="", help="혼합 질문의 검색 조각을 교차 인코더로 다시 매겨 남길 수 'H,R'(예: 3,12)")
     parser.add_argument("--chunk-rerank-mode", choices=("ce", "rrf"), default="ce")
+    parser.add_argument("--mixed-queries", choices=("single", "separate", "decompose"), default="single")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
     chunk_keep = tuple(int(x) for x in args.chunk_rerank.split(",")) if args.chunk_rerank else None
@@ -380,17 +409,26 @@ def main(argv=None):
         moment = datetime.fromisoformat(question["as_of"])
         reading = interpret(question["question"], now=moment, as_of=moment, scope=scope)
         lexical = content_terms(reading.question) | set(reading.codes)
+        readings = {"history": reading, "current": reading}       # 출처별 검색어(분해하지 않으면 원 질문)
+        if scope == "both" and args.mixed_queries == "decompose":
+            past_part, current_part = split_question(question["question"])
+            if past_part != question["question"]:
+                readings = {"history": interpret(past_part, now=moment, as_of=moment, scope=scope),
+                            "current": interpret(current_part, now=moment, as_of=moment, scope=scope)}
         current = {"intake_id": case, "as_of": question["as_of"], "sources": sources}
         began = time.monotonic()
 
-        def search(scope_, settings_, **extra):
-            return service.retrieve(query=reading.question, reading=reading, lexical=lexical, company=PH.COMPANY,
+        def search(scope_, settings_, reading_=reading, **extra):
+            lexical_ = content_terms(reading_.question) | set(reading_.codes)
+            return service.retrieve(query=reading_.question, reading=reading_, lexical=lexical_, company=PH.COMPANY,
                                     division=case, index=index, scope=scope_, department=None, settings=settings_,
                                     cache=vectors, rfq=None if scope_ == "history" else current, **extra)
 
-        if scope == "both" and not preset["rfq_codes"]:     # 두 검색기를 따로 부른다(RFQ 번호 보강 없음)
-            found = {"rfq": search("rfq", merge(settings, {"rfq": {"top_k": settings.both_rfq_top_k}}))["rfq"],
-                     "history": search("history", settings, history_top_k=settings.both_history_top_k)["history"]}
+        if scope == "both" and (not preset["rfq_codes"] or args.mixed_queries != "single"):   # 두 검색기를 따로
+            found = {"rfq": search("rfq", merge(settings, {"rfq": {"top_k": settings.both_rfq_top_k}}),
+                                   readings["current"])["rfq"],
+                     "history": search("history", settings, readings["history"],
+                                       history_top_k=settings.both_history_top_k)["history"]}
         else:
             found = search(scope, settings)
         timing["search"].append(time.monotonic() - began)
@@ -424,15 +462,16 @@ def main(argv=None):
         for kind in selectors:
             began = time.monotonic()
             query_text = reading.question
+            rq, hq = readings["current"], readings["history"]
             if not scoped:
                 chosen = [(s, "history") for s in selector.pick(kind, h_passages, query_text, reading.codes, limit, "S", False)]
             else:
-                r_all = selector.pick(kind, r_passages, query_text, reading.codes, limit, "R", loose)
-                h_all = selector.pick(kind, h_passages, query_text, reading.codes, limit, "H", False) if scope == "both" else []
+                r_all = selector.pick(kind, r_passages, rq.question, rq.codes, limit, "R", loose)
+                h_all = selector.pick(kind, h_passages, hq.question, hq.codes, limit, "H", False) if scope == "both" else []
                 r_n = min(len(r_all), max((limit + 1) // 2, limit - len(h_all)))
                 h_n = min(len(h_all), limit - r_n)
-                chosen = ([(s, "current") for s in selector.pick(kind, r_passages, query_text, reading.codes, r_n, "R", loose)]
-                          + [(s, "history") for s in selector.pick(kind, h_passages, query_text, reading.codes, h_n, "H", False)])
+                chosen = ([(s, "current") for s in selector.pick(kind, r_passages, rq.question, rq.codes, r_n, "R", loose)]
+                          + [(s, "history") for s in selector.pick(kind, h_passages, hq.question, hq.codes, h_n, "H", False)])
             timing[kind].append(time.monotonic() - began)
             row.setdefault("ms", {})[kind] = round((time.monotonic() - began) * 1000, 1)
             hits = []
@@ -447,12 +486,16 @@ def main(argv=None):
                 row["allocated"] = {"current": sum(src == "current" for _, src in chosen),
                                     "history": sum(src == "history" for _, src in chosen)}
         # 후보 문장 전체 — 잃은 까닭 분류 · 라우터 신호 · 리랭커 입력(실험 3 · 5)
-        query = {t for t in terms(reading.question) if len(t) > 2}
-        lowered = [c.casefold() for c in reading.codes]
         candidates_row = {"id": question["id"], "loose": loose, "codes": reading.codes, "sources": {}}
+        if readings["history"] is not reading:
+            candidates_row["queries"] = {src: {"question": r.question, "codes": r.codes} for src, r in readings.items()}
+            row["queries"] = candidates_row["queries"]
         for source, passages in (("current", r_passages), ("history", h_passages)):
+            src_reading = readings[source] if scope == "both" else reading
+            query = {t for t in terms(src_reading.question) if len(t) > 2}
+            lowered = [c.casefold() for c in src_reading.codes]
             cands = A._candidates(passages, query, lowered, canonical=True) if passages else []
-            sims = selector.sims(cands, reading.question) if cands else []
+            sims = selector.sims(cands, src_reading.question) if cands else []
             rows = []
             for c, sim in zip(cands, sims):
                 matched = query & set(terms(c["text"]))
@@ -461,8 +504,8 @@ def main(argv=None):
                              "truncated": len(c["text"]) >= A.MAX_SENTENCE_CHARS,      # 240자에서 잘린 문장
                              "lex": c["score"], "plain": len(plain),
                              "code": sum(1 for x in lowered if x in c["text"].casefold()), "sim": round(sim, 4),
-                             "rr": (round(reranker.cache[(reading.question, c["text"])], 3)
-                                    if reranker and (reading.question, c["text"]) in reranker.cache else None),
+                             "rr": (round(reranker.cache[(src_reading.question, c["text"])], 3)
+                                    if reranker and (src_reading.question, c["text"]) in reranker.cache else None),
                              "spans": [[h["path"], h["start"], h["end"]]
                                        for h in mapper.sentence(c["passage"], c["text"], source, paths, count=False)]})
             if rows:
@@ -499,7 +542,9 @@ def main(argv=None):
             "rfq_codes_in_mixed": preset["rfq_codes"], "max_sentences": limit, "selectors": selectors,
             "commit": commit.stdout.strip(), "embedding": index._model().signature,
             "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool,
-            "chunk_rerank": {"keep": chunk_keep, "mode": args.chunk_rerank_mode} if chunk_keep else None, "index_seconds": round(indexing, 1),
+            "chunk_rerank": {"keep": chunk_keep, "mode": args.chunk_rerank_mode} if chunk_keep else None,
+            "mixed_queries": args.mixed_queries,
+            "decomposed": sum(1 for r in per_question if r.get("queries")), "index_seconds": round(indexing, 1),
             "index_reused": not fresh, "latency_ms": {k: ms(v) for k, v in timing.items()},
             "loose_questions": sum(r["loose"] for r in per_question), "unmapped_sentences": mapper.unmapped,
             "characters": {name: sum(h["end"] - h["start"] for r in rows for h in r["hits"]) for name, rows in outputs.items()},

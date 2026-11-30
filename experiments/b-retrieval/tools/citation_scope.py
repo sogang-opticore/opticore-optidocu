@@ -128,11 +128,15 @@ def main(argv=None):
         row = candidates[qid]
         moment = datetime.fromisoformat(question["as_of"])
         reading = interpret(question["question"], now=moment, as_of=moment, scope=PH.SCOPE[question["mode"]])
-        query = {t for t in terms(reading.question) if len(t) > 2}
-        lowered = [c.casefold() for c in row["codes"]]
-        q_vec, = e5.encode([reading.question], query=True)
         units = {src: U.units_of(rows, "sentence") for src, rows in row["sources"].items()}
-        for us in units.values():
+        for src, us in units.items():
+            # 출처별 분해 질문이 있으면(citation_hits --mixed-queries decompose) 그 출처의 질문으로 매긴다
+            q_text, q_codes = reading.question, row["codes"]
+            if row.get("queries", {}).get(src):
+                q_text, q_codes = row["queries"][src]["question"], row["queries"][src]["codes"]
+            query = {t for t in terms(q_text) if len(t) > 2}
+            lowered = [c.casefold() for c in q_codes]
+            q_vec, = e5.encode([q_text], query=True)
             vecs = vectors.encode([u["text"] for u in us])[0]
             for u, v in zip(us, vecs):
                 u["overlap"] = len(query & set(terms(u["text"])))
