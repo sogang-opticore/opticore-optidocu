@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, SkipValidation
 
+from .delivery import check_delivery_summary, delivery_merge_key
 from .provider import ModelClient, ModelError
 
 LOG = logging.getLogger(__name__)
@@ -249,6 +250,7 @@ class _UnsupportedItemCount(ValueError):
 
 def _check_summary(text, citations):
     evidence = "\n".join(citation["quote"] for citation in citations)
+    check_delivery_summary(text, citations)
     _check_order_summary(text, citations[0]["quote"])
     count_text = text
     if _BARE_ORDER_ZERO.search(evidence):
@@ -864,6 +866,47 @@ def _table_row_keys(sources):
     return keys
 
 
+_DELIVERY_SCOPE = re.compile(r"(?:[A-Z]+\d+(?:\s*[/,·]\s*[A-Z]+\d+)*|전체|공통)")
+_DELIVERY_REPLY = re.compile(r"(?:확약일|확정일|가능일)(?:은|는|을|를)?\s+"
+                             r"(?:[A-Z](?:-[A-Z]+)?|공급사|공급자)(?:가|이)?\s+회신\s*요청")
+
+
+def _restore_delivery_requirements(candidates, sources):
+    """Retain a customer's explicit desired-arrival row when extraction omitted its terms."""
+    for sid, source in sources.items():
+        headers = source.get("table_header") or []
+        if (source.get("kind") != "table_row" or source.get("role") not in {"rfq", "attachment"}
+                or source.get("is_drawing") or len(headers) < 2
+                or headers[0] != "요구ID" or headers[1] not in {"요구", "요구 내용", "요구사항"}
+                or any(_REFERENCE_LABEL.search(section) for section in source.get("section", []))):
+            continue
+        line = source["text"]
+        cells = line.split(" · ")
+        if len(cells) != len(headers) or not all(cell.startswith(f"{header}: ") for cell, header in zip(cells, headers)):
+            continue
+        values = [cell.partition(": ")[2].strip() for cell in cells]
+        if any(not (_DELIVERY_SCOPE.fullmatch(v) or _DELIVERY_REPLY.fullmatch(v)) for v in values[2:]):
+            continue  # A free-form applicability note may withdraw or qualify the apparent request.
+        value = values[1]
+        if (not re.fullmatch(r"요구ID: R\d+", cells[0])
+                or not re.search(r"(?:도착|입고)(?:을|를)?\s*(?:희망|목표)(?:합니다|한다)?[.]?$", value)
+                or re.search(r"참고|예시|철회|취소|과거|폐기|이전\s*(?:요구|일정)|구버전", line)):
+            continue
+        dates, reply_types, responders = delivery_merge_key(line)
+        if not dates or not all(date.desired and date.event == "arrival" for date in dates):
+            continue
+        # Two separately cited model items may cover the sample and first production lot.
+        covered = [delivery_merge_key(row["text"]) for row in candidates
+                   if row["kind"] == "requirement"
+                   and any(c["chunk_id"] == source["chunk_id"] for c in row["citations"])]
+        if (dates.issubset(fact for found, _, _ in covered for fact in found)
+                and (not reply_types or any(reply_types <= kinds and responders <= parties
+                                            for _, kinds, parties in covered))):
+            continue
+        citation = _citation(_Quote(source_id=sid, quote=line), {sid: [line]}, sources)
+        candidates.append({"kind": "requirement", "text": line, "citations": [citation], "drawing_conditions": []})
+
+
 def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | None = None) -> list[dict]:
     """Each source has chunk_id, text, optional filename, origins, section and is_drawing."""
     if len({s["chunk_id"] for s in sources}) != len(sources):
@@ -912,6 +955,7 @@ def extract(client: ModelClient, sources: list[dict], *, pending: list[dict] | N
                 cite = _citation(_Quote(source_id=sid, quote=sentence), {sid: [src["text"]]}, known)
                 candidates.append({"kind": "requirement", "text": sentence, "citations": [cite], "drawing_conditions": []})
     _review_explicit_fields(candidates, known, pending, restore=True)
+    _restore_delivery_requirements(candidates, known)
     result = _consolidate(client, candidates, _table_row_keys(known.values()), pending, sources=known.values())
     by_chunk = {s["chunk_id"]: s for s in known.values()}
     use_notes = defaultdict(set)
@@ -981,7 +1025,8 @@ def _consolidate(client, candidates, table_rows, pending=None, *, sources=()):
         separation = bool(re.search(r"분리|구분|나누어|나눠|별도로", text))
         return members, separation
 
-    condition_signatures = {key: condition_signature(row["text"]) for key, row in rows.items()}
+    condition_signatures = {key: (condition_signature(row["text"]), delivery_merge_key(row["text"]))
+                            for key, row in rows.items() if row["kind"] == "requirement"}
 
     def merge(left, right):
         if rows[left]["kind"] == rows[right]["kind"] == "requirement":
