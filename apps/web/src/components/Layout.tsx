@@ -1,44 +1,68 @@
-import { NavLink, Outlet, useMatch } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom'
 import { openChatbotWindow } from '../lib/chatbot'
 import { isOwner, roleSummary } from '../lib/format'
 import { useMe, useSession } from '../sessionContext'
+import { Icon } from './Icon'
 
+// The menu is a top bar only (meeting of 11/30): no side bar and no option for one.
 export function Layout() {
   const me = useMe()
   const { logout } = useSession()
+  const { pathname, search } = useLocation()
   // On an RFQ's pages the chatbot window opens with that RFQ chosen.
   const onRfq = useMatch('/rfqs/:id/*')?.params.id
   const rfqId = onRfq && onRfq !== 'new' ? onRfq : null
+  // Screens with a document beside them use the whole width.
+  const wide = pathname.startsWith('/chatbot') || (pathname === '/history' && new URLSearchParams(search).has('open'))
   return (
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <span className="brand">OptiDocu</span>
-          <nav className="nav">
+          <Link to="/" className="brand">
+            <span className="brand-mark" aria-hidden="true" />
+            OptiDocu
+          </Link>
+          <nav className="nav" aria-label="주 메뉴">
             <NavLink to="/" end>
+              <Icon name="list" />
               RFQ 목록
             </NavLink>
-            {isOwner(me) && <NavLink to="/rfqs/new">새 RFQ 접수</NavLink>}
-            <NavLink to="/chatbot">CHATBOT</NavLink>
+            <NavLink to="/history">
+              <Icon name="db" />
+              과거 이력
+            </NavLink>
+            <NavLink to="/chatbot">
+              <Icon name="chat" />
+              챗봇
+            </NavLink>
+            {isOwner(me) && (
+              <NavLink to="/rfqs/new">
+                <Icon name="plus" />새 RFQ 접수
+              </NavLink>
+            )}
+          </nav>
+          <div className="who">
             <button
               type="button"
               className="button-small button-ghost"
               onClick={() => openChatbotWindow(rfqId)}
-              title={rfqId ? '이 RFQ를 고른 채 CHATBOT을 새 창으로 엽니다' : 'CHATBOT을 새 창으로 엽니다'}
+              aria-label="챗봇 새 창"
+              title={rfqId ? '이 RFQ를 고른 채 챗봇을 새 창으로 엽니다' : '챗봇을 새 창으로 엽니다'}
             >
-              ↗ 새 창
+              <Icon name="out" />
+              <span className="button-label">챗봇 새 창</span>
             </button>
-          </nav>
-          <div className="who">
-            <strong>{me.actor}</strong>
-            <span className="muted">{roleSummary(me)}</span>
+            <span className="who-name">
+              <strong>{me.actor}</strong>
+              <span className="muted">{roleSummary(me)}</span>
+            </span>
             <button type="button" className="button-small button-ghost" onClick={logout}>
               로그아웃
             </button>
           </div>
         </div>
       </header>
-      <main className="page">
+      <main className={wide ? 'page page-wide' : 'page'}>
         <Outlet />
       </main>
     </div>
