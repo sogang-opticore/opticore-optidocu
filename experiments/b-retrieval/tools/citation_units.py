@@ -26,6 +26,12 @@
 - 선택기 rerank12: 결합 상위 12개만 교차 인코더로 다시 매김(지연 절반), fusion_rr: 결합 순위에 교차 인코더 순위를 하나 더 넣은 RRF(후보 전부), fusion_rr12: 결합 상위 12개만 교차 인코더로 매겨 넣음
 - 넘긴 글 중 정답 근거(필수 구간) 비율과 1,920자(제품 8문장 × 240자) 초과 문항 수를 함께 낸다
 
+3차 조건(--sections round3, 기록 #13) — 문장 단위 · 단일 8자리에서
+- 혼합 자리 10 · 12 · 14
+- 배분 half(제품: 현재 절반 올림) · pooled(리랭커 점수가 두 출처에서 같은 눈금이라는 점을 써서, 출처마다 3자리를 먼저 주고
+  나머지는 두 출처 후보를 리랭커 점수 차례로 채움 — rerank · rerank12 만)
+- 확장 pm1table: 앞뒤 한 문장 + 고른 문장이 표 행이면 그 표가 800자 이하일 때 ② 후보에 있는 그 표의 행 전부
+
 정답은 채점에만 쓴다. 단위 규칙과 상수는 결과를 보기 전에 정했다. 개발셋 결과로 고치면 검증셋에서 다시 확인한다.
 """
 from __future__ import annotations
@@ -67,6 +73,12 @@ BUDGET = [("sentence", 8, "none"), ("sentence", 6, "none"), ("sentence", 5, "non
 TOP3 = [("sentence", "none"), ("sentence", "pm1"), ("merged", "none"), ("window", "none"), ("window", "pm1")]
 # 2차 조건 (확장, 혼합 자리) — 단일은 8자리
 ROUND2 = [("none", 8), ("pm1", 8), ("pm1", 10), ("pm1rows", 8), ("pm1rows", 10)]
+# 3차 조건 (확장, 혼합 자리, 배분)
+ROUND3 = [("pm1rows", 10, "half"), ("pm1rows", 12, "half"), ("pm1rows", 14, "half"),
+          ("pm1rows", 10, "pooled"), ("pm1rows", 12, "pooled"),
+          ("pm1table", 10, "half"), ("pm1table", 12, "half"), ("pm1table", 12, "pooled")]
+ROUND3_SELECTORS = ("fusion", "rerank", "rerank12")
+TABLE_MAX = 800
 _SEPARATOR = re.compile(r"\s*\|[\s:|-]+\|\s*")
 
 
@@ -162,14 +174,32 @@ def pick(kind: str, units: list[dict], n: int, loose: bool) -> list[dict]:
     return take(fusion(units), n)
 
 
+def pooled(kind: str, h: list[dict], r: list[dict], k: int, loose: bool, minimum: int = 3) -> list[tuple]:
+    """혼합 자리를 리랭커 점수로 나눈다 — 출처마다 minimum 자리를 먼저 주고, 나머지는 두 출처 후보를 점수 차례로."""
+    orders = {"current": pick(kind, r, 999, loose), "history": pick(kind, h, 999, False)}
+    pools = {s: (o[:12] if kind == "rerank12" else o) for s, o in orders.items()}
+    chosen = {s: o[:minimum] for s, o in orders.items()}
+    rest = sorted(((s, u) for s, o in pools.items() for u in o if u not in chosen[s]),
+                  key=lambda x: (-x[1]["rr"], x[1]["p"], x[1]["s"]))
+    total = sum(len(v) for v in chosen.values())
+    for s, u in rest:
+        if total >= k:
+            break
+        chosen[s].append(u)
+        total += 1
+    return [("current", u) for u in chosen["current"]] + [("history", u) for u in chosen["history"]]
+
+
 def allocate(kind: str, mode: str, units: dict, loose: bool, k: int, per_source: bool = False,
-             mixed_k: int | None = None) -> list[tuple]:
+             mixed_k: int | None = None, policy: str = "half") -> list[tuple]:
     h, r = units.get("history", []), units.get("current", [])
     if mode == "history":
         return [("history", u) for u in pick(kind, h, k, False)]
     if mode == "current":
         return [("current", u) for u in pick(kind, r, k, loose)]
     k = mixed_k or k
+    if policy == "pooled" and kind in ("rerank", "rerank12"):
+        return pooled(kind, h, r, k, loose)
     if per_source:
         r_n, h_n = k, k
     else:                                                # service.ask 의 혼합 자리 나누기
@@ -189,7 +219,10 @@ def main(argv=None):
     parser.add_argument("--reranker", type=Path, default=REPO / "artifacts/models/ko-reranker-onnx")
     parser.add_argument("--selectors", default=",".join(SELECTORS))
     parser.add_argument("--json", type=Path, help="결과 JSON(기본 <폴더>/units.json, round2 만이면 units-round2.json)")
-    parser.add_argument("--sections", default="budget,top3,round2", help="budget · top3 · round2 중에서")
+    parser.add_argument("--sections", default="budget,top3,round2", help="budget · top3 · round2 · round3 중에서")
+    parser.add_argument("--rerank-seeded-only", action="store_true",
+                        help="후보 기록에 있는 교차 인코더 점수만 쓴다(--rerank-pool 실행 결과용 — 상위 N 밖은 점수 없음). "
+                             "이때 선택기는 rerank12 · fusion · semantic · lexical 만 낸다")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
     sections = {s for s in args.sections.split(",") if s}
@@ -204,9 +237,28 @@ def main(argv=None):
 
     e5 = local_embedder()
     vectors = VectorCache(args.work / "sentence-vectors.sqlite3", e5)
-    reranker = CrossEncoder(args.reranker) if "rerank" in selectors or "round2" in sections else None
+    reranker = CrossEncoder(args.reranker) if "rerank" in selectors or sections & {"round2", "round3"} else None
 
     starts: dict[str, list[int]] = {}
+    blocks: dict[str, dict[int, tuple[int, int, int]]] = {}
+
+    def table_block(path: str, number: int) -> tuple[int, int, int] | None:
+        """줄 number 가 든 표 블록(첫 줄, 끝 줄, 글자 수). 표가 아니면 None."""
+        if path not in blocks:
+            lines, found, i = raw[path].split("\n"), {}, 0
+            while i < len(lines):
+                if lines[i].lstrip().startswith("|"):
+                    j = i
+                    while j + 1 < len(lines) and lines[j + 1].lstrip().startswith("|"):
+                        j += 1
+                    size = sum(len(x) + 1 for x in lines[i:j + 1]) - 1
+                    for n in range(i, j + 1):
+                        found[n] = (i, j, size)
+                    i = j + 1
+                else:
+                    i += 1
+            blocks[path] = found
+        return blocks[path].get(number)
 
     def line_tables(path: str) -> list[int]:
         if path not in raw:
@@ -233,8 +285,12 @@ def main(argv=None):
         if reranker:
             for rows in row["sources"].values():             # citation_hits 에서 이미 매긴 문장 점수는 그대로 쓴다
                 for r in rows:
-                    reranker.cache.setdefault((reading.question, r["text"]), r["rr"])
-            rr = dict(zip(texts, reranker.scores(reading.question, texts)))
+                    if r["rr"] is not None:
+                        reranker.cache.setdefault((reading.question, r["text"]), r["rr"])
+            if args.rerank_seeded_only:
+                rr = {t: reranker.cache.get((reading.question, t), float("-inf")) for t in texts}
+            else:
+                rr = dict(zip(texts, reranker.scores(reading.question, texts)))
         for u in everything:
             u["overlap"] = len(query & set(terms(u["text"])))
             u["code"] = sum(1 for c in lowered if c in u["text"].casefold())
@@ -267,10 +323,23 @@ def main(argv=None):
             piece = pieces[src][unit["p"]]
             index = [piece.index(m) for m in unit["members"]]
             keep = set(index)
-            if expand in ("pm1", "pm1rows"):
+            if expand in ("pm1", "pm1rows", "pm1table"):
                 keep |= {i for i in (min(index) - 1, max(index) + 1) if 0 <= i < len(piece)}
             for i in keep:
                 rows[(src, unit["p"], piece[i]["s"])] = piece[i]
+        if expand == "pm1table":                         # 표 행이면 그 표(800자 이하)의 후보 행 전부
+            table_rows = prepared[qid]["table_rows"]
+            for (src, _, _), r in list(rows.items()):
+                if not r["spans"]:
+                    continue
+                path, a, _ = r["spans"][-1]
+                number = bisect.bisect_right(line_tables(path), a) - 1
+                block = table_block(path, number) if (src, path, number) in table_rows else None
+                if block and block[2] <= TABLE_MAX:
+                    for other in range(block[0], block[1] + 1):
+                        neighbour = table_rows.get((src, path, other))
+                        if neighbour is not None:
+                            rows[(src, neighbour["p"], neighbour["s"])] = neighbour
         if expand == "pm1rows":                          # 표 행이면 같은 표의 위아래 행(구분선 · 표 밖은 넘지 않음)
             table_rows = prepared[qid]["table_rows"]
             for (src, _, _), r in list(rows.items()):
@@ -397,6 +466,8 @@ def main(argv=None):
 
     if "round2" in sections:
         kinds = [k for k in ROUND2_SELECTORS if reranker or "rr" not in k and k != "rerank"]
+        if args.rerank_seeded_only:
+            kinds = [k for k in kinds if k in ("lexical", "semantic", "fusion", "rerank12")]
         results["round2"] = []
         print("\n## 2차 조건 — 혼합 자리 · 표 이웃 행 · 교차 인코더 결합 (단일 8자리, 문장 단위)\n")
         print("| 확장 | 혼합 자리 | 선택기 | 완전 회수 | 과거 | 현재 | 혼합 | 넘긴 글자 중앙 / p95 / 최대 | 혼합 글자 중앙 / 최대 | "
@@ -429,7 +500,43 @@ def main(argv=None):
                 print(f"| {expand} | {mixed_k} | {kind} | {done} | {by_mode.get('history', 0)} | {by_mode.get('current', 0)} | "
                       f"{by_mode.get('mixed', 0)} | {c['median']:,.0f} / {c['p95']:,} / {c['max']:,} | "
                       f"{m['median']:,.0f} / {m['max']:,} | {over} | {n['median']:.0f} / {n['max']} | {share:.0%} |")
-    default = "units.json" if sections & {"budget", "top3"} else "units-round2.json"
+    if "round3" in sections:
+        results["round3"] = []
+        print("\n## 3차 조건 — 혼합 자리 · 배분 · 작은 표 통째 (단일 8자리, 문장 단위)\n")
+        print("| 확장 | 혼합 자리 | 배분 | 선택기 | 완전 회수 | 과거 | 현재 | 혼합 | 넘긴 글자 중앙 / p95 / 최대 | 혼합 글자 중앙 / 최대 | "
+              f"{BUDGET_CHARS:,}자 초과 | 넘긴 문장 중앙 / 최대 |")
+        print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for expand, mixed_k, policy in ROUND3:
+            for kind in ROUND3_SELECTORS:
+                if policy == "pooled" and kind not in ("rerank", "rerank12"):
+                    continue
+                if args.rerank_seeded_only and kind == "rerank":
+                    continue
+                done, by_mode, chars, mixed_chars, over, solved, counts = 0, {}, [], [], 0, [], []
+                for qid, q in questions.items():
+                    chosen = allocate(kind, q["mode"], prepared[qid]["units"]["sentence"], prepared[qid]["loose"], 8,
+                                      mixed_k=mixed_k, policy=policy)
+                    hits, count = spans_of(qid, chosen, expand)
+                    ok = SC.evaluate(gold[qid], hits)["complete"]
+                    size = sum(h["end"] - h["start"] for h in hits)
+                    done += ok
+                    by_mode[q["mode"]] = by_mode.get(q["mode"], 0) + ok
+                    chars.append(size)
+                    counts.append(count)
+                    if q["mode"] == "mixed":
+                        mixed_chars.append(size)
+                    over += size > BUDGET_CHARS
+                    if ok:
+                        solved.append(qid)
+                c, m, n = summary(chars), summary(mixed_chars), summary(counts)
+                results["round3"].append({"expand": expand, "mixed_k": mixed_k, "policy": policy, "selector": kind,
+                                          "complete": done, "by_mode": by_mode, "chars": c, "mixed_chars": m,
+                                          "sentences": n, "over_budget": over, "solved": solved})
+                print(f"| {expand} | {mixed_k} | {policy} | {kind} | {done} | {by_mode.get('history', 0)} | "
+                      f"{by_mode.get('current', 0)} | {by_mode.get('mixed', 0)} | {c['median']:,.0f} / {c['p95']:,} / "
+                      f"{c['max']:,} | {m['median']:,.0f} / {m['max']:,} | {over} | {n['median']:.0f} / {n['max']} |")
+
+    default = "units.json" if sections & {"budget", "top3"} else f"units-{'-'.join(sorted(sections))}.json"
     (args.json or args.folder / default).write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 

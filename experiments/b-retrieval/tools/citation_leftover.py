@@ -1,12 +1,14 @@
 """인용 단위 조건 하나에서 ② → ③ 에 남는 손실을 근거마다 까닭으로 나눈다(정답을 쓰는 분석용 — 개발셋만).
 
     OPTIDOCU_E5_DIR=... python experiments/b-retrieval/tools/citation_leftover.py product fusion 8 pm1
+    OPTIDOCU_E5_DIR=... python experiments/b-retrieval/tools/citation_leftover.py combined-v0 rerank12 8 pm1rows 10
 
-인자: 프리셋 폴더 이름 · 선택기 · 자리 수 · 확장(none | pm1). 문장 단위만 본다(리랭커 점수는 후보 기록 것을 쓴다).
+인자: 결과 폴더 이름 · 선택기 · 자리 수 · 확장(none | pm1 | pm1rows) · 혼합 자리(생략하면 자리 수와 같음).
+문장 단위만 본다(리랭커 점수는 후보 기록 것을 쓴다). pm1rows 는 citation_units 와 같이 표 행이면 같은 표의 위아래 행을 붙인다.
 - 두 문장 걸친 문항(정답 근거 하나가 후보 문장 둘 이상에 걸침) 가운데 해결된 수
 - 남은 근거마다: 선택에서 밀림(걸친 문장을 하나도 넘기지 못함) / 일부만 넘김, 그 문장의 출처 안 순위와 그 출처 자리 수, 인용 글
 """
-import json, sys
+import bisect, json, sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -18,15 +20,20 @@ from optidocu.b_pipeline.interpret import interpret
 from optidocu.b_pipeline.vectors import VectorCache
 
 P, KIND, K, EXP = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+MIXED_K = int(sys.argv[5]) if len(sys.argv) > 5 else None
 V = Path("datasets/automotive-rfq/evaluation/b-retrieval/v1.2/dev"); D = Path("datasets/automotive-rfq")
 F = Path(f"artifacts/b-retrieval/citation/{P}")
 cat = json.loads((V / "corpus.json").read_text()); gold = {g["id"]: g for g in SC.read_lines(V / "gold.jsonl")}
 qs = {q["id"]: q for q in SC.read_lines(V / "questions.jsonl")}; cands = {r["id"]: r for r in SC.read_lines(F / "candidates.jsonl")}
 st2 = {r["id"]: r["hits"] for r in SC.read_lines(F / "stage2.jsonl")}
 e5 = local_embedder(); vc = VectorCache(Path("artifacts/b-retrieval/work/sentence-vectors.sqlite3"), e5); raw = {}
+starts = {}
 def R(p):
     if p not in raw: raw[p] = (D / p).read_text(encoding="utf-8")
     return raw[p]
+def line_of(path, a):
+    if path not in starts: starts[path] = [x for x, _ in PH.line_table(R(path))]
+    return bisect.bisect_right(starts[path], a) - 1
 reasons = Counter(); lines = []; spread_fixed = spread_total = 0
 for qid, q in qs.items():
     g = gold[qid]; r2 = SC.evaluate(g, st2[qid])
@@ -41,15 +48,30 @@ for qid, q in qs.items():
         for u, v in zip(us, vs):
             u["overlap"] = len(query & set(terms(u["text"]))); u["code"] = sum(1 for c in low if c in u["text"].casefold())
             u["lex"] = u["overlap"] + 2 * u["code"]; u["sim"] = sum(a * b for a, b in zip(v, qv)); u["rr"] = u["members"][0]["rr"]
-    chosen = U.allocate(KIND, q["mode"], units, row["loose"], K)
+    chosen = U.allocate(KIND, q["mode"], units, row["loose"], K, mixed_k=MIXED_K)
     pieces = {s: {} for s in row["sources"]}
     for s, rs in row["sources"].items():
         for x in sorted(rs, key=lambda x: (x["p"], x["s"])): pieces[s].setdefault(x["p"], []).append(x)
     deliv = set(); picked = set()
     for s, u in chosen:
         pc = pieces[s][u["p"]]; i = pc.index(u["members"][0]); picked.add((s, u["p"], u["s"]))
-        for j in ([i - 1, i, i + 1] if EXP == "pm1" else [i]):
+        for j in ([i - 1, i, i + 1] if EXP in ("pm1", "pm1rows") else [i]):
             if 0 <= j < len(pc): deliv.add((s, pc[j]["p"], pc[j]["s"]))
+    if EXP == "pm1rows":                                 # 표 행이면 같은 표의 위아래 행(② 후보에 있는 것)
+        table = {}
+        for s, rs in row["sources"].items():
+            for x in rs:
+                if x["spans"] and R(x["spans"][-1][0])[x["spans"][-1][1]:].lstrip().startswith("|"):
+                    table[(s, x["spans"][-1][0], line_of(x["spans"][-1][0], x["spans"][-1][1]))] = x
+        for s, p_, sidx in list(deliv):
+            x = next(x for x in pieces[s][p_] if x["s"] == sidx)
+            if not x["spans"]:
+                continue
+            path, a, _ = x["spans"][-1]; n = line_of(path, a)
+            if (s, path, n) in table:
+                for other in (n - 1, n + 1):
+                    y = table.get((s, path, other))
+                    if y is not None: deliv.add((s, y["p"], y["s"]))
     hits = []
     for s, p, sidx in deliv:
         x = next(x for x in pieces[s][p] if x["s"] == sidx)
@@ -90,5 +112,5 @@ for qid, q in qs.items():
                     why += f" | 순위 {ranks[:3]} · 그 출처 자리 {seats.get(s,0)}"
                 reasons[why.split(" |")[0].split("(")[0]] += 1
                 lines.append(f"{qid} {f2['id']} [{s}] {why} | {e.get('quote', '')[:70]!r}")
-print(f"## {P} · {KIND} · 자리 {K} · {EXP}\n- 두 문장 걸친 문항 {spread_total} 중 해결 {spread_fixed}\n- 남은 근거 까닭: {dict(reasons)}")
+print(f"## {P} · {KIND} · 자리 {K} (혼합 {MIXED_K or K}) · {EXP}\n- 두 문장 걸친 문항 {spread_total} 중 해결 {spread_fixed}\n- 남은 근거 까닭: {dict(reasons)}")
 print("\n".join(lines))
