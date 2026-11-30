@@ -30,12 +30,12 @@ def digest(value):
     return hashlib.sha256(data).hexdigest()
 
 
-def intake():
+def intake_chunks(case):
     reader = DatasetInputs(ROOT)
-    packet = reader.load("D03", "intake")
-    paths = json.loads((ROOT / "configs/dev8-intakes.json").read_text())["D03"][:2]
+    packet = reader.load(case, "intake")
+    paths = json.loads((ROOT / "configs/dev8-intakes.json").read_text())[case][:2]
     if packet.split != "development" or [Path(p).name for p in paths] != ["request-mail.md", "rfq.md"]:
-        raise ValueError("Unexpected D03 intake configuration")
+        raise ValueError(f"Unexpected {case} intake configuration")
     allowed = {doc["path"]: doc for doc in packet.documents}
     files, documents = [], []
     for path in paths:
@@ -59,6 +59,15 @@ def intake():
             engine.dispose()
     if warnings:
         raise ValueError(f"Source warnings: {warnings}")
+    return chunks, {
+        "case": packet.case_key, "stage": packet.stage, "as_of": packet.as_of,
+        "packet_sha256": packet.packet_sha256, "allowlist_sha256": packet.allowlist_sha256,
+        "documents": documents,
+    }
+
+
+def intake():
+    chunks, provenance = intake_chunks("D03")
     table = [s for s in chunks if s["filename"] == "rfq.md" and s.get("kind") == "table_row"
              and s.get("table_header") == ["요구ID", "요구 내용", "적용"]]
     labels = [s["text"].partition(" · ")[0] for s in table]
@@ -71,11 +80,7 @@ def intake():
             or not any(s["chunk_id"].endswith("#header") for s in mail)
             or combined[0] not in mail or [s for s in combined if s not in mail] != table):
         raise ValueError("Unexpected roles, ordering or email header")
-    return {"table": table, "table-mail": combined}, {
-        "case": packet.case_key, "stage": packet.stage, "as_of": packet.as_of,
-        "packet_sha256": packet.packet_sha256, "allowlist_sha256": packet.allowlist_sha256,
-        "documents": documents,
-    }
+    return {"table": table, "table-mail": combined}, provenance
 
 
 class ObservedClient(ModelClient):
