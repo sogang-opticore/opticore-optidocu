@@ -203,16 +203,35 @@ def _norm(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
+def _value(token: str) -> str:
+    token = token.replace(",", "")
+    whole, _, fraction = token.partition(".")
+    fraction = fraction.rstrip("0")
+    return (whole.lstrip("0") or "0") + ("." + fraction if fraction else "")
+
+
 def numbers(text: str) -> set[str]:
     """비교용 수치 — 쉼표 · 앞자리 0 을 지운다(2,000 = 2000 · 03 = 3)."""
-    out = set()
-    # 영문자 뒤에 붙은 번호(H07 · QS-12 · C04 · Rev.B2)는 식별자다 — 값이 아니므로 빼고 센다.
-    text = re.sub(r"[A-Za-z]+[-_./]?\d[\w./-]*", " ", unicodedata.normalize("NFKC", text))
-    for token in re.findall(r"\d[\d,]*(?:\.\d+)?", text):
-        token = token.replace(",", "")
-        whole, _, fraction = token.partition(".")
-        fraction = fraction.rstrip("0")
-        out.add((whole.lstrip("0") or "0") + ("." + fraction if fraction else ""))
+    # 영문자 뒤에 붙은 번호(H07 · QS-12 · C04 · Rev.B2)는 식별자다 — 값이 아니므로 빼고 센다. 식별자는 영문 · 숫자로만 이어진다:
+    # 한글까지 식별자로 이으면 띄어쓰기 없는 기록(「S1왕복40,000원」)에서 뒤에 붙은 값(40,000)까지 지운다.
+    text = re.sub(r"[A-Za-z]+[-_./]?\d[A-Za-z0-9./-]*", " ", unicodedata.normalize("NFKC", text))
+    return {_value(token) for token in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+
+
+# 근거 쪽에서만 더 읽는 값 — 띄어쓰기 없이 줄여 쓴 기록에서 식별자처럼 보이는 머리 뒤에 단위가 붙은 수(「PK50분」 「QA32.8분」
+# 「NSS96h」)와, 소수처럼 붙어 버린 「수.시각」(「격리0.15:56」 = 0 · 15:56)이다. 답 쪽은 numbers 그대로 엄격하게 센다.
+_UNIT_VALUE = re.compile(r"[A-Za-z]+(\d[\d,]*(?:\.\d+)?)(?=\s*(?:분|초|시간|개월|개|원|상자|박스|회|장|일|주|건|명|대|매|로트|%|"
+                         r"kg|g|mm|cm|μm|um|h|N|t|EA|ea|pcs)(?![A-Za-z]))")
+_DECIMAL_TIME = re.compile(r"(?<![\d.])(\d+)\.(\d+)(?=:\d)")
+
+
+def evidence_numbers(text: str) -> set[str]:
+    """근거 문장이 받쳐 주는 수치 — numbers 에 더해, 줄여 쓴 기록에서 단위가 붙은 값과 「수.시각」을 나눠 읽는다."""
+    normalized = unicodedata.normalize("NFKC", text)
+    out = numbers(normalized)
+    out |= {_value(m.group(1)) for m in _UNIT_VALUE.finditer(normalized)}
+    for m in _DECIMAL_TIME.finditer(normalized):
+        out |= {_value(m.group(1)), _value(m.group(2))}
     return out
 
 
@@ -296,8 +315,14 @@ def sentences(passages: list[dict], query_text: str, codes: list[str], *, canoni
     return _numbered(chosen, prefix)
 
 
-def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers: bool = True) -> tuple[list, list]:
-    """(남은 답, 버린 답과 까닭). 고른 문장이 없거나, 수치 · 번호가 근거 문장에 없으면 버린다."""
+def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers: bool = True,
+           question: str = "") -> tuple[list, list]:
+    """(남은 답, 버린 답과 까닭). 고른 문장이 없거나, 수치 · 번호가 근거 문장에 없으면 버린다.
+
+    question 을 주면 질문에 나온 수치 · 번호(품번 · 날짜)는 답이 되풀이해도 근거 없는 값으로 치지 않는다 — 「C-HB110 B판은」
+    「11월 7일로 정해졌나」처럼 질문의 말을 답에 다시 쓰는 것은 지어낸 값이 아니다. 다만 질문이 단정한 수량(「로트당 9개 맞죠?」 —
+    asserted_numbers)은 빼고 센다: 근거와 다른 수량을 질문에서 따라 말한 답은 여전히 버린다."""
+    asked_numbers = numbers(question) - asserted_numbers(question) if question else set()
     kept, dropped = [], []
     for finding in findings:
         ids = list(dict.fromkeys(i.strip() for i in finding.sentence_ids))
@@ -319,20 +344,20 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         idents = evidence + " " + " ".join(str(provided[i].get("passage", {}).get(k) or "") for i in ids
                                            for k in ("doc_id", "case_id"))
         if check_numbers:
-            extra = numbers(bare) - numbers(evidence)
+            extra = numbers(bare) - evidence_numbers(evidence) - asked_numbers
             if extra:
                 # 인용 보정 — 빠진 수치를 모두 가진 다른 근거 문장이 딱 하나면 그 문장을 인용에 보탠다
                 # (모델이 한 답에 두 문장의 사실을 묶고 번호 하나를 빠뜨린 경우). 여럿이거나 없으면 버린다.
-                holders = [i for i, s in provided.items() if i not in ids and extra <= numbers(s["text"])]
+                holders = [i for i, s in provided.items() if i not in ids and extra <= evidence_numbers(s["text"])]
                 if len(holders) == 1:
                     ids = [*ids, holders[0]]
                     evidence = " ".join(provided[i]["text"] for i in ids)
                     idents += " " + provided[holders[0]]["text"]
-                    extra = numbers(bare) - numbers(evidence)
+                    extra = numbers(bare) - evidence_numbers(evidence) - asked_numbers
             if extra:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 수치: " + ", ".join(sorted(extra))})
                 continue
-            unknown = [c for c in identifiers(text) if c not in idents.casefold()]
+            unknown = [c for c in identifiers(text) if c not in (idents + " " + question).casefold()]
             if unknown:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 번호: " + ", ".join(unknown)})
                 continue

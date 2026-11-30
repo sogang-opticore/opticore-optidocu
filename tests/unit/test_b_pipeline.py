@@ -338,6 +338,31 @@ def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
     assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다
 
 
+def test_compressed_records_keep_values_written_after_code_like_heads():
+    # 띄어쓰기 없이 줄여 쓴 기록 — 식별자처럼 보이는 머리(S1 · PK · QA) 뒤에 붙은 값도 근거다(실험 6, 기록 #25 · #26)
+    assert A.numbers("S1왕복40,000원") == {"40000"}                  # 식별자는 영문 · 숫자로만 잇는다
+    assert A.numbers("H07 사례 · QS-12 기준 · 15N · 1.6t") == {"15", "1.6"}
+    assert A.evidence_numbers("최종QA18분·PK50분") >= {"18", "50"}
+    assert "0" in A.evidence_numbers("DB추가격리0.15:56–16:06 QA")   # 「수.시각」은 나눠 읽는다
+    provided = {"S1": {"text": "4월15일 최종QA18분·PK50분. DB추가격리0.15:56–16:06 QA접촉10분.", "source": ""}}
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 50분, 디버링 추가 격리는 0개였다.")], provided)
+    assert kept and not dropped
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 70분이었다.")], provided)
+    assert not kept and dropped[0]["reason"].startswith("근거 문장에 없는 수치")      # 없는 값은 여전히 버린다
+
+
+def test_values_and_codes_repeated_from_the_question_are_not_invented():
+    provided = {"S1": {"text": "도금 두께는 8±2μm로 한다. 양산 착수일은 미정이다.", "source": ""}}
+    asked = "C-HB110 B판 양산 착수일이 11월 7일이야?"
+    finding = A.Finding(sentence_ids=["S1"], text="C-HB110 B판의 양산 착수일은 미정이며 11월 7일로 정해지지 않았습니다.")
+    kept, dropped = A.verify([finding], provided)
+    assert not kept                                                    # 질문을 주지 않으면 예전처럼 버린다
+    kept, dropped = A.verify([finding], provided, question=asked)
+    assert kept and not dropped                                        # 질문의 품번 · 날짜를 되풀이한 것은 괜찮다
+    kept, _ = A.verify([A.Finding(sentence_ids=["S1"], text="양산 착수일은 12월 3일이다.")], provided, question=asked)
+    assert not kept                                                    # 질문에도 근거에도 없는 값은 버린다
+
+
 def test_translation_in_a_third_language_falls_back_to_a_glossary(index):
     from optidocu.b_pipeline.interpret import fits, interpret, keep_scripts
 

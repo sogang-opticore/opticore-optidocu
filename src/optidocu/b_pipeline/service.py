@@ -177,6 +177,7 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                         expand=options.expand_query, scope=scope)
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
+    asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다
     query = " ".join([reading.question, translation, *keywords]).strip()
     # 근거 있음 판정의 낱말 — 질문(다른 언어면 그 번역)의 낱말. 모델이 덧붙인 검색 낱말은 판정을 넓히지 않는다.
     # 조직 이름(회사 · 부서)의 조각은 뺀다 — 「품질보증팀」의 「품질」이 질문의 「품질」과 겹쳐 관계없는 근거가 되지 않게.
@@ -277,12 +278,12 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         for allowed, finding in slots:
             within = {sid: row for sid, row in by_id.items() if sid[:1] in allowed}
             ok, lost = A.verify([A.Finding(sentence_ids=finding.sentence_ids, text=masker.unmask(finding.text))], within,
-                                check_numbers=options.verify_numbers)
+                                check_numbers=options.verify_numbers, question=asked)
             kept.extend(ok)
             dropped.extend(lost)
     else:
         findings = [A.Finding(sentence_ids=f.sentence_ids, text=masker.unmask(f.text)) for f in result.findings]
-        kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers)
+        kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers, question=asked)
     if scoped and options.relevance_gate and not anchored and not result.on_topic and kept:
         # 질문 낱말이 어느 근거에도 닿지 않았고 모델도 업무와 관계없는 질문이라고 본다 — 답으로 삼지 않는다.
         dropped.extend({"text": f["text"], "reason": OFF_TOPIC} for f in kept)
@@ -315,7 +316,7 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 dropped.append({"text": finding["text"], "reason": "같은 답의 다른 근거보다 질문과 관계가 약합니다."})
                 continue
             again, lost = A.verify([A.Finding(sentence_ids=ids, text=finding["text"])], by_id,
-                                   check_numbers=options.verify_numbers)
+                                   check_numbers=options.verify_numbers, question=asked)
             if again:
                 trimmed.append(again[0])
             else:
@@ -323,7 +324,6 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         kept = trimmed
     for finding in kept:
         finding["quotes"] = [by_id[s]["text"] for s in finding["sentence_ids"]]
-    asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제를 읽는다
     status = A.decide(result, kept, question=asked, check_premise=options.check_premise)
     if options.check_premise:
         negation = A.negated_premise(asked, provided)
