@@ -12,6 +12,8 @@
   - rerank: 같은 문장 후보를 교차 인코더(기본 Dongjin-kr/ko-reranker 를 ONNX int8 로 바꾼 것 — export_reranker.py)로
     질문과 함께 다시 매김. --rerank-pool N 이면 fusion 순위 상위 N개만 다시 매긴다(0 = 전부)
   - 문장 수 상한(max_sentences), 혼합의 출처별 자리 나누기(절반씩 · 남는 자리는 다른 쪽), 240자 절단은 제품과 같다.
+- --chunk-rerank H,R: 혼합(both) 질문에서 검색 조각을 설정의 both_*_top_k 만큼 넉넉히 찾은 뒤, 교차 인코더로 조각 글을 다시 매겨
+  과거 H개 · 현재 R개만 남긴다(①부터 그 결과). --chunk-rerank-mode rrf 면 원래 검색 순위와 교차 인코더 순위의 RRF(60)로 정렬
 - 같은 원문에서 사이가 공백뿐인 구간은 잇는다(이웃 두 문장을 모두 넘기면 그 사이 띄어쓰기도 넘긴 것으로 본다).
 - 고른 문장은 원문 좌표로 되돌린다. 원문에 글자 그대로 있으면 그 자리, 아니면(링크 이름 변환 등) 글자 맞춤으로 옮긴다.
   표 행은 그 행의 원문 줄(240자에 잘렸으면 들어간 칸까지)과, 행 글에 열 이름이 모두 있으면 머리행 줄까지 낸다.
@@ -253,8 +255,11 @@ def main(argv=None):
     parser.add_argument("--reranker", type=Path, default=REPO / "artifacts/models/ko-reranker-onnx",
                         help="export_reranker.py 결과 폴더(model_quantized.onnx · tokenizer.json)")
     parser.add_argument("--rerank-pool", type=int, default=0, help="fusion 상위 N개만 다시 매김(0 = 후보 전부)")
+    parser.add_argument("--chunk-rerank", default="", help="혼합 질문의 검색 조각을 교차 인코더로 다시 매겨 남길 수 'H,R'(예: 3,12)")
+    parser.add_argument("--chunk-rerank-mode", choices=("ce", "rrf"), default="ce")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
+    chunk_keep = tuple(int(x) for x in args.chunk_rerank.split(",")) if args.chunk_rerank else None
     if set(selectors) - set(SELECTORS):
         parser.error(f"선택기는 {', '.join(SELECTORS)} 중에서")
 
@@ -289,7 +294,7 @@ def main(argv=None):
     index = HistoryIndex(index_path, embedder=embedder)
     vectors = VectorCache(args.work / "vectors.sqlite3", index._model())
     sentence_cache = VectorCache(args.work / "sentence-vectors.sqlite3", embedder.base)
-    reranker = CrossEncoder(args.reranker) if "rerank" in selectors else None
+    reranker = CrossEncoder(args.reranker) if "rerank" in selectors or chunk_keep else None
     selector = Selector(type("E", (), {"encode": lambda self, t: sentence_cache.encode(list(t))[0]})(),
                         lambda texts: embedder.base.encode(texts, query=True), reranker, args.rerank_pool)
 
@@ -355,7 +360,20 @@ def main(argv=None):
                  "end": table[b - 1][1]} for a, b in groups if table[b - 1][1] > table[a - 1][0]]
 
     outputs = {"stage1": [], "stage2": [], **{f"stage3-{s}": [] for s in selectors}}
-    per_question, candidate_rows, timing = [], [], {s: [] for s in ["search", *selectors]}
+    per_question, candidate_rows, timing = [], [], {s: [] for s in ["search", "chunk_rerank", *selectors]}
+
+    def rerank_chunks(query_text: str, hits: list[dict], keep: int) -> list[dict]:
+        """검색 조각을 교차 인코더로 다시 매겨 keep 개(ce: 교차 인코더 점수 차례, rrf: 검색 순위와 교차 인코더 순위의 RRF)."""
+        if len(hits) <= keep or keep <= 0:
+            return hits[:keep] if keep > 0 else []
+        scored = reranker.scores(query_text, [h["text"] for h in hits])
+        by_ce = sorted(range(len(hits)), key=lambda i: (-scored[i], i))
+        if args.chunk_rerank_mode == "ce":
+            order = by_ce
+        else:
+            rank = {i: r for r, i in enumerate(by_ce, 1)}
+            order = sorted(range(len(hits)), key=lambda i: (-(1 / (60 + i + 1) + 1 / (60 + rank[i])), i))
+        return [hits[i] for i in order[:keep]]
     for question in questions:
         case, scope = question["case"], PH.SCOPE[question["mode"]]
         sources, paths = rfq_sources[case]
@@ -378,6 +396,13 @@ def main(argv=None):
         timing["search"].append(time.monotonic() - began)
         want_h, want_r = budget[scope]
         history_hits, rfq_hits = found["history"][:want_h], found["rfq"][:want_r]
+        chunk_ms = 0.0
+        if chunk_keep and scope == "both":                  # 넉넉히 찾은 조각을 교차 인코더로 다시 매겨 줄인다
+            began = time.monotonic()
+            history_hits = rerank_chunks(reading.question, history_hits, chunk_keep[0])
+            rfq_hits = rerank_chunks(reading.question, rfq_hits, chunk_keep[1])
+            chunk_ms = (time.monotonic() - began) * 1000
+            timing["chunk_rerank"].append(chunk_ms / 1000)
         scoped = scope != "history"
 
         # ② 관련성 필터 · 현재 RFQ 후보 복구 — service.ask 와 같은 순서
@@ -394,6 +419,7 @@ def main(argv=None):
 
         r_passages, h_passages = service._members(usable_r), service._members(usable_h)
         row = {"id": question["id"], "mode": question["mode"], "loose": loose, "chunks": [len(history_hits), len(rfq_hits)],
+               "chunk_rerank_ms": round(chunk_ms, 1),
                "usable": [len(usable_h), len(usable_r)], "selected": {}}
         for kind in selectors:
             began = time.monotonic()
@@ -472,7 +498,8 @@ def main(argv=None):
     meta = {"split": args.split, "preset": args.preset, "params": json.loads(args.params), "settings": settings.describe(),
             "rfq_codes_in_mixed": preset["rfq_codes"], "max_sentences": limit, "selectors": selectors,
             "commit": commit.stdout.strip(), "embedding": index._model().signature,
-            "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool, "index_seconds": round(indexing, 1),
+            "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool,
+            "chunk_rerank": {"keep": chunk_keep, "mode": args.chunk_rerank_mode} if chunk_keep else None, "index_seconds": round(indexing, 1),
             "index_reused": not fresh, "latency_ms": {k: ms(v) for k, v in timing.items()},
             "loose_questions": sum(r["loose"] for r in per_question), "unmapped_sentences": mapper.unmapped,
             "characters": {name: sum(h["end"] - h["start"] for r in rows for h in r["hits"]) for name, rows in outputs.items()},
