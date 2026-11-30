@@ -9,7 +9,7 @@ from optidocu.a_pipeline.retrieval import fusion
 from optidocu.b_pipeline import answer as A
 from optidocu.b_pipeline.chunking import windows
 from optidocu.b_pipeline.retrievers import rfq_pool, search_history, search_rfq, upload_sources
-from optidocu.b_pipeline.service import ONLY_RFQ, ask, resolve_scope
+from optidocu.b_pipeline.service import ONLY_RFQ, Options, ask, resolve_scope
 from optidocu.b_pipeline.settings import QaSettings, RetrieverParams, load_settings, merge
 from optidocu.b_pipeline.vectors import VectorCache
 from optidocu.ingestion.upload import UploadFile, load_upload
@@ -96,9 +96,10 @@ def scoped(findings, **flags):
 
 def test_settings_defaults_file_env_and_call_overrides(tmp_path):
     base = QaSettings()
-    assert (base.history.top_k, base.rfq.top_k, base.both_history_top_k, base.both_rfq_top_k) == (5, 5, 3, 3)
-    assert base.history.rrf_k == base.rfq.rrf_k == 60 and base.default_scope == "rfq"
-    assert not base.history.regrouped and base.rfq.regrouped and base.rfq.table_atomic
+    assert (base.history.top_k, base.rfq.top_k, base.both_history_top_k, base.both_rfq_top_k) == (6, 6, 3, 6)
+    assert (base.history.rrf_k, base.rfq.rrf_k) == (20, 60) and base.default_scope == "rfq"
+    assert base.history.regrouped and base.rfq.regrouped and base.rfq.table_atomic
+    assert (base.selector, base.max_sentences, base.mixed_seats, base.budget_chars) == ("rerank12", 8, 14, 1920)
     config = tmp_path / "retrieval.json"
     config.write_text(json.dumps({"_doc": "설명", "history": {"top_k": 7}, "rfq": {"chunk_size": 400, "chunk_overlap": 50},
                                   "both": {"rfq_top_k": 4}}))
@@ -283,6 +284,22 @@ def test_records_of_a_named_case_are_kept_without_a_shared_word(cases):
     assert result["status"] == "insufficient_evidence" and plain.inputs == []          # 사례를 부르지 않으면 예전처럼
 
 
+def test_focused_citation_candidate_preserves_a_second_fact_in_the_named_case(cases):
+    def reply(payload):
+        rows = payload["sentences"]
+        findings = [{"sentence_ids": [s["id"]], "text": s["text"]} for s in rows
+                    if "전수로" in s["text"] or "20상자" in s["text"]]
+        return {"findings": findings, "premise_ok": True, "status": "answered"}
+
+    def answer(preserve):
+        return ask(question="H07 버 검사는 전수로 했나? 납품은?", company="가상전자", division="모듈사업부",
+                   index=cases, client=Scripted(reply), now=NOW, scope="history", settings=QaSettings(selector="fusion"),
+                   options=Options(preserve_focused_citations=preserve))["answer"]
+
+    assert "20상자" not in answer(False)
+    assert "20상자" in answer(True)
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 
@@ -364,7 +381,7 @@ def test_history_scope_keeps_the_previous_input_shape(index):
     assert stage == "B.answer" and instruction == A.INSTRUCTION and set(payload) == {"question", "as_of", "sentences"}
     assert result["scope"] == "history" and result["status"] == "answered"
     assert [c["origin"] for c in result["citations"]] == ["history"] and "40개" not in json.dumps(payload, ensure_ascii=False)
-    assert all(r["origin"] == "history" for r in result["retrieved"]) and result["retrieval"]["top_k"] == {"history": 5, "rfq": 0}
+    assert all(r["origin"] == "history" for r in result["retrieved"]) and result["retrieval"]["top_k"] == {"history": 6, "rfq": 0}
 
 
 def test_rfq_scope_reads_only_the_current_rfq(index, tmp_path):
@@ -409,7 +426,7 @@ def test_both_scope_passes_two_labelled_groups_and_one_answer(index):
     origins = {c["n"]: c["origin"] for c in result["citations"]}
     assert set(origins.values()) == {"current_rfq", "history"}
     assert result["citations"][result["key_citation"]["n"] - 1]["origin"] == "current_rfq"
-    assert "그때의 사례" in result["notice"] and result["retrieval"]["top_k"] == {"history": 3, "rfq": 3}
+    assert "그때의 사례" in result["notice"] and result["retrieval"]["top_k"] == {"history": 3, "rfq": 6}
     assert {r["origin"] for r in result["retrieved"]} == {"current_rfq", "history"}
 
 
@@ -418,7 +435,7 @@ def test_both_scope_picks_sentences_by_the_question_not_by_the_rfq_own_numbers(i
     client = Scripted(lambda payload: scoped([]))
     ask(question="포장 요구는 무엇이고 과거에는 어떻게 했나요?", company="가상전자", division="모듈사업부", index=index,
         client=client, now=NOW, names=NAMES, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both",
-        settings=merge(QaSettings(), {"max_sentences": 2}))
+        settings=merge(QaSettings(), {"mixed_seats": 2, "selector": "lexical"}))
     payload = client.inputs[-1][2]
     current = [s["text"] for s in payload["current_rfq"]["sentences"]]
     assert len(current) == 1 and "박스당 40개" in current[0], current
@@ -550,7 +567,7 @@ def test_sentence_budget_is_shared_between_the_two_groups(index):
     client = Scripted(lambda p: scoped([]))
     ask(question="포장 도금 소재 표면 일정 수량 요구를 알려 주세요", company="가상전자", division="모듈사업부", index=index,
         client=client, now=NOW, rfq={"intake_id": "x", "sources": rfq_sources()}, scope="both",
-        settings=QaSettings(max_sentences=4))
+        settings=QaSettings(mixed_seats=4, selector="lexical"))
     payload = client.inputs[-1][2]
     assert len(payload["current_rfq"]["sentences"]) + len(payload["history"]["sentences"]) <= 4
     assert len(payload["current_rfq"]["sentences"]) >= 2 and payload["history"]["sentences"]

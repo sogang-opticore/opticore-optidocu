@@ -134,6 +134,31 @@ def content_terms(text: str) -> set[str]:
     return out
 
 
+_BOUNDARY = re.compile(r"(?<=[?!.。！？])\s+|\s+(?:그리고|반면|아울러|한편)\s+")
+_CURRENT = re.compile(r"이번|금번|현재|이\s*RFQ", re.I)
+_PAST = re.compile(r"과거|예전|지난|이전|당시")
+_CASE = re.compile(r"(?<![A-Za-z0-9])H\d{2}(?![A-Za-z0-9])", re.I)
+_REQUEST = re.compile(r"REQ-[A-Z]+-\d{4}-\d{4}", re.I)
+
+
+def split_question(question: str) -> tuple[str, str]:
+    """(과거 질문절, 현재 질문절) — 경계가 뚜렷하지 않으면 둘 다 원 질문(실험 1 의 past_clause 와 같은 규칙)."""
+    parts = [x.strip() for x in _BOUNDARY.split(question) if x.strip()]
+    if len(parts) < 2:
+        return question, question
+    past, current = [], []
+    for part in parts:
+        if _CASE.search(part) or _PAST.search(part) or (_REQUEST.search(part) and not _CURRENT.search(part)):
+            if _CURRENT.search(part):
+                return question, question
+            past.append(part)
+        else:
+            current.append(part)
+    if past and current and all(_CURRENT.search(part) for part in current):
+        return " ".join(past), " ".join(current)
+    return question, question
+
+
 class Terms(BaseModel):
     translation: str = Field(description="질문을 문서 언어로 옮긴 한 문장(뜻 그대로)")
     keywords: list[str] = Field(description="그 번역에서 검색에 쓸 핵심 낱말 3~8개")

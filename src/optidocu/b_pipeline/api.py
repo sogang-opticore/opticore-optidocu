@@ -87,6 +87,10 @@ class QaSettingsView(BaseModel):
     both: dict
     default_scope: Scope
     max_sentences: int
+    mixed_seats: int
+    budget_chars: int
+    selector: str
+    mixed_queries: str
 
 
 class ModelInfo(BaseModel):
