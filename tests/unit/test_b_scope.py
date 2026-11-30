@@ -265,6 +265,24 @@ def test_a_question_that_names_a_past_case_is_searched_inside_that_case(cases):
     assert not any(h.get("case_focus") for h in plain) and {h["case_id"] for h in plain} != {"H07"}
 
 
+def test_records_of_a_named_case_are_kept_without_a_shared_word(cases):
+    # 사례의 기록은 질문과 다른 말로 적혀 있을 수 있다(「첫 납품」 ↔ 「운송은 20상자 1회」) — 질문이 지목한 사례에서 찾은
+    # 조각은 관련성 필터와 답의 관계 점검에서 빼지 않는다(NUM5 기록 #33). 지목하지 않은 조각은 그대로 거른다.
+    def reply(payload):
+        found = [s["id"] for s in payload["sentences"] if "20상자" in s["text"]]
+        return {"findings": [{"sentence_ids": found, "text": "운송은 20상자 1회로 잡았습니다."}] if found else [],
+                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
+    client = Scripted(reply)
+    result = ask(question="H07 에서 첫 납품은 어떻게 했어?", company="가상전자", division="모듈사업부", index=cases,
+                 client=client, now=NOW, names=NAMES, scope="history")
+    assert result["status"] == "answered" and [c["doc_id"] for c in result["citations"]] == ["H07-CAP"]
+    assert {r["case_focus"] for r in result["retrieved"] if r.get("case_focus")} == {"H07"}
+    plain = Scripted(reply)
+    result = ask(question="첫 납품은 어떻게 했어?", company="가상전자", division="모듈사업부", index=cases, client=plain,
+                 now=NOW, names=NAMES, scope="history")
+    assert result["status"] == "insufficient_evidence" and plain.inputs == []          # 사례를 부르지 않으면 예전처럼
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 

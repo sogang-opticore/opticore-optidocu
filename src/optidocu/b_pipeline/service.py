@@ -105,7 +105,9 @@ def resolve_scope(scope: str | None, has_rfq: bool, settings: QaSettings) -> str
 
 
 def _relevant(hit: dict) -> bool:
-    return bool(hit["code_match"]) or bool(hit.get("salient"))
+    # 질문이 지목한 과거 사례에서 찾은 조각(case_focus)은 질문 낱말이 닿지 않아도 남긴다 — 사례의 기록은 질문과 다른 말로
+    # 적혀 있곤 하다(「H06 DB 작업의 첫 작업 창」 ↔ 「4월4일DB/FIN11:20∼12:00」). 지목하지 않은 조각은 그대로 거른다.
+    return bool(hit["code_match"]) or bool(hit.get("salient")) or bool(hit.get("case_focus"))
 
 
 def _on_topic(sentences: list[dict], salient: set[str], codes: list[str]) -> bool:
@@ -291,9 +293,12 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     if options.relevance_gate and (anchored or not scoped):
         # 답의 근거 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 질문과 관계없는 근거로 본다.
         salient = {t for h in [*usable_h, *usable_r] for t in h.get("salient", [])}
+        # 지목한 사례의 기록만 인용한 답은 관계를 따지지 않는다 — 질문이 그 사례를 불렀다(_relevant 와 같은 까닭).
+        focused = {m["evidence_id"] for h in usable_h if h.get("case_focus") for m in h["members"]}
         on_topic = []
         for finding in kept:
-            if _on_topic([by_id[s] for s in finding["sentence_ids"]], salient, reading.codes):
+            cited = [by_id[s] for s in finding["sentence_ids"]]
+            if _on_topic(cited, salient, reading.codes) or all(c["passage"].get("evidence_id") in focused for c in cited):
                 on_topic.append(finding)
             else:
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
