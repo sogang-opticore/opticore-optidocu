@@ -215,14 +215,21 @@ def numbers(text: str) -> set[str]:
     # 영문자 뒤에 붙은 번호(H07 · QS-12 · C04 · Rev.B2)는 식별자다 — 값이 아니므로 빼고 센다. 식별자는 영문 · 숫자로만 이어진다:
     # 한글까지 식별자로 이으면 띄어쓰기 없는 기록(「S1왕복40,000원」)에서 뒤에 붙은 값(40,000)까지 지운다.
     text = re.sub(r"[A-Za-z]+[-_./]?\d[A-Za-z0-9./-]*", " ", unicodedata.normalize("NFKC", text))
+    text = _LEADING_DOT.sub(r"0.\1", text)                 # 「.9891kg」 = 0.9891
     return {_value(token) for token in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
 
 
+_LEADING_DOT = re.compile(r"(?<![\w.])\.(\d+)")
+
+
 # 근거 쪽에서만 더 읽는 값 — 띄어쓰기 없이 줄여 쓴 기록에서 식별자처럼 보이는 머리 뒤에 단위가 붙은 수(「PK50분」 「QA32.8분」
-# 「NSS96h」)와, 소수처럼 붙어 버린 「수.시각」(「격리0.15:56」 = 0 · 15:56)이다. 답 쪽은 numbers 그대로 엄격하게 센다.
+# 「NSS96h」), 머리 뒤에 천 단위 쉼표가 있는 수(「PR1,214」), 소수처럼 붙어 버린 「수.시각」(「격리0.15:56」 = 0 · 15:56)이다.
+# 답 쪽은 numbers 그대로 엄격하게 센다.
 _UNIT_VALUE = re.compile(r"[A-Za-z]+(\d[\d,]*(?:\.\d+)?)(?=\s*(?:분|초|시간|개월|개|원|상자|박스|회|장|일|주|건|명|대|매|로트|%|"
                          r"kg|g|mm|cm|μm|um|h|N|t|EA|ea|pcs)(?![A-Za-z]))")
 _DECIMAL_TIME = re.compile(r"(?<![\d.])(\d+)\.(\d+)(?=:\d)")
+# 식별자 모양 머리 뒤에 천 단위 쉼표가 있는 수(「PR1,214 · DB1,207」) — 식별자 번호에는 천 단위 쉼표를 쓰지 않는다
+_GROUPED_VALUE = re.compile(r"[A-Za-z]+(\d{1,3}(?:,\d{3})+(?:\.\d+)?)(?![\d,])")
 
 
 def evidence_numbers(text: str) -> set[str]:
@@ -230,6 +237,7 @@ def evidence_numbers(text: str) -> set[str]:
     normalized = unicodedata.normalize("NFKC", text)
     out = numbers(normalized)
     out |= {_value(m.group(1)) for m in _UNIT_VALUE.finditer(normalized)}
+    out |= {_value(m.group(1)) for m in _GROUPED_VALUE.finditer(normalized)}
     for m in _DECIMAL_TIME.finditer(normalized):
         out |= {_value(m.group(1)), _value(m.group(2))}
     return out

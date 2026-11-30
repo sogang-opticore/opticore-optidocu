@@ -344,6 +344,9 @@ def test_compressed_records_keep_values_written_after_code_like_heads():
     assert A.numbers("H07 사례 · QS-12 기준 · 15N · 1.6t") == {"15", "1.6"}
     assert A.evidence_numbers("최종QA18분·PK50분") >= {"18", "50"}
     assert "0" in A.evidence_numbers("DB추가격리0.15:56–16:06 QA")   # 「수.시각」은 나눠 읽는다
+    assert A.evidence_numbers("검토량은 PR1,214·DB1,207·최종1,204.") >= {"1214", "1207", "1204"}   # 머리 + 천 단위 쉼표
+    assert "1214" not in A.numbers("PR1,214") and A.numbers("QS-12 · B210") == set()          # 답 쪽 · 식별자는 그대로
+    assert A.numbers("통판 1매 / .9891kg") == {"1", "0.9891"} and A.numbers("Rev.2 기준") == set()   # 앞자리 0 생략
     provided = {"S1": {"text": "4월15일 최종QA18분·PK50분. DB추가격리0.15:56–16:06 QA접촉10분.", "source": ""}}
     kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 50분, 디버링 추가 격리는 0개였다.")], provided)
     assert kept and not dropped
