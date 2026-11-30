@@ -41,6 +41,8 @@ SPEC = {"history": ("optidocu.b_pipeline.answer:INSTRUCTION", "optidocu.b_pipeli
         "rfq": ("optidocu.b_pipeline.answer:RFQ_INSTRUCTION", "optidocu.b_pipeline.answer:ScopedAnswer"),
         "both": ("optidocu.b_pipeline.answer:BOTH_INSTRUCTION", "optidocu.b_pipeline.answer:BothAnswer")}
 SCHEMA = {"history": A.Answer, "rfq": A.ScopedAnswer, "both": A.BothAnswer}
+PROMPT_P1 = {"history": "citation_prompts:INSTRUCTION_P1", "rfq": "citation_prompts:RFQ_INSTRUCTION_P1",
+             "both": "citation_prompts:BOTH_INSTRUCTION_P1"}
 CHUNK_BUDGET = 2400
 
 
@@ -132,6 +134,12 @@ def prepare(args):
             if scope == "both":
                 payload["history"] = {"sentences": grouped["history"]}
         instruction, schema = SPEC[scope]
+        if args.prompt == "p1":                             # 지시문 보강안(citation_prompts) · 분해한 물음을 함께 넘김
+            instruction = PROMPT_P1[scope]
+            queries = candidates[qid].get("queries") if scope == "both" else None
+            if queries:
+                payload["question_parts"] = {"current_rfq": queries["current"]["question"],
+                                             "history": queries["history"]["question"]}
         key = f"{args.name or args.condition}:{qid}"
         if by_id:
             calls.append({"key": key, "stage": STAGE[scope], "instruction": instruction, "schema": schema,
@@ -225,6 +233,7 @@ def main(argv=None):
             p.add_argument("--sample", type=Path, required=True)
             p.add_argument("--scope-name", default="v1")
             p.add_argument("--method", default="pm1", help="sentence 조건에서 쓸 citation_scope 방식")
+            p.add_argument("--prompt", choices=("base", "p1"), default="base", help="p1 = citation_prompts 지시문 보강안")
     args = parser.parse_args(argv)
     return prepare(args) if args.command == "prepare" else score(args)
 

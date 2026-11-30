@@ -286,6 +286,8 @@ def main(argv=None):
     parser.add_argument("--chunk-rerank", default="", help="혼합 질문의 검색 조각을 교차 인코더로 다시 매겨 남길 수 'H,R'(예: 3,12)")
     parser.add_argument("--chunk-rerank-mode", choices=("ce", "rrf"), default="ce")
     parser.add_argument("--mixed-queries", choices=("single", "separate", "decompose"), default="single")
+    parser.add_argument("--case-route", action="store_true",
+                        help="사례 번호가 없는 질문에 과거 사례 자동 선택(citation_caseroute, 실험 1 의 9회차 규칙)")
     args = parser.parse_args(argv)
     selectors = [s for s in args.selectors.split(",") if s]
     chunk_keep = tuple(int(x) for x in args.chunk_rerank.split(",")) if args.chunk_rerank else None
@@ -321,6 +323,9 @@ def main(argv=None):
     index = HistoryIndex(index_path)
     embedder = PH.CachedEmbedder(index._model(), args.work / "vectors.sqlite3")
     index = HistoryIndex(index_path, embedder=embedder)
+    if args.case_route:
+        from citation_caseroute import CaseRoutingIndex
+        index = CaseRoutingIndex(index, args.dataset_root)
     vectors = VectorCache(args.work / "vectors.sqlite3", index._model())
     sentence_cache = VectorCache(args.work / "sentence-vectors.sqlite3", embedder.base)
     reranker = CrossEncoder(args.reranker) if "rerank" in selectors or chunk_keep else None
@@ -544,6 +549,8 @@ def main(argv=None):
             "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool,
             "chunk_rerank": {"keep": chunk_keep, "mode": args.chunk_rerank_mode} if chunk_keep else None,
             "mixed_queries": args.mixed_queries,
+            "case_route": {"routed": sum(1 for t in index.trace if t["selected"]), "tried": len(index.trace)}
+            if args.case_route else None,
             "decomposed": sum(1 for r in per_question if r.get("queries")), "index_seconds": round(indexing, 1),
             "index_reused": not fresh, "latency_ms": {k: ms(v) for k, v in timing.items()},
             "loose_questions": sum(r["loose"] for r in per_question), "unmapped_sentences": mapper.unmapped,

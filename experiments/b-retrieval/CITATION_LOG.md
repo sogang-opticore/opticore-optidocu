@@ -30,6 +30,7 @@ python experiments/b-retrieval/tools/citation_router.py artifacts/b-retrieval/ci
 | `tools/citation_sheet.py` | 실험 4 블라인드 판독표. 24문항 표본(고정 시드) · 방식명 없는 인용 A · B · C · 판정 양식 |
 | `tools/citation_tally.py` | 실험 4 판독 집계. 판정이 모인 뒤 대응표를 열어 방식별 확인 점수 · 선호 · 두 판독자 일치 · 세 번째 판독자 검토 목록 |
 | `tools/citation_llm.py` · `citation_answer.py` · `citation_judge.py` | 실험 6 답변: 서버 호출 실행기 · 근거 입력 준비와 제품 후처리 · 필수 사실별 답 채점 |
+| `tools/citation_caseroute.py` · `citation_prompts.py` | 실험 6 개선 후보: 과거 사례 자동 선택(`citation_hits --case-route`) · 답변 지시문 보강안 P1(`citation_answer --prompt p1`) |
 | `tools/citation_verify.py` | 실험 6 답 검증 완화안 시뮬레이션 — 제품 verify 흐름에서 근거 쪽 대조만 바꿈(loose · question · group) |
 | `tools/citation_stress.py` | 실험 6-3 스트레스 시험용 질문 — 사례 번호 · 요청번호를 지운 평가 폴더 |
 | `tools/citation_mixed.py` | 혼합 50의 양쪽 / 과거만 / 현재만 / 실패를 ① · ② · 2,400자 · ③ 으로 |
@@ -1329,6 +1330,27 @@ python experiments/b-retrieval/tools/citation_sheet.py artifacts/b-retrieval/cit
 - 틀린 사실이 나온 문항은 늘지 않았다. 안전장치는 그대로이고, 버려지던 맞는 답만 살아났다.
 - 최종 후보 · v2의 차이는 4문항이다(이전 6). 미리 정한 규칙(2문항 넘으면 높은 쪽)으로는 여전히 v2지만, 사람 확인 뒤 확정한다.
 - 이전 응답 후처리본은 `artifacts/b-retrieval/exp6/6-4/pre-fix/`에 있다.
+
+## 2026-11-30 · #27 개선 후보 5 — 과거 사례 자동 선택
+
+`tools/citation_caseroute.py`, `citation_hits.py --case-route`. 결과는 `artifacts/b-retrieval/exp6/6-5pre/`에 있다.
+
+**규칙** — 실험 1의 9회차(찬영) 그대로다.
+- 질문에 사례 번호 · 요청번호가 없고, 제품의 사례 지목(`named_cases`)도 비었을 때만 쓴다.
+- 질문의 달 하나 + 품번(· 판)을 과거 사례 문서 머리말의 최초 작성 · 발행월 · 「대상」 품번(· 판)과 대조한다.
+- 맞는 사례가 딱 하나면 지목한 것으로 돌려주고, 제품의 사례 우선 흐름을 탄다.
+- `HistoryIndex`를 감싸 `named_cases`만 바꾼다.
+
+**결과** (최종 후보 설정: 분해 질문 · 혼합 3+6 · 결합 · 혼합 14 · 앞뒤, ③ 모델 입력 완전 회수)
+
+| 질문 | 자동 선택 없음 | 자동 선택 | 자동 선택이 사례를 고른 수 |
+|---|---|---|---|
+| 원 질문 | 132 (88.0%) · 과거 43 | 133 (88.7%) · 과거 44 | 13 (사례 번호 없는 16문항 중) |
+| 사례 번호를 지운 질문 | 98 (65.3%) | 99 (66.0%) | 15 (검색 호출 100번 중) |
+
+- 개발셋 +1, 스트레스 시험 +1이다. **효과가 작다.** 번호를 지운 질문에 "달 + 품번"이 함께 남은 경우가 드물고, 있어도 최초 발행월과 맞는 사례가 적다.
+- 사례 지목 편향(#18 · #23)의 대책으로는 부족하다. 대책은 화면에서 사례를 넘겨주는 쪽(개선 후보 8, CHATBOT을 RFQ · 이력 화면에서 열 때 사례 전달)이다.
+- 최종 설정에는 넣을 수 있다(해가 없고 +1). 제품 반영은 실험 1 담당과 함께 정한다.
 
 ## 실험 1 · 2와 겹칠 때 주의할 점
 
