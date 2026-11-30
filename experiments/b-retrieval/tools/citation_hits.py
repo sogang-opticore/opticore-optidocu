@@ -5,6 +5,8 @@
 
 - ① stage1 — 검색 상위 청크(출처별 예산: 단일 top_k · 혼합 both.*_top_k). 제품 `retrieve` 그대로.
 - ② stage2 — 관련성 필터(`service._relevant`)와 현재 RFQ 의 후보 복구(낱말이 하나도 닿지 않으면 상위 청크를 그대로) 직후.
+  질문이 지목한 사례의 조각은 필터에서 빼지 않는다(제품, 기록 #34). 그 전을 다시 재려면 --focus-filtered.
+  candidates.jsonl 의 gate 에 제품의 답 관계 점검이 쓰는 값(드문 낱말 · 번호 · 닿음 여부 · 사례 조각 구간)을 남긴다.
 - ③ stage3-<선택기> — 같은 ② 후보에서 문장을 골라 모델에 실제로 넘기는 원문 구간. 선택기마다 파일 하나.
   - lexical: 제품의 문장 선택(`answer.sentences` · 복구 경로면 `answer.lead_sentences`) 그대로
   - semantic: 같은 문장 후보(`answer._candidates`)를 질문과의 E5 유사도로 정렬
@@ -288,8 +290,9 @@ def main(argv=None):
     parser.add_argument("--mixed-queries", choices=("single", "separate", "decompose"), default="single")
     parser.add_argument("--case-route", action="store_true",
                         help="사례 번호가 없는 질문에 과거 사례 자동 선택(citation_caseroute, 실험 1 의 9회차 규칙)")
-    parser.add_argument("--focus-unfiltered", action="store_true",
-                        help="사례 우선으로 찾은 과거 조각(case_focus)은 관련성 필터를 건너뛴다(기록 #33, 검증을 참고한 탐색)")
+    parser.add_argument("--focus-filtered", action="store_true",
+                        help="사례 우선으로 찾은 과거 조각도 관련성 필터에 건다 — 제품이 면제하기 전(6-5 동결 설정 · 기록 #34)을 "
+                             "다시 잴 때")
     parser.add_argument("--mixed-focus-k", type=int, default=0,
                         help="혼합 질문이 과거 사례를 지목하면 그 사례 조각을 N 개까지(나머지는 기본 자리, 기록 #33)")
     args = parser.parse_args(argv)
@@ -458,7 +461,10 @@ def main(argv=None):
         scoped = scope != "history"
 
         # ② 관련성 필터 · 현재 RFQ 후보 복구 — service.ask 와 같은 순서
-        usable_h = [h for h in history_hits if service._relevant(h) or (args.focus_unfiltered and h.get("case_focus"))]
+        if args.focus_filtered:                             # 제품이 사례 조각을 면제하기 전(#34)
+            usable_h = [h for h in history_hits if h["code_match"] or h.get("salient")]
+        else:
+            usable_h = [h for h in history_hits if service._relevant(h)]
         usable_r = [h for h in rfq_hits if service._relevant(h)]
         loose = bool(scoped and not usable_r and rfq_hits)
         if loose:
@@ -535,6 +541,13 @@ def main(argv=None):
                                "positive": sum(1 for x in ranked if x > 0),
                                "code_only": sum(1 for r in rows if r["code"] and not r["plain"])}
         row["signals"] = signals
+        # 제품의 답 관계 점검(service.ask)에 쓰는 값 — 질문의 드문 낱말 · 번호가 근거에 닿았는가, 지목한 사례의 조각 구간
+        candidates_row["gate"] = {
+            "salient": sorted({t for h in [*usable_h, *usable_r] for t in h.get("salient", [])}),
+            "codes": list(reading.codes),
+            "anchored": any(h.get("salient") or set(h["code_match"]) & set(reading.codes) for h in [*usable_r, *usable_h]),
+            "focused": [[s["path"], s["start"], s["end"]] for h in usable_h if h.get("case_focus")
+                        for s in chunk_spans(h, "history", paths)]}
         candidate_rows.append(candidates_row)
         per_question.append(row)
 
@@ -558,7 +571,7 @@ def main(argv=None):
             "reranker": reranker.signature if reranker else None, "rerank_pool": args.rerank_pool,
             "chunk_rerank": {"keep": chunk_keep, "mode": args.chunk_rerank_mode} if chunk_keep else None,
             "mixed_queries": args.mixed_queries,
-            "focus_unfiltered": args.focus_unfiltered, "mixed_focus_k": args.mixed_focus_k,
+            "focus_filtered": args.focus_filtered, "mixed_focus_k": args.mixed_focus_k,
             "case_route": {"routed": sum(1 for t in index.trace if t["selected"]), "tried": len(index.trace)}
             if args.case_route else None,
             "decomposed": sum(1 for r in per_question if r.get("queries")), "index_seconds": round(indexing, 1),

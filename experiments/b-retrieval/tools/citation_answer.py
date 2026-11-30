@@ -13,6 +13,7 @@
   (마지막 조각은 남은 길이만큼 자름, 실험 1 · 2 규칙). 조각마다 근거 번호
 두 조건 모두 제품 답변 단계를 그대로 쓴다 — 범위별 지시문 · 응답 형식(history: Answer · rfq: ScopedAnswer · both: BothAnswer),
 번호 머리(S / R / H), 후처리(both 는 칸과 근거 출처 대조 both_findings, 수치 대조 verify, 상태 decide).
+제품의 답 관계 점검(인용 문장에 질문 낱말이 하나도 없으면 버림)은 score --product-check 로 켠다(기록 #34 전 결과에는 없다).
 제품은 질문 낱말이 근거에 하나도 닿지 않으면 주제 판단을 먼저 하는 지시문을 쓰는데, 두 조건을 같게 견주려고 기본 지시문만 쓴다.
 근거 출처 표기는 두 조건 모두 파일 경로로 만든다(현재 RFQ · 과거 회신 · 사내 문서).
 """
@@ -34,6 +35,7 @@ import product_hits as PH  # noqa: E402
 import score as SC  # noqa: E402
 from citation_hits import merge_whitespace  # noqa: E402
 from optidocu.b_pipeline import answer as A  # noqa: E402
+from optidocu.b_pipeline import service  # noqa: E402
 from optidocu.b_pipeline.interpret import interpret  # noqa: E402
 
 STAGE = {"history": "B.answer", "rfq": "B.answer.rfq", "both": "B.answer.both"}
@@ -145,7 +147,8 @@ def prepare(args):
             calls.append({"key": key, "stage": STAGE[scope], "instruction": instruction, "schema": schema,
                           "preamble": "optidocu.b_pipeline.answer:PREAMBLE", "payload": payload})
         item = {"key": key, "id": qid, "mode": q["mode"], "scope": scope, "question": reading.question,
-                "by_id": by_id, "chars": sum(len(r["text"]) for r in by_id.values()), "units": len(by_id)}
+                "by_id": by_id, "chars": sum(len(r["text"]) for r in by_id.values()), "units": len(by_id),
+                "gate": candidates[qid].get("gate")}
         if args.history_pass and scope == "both" and grouped["history"]:
             # 과거 칸 2단계(기록 #33) — 과거 문장만 · 질문의 과거 부분만으로 한 번 더 묻는다. 번호는 S 로 바꿔 넘긴다
             queries = candidates[qid].get("queries")
@@ -221,6 +224,23 @@ def score(args):
             kept = kept + added
             if added and status == "insufficient_evidence":
                 status = "answered"
+        gate = item.get("gate")
+        if args.product_check and gate and (item["scope"] == "history" or gate["anchored"]):
+            # 제품의 답 관계 점검(service.ask) — 인용 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 버린다.
+            # 지목한 사례의 조각에서 온 문장만 인용했으면 그대로 둔다(기록 #34)
+            focused = gate["focused"]
+            in_case = lambda row: all(any(p == fp and a < fb and fa < b for fp, fa, fb in focused)  # noqa: E731
+                                      for p, a, b in row["spans"])
+            on_topic = []
+            for finding in kept:
+                rows_ = [by_id[sid] for sid in finding["sentence_ids"]]
+                if service._on_topic(rows_, set(gate["salient"]), gate["codes"]) or all(in_case(r) for r in rows_):
+                    on_topic.append(finding)
+                else:
+                    dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
+            kept = on_topic
+            if not kept:
+                status = "insufficient_evidence"
         cited = {sid for f in kept for sid in f["sentence_ids"]}
         evidence = [(e["path"], s, t) for e in g["evidence"].values()
                     for s, t in ([(p["start"], p["end"]) for p in e.get("required_spans", [])] or [(e["start"], e["end"])])]
@@ -270,6 +290,9 @@ def main(argv=None):
                            help="과거 칸 2단계 답 합치기 — new: 본답이 인용하지 않은 과거 문장을 쓴 답만 · "
                                 "empty: 본답의 과거 칸이 비었을 때만")
             p.add_argument("--save-as", default="", help="answers-<이름>.jsonl 의 이름(비우면 --name)")
+            p.add_argument("--product-check", action="store_true",
+                           help="제품의 답 관계 점검(질문 낱말이 닿지 않은 인용 문장의 답을 버림)까지 한다 — "
+                                "citation_hits 의 gate 가 있는 결과에서만(기록 #34)")
     args = parser.parse_args(argv)
     return prepare(args) if args.command == "prepare" else score(args)
 
