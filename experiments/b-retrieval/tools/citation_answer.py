@@ -131,19 +131,20 @@ def prepare(args):
             if scope == "both":
                 payload["history"] = {"sentences": grouped["history"]}
         instruction, schema = SPEC[scope]
-        key = f"{args.condition}:{qid}"
+        key = f"{args.name or args.condition}:{qid}"
         if by_id:
             calls.append({"key": key, "stage": STAGE[scope], "instruction": instruction, "schema": schema,
                           "preamble": "optidocu.b_pipeline.answer:PREAMBLE", "payload": payload})
         items.append({"key": key, "id": qid, "mode": q["mode"], "scope": scope, "question": reading.question,
                       "by_id": by_id, "chars": sum(len(r["text"]) for r in by_id.values()), "units": len(by_id)})
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / f"calls-{args.condition}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in calls),
+    name = args.name or args.condition
+    (args.out / f"calls-{name}.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in calls),
                                                            encoding="utf-8")
-    (args.out / f"items-{args.condition}.jsonl").write_text("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items),
+    (args.out / f"items-{name}.jsonl").write_text("".join(json.dumps(i, ensure_ascii=False) + "\n" for i in items),
                                                            encoding="utf-8")
     chars = [i["chars"] for i in items]
-    print(json.dumps({"condition": args.condition, "questions": len(items), "calls": len(calls),
+    print(json.dumps({"condition": name, "questions": len(items), "calls": len(calls),
                       "chars_median": statistics.median(chars), "chars_max": max(chars),
                       "units_median": statistics.median(i["units"] for i in items)}, ensure_ascii=False))
 
@@ -152,8 +153,9 @@ def score(args):
     directory = args.data_root / args.split
     gold = {g["id"]: g for g in SC.read_lines(directory / "gold.jsonl")}
     catalog = json.loads((directory / "corpus.json").read_text(encoding="utf-8"))
-    items = {i["key"]: i for i in SC.read_lines(args.out / f"items-{args.condition}.jsonl")}
-    responses = {r["key"]: r for r in SC.read_lines(args.out / f"responses-{args.condition}.jsonl")}
+    name = args.name or args.condition
+    items = {i["key"]: i for i in SC.read_lines(args.out / f"items-{name}.jsonl")}
+    responses = {r["key"]: r for r in SC.read_lines(args.out / f"responses-{name}.jsonl")}
     rows = []
     for key, item in items.items():
         g = gold[item["id"]]
@@ -187,12 +189,12 @@ def score(args):
                      "chars": item["chars"], "units": item["units"],
                      "error": (response or {}).get("error") if response else "응답 없음",
                      "usage": (response or {}).get("usage", {}), "duration_ms": (response or {}).get("duration_ms")})
-    (args.out / f"answers-{args.condition}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+    (args.out / f"answers-{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                                              encoding="utf-8")
     answered = [r for r in rows if r["status"] != "insufficient_evidence"]
     durations = sorted(r["duration_ms"] for r in rows if r["duration_ms"])
     tokens = [r["usage"].get("prompt_tokens", 0) for r in rows if r["usage"]]
-    print(json.dumps({"condition": args.condition, "questions": len(rows), "answered": len(answered),
+    print(json.dumps({"condition": name, "questions": len(rows), "answered": len(answered),
                       "evidence_complete": sum(r["evidence_complete"] for r in rows),
                       "citation_on_gold": f"{sum(r['cited_on_gold'] for r in rows)}/{sum(r['cited'] for r in rows)}",
                       "errors": sum(1 for r in rows if r["error"]),
@@ -207,6 +209,7 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--condition", choices=("sentence", "chunk"), required=True)
+        p.add_argument("--name", default="", help="결과 이름(호출 key 머리 · 파일 이름). 비우면 --condition")
         p.add_argument("--split", default="dev")
         p.add_argument("--data-root", type=Path, default=REPO / "datasets/automotive-rfq/evaluation/b-retrieval/v1.2")
         p.add_argument("--dataset-root", type=Path, default=REPO / "datasets/automotive-rfq")
