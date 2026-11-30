@@ -1,0 +1,13 @@
+{
+  "_doc": "NUM5 실험 4 · 6의 통합 기준선(기록 #16). 검색은 citation_hits.py --preset product --params <retrieval>, 문장 선택은 selection.",
+  "retrieval": {
+    "history": {"chunk_size": 400, "chunk_overlap": 0, "rrf_k": 20, "dense_weight": 1, "sparse_weight": 2, "code_weight": 1,
+                "case_focus": true, "per_document": 0, "table_atomic": false, "top_k": 6},
+    "rfq": {"chunk_size": 400, "chunk_overlap": 80, "rrf_k": 60, "top_k": 6, "table_atomic": true, "per_document": 0,
+            "header_chunks": 0},
+    "both": {"history_top_k": 3, "rfq_top_k": 12}
+  },
+  "v1": {"role": "메인", "selector": "fusion", "single_seats": 8, "mixed_seats": 14, "rerank_pool": null},
+  "v2": {"role": "후보", "selector": "rerank12", "single_seats": 8, "mixed_seats": 10, "rerank_pool": 12},
+  "budget_chars": 1920
+}

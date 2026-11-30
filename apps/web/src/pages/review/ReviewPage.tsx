@@ -124,7 +124,7 @@ export function ReviewPage() {
       )}
       <ErrorBox error={error} />
       {closed && <div className="notice notice-done">최종 승인된 RFQ입니다. 이제 내용을 볼 수만 있습니다.</div>}
-      {owner && <SourceWarnings view={view} intake={intake.data} />}
+      {owner && <SourceWarnings view={view} intake={intake.data} runner={runner} closed={closed} />}
 
       <div className="review-layout">
         <nav className="review-nav" aria-label="검토 단계">

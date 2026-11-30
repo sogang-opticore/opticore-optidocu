@@ -338,6 +338,74 @@ def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
     assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다
 
 
+def test_compressed_records_keep_values_written_after_code_like_heads():
+    # 띄어쓰기 없이 줄여 쓴 기록 — 식별자처럼 보이는 머리(S1 · PK · QA) 뒤에 붙은 값도 근거다(실험 6, 기록 #25 · #26)
+    assert A.numbers("S1왕복40,000원") == {"40000"}                  # 식별자는 영문 · 숫자로만 잇는다
+    assert A.numbers("H07 사례 · QS-12 기준 · 15N · 1.6t") == {"15", "1.6"}
+    assert A.evidence_numbers("최종QA18분·PK50분") >= {"18", "50"}
+    assert "0" in A.evidence_numbers("DB추가격리0.15:56–16:06 QA")   # 「수.시각」은 나눠 읽는다
+    assert A.evidence_numbers("검토량은 PR1,214·DB1,207·최종1,204.") >= {"1214", "1207", "1204"}   # 머리 + 천 단위 쉼표
+    assert A.numbers("PR1,214") == A.evidence_numbers("PR1,214") == {"1214"}
+    assert A.evidence_numbers("PK1,2개") == {"2"}                       # 두 값 사이의 쉼표로 12를 만들지 않는다
+    assert A.evidence_numbers("격리0.15:56") == {"0", "15", "56"}
+    assert A.numbers("QS-12 · B210") == set()
+    assert A.numbers("통판 1매 / .9891kg") == {"1", "0.9891"} and A.numbers("Rev.2 기준") == set()   # 앞자리 0 생략
+    assert A.numbers("11:20∼12:00,15:40") == {"11", "20", "12", "0", "15", "40"}   # 쉼표는 세 자리씩 끊길 때만 천 단위
+    assert A.numbers("1,000+1,000 · 40,000원") == {"1000", "40000"}
+    assert A.evidence_numbers("4월4일DB/FIN11:20∼12:00") >= {"4", "11", "20", "12", "0"}   # 머리 뒤에 붙은 시각
+    provided = {"S1": {"text": "4월15일 최종QA18분·PK50분. DB추가격리0.15:56–16:06 QA접촉10분.", "source": ""}}
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 50분, 디버링 추가 격리는 0개였다.")], provided)
+    assert kept and not dropped
+    kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 70분이었다.")], provided)
+    assert not kept and dropped[0]["reason"].startswith("근거 문장에 없는 수치")      # 없는 값은 여전히 버린다
+
+
+def test_premise_check_reads_the_same_compressed_quantity_as_citation_verification():
+    answer = A.Answer(findings=[], premise_ok=True, status="answered")
+    findings = [{"text": "포장은 50분입니다.", "quotes": ["PK50분"]}]
+    assert A.decide(answer, findings, question="포장은 50분인가요?", check_premise=True) == "answered"
+    assert A.decide(answer, findings, question="포장은 70분인가요?", check_premise=True) == "premise_conflict"
+
+
+def test_an_unconfirmed_date_from_the_question_can_be_explicitly_denied():
+    provided = {"S1": {"text": "C-HB110 B판 양산 착수일은 미정이다.", "source": ""}}
+    asked = "C-HB110 B판 양산 착수일이 11월 7일이야?"
+    finding = A.Finding(sentence_ids=["S1"], text="C-HB110 B판의 양산 착수일은 미정이며 11월 7일로 정해지지 않았습니다.")
+    kept, dropped = A.verify([finding], provided)
+    assert not kept                                                    # 질문을 주지 않으면 예전처럼 버린다
+    kept, dropped = A.verify([finding], provided, question=asked)
+    assert kept and not dropped                                        # 원문이 같은 품번의 날짜를 미정으로 둔다
+    kept, _ = A.verify([A.Finding(sentence_ids=["S1"], text="양산 착수일은 12월 3일이다.")], provided, question=asked)
+    assert not kept                                                    # 질문에도 근거에도 없는 값은 버린다
+
+
+def test_question_tokens_do_not_ground_factual_claims():
+    asked = "C-HB110 B판 양산 착수일이 11월 7일이야?"
+    provided = {"S1": {"text": "양산 착수일은 미정이다.", "source": ""}}
+    for text in (
+        "양산 착수일은 11월 7일로 확정됐습니다.",
+        "시제품 7개를 납품합니다.",
+        "C-HB110 B판은 양산 가능합니다.",
+        "C-HB110 B판의 양산 착수일은 11월 7일로 정해지지 않았습니다.",
+        "착수일은 11월 7일로 정해지지 않았습니다. 시제품은 7개입니다.",
+    ):
+        kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text=text)], provided, question=asked)
+        assert dropped and not kept, text
+    finding = A.Finding(sentence_ids=["S1"], text="C-HB110 양산 착수일은 11월 7일입니다.")
+    for code, expected in (("C-HB110", True), ("C-HB1100", False)):
+        grounded = {"S1": {"text": f"{code} 양산 착수일은 11월 7일이다.", "source": ""}}
+        kept, _ = A.verify([finding], grounded, question=asked)
+        assert bool(kept) == expected
+
+
+def test_compressed_source_does_not_ground_a_substring_of_its_quantity():
+    provided = {"S1": {"text": "검토량 PR1,214", "source": ""}}
+    for quantity, expected in (("1,214", True), ("214", False)):
+        finding = A.Finding(sentence_ids=["S1"], text=f"검토량은 {quantity}개다.")
+        kept, _ = A.verify([finding], provided)
+        assert bool(kept) == expected
+
+
 def test_translation_in_a_third_language_falls_back_to_a_glossary(index):
     from optidocu.b_pipeline.interpret import fits, interpret, keep_scripts
 

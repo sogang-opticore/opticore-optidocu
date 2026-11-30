@@ -203,17 +203,45 @@ def _norm(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
+def _value(token: str) -> str:
+    token = token.replace(",", "")
+    whole, _, fraction = token.partition(".")
+    fraction = fraction.rstrip("0")
+    return (whole.lstrip("0") or "0") + ("." + fraction if fraction else "")
+
+
 def numbers(text: str) -> set[str]:
-    """비교용 수치 — 쉼표 · 앞자리 0 을 지운다(2,000 = 2000 · 03 = 3)."""
-    out = set()
-    # 영문자 뒤에 붙은 번호(H07 · QS-12 · C04 · Rev.B2)는 식별자다 — 값이 아니므로 빼고 센다.
-    text = re.sub(r"[A-Za-z]+[-_./]?\d[\w./-]*", " ", unicodedata.normalize("NFKC", text))
-    for token in re.findall(r"\d[\d,]*(?:\.\d+)?", text):
-        token = token.replace(",", "")
-        whole, _, fraction = token.partition(".")
-        fraction = fraction.rstrip("0")
-        out.add((whole.lstrip("0") or "0") + ("." + fraction if fraction else ""))
-    return out
+    """비교용 수치 — 천 단위 쉼표 · 앞자리 0 을 지운다(2,000 = 2000 · 03 = 3). 쉼표는 세 자리씩 끊길 때만 천 단위다:
+    띄어쓰기 없는 기록의 「12:00,15:40」은 두 시각이지 0015 가 아니다."""
+    # 영문자 뒤에 붙은 번호(H07 · QS-12 · C04 · Rev.B2)는 식별자다 — 값이 아니므로 빼고 센다. 식별자는 영문 · 숫자로만 이어진다:
+    # 한글까지 식별자로 이으면 띄어쓰기 없는 기록(「S1왕복40,000원」)에서 뒤에 붙은 값(40,000)까지 지운다.
+    text = unicodedata.normalize("NFKC", text)
+    # PR1,214처럼 쉼표를 쓴 값은 한 숫자로 읽는다. 식별자 머리만 지우면 214가 독립된 값으로 남는다.
+    text = _GROUPED_VALUE.sub(r" \1", text)
+    text = re.sub(r"[A-Za-z]+[-_./]?\d[A-Za-z0-9./-]*", " ", text)
+    text = _LEADING_DOT.sub(r"0.\1", text)                 # 「.9891kg」 = 0.9891
+    return {_value(token) for token in _NUMBER.findall(text)}
+
+
+_LEADING_DOT = re.compile(r"(?<![\w.])\.(\d+)")
+_GROUPED_NUMBER = r"\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?"
+_NUMBER = re.compile(_GROUPED_NUMBER + r"|\d+(?:\.\d+)?")
+_GROUPED_VALUE = re.compile(r"[A-Za-z]+(" + _GROUPED_NUMBER + r")")
+
+
+# 붙여 쓴 공정 머리를 값에서 분리한다(「PK50분」「FIN11:20」).
+_UNIT_VALUE = re.compile(r"[A-Za-z]+(" + _NUMBER.pattern + r")(?=\s*(?:분|초|시간|개월|개|원|상자|박스|회|장|일|주|건|명|대|매|로트|%|"
+                         r"kg|g|mm|cm|μm|um|h|N|t|EA|ea|pcs)(?![A-Za-z]))")
+_CLOCK_VALUE = re.compile(r"[A-Za-z]+(\d{1,2})(?=:\d{2}(?!\d))")
+_DECIMAL_TIME = re.compile(r"(?<![\d.])(\d+)\.([01]?\d|2[0-3])(?=:[0-5]\d(?!\d))")
+
+
+def evidence_numbers(text: str) -> set[str]:
+    """단위·시각 앞의 공정 약어와 「수.시각」을 구분한 뒤 원문의 값을 센다."""
+    text = _UNIT_VALUE.sub(r" \1", unicodedata.normalize("NFKC", text))
+    text = _CLOCK_VALUE.sub(r" \1", text)
+    text = _DECIMAL_TIME.sub(r"\1 \2", text)
+    return numbers(text)
 
 
 def passage_key(passage: dict) -> tuple:
@@ -296,8 +324,24 @@ def sentences(passages: list[dict], query_text: str, codes: list[str], *, canoni
     return _numbered(chosen, prefix)
 
 
-def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers: bool = True) -> tuple[list, list]:
-    """(남은 답, 버린 답과 까닭). 고른 문장이 없거나, 수치 · 번호가 근거 문장에 없으면 버린다."""
+_CALENDAR_DATE = r"(?<!\d)(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*\d{1,2}\s*일"
+_DENIED_DATE = re.compile(r"(" + _CALENDAR_DATE + r")(?:로|으로)?\s*"
+                          r"(?:정해지지|확정되지|결정되지|지정되지|명시되지)\s*않(?:았)?(?:습니다|다)(?=[.!?。]|$)")
+_UNSET_SCHEDULE = re.compile(r"([가-힣]*(?:일자|일정|기한|날짜|납기|일))(?:은|는|이|가)?\s*"
+                             r"(?:아직\s*)?(?:미정|미확정|정해지지\s*않|확정되지\s*않)")
+
+
+def _claim_numbers(text: str, question: str, evidence: str) -> set[str]:
+    # 질문 날짜를 명시적으로 부정한 구절만 뺀다. 같은 숫자가 다른 주장에 나오면 다시 근거와 대조한다.
+    if question and any(subject in text and subject in question for subject in _UNSET_SCHEDULE.findall(evidence)):
+        dates = {re.sub(r"\s+", "", date) for date in re.findall(_CALENDAR_DATE, question)}
+        text = _DENIED_DATE.sub(lambda m: " " if re.sub(r"\s+", "", m[1]) in dates else m[0], text)
+    return numbers(text)
+
+
+def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers: bool = True,
+           question: str = "") -> tuple[list, list]:
+    """답의 수치와 번호를 인용 근거에 대조한다. 질문의 미확정 날짜를 부정하는 경우만 따로 읽는다."""
     kept, dropped = [], []
     for finding in findings:
         ids = list(dict.fromkeys(i.strip() for i in finding.sentence_ids))
@@ -319,20 +363,22 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         idents = evidence + " " + " ".join(str(provided[i].get("passage", {}).get(k) or "") for i in ids
                                            for k in ("doc_id", "case_id"))
         if check_numbers:
-            extra = numbers(bare) - numbers(evidence)
+            wanted = _claim_numbers(bare, question, evidence)
+            extra = wanted - evidence_numbers(evidence)
             if extra:
                 # 인용 보정 — 빠진 수치를 모두 가진 다른 근거 문장이 딱 하나면 그 문장을 인용에 보탠다
                 # (모델이 한 답에 두 문장의 사실을 묶고 번호 하나를 빠뜨린 경우). 여럿이거나 없으면 버린다.
-                holders = [i for i, s in provided.items() if i not in ids and extra <= numbers(s["text"])]
+                holders = [i for i, s in provided.items() if i not in ids and extra <= evidence_numbers(s["text"])]
                 if len(holders) == 1:
                     ids = [*ids, holders[0]]
                     evidence = " ".join(provided[i]["text"] for i in ids)
                     idents += " " + provided[holders[0]]["text"]
-                    extra = numbers(bare) - numbers(evidence)
+                    extra = wanted - evidence_numbers(evidence)
             if extra:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 수치: " + ", ".join(sorted(extra))})
                 continue
-            unknown = [c for c in identifiers(text) if c not in idents.casefold()]
+            unknown = [c for c in identifiers(text)
+                       if not re.search(r"(?<![a-z0-9])" + re.escape(c) + r"(?![a-z0-9])", idents.casefold())]
             if unknown:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 번호: " + ", ".join(unknown)})
                 continue
@@ -385,7 +431,7 @@ def decide(result: Answer, kept: list, *, question: str = "", check_premise: boo
         return "premise_conflict"
     if check_premise:
         claimed = asserted_numbers(question)
-        quoted = numbers(" ".join(q for f in kept for q in f.get("quotes", [])))
+        quoted = evidence_numbers(" ".join(q for f in kept for q in f.get("quotes", [])))
         if claimed and not claimed & quoted:
             return "premise_conflict"      # 질문의 수량이 근거 어디에도 없다 — 근거의 값으로 바로잡는다
     return "answered"

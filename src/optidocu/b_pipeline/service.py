@@ -105,7 +105,9 @@ def resolve_scope(scope: str | None, has_rfq: bool, settings: QaSettings) -> str
 
 
 def _relevant(hit: dict) -> bool:
-    return bool(hit["code_match"]) or bool(hit.get("salient"))
+    # 질문이 지목한 과거 사례에서 찾은 조각(case_focus)은 질문 낱말이 닿지 않아도 남긴다 — 사례의 기록은 질문과 다른 말로
+    # 적혀 있곤 하다(「H06 DB 작업의 첫 작업 창」 ↔ 「4월4일DB/FIN11:20∼12:00」). 지목하지 않은 조각은 그대로 거른다.
+    return bool(hit["code_match"]) or bool(hit.get("salient")) or bool(hit.get("case_focus"))
 
 
 def _on_topic(sentences: list[dict], salient: set[str], codes: list[str]) -> bool:
@@ -177,6 +179,7 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                         expand=options.expand_query, scope=scope)
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
+    asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다
     query = " ".join([reading.question, translation, *keywords]).strip()
     # 근거 있음 판정의 낱말 — 질문(다른 언어면 그 번역)의 낱말. 모델이 덧붙인 검색 낱말은 판정을 넓히지 않는다.
     # 조직 이름(회사 · 부서)의 조각은 뺀다 — 「품질보증팀」의 「품질」이 질문의 「품질」과 겹쳐 관계없는 근거가 되지 않게.
@@ -277,12 +280,12 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         for allowed, finding in slots:
             within = {sid: row for sid, row in by_id.items() if sid[:1] in allowed}
             ok, lost = A.verify([A.Finding(sentence_ids=finding.sentence_ids, text=masker.unmask(finding.text))], within,
-                                check_numbers=options.verify_numbers)
+                                check_numbers=options.verify_numbers, question=asked)
             kept.extend(ok)
             dropped.extend(lost)
     else:
         findings = [A.Finding(sentence_ids=f.sentence_ids, text=masker.unmask(f.text)) for f in result.findings]
-        kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers)
+        kept, dropped = A.verify(findings, by_id, check_numbers=options.verify_numbers, question=asked)
     if scoped and options.relevance_gate and not anchored and not result.on_topic and kept:
         # 질문 낱말이 어느 근거에도 닿지 않았고 모델도 업무와 관계없는 질문이라고 본다 — 답으로 삼지 않는다.
         dropped.extend({"text": f["text"], "reason": OFF_TOPIC} for f in kept)
@@ -290,9 +293,12 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     if options.relevance_gate and (anchored or not scoped):
         # 답의 근거 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 질문과 관계없는 근거로 본다.
         salient = {t for h in [*usable_h, *usable_r] for t in h.get("salient", [])}
+        # 지목한 사례의 기록만 인용한 답은 관계를 따지지 않는다 — 질문이 그 사례를 불렀다(_relevant 와 같은 까닭).
+        focused = {m["evidence_id"] for h in usable_h if h.get("case_focus") for m in h["members"]}
         on_topic = []
         for finding in kept:
-            if _on_topic([by_id[s] for s in finding["sentence_ids"]], salient, reading.codes):
+            cited = [by_id[s] for s in finding["sentence_ids"]]
+            if _on_topic(cited, salient, reading.codes) or all(c["passage"].get("evidence_id") in focused for c in cited):
                 on_topic.append(finding)
             else:
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
@@ -315,7 +321,7 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 dropped.append({"text": finding["text"], "reason": "같은 답의 다른 근거보다 질문과 관계가 약합니다."})
                 continue
             again, lost = A.verify([A.Finding(sentence_ids=ids, text=finding["text"])], by_id,
-                                   check_numbers=options.verify_numbers)
+                                   check_numbers=options.verify_numbers, question=asked)
             if again:
                 trimmed.append(again[0])
             else:
@@ -323,7 +329,6 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         kept = trimmed
     for finding in kept:
         finding["quotes"] = [by_id[s]["text"] for s in finding["sentence_ids"]]
-    asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제를 읽는다
     status = A.decide(result, kept, question=asked, check_premise=options.check_premise)
     if options.check_premise:
         negation = A.negated_premise(asked, provided)

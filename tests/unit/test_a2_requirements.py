@@ -107,6 +107,57 @@ def test_drawings_require_traceable_explicit_review_request():
     assert [c["chunk_id"] for c in result[1]["citations"]] == ["drawing", "mail"]
 
 
+@pytest.mark.parametrize(("note", "accepted"), [
+    ("H2: Ø6±0.1", False),
+    ("H2 위치 (30, 10)", False),
+    ("측정 기준점 H2", False),
+    ("검사 홀 좌표 (30, 10)", False),
+    ("검토 이력: 완료", False),
+    ("참고용 검사 결과 (확인 불필요)", False),
+    ("H2 측정 결과 회신 요청 없음", False),
+    ("inspection point / reference measurement H2", False),
+    ("Do not inspect the reference hole H2.", False),
+    ("H2 검토 결과를 회신하십시오.", True),
+    ("H2 위치는 반드시 확인할 것.", True),
+    ("전개 길이·벤드얼로언스·금형 보정값은 공급사 검토 대상이다.", True),
+    ("폭 치수는 확인 불필요. H2 치수는 별도로 측정해 주세요.", True),
+    ("Inspect H2 and record the value.", True),
+    ("Please verify H2 position and report the result.", True),
+])
+def test_drawing_review_request_must_offer_more_than_a_dimension(note, accepted):
+    dimension = "H2: Ø6±0.1"
+    sources = [{"chunk_id": "hole", "text": dimension, "is_drawing": True}]
+    request_id = "S1"
+    if note != dimension:
+        sources.append({"chunk_id": "note", "text": note, "is_drawing": True})
+        request_id = "S2"
+    candidate = item("H2: Ø6±0.1 검토", "S1", dimension, "drawing_review",
+                     {"source_id": request_id, "quote": note})
+    pending = []
+    rows = extract(Scripted(("A2.extract", {"items": [candidate]})), sources, pending=pending)
+    if accepted:
+        assert not pending
+        assert [c["chunk_id"] for c in rows[0]["citations"]] == ["hole", "note"]
+    else:
+        assert not rows
+        assert pending[0]["review_request"] == candidate["review_request"]
+
+
+def test_d07_hole_position_can_use_the_drawing_report_instruction():
+    location = "특성: H2 · x mm: 35±0.15 · y mm: 24±0.15 · 요구: Ø5.5±0.10"
+    instruction = "기준 A에 대한 바닥각도와 세 홀 위치를 치수성적서에 기록한다."
+    candidate = item("H2 위치를 치수성적서에 기록한다.", "S1", location, "drawing_review",
+                     {"source_id": "S2", "quote": instruction})
+    pending = []
+    rows = extract(Scripted(("A2.extract", {"items": [candidate]}),
+                            ("A2.consolidate", {"equivalent": [], "conflicting": []})),
+                   [{"chunk_id": "L15", "is_drawing": True, "text": location},
+                    {"chunk_id": "L19", "is_drawing": True, "text": instruction}], pending=pending)
+    review, = [row for row in rows if row["kind"] == "drawing_review"]
+    assert not pending
+    assert [c["chunk_id"] for c in review["citations"]] == ["L15", "L19"]
+
+
 def test_drawing_pass_skips_requests_repeated_from_its_context():
     # A real DeepSeek run (D04, 2026-11-23) answered the drawing pass by re-extracting every mail request it got
     # as context; those repeats cited ids outside the drawing batch and failed the whole A2 step twice.
@@ -733,6 +784,22 @@ def test_shipment_requires_evidence_for_quantity_and_requested_date(count, due):
             assert pending and not rows
 
 
+@pytest.mark.parametrize("other, expected_rows", [
+    ("첫 양산은 12월 12일 B-RECV 도착을 희망한다.", 2),
+    ("샘플은 11월 14일 C-RECV 도착을 희망한다.", 2),
+    ("샘플은 11월 14일 B-RECV 도착을 확약한다.", 2),
+    ("샘플은 11월 14일 B-RECV 도착을 희망합니다.", 1),
+])
+def test_equivalence_preserves_each_delivery_schedule(other, expected_rows):
+    first = "샘플은 11월 14일 B-RECV 도착을 희망한다."
+    sources = [{"chunk_id": "mail", "text": first}, {"chunk_id": "table", "text": other}]
+    client = Scripted(("A2.extract", {"items": [item(first, "S1", first), item(other, "S2", other)]}),
+                      ("A2.consolidate", {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}))
+    rows = extract(client, sources)
+    assert len(rows) == expected_rows
+    assert {cite["chunk_id"] for row in rows for cite in row["citations"]} == {"mail", "table"}
+
+
 def test_model_cannot_merge_date_request_away():
     first = '03/14 도착 희망.'
     second = '03/14 도착을 희망하며 공급자는 가능일을 회신해야 한다.'
@@ -740,6 +807,50 @@ def test_model_cannot_merge_date_request_away():
                       ('A2.consolidate', {'equivalent': [{'left': 'R001', 'right': 'R002'}], 'conflicting': []}))
     rows = extract(client, [{'chunk_id': 'mail', 'text': first}, {'chunk_id': 'table', 'text': second}])
     assert [r['text'] for r in rows] == [first, second]
+
+
+def customer_delivery_row(value, applicability="L01/L02"):
+    return {"chunk_id": "table#L3", "filename": "rfq.md", "role": "attachment", "kind": "table_row",
+            "table_header": ["요구ID", "요구 내용", "적용"],
+            "text": f"요구ID: R17 · 요구 내용: {value} · 적용: {applicability}"}
+
+
+def test_restore_missed_desired_arrival_and_keep_invalid_candidate_pending():
+    source = customer_delivery_row("샘플 4/12·첫 양산 5/15 X-RECV 도착 희망")
+    altered = source["text"].replace("희망", "흐름")
+    pending = []
+    row, = extract(Scripted(("A2.extract", {"items": [item(altered, "S1", altered)]})), [source], pending=pending)
+    assert row["response_required"] and row["text"] == source["text"]
+    assert [(c["chunk_id"], c["quote"]) for c in row["citations"]] == [(source["chunk_id"], source["text"])]
+    assert [p["text"] for p in pending] == [altered]
+
+
+def test_keep_explicit_date_reply_if_model_only_extracted_customer_wish():
+    source = customer_delivery_row("4/12 X-RECV 도착 희망", "확약일은 A 회신 요청")
+    candidate = item("4/12 X-RECV 도착을 희망한다.", "S1", "4/12 X-RECV 도착 희망")
+    compare = {"equivalent": [{"left": "R001", "right": "R002"}], "conflicting": []}
+    rows = extract(Scripted(("A2.extract", {"items": [candidate]}), ("A2.consolidate", compare)), [source])
+    assert any(row["text"] == source["text"] and row["response_required"] for row in rows)
+
+
+def test_delivery_terms_covered_by_two_model_rows_need_no_copy():
+    source = customer_delivery_row("샘플 4/12·첫 양산 5/15 X-RECV 도착 희망")
+    texts = ["샘플은 4/12 X-RECV 도착을 희망한다.", "첫 양산은 5/15 X-RECV 도착을 희망한다."]
+    claims = [item(text, "S1", source["text"]) for text in texts]
+    rows = extract(Scripted(("A2.extract", {"items": claims}),
+                            ("A2.consolidate", {"equivalent": [], "conflicting": []})), [source])
+    assert [row["text"] for row in rows] == texts
+
+
+@pytest.mark.parametrize("changes", [
+    {"section": ["참고용 예시"]}, {"role": "supporting"}, {"kind": "paragraph"},
+    {"table_header": ["예시ID", "요구 내용", "적용"]},
+    {"text": "요구ID: R17 · 요구 내용: 샘플 4/12 X-RECV 도착 희망 · 적용: 취소"},
+    {"text": "요구ID: R17 · 요구 내용: 샘플 4/12 X-RECV 도착 희망 · 적용: 이번 견적에서 제외"},
+])
+def test_do_not_restore_delivery_terms_from_reference_or_unidentified_table(changes):
+    source = {**customer_delivery_row("샘플 4/12 X-RECV 도착 희망"), **changes}
+    assert not extract(Scripted(("A2.extract", {"items": []})), [source])
 
 
 @pytest.mark.parametrize(('quote', 'supported'), [

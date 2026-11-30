@@ -1,0 +1,130 @@
+{
+  "case": "D03",
+  "stage": "intake",
+  "as_of": "2025-10-01T09:00:00+09:00",
+  "packet_sha256": "0ba17c91c61979e9305b788cf163198c32af25015803447912c0bb98ff649d80",
+  "allowlist_sha256": "fb08c001bbd090907a8615d694ebb8d64f955620faeb51145fb0e431a62e4e21",
+  "documents": [
+    {
+      "doc_id": "REQ-B-2025-9002-REQUEST-MAIL",
+      "path": "datasets/automotive-rfq/rfqs/D03/request-mail.md",
+      "sha256": "05d148817033aeb1b14aff159eb393eb67f4dfb175c21a27b16aba2bc8bb576c"
+    },
+    {
+      "doc_id": "REQ-B-2025-9002-RFQ-v1",
+      "path": "datasets/automotive-rfq/rfqs/D03/rfq.md",
+      "sha256": "d26500dfab0410bd3eb9544989b30bb36c45c9caf56abd89c06937eccf7338aa"
+    }
+  ],
+  "started_at": "2026-11-29T23:52:06.793436+00:00",
+  "git_head": "d56cd8b8c47a15fb64b6f4dc24b8f1270a826dc3",
+  "model": "qwen2.5:3b",
+  "ollama_version": "0.40.16",
+  "base_url": "http://127.0.0.1:11531",
+  "seed": 7,
+  "temperature": 0,
+  "max_tokens": 4096,
+  "json_mode": "schema",
+  "arms": {
+    "table": {
+      "source_count": 7,
+      "sources_sha256": "ce811fd095e157ea16049dadbdaa72fde50d28f53d90faf36476241942d9fe91",
+      "requirements": 6,
+      "pending_review": 1,
+      "calls": [
+        {
+          "stage": "A2.extract",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "6057db6417e1766f0f300e9629641dbb5a4c91bb20f3a3f02c953ed1c19d5fea",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-466",
+          "usage": {
+            "prompt_tokens": 2032,
+            "completion_tokens": 1230,
+            "total_tokens": 3262
+          },
+          "duration_ms": 15984,
+          "request_sha256": "e530de8ffc8cc6d109095a610edbacf171d4bc86ffb5d32ed8e6d72d7785fffb",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 6858
+        },
+        {
+          "stage": "A2.consolidate",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "cda21d020728511379e1f67b15debef7dff32ec6e6bed309bb93c9b19f93315a",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-718",
+          "usage": {
+            "prompt_tokens": 1610,
+            "completion_tokens": 916,
+            "total_tokens": 2526
+          },
+          "duration_ms": 11327,
+          "request_sha256": "43d3ca18d677d832609c112b0206207791f1034dac68ed196bd6c2a40995b1c8",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 5095
+        }
+      ]
+    },
+    "table-mail": {
+      "source_count": 11,
+      "sources_sha256": "a4678d57dfa1aacb14c11544522240278cd670170e728f967fe03087517e3e66",
+      "requirements": 4,
+      "pending_review": 2,
+      "calls": [
+        {
+          "stage": "A2.extract",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "6057db6417e1766f0f300e9629641dbb5a4c91bb20f3a3f02c953ed1c19d5fea",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-169",
+          "usage": {
+            "prompt_tokens": 2740,
+            "completion_tokens": 998,
+            "total_tokens": 3738
+          },
+          "duration_ms": 12368,
+          "request_sha256": "c26b182ba5d3b8dcd1248851d42f07d84b9b9c8519be0972107253d6bb9a496c",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 8576
+        },
+        {
+          "stage": "A2.consolidate",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "cda21d020728511379e1f67b15debef7dff32ec6e6bed309bb93c9b19f93315a",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-243",
+          "usage": {
+            "prompt_tokens": 1367,
+            "completion_tokens": 152,
+            "total_tokens": 1519
+          },
+          "duration_ms": 2215,
+          "request_sha256": "70268b9941f86e9a837c3dcfeeaaeee528041ed472f93e67645d275c40f294e8",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 4542
+        }
+      ]
+    }
+  }
+}

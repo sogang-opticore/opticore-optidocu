@@ -1,5 +1,6 @@
 """HTTP commands for scoped RFQ review, including authenticated department submissions."""
 import hashlib
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from optidocu.backend.schemas import ErrorEnvelope
 from optidocu.backend.service import ServiceError
 
-from . import a2, a3, a4, a5, export
+from . import a2, a3, a4, a5, export, review
 from .revisions import coordinate_comparisons
 from .contacts import draft_contact_context, link_inquiry_contacts
 from .history import HistoryIndex
@@ -31,6 +32,13 @@ class Start(Input):
 
 class Command(Input):
     expected_revision: int = Field(ge=0)
+
+
+class SourceReview(Command):
+    warning_index: int = Field(ge=0)
+    decision: Literal["covered", "drawing_reference"]
+    rationale: str = Field(min_length=1, max_length=2000)
+    requirement_id: str | None = Field(default=None, min_length=1)
 
 
 class Confirmation(Command):
@@ -104,6 +112,7 @@ class OwnerView(DepartmentView):
     drawing_ids: list[str]
     sources: list[dict]
     warnings: list[dict]
+    a2_reviews: list[dict] = Field(default_factory=list)
     events: list[dict]
     trace: list[dict]
     submission_history: list[dict]
@@ -247,7 +256,12 @@ def _view(state, scope, actor):
                                             for src in row.get("sources", [])]} for row in state["drafts"]],
              "submissions": [present_submission(row) for row in state["submissions"]]}
     if actor == scope["owner"]:
-        return {**state, "submission_history": [present_submission(row) for row in state["submission_history"]]}
+        sources = {s["chunk_id"]: s for s in state["sources"]}
+        warnings = []
+        for warning in state["warnings"]:
+            options = review.review_options(warning, sources, state["requirements"])
+            warnings.append({**warning, "review_options": options} if options else warning)
+        return {**state, "warnings": warnings, "submission_history": [present_submission(row) for row in state["submission_history"]]}
     allowed = {k for k, v in scope["departments"].items() if actor in v}
     _allowed(bool(allowed))
     questions, reqs = [], set()
@@ -420,6 +434,9 @@ def _apply(action, state, data, scope, actor, backend, client):
         warnings.extend(pending)
         _require(bool(state["requirements"] or pending), "원문에서 검토 가능한 요구를 추출하지 못했습니다.")
         state["stage"] = "A2"
+    elif action == "a2/review":
+        review.resolve(state, data, actor)
+        _archive_report(state)
     elif action == "a3/propose":
         _require(state["stage"] == "A2", "요구 추출을 먼저 완료하세요.")
         _require(bool(state["requirements"]), "검증된 요구가 없습니다. A2 검토 대기 항목을 확인하세요.")
@@ -492,7 +509,7 @@ def make_router(auth):
             if existing:
                 if (existing["company"], existing["division"], existing["drawing_ids"]) != (body.company, body.division, ids):
                     raise conflict("이 RFQ의 회사·사업부 또는 도면 목록이 다릅니다.")
-                return existing
+                return _view(existing, scope, actor)
             intake = backend.intake(key)
             if set(ids) - {str(d["id"]) for d in intake["documents"]}:
                 raise ServiceError("invalid_drawing", "현재 RFQ에 없는 도면입니다.", 422)
@@ -541,7 +558,7 @@ def make_router(auth):
             return _view(state, scope_for(state), actor)
         return command
 
-    for action, model in (("a2", Command), ("a3/propose", Command), ("a3/confirm", Confirmation),
+    for action, model in (("a2", Command), ("a2/review", SourceReview), ("a3/propose", Command), ("a3/confirm", Confirmation),
                           ("a4/draft", Assigned), ("a4/submit", Submission), ("a5", Command),
                           ("a5/decision", Decision), ("a5/requery", Requery), ("a5/edit", DraftEdit)):
         router.add_api_route("/" + action, endpoint(action, model), methods=["POST"], name=action.replace("/", "_"),

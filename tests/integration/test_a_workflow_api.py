@@ -202,3 +202,121 @@ def test_a2_review_queue_persists_without_routing_unverified_text(workflow, monk
     assert state["warnings"][0]["text"] == "시편 123개"
     assert client.get(url, headers=token("owner")).json()["warnings"] == state["warnings"]
     assert post("/a3/propose", 1)["questions"][0]["requirement_id"] == "R001"
+
+
+@pytest.mark.parametrize(("scenario", "expected"), [
+    ("drawing-note", "ready_for_review"),
+    ("covered", "ready_for_review"),
+    ("different-clause", "interim"),
+    ("unknown-source", "interim"),
+    ("explicit-drawing-request", "interim"),
+    ("partial-quote", "interim"),
+    ("invalid-request", "interim"),
+    ("linked-dimension", "interim"),
+    ("coordinate-row", "ready_for_review"),
+    ("mail-as-reference", "interim"),
+    ("unreadable-file", "interim"),
+    ("another-candidate", "interim"),
+    ("unanswered", "interim"),
+])
+def test_owner_review_release_boundary(workflow, monkeypatch, scenario, expected):
+    """Replay the same signed reply and pending source evidence through the public API."""
+    monkeypatch.setattr(api, "ModelClient", ScriptedModel)
+    client, url, settings = workflow
+    state = client.post(url, headers=token("owner"), json={"company": "A", "division": "B"}).json()
+
+    def post(action, actor="owner", **body):
+        return client.post(url + action, headers=token(actor), json={"expected_revision": state["revision"], **body})
+
+    for action, body in [("/a2", {}), ("/a3/propose", {}),
+                         ("/a3/confirm", {"decisions": [{"question_id": "Q001", "primary_department": "Lab"}]})]:
+        response = post(action, **body)
+        assert response.status_code == 200, response.text
+        state = response.json()
+    if scenario != "unanswered":
+        slot = {"question_id": "Q001", "department": "Lab"}
+        state = post("/a4/draft", "reviewer", **slot).json()
+        submitted = post("/a4/submit", "reviewer", **slot, answer="측정 완료.")
+        assert submitted.status_code == 200, submitted.text
+        state = submitted.json()
+    # This snapshot represents a previously extracted RFQ with a candidate waiting for its owner.
+    def seed(snapshot):
+        req = snapshot["requirements"][0]
+        citation = req["citations"][0]
+        source = next(s for s in snapshot["sources"] if s["chunk_id"] == citation["chunk_id"])
+        if scenario in {"covered", "different-clause", "mail-as-reference"}:
+            quote = citation["quote"]
+            req["text"] = quote
+            if scenario == "different-clause":
+                quote = "Include the time of inspection."
+                source["text"] += "\n" + quote
+                # A broad citation may contain an instruction missing from the requirement text.
+                citation["quote"] += "\n" + quote
+        else:
+            quote = "참고치 12 mm"
+            source = {"chunk_id": "drawing-1", "filename": "도면.svg", "text": quote, "is_drawing": True}
+            if scenario == "explicit-drawing-request":
+                quote = source["text"] = "H02 측정 결과를 회신해 주세요."
+            if scenario == "partial-quote":
+                source["text"] += " 가 맞는지 회신해 주세요."
+            if scenario == "linked-dimension":
+                req["drawing_review_references"] = [{"chunk_id": source["chunk_id"], "quote": quote}]
+            if scenario == "coordinate-row":
+                quote = source["text"] = "특성: K7 · x mm: 4±0.2 · y mm: 8±0.2 · 치수: Ø3.5"
+            snapshot["sources"].append(source)
+        warning = {"reason": "a2_pending_review", "status": "pending_review", "text": quote,
+                   "chunk_id": source["chunk_id"], "filename": source["filename"],
+                   "proposed_citation": {"quote": quote}}
+        if scenario == "invalid-request":
+            warning["review_request"] = {"source_id": "S2", "quote": [12]}
+            warning["proposed_citation"]["source_id"] = "S2"
+        if scenario == "unknown-source":
+            warning["chunk_id"] = "missing"
+        snapshot["warnings"] = [warning]
+        if scenario == "another-candidate":
+            snapshot["warnings"].append({**warning, "text": "별도의 미해결 조건"})
+        if scenario == "unreadable-file":
+            snapshot["warnings"].append({"reason": "no_text_layer", "document_id": "scan"})
+
+    store = api.WorkflowStore(settings.storage_root)
+    state = store.mutate(state["intake_id"], state["revision"], "fixture", "owner", {}, lambda _: None, seed, [])
+    state = post("/a5").json()
+    assert state["report"]["status"] == "interim"
+    body = {"warning_index": 0, "decision": "drawing_reference", "rationale": "담당자가 현재 도면 원문을 대조함"}
+    if scenario in {"covered", "different-clause"}:
+        body.update(decision="covered", requirement_id="R001")
+    assert post("/a2/review", "reviewer", **body).status_code == 403
+    revision = state["revision"]
+    old_trace = state["trace"]
+    response = post("/a2/review", **body)
+    rejected = scenario in {"different-clause", "unknown-source", "mail-as-reference", "partial-quote",
+                            "invalid-request", "linked-dimension", "explicit-drawing-request"}
+    assert response.status_code == (422 if rejected else 200), response.text
+    if rejected:
+        assert client.get(url, headers=token("owner")).json() == state
+        assert post("/a5/decision", decision="approve_final").status_code in {409, 422}
+    else:
+        state = response.json()
+        assert state["report"] is None and state["previous_reports"][-1]["status"] == "interim"
+        assert state["trace"] == old_trace
+        review, = state["a2_reviews"]
+        assert review["actor"] == "owner" and review["decision"] == body["decision"]
+        assert review["warning"]["status"] == "pending_review" and review["citation"]["quote"]
+        assert "a2_reviews" not in client.get(url, headers=token("reviewer")).json()
+        replay = client.post(url + "/a2/review", headers=token("owner"), json={"expected_revision": revision, **body})
+        assert replay.json() == state
+        assert post("/a5/decision", decision="approve_final").status_code == 409
+        state = post("/a5").json()
+        assert state["report"]["status"] == expected
+        if expected == "ready_for_review":
+            assert post("/a5/decision", decision="approve_final").status_code == 200
+        else:
+            assert post("/a5/decision", decision="approve_final").status_code in {409, 422}
+
+
+def test_reference_requirement_cannot_close_an_obligation_warning():
+    source = {"chunk_id": "S", "text": "검사 계획서를 제출하십시오."}
+    cite = {"chunk_id": "S", "quote": source["text"]}
+    row = {"kind": "source_condition", "requirement_id": "R1", "text": cite["quote"], "citations": [cite]}
+    warning = {"reason": "a2_pending_review", "text": cite["quote"], "chunk_id": "S", "proposed_citation": cite}
+    assert api.review.review_options(warning, {"S": source}, [row])["covered_by"] == []

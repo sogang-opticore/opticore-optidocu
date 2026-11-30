@@ -1,4 +1,5 @@
-import type { Intake, WorkflowView } from '../../api/types'
+import { useState } from 'react'
+import type { Intake, Requirement, SourceWarning, WorkflowView } from '../../api/types'
 import { KIND_LABELS } from '../../lib/workflow'
 import { Badge, Citations, Section, StepButton, type StepRunner } from './common'
 
@@ -11,7 +12,48 @@ const WARNING_LABELS: Record<string, string> = {
   unreadable: '파일을 읽지 못했습니다.',
 }
 
-export function SourceWarnings({ view, intake }: { view: WorkflowView; intake: Intake }) {
+function ReviewWarning({ warning, index, requirements, runner }: {
+  warning: SourceWarning
+  index: number
+  requirements: Requirement[]
+  runner: StepRunner
+}) {
+  const [decision, setDecision] = useState('')
+  const [reason, setReason] = useState('')
+  const options = warning.review_options
+  if (!options || !(options.drawing_reference || options.covered_by.length))
+    return <p>요구와 인용을 확인할 때까지 검토 대기로 유지합니다.</p>
+  const reference = decision === 'drawing_reference'
+  return (
+    <details>
+      <summary>원문 확인 및 판정</summary>
+      <Citations citations={[options.citation]} />
+      {options.drawing_reference && <p>고객 메일과 첨부에서 이 치수에 대한 별도 검토 요청이 있는지 확인하세요.</p>}
+      <label>원문 대조 결과
+        <select value={decision} onChange={(event) => setDecision(event.target.value)}>
+          <option value="">검토 대기 유지</option>
+          {options.drawing_reference && <option value="drawing_reference">회신 의무가 없는 도면 참고 기재</option>}
+          {requirements.filter((r) => options.covered_by.includes(r.requirement_id)).map((r) => (
+            <option key={r.requirement_id} value={r.requirement_id}>이미 반영됨 · {r.requirement_id} · {r.text}</option>
+          ))}
+        </select>
+      </label>
+      {decision && <>
+        <label>판정 근거
+          <textarea value={reason} maxLength={2000} onChange={(event) => setReason(event.target.value)} />
+        </label>
+        <StepButton action="a2/review" runner={runner} disabled={!reason.trim()} body={{
+          warning_index: index, decision: reference ? 'drawing_reference' : 'covered',
+          ...(reference ? {} : { requirement_id: decision }), rationale: reason.trim(),
+        }}>판정 기록</StepButton>
+      </>}
+    </details>
+  )
+}
+
+export function SourceWarnings({ view, intake, runner, closed }: {
+  view: WorkflowView; intake: Intake; runner: StepRunner; closed: boolean
+}) {
   if (!view.warnings?.length) return null
   const names = new Map(intake.documents.map((d) => [d.id, d.filename]))
   return (
@@ -23,11 +65,12 @@ export function SourceWarnings({ view, intake }: { view: WorkflowView; intake: I
             const code = w.reason ?? w.code ?? ''
             if (code === 'a2_pending_review') {
               return (
-                <li key={i}>
+                <li key={`${view.revision}-${i}`}>
                   <strong>A2 검토 대기</strong> · {w.filename ?? '출처 미확인'}
                   <p>{w.text}</p>
                   <p>{w.detail}</p>
                   {w.proposed_citation?.quote && <blockquote>{w.proposed_citation.quote}</blockquote>}
+                  {!closed && <ReviewWarning warning={w} index={i} requirements={view.requirements} runner={runner} />}
                 </li>
               )
             }

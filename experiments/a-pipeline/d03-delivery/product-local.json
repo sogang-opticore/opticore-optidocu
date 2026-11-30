@@ -1,0 +1,129 @@
+{
+  "case": "D03",
+  "started_at": "2026-11-30T01:24:44.635182+00:00",
+  "git_head": "4708eabf0afa08679ff3a93125a875c74aa4e8c7",
+  "model": "qwen2.5:3b",
+  "ollama_version": "0.40.16",
+  "seed": 7,
+  "temperature": 0,
+  "max_tokens": 4096,
+  "json_mode": "schema",
+  "arms": {
+    "table": {
+      "source_count": 7,
+      "sources_sha256": "ce811fd095e157ea16049dadbdaa72fde50d28f53d90faf36476241942d9fe91",
+      "requirements": 7,
+      "pending_review": 1,
+      "calls": [
+        {
+          "stage": "A2.extract",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "937043e69801cf29f3139f2da7a63697c25306e64475f197866c8138ad3d8659",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-986",
+          "usage": {
+            "prompt_tokens": 2170,
+            "completion_tokens": 1247,
+            "total_tokens": 3417
+          },
+          "duration_ms": 21669,
+          "request_sha256": "c0e43ce3da1713aaf282333784f85a62a358107536f8010d9b58aab0f8ec2bb8",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 7355
+        },
+        {
+          "stage": "A2.consolidate",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "cda21d020728511379e1f67b15debef7dff32ec6e6bed309bb93c9b19f93315a",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-495",
+          "usage": {
+            "prompt_tokens": 1792,
+            "completion_tokens": 1107,
+            "total_tokens": 2899
+          },
+          "duration_ms": 18535,
+          "request_sha256": "69117b3c61de50aa8e95daddffaf6f1a6617bd84e796d071537a5e5b39067509",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 5482
+        }
+      ],
+      "result_sha256": "f5e0fbdbad5f709b031fc0aafe590d3f36e17cfd5d545e95b5b63033951e0dca",
+      "adopted_delivery_id": "R007",
+      "grounded_facts": 3,
+      "facts_scored": 3,
+      "explicitly_committed_dates": 0,
+      "dates_scored": 2,
+      "pending_inexact_delivery_quote": 1,
+      "same_extraction_as_intermediate_run_02": true
+    },
+    "table-mail": {
+      "source_count": 11,
+      "sources_sha256": "a4678d57dfa1aacb14c11544522240278cd670170e728f967fe03087517e3e66",
+      "requirements": 8,
+      "pending_review": 1,
+      "calls": [
+        {
+          "stage": "A2.extract",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "937043e69801cf29f3139f2da7a63697c25306e64475f197866c8138ad3d8659",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-827",
+          "usage": {
+            "prompt_tokens": 2878,
+            "completion_tokens": 1089,
+            "total_tokens": 3967
+          },
+          "duration_ms": 19737,
+          "request_sha256": "7a8b90fca1cec8ee78fe5c48d7c523379216a9791be336fce32b81bf0f41faf9",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 9073
+        },
+        {
+          "stage": "A2.consolidate",
+          "provider": "local",
+          "model": "qwen2.5:3b",
+          "attempt": 1,
+          "status": "ok",
+          "prompt_sha256": "cda21d020728511379e1f67b15debef7dff32ec6e6bed309bb93c9b19f93315a",
+          "resolved_model": "qwen2.5:3b",
+          "request_id": "chatcmpl-677",
+          "usage": {
+            "prompt_tokens": 1796,
+            "completion_tokens": 898,
+            "total_tokens": 2694
+          },
+          "duration_ms": 16684,
+          "request_sha256": "6b5e06ae6dd71332308a67e875d96cdca7bb2d0058e3326b64761c7532466d36",
+          "finish_reason": "stop",
+          "context_length": 16384,
+          "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "prompt_token_upper_bound": 5643
+        }
+      ],
+      "result_sha256": "1a998e8453583e4cfea156a9c6c426f8514f17d48e1bf44c7d7ebe5e2cfd9470",
+      "adopted_delivery_id": "R008",
+      "grounded_facts": 3,
+      "facts_scored": 3,
+      "explicitly_committed_dates": 0,
+      "dates_scored": 2,
+      "pending_inexact_delivery_quote": 1,
+      "same_extraction_as_intermediate_run_02": true
+    }
+  }
+}

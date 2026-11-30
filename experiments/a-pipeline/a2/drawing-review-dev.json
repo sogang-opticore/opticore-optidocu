@@ -1,0 +1,462 @@
+{
+  "capture_commit": "4b8ff2bcc65c2661344a861568c09d5d4d36e09e",
+  "capture_model": "deepseek-flash",
+  "arm": "control",
+  "cases": [
+    {
+      "case": "D01",
+      "a1_sha256": "d4a4f5ba1700c6b4e700b8a70a6d8164a2cd86fff728e7f4a92ca5422170453a",
+      "sources": {
+        "S15": {
+          "filename": "B120-A.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L8-L10"
+            }
+          ],
+          "text": "품번 B-MP120 · 고객 B · 프로그램 PRG-B-E1 · 개정 A\n소재: KS D 3512:2024 / SPCCT/S / MS-CQ10-R1 / 두께 1.00±0.05 mm. 두께는 처리 전 검사한다.\n공급상태: FS-OIL-R1 — 방청유·VCI 분리포장, 무도금.",
+          "is_drawing": true
+        },
+        "S26": {
+          "filename": "requirements-schedule.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L16"
+            }
+          ],
+          "text": "요구번호: R01 · 분야: 형상·소재 · 요구: DWG-B-MP120/A 유지; MS-CQ10-R1, SPCCT/S, 1.00±0.05mm; 도면 기재 규격/조질·구매형태 확인",
+          "is_drawing": false
+        }
+      },
+      "context": [
+        {
+          "source_id": "S26",
+          "quote": "요구번호: R01 · 분야: 형상·소재 · 요구: DWG-B-MP120/A 유지; MS-CQ10-R1, SPCCT/S, 1.00±0.05mm; 도면 기재 규격/조질·구매형태 확인"
+        }
+      ],
+      "candidates": [
+        {
+          "text": "소재는 KS D 3512:2024 / SPCCT/S / MS-CQ10-R1, 두께 1.00±0.05 mm이며 두께는 처리 전 검사한다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S15",
+            "quote": "소재: KS D 3512:2024 / SPCCT/S / MS-CQ10-R1 / 두께 1.00±0.05 mm. 두께는 처리 전 검사한다."
+          },
+          "review_request": {
+            "source_id": "S26",
+            "quote": "요구번호: R01 · 분야: 형상·소재 · 요구: DWG-B-MP120/A 유지; MS-CQ10-R1, SPCCT/S, 1.00±0.05mm; 도면 기재 규격/조질·구매형태 확인"
+          }
+        }
+      ]
+    },
+    {
+      "case": "D02",
+      "a1_sha256": "9bd27d6c0b1d60bd4f4502aa6d89d2a610b9db44c43ebdb41ae5f3ffb1ddd51d",
+      "sources": {
+        "S14": {
+          "filename": "C120-A.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L8-L10"
+            }
+          ],
+          "text": "품번 C-CP120 · 고객 C · 프로그램 PRG-C-H1 · 개정 A\n소재: KS D 3512:2024 / SPCCT/S / MS-CQ16-R1 / 두께 1.60±0.08 mm. 두께는 처리 전 검사한다.\n공급상태: FS-OIL-R1 — 방청유·VCI 분리포장, 무도금.",
+          "is_drawing": true
+        },
+        "S23": {
+          "filename": "requirements-schedule.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L16"
+            }
+          ],
+          "text": "요구번호: R01 · 분야: 형상·소재 · 요구: DWG-C-CP120/A 유지; MS-CQ16-R1, SPCCT/S, 1.60±0.08mm; 도면 기재 규격/조질·구매형태 확인",
+          "is_drawing": false
+        }
+      },
+      "context": [
+        {
+          "source_id": "S23",
+          "quote": "요구번호: R01 · 분야: 형상·소재 · 요구: DWG-C-CP120/A 유지; MS-CQ16-R1, SPCCT/S, 1.60±0.08mm; 도면 기재 규격/조질·구매형태 확인"
+        }
+      ],
+      "candidates": [
+        {
+          "text": "소재는 KS D 3512:2024 / SPCCT/S / MS-CQ16-R1, 두께 1.60±0.08 mm이며 두께는 처리 전 검사한다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S14",
+            "quote": "소재: KS D 3512:2024 / SPCCT/S / MS-CQ16-R1 / 두께 1.60±0.08 mm. 두께는 처리 전 검사한다."
+          },
+          "review_request": {
+            "source_id": "S23",
+            "quote": "요구번호: R01 · 분야: 형상·소재 · 요구: DWG-C-CP120/A 유지; MS-CQ16-R1, SPCCT/S, 1.60±0.08mm; 도면 기재 규격/조질·구매형태 확인"
+          }
+        }
+      ]
+    },
+    {
+      "case": "D03",
+      "a1_sha256": "30bacd9d94f516c2be70d32fbc6f8ecfe92a2aefab86073b85ce2e6a9e4b1b95",
+      "sources": {
+        "S23": {
+          "filename": "drawing.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L16"
+            }
+          ],
+          "text": "기준 A=해당 장착면, B=직선 측변, C=각 해당 자유단. H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동합니다. A에 수직한 두께방향 이동은 아닙니다. H1 폭중심15±0.15 / 자유단17±0.15는 유지, H2 폭중심15±0.15 / 상부 자유단9±0.15로 변경. 두 홀 φ6.5±0.10 mm. 특수특성 추가 지정 없음.",
+          "is_drawing": true
+        },
+        "S5": {
+          "filename": "rfq.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L15"
+            }
+          ],
+          "text": "요구ID: R01 · 요구 내용: DWG-B-EM110/C H2 위치 +3.0 mm, H1·외형·두께·처리 유지 · 적용: L01/L02",
+          "is_drawing": false
+        }
+      },
+      "context": [
+        {
+          "source_id": "S5",
+          "quote": "요구ID: R01 · 요구 내용: DWG-B-EM110/C H2 위치 +3.0 mm, H1·외형·두께·처리 유지 · 적용: L01/L02"
+        }
+      ],
+      "candidates": [
+        {
+          "text": "H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동하며, A에 수직한 두께방향 이동은 아니다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S23",
+            "quote": "H2는 장착면 A 위에서 길이방향 +y(상부 자유단 쪽)로 3.0 mm 이동합니다. A에 수직한 두께방향 이동은 아닙니다."
+          },
+          "review_request": {
+            "source_id": "S5",
+            "quote": "요구ID: R01 · 요구 내용: DWG-B-EM110/C H2 위치 +3.0 mm, H1·외형·두께·처리 유지 · 적용: L01/L02"
+          }
+        }
+      ]
+    },
+    {
+      "case": "D04",
+      "a1_sha256": "eb19c760642bec8e4e0d388087848198e638ff4e3fffd014f35c5943a07bb262",
+      "sources": {
+        "S13": {
+          "filename": "drawing.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L12"
+            }
+          ],
+          "text": "평판30×70 mm, 외곽4모서리R2, 소재 KS D3512:2024 SPCCT/S / MS-CQ16-R1 (소재식별은 DWG-C-CP120/A §1) / 처리전1.60±0.08 mm. 장착면A·직선측변B·아래 자유단C. 외형±0.20, 위치±0.15, 두홀 y간격46±0.20, 평탄도0.30 mm. 구멍φ6.5±0.10, 슬롯폭5±0.10·전체길이14±0.20 mm. 최종치수는 도금후 기준. 별도 특수특성 지정 없음.",
+          "is_drawing": true
+        },
+        "S4": {
+          "filename": "rfq.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L15"
+            }
+          ],
+          "text": "요구ID: R01 · 요구: 평판 형상/소재/타발치수 유지, 최종치수는 처리후 · 근거·제출: DWG-C-CP120/B",
+          "is_drawing": false
+        }
+      },
+      "context": [
+        {
+          "source_id": "S4",
+          "quote": "요구ID: R01 · 요구: 평판 형상/소재/타발치수 유지, 최종치수는 처리후 · 근거·제출: DWG-C-CP120/B"
+        }
+      ],
+      "candidates": [
+        {
+          "text": "평판 30×70 mm, 외곽 4모서리 R2, 소재 KS D3512:2024 SPCCT/S / MS-CQ16-R1, 처리전 1.60±0.08 mm의 형상·소재·타발치수를 유지한다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S13",
+            "quote": "평판30×70 mm, 외곽4모서리R2, 소재 KS D3512:2024 SPCCT/S / MS-CQ16-R1 (소재식별은 DWG-C-CP120/A §1) / 처리전1.60±0.08 mm."
+          },
+          "review_request": {
+            "source_id": "S4",
+            "quote": "요구ID: R01 · 요구: 평판 형상/소재/타발치수 유지, 최종치수는 처리후 · 근거·제출: DWG-C-CP120/B"
+          }
+        }
+      ]
+    },
+    {
+      "case": "D05",
+      "a1_sha256": "149c6f9dd471b47afab1ac922ecfac0dd783cbe0497ed26c7da8720514c4f1d7",
+      "sources": {
+        "S13": {
+          "filename": "B210-A.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L8-L10"
+            }
+          ],
+          "text": "품번 B-EM210 · 고객 B · 프로그램 PRG-B-E2 · 개정 A\n소재: KS D 3512:2024 / SPCD/S / MS-DQ16-P0 / 두께 1.60±0.08 mm. 두께는 처리 전 검사한다.\n공급상태: FS-ZN8-R1 — 성형 후 전기아연8~12μm·무색3가 패시베이션·마스킹 없음.",
+          "is_drawing": true
+        },
+        "S5": {
+          "filename": "rfq.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L15"
+            }
+          ],
+          "text": "요구ID: R01 · 요구내용: 도면A·MS-DQ16-P0·FS-ZN8-R1 유지 · 대응범위: 양산판 공급검토",
+          "is_drawing": false
+        }
+      },
+      "context": [
+        {
+          "source_id": "S5",
+          "quote": "요구ID: R01 · 요구내용: 도면A·MS-DQ16-P0·FS-ZN8-R1 유지 · 대응범위: 양산판 공급검토"
+        }
+      ],
+      "candidates": [
+        {
+          "text": "도면A·MS-DQ16-P0·FS-ZN8-R1 유지를 요청받았으며, 도면상 소재는 KS D 3512:2024 / SPCD/S / MS-DQ16-P0 / 두께 1.60±0.08 mm이고 두께는 처리 전 검사한다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S13",
+            "quote": "소재: KS D 3512:2024 / SPCD/S / MS-DQ16-P0 / 두께 1.60±0.08 mm. 두께는 처리 전 검사한다."
+          },
+          "review_request": {
+            "source_id": "S5",
+            "quote": "요구ID: R01 · 요구내용: 도면A·MS-DQ16-P0·FS-ZN8-R1 유지 · 대응범위: 양산판 공급검토"
+          }
+        }
+      ]
+    },
+    {
+      "case": "D06",
+      "a1_sha256": "a16f6d89965183ef7da4df9b82f590a20205b99247cf7907bb15b0ea12ac03d3",
+      "sources": {
+        "S16": {
+          "filename": "C210-P0.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L8-L10"
+            }
+          ],
+          "text": "품번 C-HB210 · 고객 C · 프로그램 PRG-C-H2 · 개정 P0\n소재: KS D 3512:2024 / SPCD/S / MS-DQ10-P0 / 두께 1.00±0.05 mm. 두께는 처리 전 검사한다.\n공급상태: FS-ZN8-R1 — 성형 후 전기아연8~12μm·무색3가 패시베이션·마스킹 없음.",
+          "is_drawing": true
+        },
+        "S29": {
+          "filename": "REQ-C-2025-9003-SPEC.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L18-L19"
+            }
+          ],
+          "text": "도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다. 양산전망은24,000개/년이며 생산/출하 로트·양산 착수일은 미지정이다. 시제품80개는 1회 C-RECV 도착11/7 희망. 100개/상자 이내 개별 분리포장, 부분상자80개·품번/개정/소재·처리로트/수량 표기. 외부 신규 시험 수행 여부와 추가시편은 제안에 구분해 적는다.\n업무 근거: DWG-C-HB210/P0 · MS-DQ10-P0/1.0 · FS-ZN8-R1/1.0.",
+          "is_drawing": false
+        }
+      },
+      "context": [
+        {
+          "source_id": "S29",
+          "quote": "도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다."
+        }
+      ],
+      "candidates": [
+        {
+          "text": "도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S16",
+            "quote": "소재: KS D 3512:2024 / SPCD/S / MS-DQ10-P0 / 두께 1.00±0.05 mm. 두께는 처리 전 검사한다.\n공급상태: FS-ZN8-R1 — 성형 후 전기아연8~12μm·무색3가 패시베이션·마스킹 없음."
+          },
+          "review_request": {
+            "source_id": "S29",
+            "quote": "도면 P0 및 소재 MS-DQ10-P0/1.0, 표면 FS-ZN8-R1/1.0을 유지한다."
+          }
+        }
+      ]
+    },
+    {
+      "case": "D07",
+      "a1_sha256": "4d7336044c303a72cc8eb8744000ec9749fc3ac0ee267801095519872b82c157",
+      "sources": {
+        "S17": {
+          "filename": "DWG-B-EM310.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L14"
+            }
+          ],
+          "text": "특성: H1 · x mm: 10±0.15 · y mm: 12±0.15 · 요구: Ø5.5±0.10",
+          "is_drawing": true
+        },
+        "S18": {
+          "filename": "DWG-B-EM310.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L15"
+            }
+          ],
+          "text": "특성: H2 · x mm: 35±0.15 · y mm: 24±0.15 · 요구: Ø5.5±0.10",
+          "is_drawing": true
+        },
+        "S19": {
+          "filename": "DWG-B-EM310.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L16"
+            }
+          ],
+          "text": "특성: H3 · x mm: 60±0.15 · y mm: 12±0.15 · 요구: Ø5.5±0.10",
+          "is_drawing": true
+        },
+        "S20": {
+          "filename": "DWG-B-EM310.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L17"
+            }
+          ],
+          "text": "특성: A면 · x mm: — · y mm: 36 · 요구: 평탄도0.30",
+          "is_drawing": true
+        },
+        "S16": {
+          "filename": "DWG-B-EM310.md",
+          "origins": [
+            {
+              "kind": "lines",
+              "lines": "L9-L10"
+            }
+          ],
+          "text": "완성 외곽은 x방향 70±0.20, 바닥 폭 y방향 36±0.20, 한쪽 플랜지 외측 높이 z방향 14±0.20 mm. y=36 쪽을 단일 90°±1° 절곡한다. 내측 R1.5±0.3, 바닥 전면 두 외곽 모서리와 플랜지 자유단 두 모서리 R2±0.5. 도면은 완성품 직교투영이며 전개 길이·벤드얼로언스·금형 보정값은 공급사 검토 대상이다.\n기준 A=후면 플랜지 외측면(y=36), B=왼쪽 끝면(x=0), C=바닥 외측면(z=0). 평면 좌표는 B에서 x, 바닥 앞 자유단에서 y를 측정한다. 세 홀은 바닥 관통이다.",
+          "is_drawing": true
+        }
+      },
+      "context": [],
+      "candidates": [
+        {
+          "text": "H1 홀은 x mm 10±0.15, y mm 12±0.15 위치에 Ø5.5±0.10으로 요구된다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S17",
+            "quote": "특성: H1 · x mm: 10±0.15 · y mm: 12±0.15 · 요구: Ø5.5±0.10"
+          },
+          "review_request": {
+            "source_id": "S17",
+            "quote": "특성: H1 · x mm: 10±0.15 · y mm: 12±0.15 · 요구: Ø5.5±0.10"
+          }
+        },
+        {
+          "text": "H2 홀은 x mm 35±0.15, y mm 24±0.15 위치에 Ø5.5±0.10으로 요구된다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S18",
+            "quote": "특성: H2 · x mm: 35±0.15 · y mm: 24±0.15 · 요구: Ø5.5±0.10"
+          },
+          "review_request": {
+            "source_id": "S18",
+            "quote": "특성: H2 · x mm: 35±0.15 · y mm: 24±0.15 · 요구: Ø5.5±0.10"
+          }
+        },
+        {
+          "text": "H3 홀은 x mm 60±0.15, y mm 12±0.15 위치에 Ø5.5±0.10으로 요구된다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S19",
+            "quote": "특성: H3 · x mm: 60±0.15 · y mm: 12±0.15 · 요구: Ø5.5±0.10"
+          },
+          "review_request": {
+            "source_id": "S19",
+            "quote": "특성: H3 · x mm: 60±0.15 · y mm: 12±0.15 · 요구: Ø5.5±0.10"
+          }
+        },
+        {
+          "text": "A면은 y mm 36 위치에서 평탄도 0.30이 요구된다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S20",
+            "quote": "특성: A면 · x mm: — · y mm: 36 · 요구: 평탄도0.30"
+          },
+          "review_request": {
+            "source_id": "S20",
+            "quote": "특성: A면 · x mm: — · y mm: 36 · 요구: 평탄도0.30"
+          }
+        },
+        {
+          "text": "완성 외곽은 x방향 70±0.20, 바닥 폭 y방향 36±0.20, 한쪽 플랜지 외측 높이 z방향 14±0.20 mm이다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S16",
+            "quote": "완성 외곽은 x방향 70±0.20, 바닥 폭 y방향 36±0.20, 한쪽 플랜지 외측 높이 z방향 14±0.20 mm."
+          },
+          "review_request": {
+            "source_id": "S16",
+            "quote": "완성 외곽은 x방향 70±0.20, 바닥 폭 y방향 36±0.20, 한쪽 플랜지 외측 높이 z방향 14±0.20 mm."
+          }
+        },
+        {
+          "text": "y=36 쪽을 단일 90°±1° 절곡한다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S16",
+            "quote": "y=36 쪽을 단일 90°±1° 절곡한다."
+          },
+          "review_request": {
+            "source_id": "S16",
+            "quote": "y=36 쪽을 단일 90°±1° 절곡한다."
+          }
+        },
+        {
+          "text": "내측 R1.5±0.3이 요구된다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S16",
+            "quote": "내측 R1.5±0.3"
+          },
+          "review_request": {
+            "source_id": "S16",
+            "quote": "내측 R1.5±0.3"
+          }
+        },
+        {
+          "text": "바닥 전면 두 외곽 모서리와 플랜지 자유단 두 모서리에 R2±0.5가 요구된다.",
+          "kind": "drawing_review",
+          "citation": {
+            "source_id": "S16",
+            "quote": "바닥 전면 두 외곽 모서리와 플랜지 자유단 두 모서리 R2±0.5."
+          },
+          "review_request": {
+            "source_id": "S16",
+            "quote": "바닥 전면 두 외곽 모서리와 플랜지 자유단 두 모서리 R2±0.5."
+          }
+        }
+      ]
+    },
+    {
+      "case": "D08",
+      "a1_sha256": "d04cf4e4f5a8276278fcf99d75d1b7e556c804d79a038c98fbb083bf8359aa50",
+      "sources": {},
+      "context": [],
+      "candidates": []
+    }
+  ]
+}

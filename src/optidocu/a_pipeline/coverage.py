@@ -165,14 +165,42 @@ def _project(client, requirements, questions, points, submissions):
     return observed, projected
 
 
+_HEDGED_COUNT = re.compile(r"예상|전망|미정|잠정|조건부|검토 중|경우|가정|희망 수량")
+_COUNT_ACTION = r"납품|공급|출하|생산|견적"
+_INTEGER = r"[0-9]+(?:,[0-9]{3})*"
+_COUNT = re.compile(rf"(?<![A-Za-z0-9_.,+-])({_INTEGER})\s*개(?![월년])")
+_DECLARED_COUNT = re.compile(
+    rf"(?P<scope>[\w-]+(?:[ \t]+[\w-]+)*)[ \t]+(?:"
+    rf"(?P<quantity>{_INTEGER})[ \t]*개(?:를)?[ \t]*(?P<verb>{_COUNT_ACTION})(?:합니다|하겠습니다)"
+    rf"|(?P<noun>{_COUNT_ACTION})[ \t]*수량(?:은|이)[ \t]*(?P<noun_quantity>{_INTEGER})[ \t]*개입니다)[.。]?"
+)
+
+
 def _signed_counts(answer):
-    if a5._BOUNDS.search(answer) or re.search(r"예상|전망|미정|잠정|조건부|검토 중|경우|가정|희망 수량", answer):
+    if a5._BOUNDS.search(answer) or _HEDGED_COUNT.search(answer):
         return
     for start, end in a5.sentence_spans(answer):
         sentence = answer[start:end]
-        matches = list(re.finditer(r"(?<![A-Za-z0-9_.,+-])([0-9]+(?:,[0-9]{3})*)\s*개(?![월년])", sentence))
-        if len(matches) == 1 and re.search(r"(?:납품|공급|출하|생산|견적)(?:이? 가능합니다|합니다|하겠습니다)", sentence):
+        matches = list(_COUNT.finditer(sentence))
+        if len(matches) == 1 and re.search(rf"(?:{_COUNT_ACTION})(?:이? 가능합니다|합니다|하겠습니다)", sentence):
             yield start, sentence, matches[0]
+
+
+def _comparison_counts(answer):
+    # Only align complete, single-clause declarations. Keep the entire scope and operation
+    # in the key so a different lot, delivery period or activity stays independent.
+    match = _DECLARED_COUNT.fullmatch(answer)
+    if (match and not _COUNT.search(match["scope"]) and not a5._BOUNDS.search(answer)
+            and not _HEDGED_COUNT.search(answer)
+            and not re.search(r"추정|대략|예정|예시|(?:^|\s)약(?:\s|$)", match["scope"])):
+        scope = " ".join(match["scope"].split())
+        value = match["quantity"] or match["noun_quantity"]
+        yield 0, answer, int(value.replace(",", "")), (scope, match["verb"] or match["noun"])
+    # Keep the original comparison as well. Its whitespace matching also covers
+    # line-wrapped replies that the single-clause grammar deliberately excludes.
+    for start, sentence, count in _signed_counts(answer):
+        template = answer[:start + count.start(1)] + "{수량}" + answer[start + count.end(1):]
+        yield start, sentence, int(count[1].replace(",", "")), (" ".join(template.split()),)
 
 
 def _compare_signed_counts(results, submissions):
@@ -186,15 +214,16 @@ def _compare_signed_counts(results, submissions):
         answer = reply["answer"].strip()
         if point["kind"] != "customer":
             continue
-        for start, sentence, count in _signed_counts(answer):
-            template = answer[:start + count.start(1)] + "{수량}" + answer[start + count.end(1):]
-            key = targets[0], " ".join(template.split())
+        for start, sentence, count, signature in _comparison_counts(answer):
+            key = targets[0], signature
             claim = {"claim_id": f"signed-{ordinal}-{start}", "question_id": targets[0],
                      "department": reply["department"], "text": sentence,
                      "evidence_ids": reply.get("evidence_ids", []), "submitted_context": answer,
                      "polarity": "unknown", "condition_quote": ""}
-            comparisons.setdefault(key, []).append((int(count[1].replace(",", "")), claim))
-    for (pid, _), entries in comparisons.items():
+            comparisons.setdefault(key, []).append((count, claim))
+    # Report each set of conflicting replies once, even if both comparison methods match.
+    reported = {}
+    for (pid, _), entries in sorted(comparisons.items(), key=lambda item: -len(item[1])):
         if len({value for value, _ in entries}) < 2:
             continue
         point = results[pid]
@@ -202,9 +231,13 @@ def _compare_signed_counts(results, submissions):
         departments = {claim["department"] for claim in claims}
         if len(departments) < 2:
             continue
+        witnesses = {(c["department"], c["text"]) for c in claims}
+        previous = reported.setdefault(pid, [])
+        if any(witnesses <= group for group in previous):
+            continue
+        previous.append(witnesses)
         detail = ", ".join(f"{claim['department']} {value:,}개" for value, claim in entries)
         message = f"같은 조건의 부서별 회신 수량이 다릅니다. {detail}. 적용 수량을 재확인해 주세요."
-        witnesses = {(c["department"], c["text"]) for c in claims}
         already_compared = any(g["status"] == "conflict" and witnesses <= {
             (c["department"], c["text"]) for c in g["claims"]} for g in point["groups"])
         if not already_compared:

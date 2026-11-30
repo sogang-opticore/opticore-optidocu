@@ -1,0 +1,51 @@
+{
+  "engine": "efd737f241ee8dae514090f15393eab9397b9c2311c360b8c00425fab3e66c42",
+  "embedding": "e5-mean-l2-v1:f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+  "char_limit": 2400,
+  "baseline": {
+    "rank_setting": "h400-o80-r60__q400-o80-r60",
+    "history_top_k": 3,
+    "current_top_k": 3,
+    "first_in_context": "history",
+    "dedup_overlapping_spans": false
+  },
+  "candidate": {
+    "rank_setting": "h400-o80-r60__q400-o80-r60-atomic",
+    "history_top_k": 3,
+    "current_top_k": 12,
+    "first_in_context": "history",
+    "dedup_overlapping_spans": true
+  },
+  "candidate_retrieval": {
+    "history": {
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "per_document": 0,
+      "table_atomic": false,
+      "table_max_chars": 2400,
+      "top_k": 16,
+      "case_focus": true
+    },
+    "rfq": {
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "per_document": 0,
+      "table_atomic": true,
+      "table_max_chars": 2400,
+      "top_k": 6,
+      "header_chunks": 50
+    },
+    "both": {
+      "history_top_k": 16,
+      "rfq_top_k": 3
+    }
+  }
+}
