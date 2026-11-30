@@ -1,5 +1,16 @@
 import { ApiError, getBlob, getFile, getJson, postForm, postJson } from './client'
-import type { Intake, Matrix, Me, QaAnswer, QaModel, QaScope, WorkflowSummary, WorkflowView } from './types'
+import type {
+  Intake,
+  IntakeChunks,
+  Matrix,
+  Me,
+  QaAnswer,
+  QaChunk,
+  QaModel,
+  QaScope,
+  WorkflowSummary,
+  WorkflowView,
+} from './types'
 
 export const getMe = () => getJson<Me>('/api/v1/a-pipeline/me')
 
@@ -10,6 +21,9 @@ export const listIntakes = async (limit = 100) =>
   (await getJson<{ intakes: Intake[] }>(`/api/v1/rfqs?limit=${limit}`)).intakes
 
 export const getIntake = (id: string) => getJson<Intake>(`/api/v1/rfqs/${id}`)
+
+/** Every document of one RFQ as text chunks with source positions — the original shown beside the chatbot. */
+export const getIntakeChunks = (id: string) => getJson<IntakeChunks>(`/api/v1/rfqs/${id}/chunks`)
 
 export interface NewIntake {
   rfq: File
@@ -89,5 +103,9 @@ export interface Question {
 
 /** 질의응답 — 고른 검색 범위에서만 찾아 근거 문장 번호로 답하고, 근거가 없으면 status 가 insufficient_evidence 다. */
 export const askQuestion = (body: Question) => postJson<QaAnswer>('/api/v1/qa/ask', body)
+
+/** 검색만 한다(모델을 부르지 않는다) — 이력 조각의 글 전체와 원문 위치를 받는다. */
+export const searchEvidence = async (body: Question & { params?: { history?: { top_k?: number } } }) =>
+  (await postJson<{ chunks: QaChunk[] }>('/api/v1/qa/retrieve', body)).chunks
 
 export const getQaModel = () => getJson<QaModel>('/api/v1/qa/model')

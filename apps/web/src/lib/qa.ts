@@ -13,7 +13,7 @@ export const QA_STATUS: Record<QaStatus, { label: string; tone: string }> = {
 
 export const qaStatus = (status: string) => QA_STATUS[status as QaStatus] ?? { label: status, tone: 'neutral' }
 
-// Search scope: two toggles (current RFQ, past work history) give the three scopes the backend knows.
+// Search scope: one choice out of the three scopes the backend knows (meetings of 11/28 and 11/30).
 export const QA_SCOPE: Record<QaScope, { label: string; hint: string; examples: string[] }> = {
   rfq: {
     label: '현재 RFQ',
@@ -34,24 +34,15 @@ export const QA_SCOPE: Record<QaScope, { label: string; hint: string; examples: 
 
 export const ORIGIN_LABEL: Record<QaOrigin, string> = { current_rfq: '현재 RFQ', history: '과거 업무 이력' }
 
-/** The scope the two toggles stand for; null when nothing can be searched (the form then refuses to ask). */
-export function scopeOf(useRfq: boolean, useHistory: boolean, hasRfq: boolean): QaScope | null {
-  const rfq = useRfq && hasRfq
-  if (rfq && useHistory) return 'both'
-  if (rfq) return 'rfq'
-  return useHistory ? 'history' : null
-}
+/** The three search scopes in the order the screen offers them. */
+export const SCOPE_ORDER: QaScope[] = ['rfq', 'both', 'history']
 
-/**
- * The toggles after one is pressed. One source always stays on: turning off the only one switches to the other,
- * and without an RFQ the past work history is the only source.
- */
-export function toggleScope(current: { rfq: boolean; history: boolean }, pressed: 'rfq' | 'history', hasRfq: boolean) {
-  if (!hasRfq) return { rfq: false, history: true }
-  const next = { ...current, [pressed]: !current[pressed] }
-  if (!next.rfq && !next.history) return pressed === 'rfq' ? { rfq: false, history: true } : { rfq: true, history: false }
-  return next
-}
+/** The scope a question is asked with: without an RFQ only the past work history can be searched. */
+export const scopeFor = (picked: QaScope, hasRfq: boolean): QaScope => (hasRfq ? picked : 'history')
+
+/** Which of the two sources a citation came from; answers from a backend without scopes carry no origin. */
+export const originOf = (c: Pick<QaCitation, 'origin' | 'kind'>): QaOrigin =>
+  c.origin ?? (c.kind === 'current_rfq' ? 'current_rfq' : 'history')
 
 /** Evidence grouped by source in a fixed order (current RFQ first); a source without evidence is left out. */
 export function citationGroups(citations: QaCitation[]): { origin: QaOrigin; label: string; items: QaCitation[] }[] {
@@ -60,8 +51,7 @@ export function citationGroups(citations: QaCitation[]): { origin: QaOrigin; lab
     .map((origin) => ({
       origin,
       label: ORIGIN_LABEL[origin],
-      // Answers from a backend without scopes carry no origin: an RFQ quote is known by its kind, the rest is history.
-      items: citations.filter((c) => (c.origin ?? (c.kind === 'current_rfq' ? 'current_rfq' : 'history')) === origin),
+      items: citations.filter((c) => originOf(c) === origin),
     }))
     .filter((group) => group.items.length > 0)
 }
