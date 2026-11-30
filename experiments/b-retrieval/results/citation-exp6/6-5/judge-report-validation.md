@@ -1,0 +1,125 @@
+| 조건 | 문항 | 답함 | 사실 맞음 | 사실 틀림 | 사실 빠짐 | 모든 사실 맞음 | 수치 오류 | 조건 오류 | 출처 혼동 | 근거 입력 완전 | 인용이 정답 근거 | 입력 토큰 중앙 | 응답 시간 p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| current | 150 | 140 | 144/216 (67%) | 17 | 55 | 93/150 (62%) | 7 | 6 | 6 | 89/150 | 213/393 | 1520.0 | 1.2 s / 2.5 s |
+| common | 150 | 137 | 128/216 (59%) | 18 | 70 | 78/150 (52%) | 9 | 7 | 8 | 72/150 | 172/371 | 1522.0 | 1.2 s / 2.4 s |
+| v2 | 150 | 144 | 173/216 (80%) | 10 | 33 | 114/150 (76%) | 1 | 4 | 5 | 125/150 | 269/514 | 1935.5 | 1.3 s / 2.5 s |
+| v1 | 150 | 143 | 172/216 (80%) | 8 | 36 | 113/150 (75%) | 1 | 4 | 4 | 124/150 | 272/511 | 1936.5 | 1.3 s / 2.8 s |
+
+**유형별 모든 사실 맞음** — current: current 42, history 33, mixed 18 · common: current 43, history 31, mixed 4 · v2: current 45, history 38, mixed 31 · v1: current 44, history 37, mixed 32
+
+**사람 확인 목록**
+- current:B-VALIDATION-MIXED-024/f2 LLM 빠짐 · 수치 있음
+- current:B-VALIDATION-MIXED-034/f2 LLM 빠짐 · 수치 있음
+- current:B-VALIDATION-MIXED-019/f1 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-HISTORY-033/f1 LLM 틀림 · 수치 있음
+- current:B-VALIDATION-CURRENT-019/f1 LLM 빠짐 · 수치 있음
+- current:B-VALIDATION-HISTORY-023/f1 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-MIXED-007/f2 LLM 틀림 · 수치 있음
+- current:B-VALIDATION-MIXED-039/f1 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-MIXED-043/f2 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-MIXED-023/f1 LLM 틀림 · 수치 있음
+- current:B-VALIDATION-MIXED-023/f2 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-HISTORY-032/f1 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-MIXED-002/f2 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-CURRENT-046/f1 LLM 빠짐 · 수치 있음
+- current:B-VALIDATION-MIXED-010/f2 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-MIXED-014/f2 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-MIXED-008/f1 LLM 맞음 · 수치 빠짐
+- current:B-VALIDATION-CURRENT-037 무작위 확인
+- current:B-VALIDATION-HISTORY-014 무작위 확인
+- current:B-VALIDATION-CURRENT-039 무작위 확인
+- current:B-VALIDATION-HISTORY-010 무작위 확인
+- current:B-VALIDATION-CURRENT-050 무작위 확인
+- current:B-VALIDATION-CURRENT-043 무작위 확인
+- current:B-VALIDATION-CURRENT-018 무작위 확인
+- current:B-VALIDATION-CURRENT-022 무작위 확인
+- current:B-VALIDATION-HISTORY-009 무작위 확인
+- current:B-VALIDATION-CURRENT-036 무작위 확인
+- current:B-VALIDATION-HISTORY-033 무작위 확인
+- current:B-VALIDATION-CURRENT-010 무작위 확인
+- current:B-VALIDATION-MIXED-017 무작위 확인
+- current:B-VALIDATION-CURRENT-045 무작위 확인
+- current:B-VALIDATION-CURRENT-025 무작위 확인
+- common:B-VALIDATION-MIXED-024/f2 LLM 빠짐 · 수치 있음
+- common:B-VALIDATION-CURRENT-019/f1 LLM 빠짐 · 수치 있음
+- common:B-VALIDATION-HISTORY-023/f1 LLM 맞음 · 수치 빠짐
+- common:B-VALIDATION-MIXED-039/f2 LLM 틀림 · 수치 있음
+- common:B-VALIDATION-MIXED-023/f1 LLM 맞음 · 수치 빠짐
+- common:B-VALIDATION-MIXED-001/f1 LLM 틀림 · 수치 있음
+- common:B-VALIDATION-HISTORY-032/f1 LLM 맞음 · 수치 빠짐
+- common:B-VALIDATION-MIXED-018/f1 LLM 맞음 · 수치 빠짐
+- common:B-VALIDATION-MIXED-008/f1 LLM 맞음 · 수치 빠짐
+- common:B-VALIDATION-MIXED-033/f1 LLM 맞음 · 수치 빠짐
+- common:B-VALIDATION-HISTORY-028 무작위 확인
+- common:B-VALIDATION-CURRENT-043 무작위 확인
+- common:B-VALIDATION-MIXED-038 무작위 확인
+- common:B-VALIDATION-MIXED-043 무작위 확인
+- common:B-VALIDATION-HISTORY-035 무작위 확인
+- common:B-VALIDATION-MIXED-042 무작위 확인
+- common:B-VALIDATION-HISTORY-015 무작위 확인
+- common:B-VALIDATION-MIXED-002 무작위 확인
+- common:B-VALIDATION-MIXED-020 무작위 확인
+- common:B-VALIDATION-MIXED-049 무작위 확인
+- common:B-VALIDATION-CURRENT-028 무작위 확인
+- common:B-VALIDATION-MIXED-031 무작위 확인
+- common:B-VALIDATION-HISTORY-044 무작위 확인
+- common:B-VALIDATION-MIXED-041 무작위 확인
+- common:B-VALIDATION-MIXED-013 무작위 확인
+- v2:B-VALIDATION-MIXED-024/f2 LLM 빠짐 · 수치 있음
+- v2:B-VALIDATION-HISTORY-006/f1 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-034/f2 LLM 빠짐 · 수치 있음
+- v2:B-VALIDATION-CURRENT-019/f1 LLM 빠짐 · 수치 있음
+- v2:B-VALIDATION-HISTORY-021/f1 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-HISTORY-023/f1 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-CURRENT-005/f1 LLM 틀림 · 수치 있음
+- v2:B-VALIDATION-MIXED-039/f1 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-HISTORY-009/f1 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-002/f2 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-042/f2 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-010/f2 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-014/f2 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-031/f2 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-MIXED-033/f2 LLM 맞음 · 수치 빠짐
+- v2:B-VALIDATION-CURRENT-008 무작위 확인
+- v2:B-VALIDATION-HISTORY-019 무작위 확인
+- v2:B-VALIDATION-HISTORY-030 무작위 확인
+- v2:B-VALIDATION-CURRENT-047 무작위 확인
+- v2:B-VALIDATION-MIXED-009 무작위 확인
+- v2:B-VALIDATION-CURRENT-009 무작위 확인
+- v2:B-VALIDATION-MIXED-003 무작위 확인
+- v2:B-VALIDATION-HISTORY-038 무작위 확인
+- v2:B-VALIDATION-CURRENT-046 무작위 확인
+- v2:B-VALIDATION-HISTORY-029 무작위 확인
+- v2:B-VALIDATION-MIXED-026 무작위 확인
+- v2:B-VALIDATION-CURRENT-031 무작위 확인
+- v2:B-VALIDATION-CURRENT-040 무작위 확인
+- v2:B-VALIDATION-MIXED-030 무작위 확인
+- v2:B-VALIDATION-HISTORY-047 무작위 확인
+- v1:B-VALIDATION-MIXED-024/f2 LLM 빠짐 · 수치 있음
+- v1:B-VALIDATION-CURRENT-028/f1 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-HISTORY-028/f2 LLM 빠짐 · 수치 있음
+- v1:B-VALIDATION-CURRENT-019/f1 LLM 빠짐 · 수치 있음
+- v1:B-VALIDATION-HISTORY-023/f1 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-CURRENT-005/f1 LLM 틀림 · 수치 있음
+- v1:B-VALIDATION-MIXED-039/f1 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-HISTORY-009/f1 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-MIXED-002/f2 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-MIXED-042/f2 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-MIXED-010/f2 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-MIXED-014/f2 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-MIXED-008/f1 LLM 맞음 · 수치 빠짐
+- v1:B-VALIDATION-HISTORY-033 무작위 확인
+- v1:B-VALIDATION-MIXED-002 무작위 확인
+- v1:B-VALIDATION-CURRENT-047 무작위 확인
+- v1:B-VALIDATION-HISTORY-004 무작위 확인
+- v1:B-VALIDATION-MIXED-031 무작위 확인
+- v1:B-VALIDATION-CURRENT-045 무작위 확인
+- v1:B-VALIDATION-HISTORY-020 무작위 확인
+- v1:B-VALIDATION-MIXED-004 무작위 확인
+- v1:B-VALIDATION-MIXED-006 무작위 확인
+- v1:B-VALIDATION-HISTORY-010 무작위 확인
+- v1:B-VALIDATION-MIXED-040 무작위 확인
+- v1:B-VALIDATION-MIXED-049 무작위 확인
+- v1:B-VALIDATION-CURRENT-033 무작위 확인
+- v1:B-VALIDATION-MIXED-038 무작위 확인
+- v1:B-VALIDATION-HISTORY-023 무작위 확인
