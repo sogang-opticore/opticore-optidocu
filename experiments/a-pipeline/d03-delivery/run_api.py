@@ -1,0 +1,103 @@
+"""Compare both D03 inputs using the server's configured DeepSeek API."""
+import argparse
+import hashlib
+import json
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+from optidocu.a_pipeline import a2
+from optidocu.llm.client import DEFAULT_BASE_URL, DEFAULT_MODEL, ModelClient, ModelError, load_config
+
+from run import ROOT, digest, intake, write_json
+
+
+class APIClient(ModelClient):
+    def __init__(self, config, log_path):
+        super().__init__(config)
+        self.log_path = log_path
+        self.calls = []
+
+    def _post(self, payload, audit):
+        # One actual request per stage and arm, including unsuccessful HTTP attempts.
+        stages = ("A2.extract", "A2.consolidate")
+        if len(self.calls) >= len(stages) or audit["stage"] != stages[len(self.calls)] or audit["attempt"] != 1:
+            raise ModelError("The experiment permits one API request per stage and input")
+        call = {"stage": audit["stage"], "attempt": audit["attempt"], "request": payload}
+        self.calls.append(call)
+        write_json(self.log_path, self.calls)
+        print(self.log_path.stem, audit["stage"], "requested", flush=True)
+        body = super()._post(payload, audit)
+        call["response"] = body
+        write_json(self.log_path, self.calls)
+        return body
+
+
+def run_arm(config, directory, arm, chunks, summary):
+    client = APIClient(config, directory / f"{arm}.calls.json")
+    result = {"sources": chunks, "requirements": [], "pending_review": []}
+    try:
+        result["requirements"] = a2.extract(client, chunks, pending=result["pending_review"])
+        if not (result["requirements"] or result["pending_review"]):
+            raise ValueError("Empty A2 output")
+        summary["status"] = "ok"
+    except ModelError as exc:
+        summary.update(status="error", error=str(exc))
+    finally:
+        result.update(trace=client.trace, calls=client.calls)
+        write_json(directory / f"{arm}.json", result)
+        summary.update(requirements=len(result["requirements"]), pending_review=len(result["pending_review"]))
+        summary["calls"] = []
+        for raw, trace in zip(client.calls, client.trace):
+            request, response = raw["request"], raw.get("response", {})
+            choice = (response.get("choices") or [{}])[0]
+            usage = response.get("usage") or {}
+            cache_tokens = {key: usage[key] for key in ("prompt_cache_hit_tokens", "prompt_cache_miss_tokens")
+                            if isinstance(usage.get(key), int)}
+            summary["calls"].append({
+                **trace, "request_sha256": digest(request), "finish_reason": choice.get("finish_reason"),
+                "temperature": request["temperature"], "max_tokens": request["max_tokens"],
+                "seed": request.get("seed"), "response_format": request["response_format"]["type"],
+                "thinking": request.get("thinking"), **cache_tokens,
+            })
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-number", type=int, required=True)
+    args = parser.parse_args()
+    config = load_config()
+    if (config.provider != "deepseek" or config.model != DEFAULT_MODEL["deepseek"]
+            or config.json_mode != "object" or not config.api_key
+            or config.base_url not in {DEFAULT_BASE_URL["deepseek"], DEFAULT_BASE_URL["deepseek"] + "/v1"}):
+        raise SystemExit("The configured server must use the standard DeepSeek Flash model and JSON object mode")
+    arms, provenance = intake()
+    baseline = json.loads(Path(__file__).with_name("run-01.json").read_text())
+    summary = {}
+    for arm, chunks in arms.items():
+        inputs = [{k: v for k, v in s.items() if k not in {"document_id", "chunk_id"}} for s in chunks]
+        checksum = digest(inputs)
+        if checksum != baseline["arms"][arm]["sources_sha256"]:
+            raise ValueError(f"{arm} source contents differ from the local comparison")
+        summary[arm] = {"status": "not_started", "source_count": len(chunks), "sources_sha256": checksum}
+    directory = ROOT / "artifacts/d03-delivery" / f"api-{args.run_number:02d}"
+    directory.mkdir(parents=True, exist_ok=False)
+    meta = {**provenance, "started_at": datetime.now(timezone.utc).isoformat(),
+            "git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+            "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "provider": config.provider, "model": config.model, "json_mode": config.json_mode,
+            "max_tokens": config.max_tokens, "http_timeout_seconds": config.timeout,
+            "max_api_attempts": 4, "arms": summary}
+    write_json(directory / "metadata.json", meta)
+    for arm, chunks in arms.items():
+        try:
+            run_arm(config, directory, arm, chunks, summary[arm])
+        finally:
+            write_json(directory / "metadata.json", meta)
+    print(directory / "metadata.json")
+    if any(s["status"] != "ok" for s in summary.values()):
+        raise SystemExit("An arm did not finish successfully; see metadata.json")
+
+
+if __name__ == "__main__":
+    main()
