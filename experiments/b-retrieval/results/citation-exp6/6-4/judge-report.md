@@ -1,0 +1,114 @@
+| 조건 | 문항 | 답함 | 사실 맞음 | 사실 틀림 | 사실 빠짐 | 모든 사실 맞음 | 수치 오류 | 조건 오류 | 출처 혼동 | 근거 입력 완전 | 인용이 정답 근거 | 입력 토큰 중앙 | 응답 시간 p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| current | 150 | 139 | 145/213 (68%) | 10 | 58 | 91/150 (61%) | 4 | 5 | 8 | 98/150 | 193/345 | 1525.5 | 1.4 s / 3.0 s |
+| common | 150 | 122 | 110/213 (52%) | 13 | 90 | 61/150 (41%) | 5 | 6 | 16 | 62/150 | 137/332 | 1534.0 | 1.3 s / 2.8 s |
+| final | 150 | 140 | 164/213 (77%) | 5 | 44 | 106/150 (71%) | 1 | 5 | 5 | 132/150 | 236/445 | 2005.5 | 1.3 s / 2.9 s |
+| v2 | 150 | 141 | 170/213 (80%) | 9 | 34 | 112/150 (75%) | 5 | 4 | 7 | 132/150 | 242/458 | 2022.0 | 1.4 s / 3.0 s |
+
+**유형별 모든 사실 맞음** — current: current 44, history 32, mixed 15 · common: current 39, history 19, mixed 3 · final: current 46, history 34, mixed 26 · v2: current 49, history 36, mixed 27
+
+**사람 확인 목록**
+- current:B-DEV-MIXED-016/f1 LLM 틀림 · 수치 있음
+- current:B-DEV-MIXED-016/f2 LLM 맞음 · 수치 빠짐
+- current:B-DEV-CURRENT-035/f1 LLM 맞음 · 수치 빠짐
+- current:B-DEV-MIXED-045/f2 LLM 맞음 · 수치 빠짐
+- current:B-DEV-HISTORY-025/f1 LLM 맞음 · 수치 빠짐
+- current:B-DEV-CURRENT-044/f2 LLM 맞음 · 수치 빠짐
+- current:B-DEV-HISTORY-045/f1 LLM 맞음 · 수치 빠짐
+- current:B-DEV-CURRENT-007/f1 LLM 맞음 · 수치 빠짐
+- current:B-DEV-HISTORY-014/f1 LLM 빠짐 · 수치 있음
+- current:B-DEV-MIXED-044/f1 LLM 틀림 · 수치 있음
+- current:B-DEV-MIXED-019/f2 LLM 틀림 · 수치 있음
+- current:B-DEV-MIXED-027/f1 LLM 맞음 · 수치 빠짐
+- current:B-DEV-HISTORY-032/f1 LLM 맞음 · 수치 빠짐
+- current:B-DEV-MIXED-048/f2 LLM 틀림 · 수치 있음
+- current:B-DEV-CURRENT-037 무작위 확인
+- current:B-DEV-HISTORY-014 무작위 확인
+- current:B-DEV-CURRENT-039 무작위 확인
+- current:B-DEV-HISTORY-010 무작위 확인
+- current:B-DEV-CURRENT-050 무작위 확인
+- current:B-DEV-CURRENT-043 무작위 확인
+- current:B-DEV-CURRENT-018 무작위 확인
+- current:B-DEV-CURRENT-022 무작위 확인
+- current:B-DEV-HISTORY-009 무작위 확인
+- current:B-DEV-CURRENT-036 무작위 확인
+- current:B-DEV-HISTORY-033 무작위 확인
+- current:B-DEV-CURRENT-010 무작위 확인
+- current:B-DEV-MIXED-017 무작위 확인
+- current:B-DEV-CURRENT-045 무작위 확인
+- current:B-DEV-CURRENT-025 무작위 확인
+- common:B-DEV-MIXED-016/f1 LLM 틀림 · 수치 있음
+- common:B-DEV-CURRENT-035/f1 LLM 맞음 · 수치 빠짐
+- common:B-DEV-CURRENT-044/f2 LLM 맞음 · 수치 빠짐
+- common:B-DEV-HISTORY-003/f1 LLM 맞음 · 수치 빠짐
+- common:B-DEV-MIXED-001/f1 LLM 빠짐 · 수치 있음
+- common:B-DEV-CURRENT-007/f1 LLM 맞음 · 수치 빠짐
+- common:B-DEV-HISTORY-014/f1 LLM 빠짐 · 수치 있음
+- common:B-DEV-MIXED-044/f1 LLM 틀림 · 수치 있음
+- common:B-DEV-MIXED-027/f1 LLM 맞음 · 수치 빠짐
+- common:B-DEV-MIXED-048/f2 LLM 틀림 · 수치 있음
+- common:B-DEV-HISTORY-028 무작위 확인
+- common:B-DEV-CURRENT-043 무작위 확인
+- common:B-DEV-MIXED-038 무작위 확인
+- common:B-DEV-MIXED-043 무작위 확인
+- common:B-DEV-HISTORY-035 무작위 확인
+- common:B-DEV-MIXED-042 무작위 확인
+- common:B-DEV-HISTORY-015 무작위 확인
+- common:B-DEV-MIXED-002 무작위 확인
+- common:B-DEV-MIXED-020 무작위 확인
+- common:B-DEV-MIXED-049 무작위 확인
+- common:B-DEV-CURRENT-028 무작위 확인
+- common:B-DEV-MIXED-031 무작위 확인
+- common:B-DEV-HISTORY-044 무작위 확인
+- common:B-DEV-MIXED-041 무작위 확인
+- common:B-DEV-MIXED-013 무작위 확인
+- final:B-DEV-MIXED-016/f2 LLM 맞음 · 수치 빠짐
+- final:B-DEV-MIXED-045/f2 LLM 맞음 · 수치 빠짐
+- final:B-DEV-HISTORY-008/f1 LLM 맞음 · 수치 빠짐
+- final:B-DEV-CURRENT-007/f1 LLM 맞음 · 수치 빠짐
+- final:B-DEV-HISTORY-014/f1 LLM 빠짐 · 수치 있음
+- final:B-DEV-MIXED-044/f2 LLM 빠짐 · 수치 있음
+- final:B-DEV-HISTORY-022/f1 LLM 맞음 · 수치 빠짐
+- final:B-DEV-HISTORY-032/f1 LLM 맞음 · 수치 빠짐
+- final:B-DEV-MIXED-040/f1 LLM 빠짐 · 수치 있음
+- final:B-DEV-CURRENT-008 무작위 확인
+- final:B-DEV-HISTORY-019 무작위 확인
+- final:B-DEV-HISTORY-030 무작위 확인
+- final:B-DEV-CURRENT-047 무작위 확인
+- final:B-DEV-MIXED-009 무작위 확인
+- final:B-DEV-CURRENT-009 무작위 확인
+- final:B-DEV-MIXED-003 무작위 확인
+- final:B-DEV-HISTORY-038 무작위 확인
+- final:B-DEV-CURRENT-046 무작위 확인
+- final:B-DEV-HISTORY-029 무작위 확인
+- final:B-DEV-MIXED-026 무작위 확인
+- final:B-DEV-CURRENT-031 무작위 확인
+- final:B-DEV-CURRENT-040 무작위 확인
+- final:B-DEV-MIXED-030 무작위 확인
+- final:B-DEV-HISTORY-047 무작위 확인
+- v2:B-DEV-MIXED-016/f2 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-MIXED-045/f2 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-HISTORY-008/f1 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-MIXED-038/f2 LLM 빠짐 · 수치 있음
+- v2:B-DEV-CURRENT-007/f1 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-HISTORY-014/f1 LLM 빠짐 · 수치 있음
+- v2:B-DEV-CURRENT-026/f1 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-HISTORY-022/f1 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-HISTORY-032/f1 LLM 맞음 · 수치 빠짐
+- v2:B-DEV-MIXED-040/f1 LLM 빠짐 · 수치 있음
+- v2:B-DEV-MIXED-021/f1 LLM 틀림 · 수치 있음
+- v2:B-DEV-HISTORY-033 무작위 확인
+- v2:B-DEV-MIXED-002 무작위 확인
+- v2:B-DEV-CURRENT-047 무작위 확인
+- v2:B-DEV-HISTORY-004 무작위 확인
+- v2:B-DEV-MIXED-031 무작위 확인
+- v2:B-DEV-CURRENT-045 무작위 확인
+- v2:B-DEV-HISTORY-020 무작위 확인
+- v2:B-DEV-MIXED-004 무작위 확인
+- v2:B-DEV-MIXED-006 무작위 확인
+- v2:B-DEV-HISTORY-010 무작위 확인
+- v2:B-DEV-MIXED-040 무작위 확인
+- v2:B-DEV-MIXED-049 무작위 확인
+- v2:B-DEV-CURRENT-033 무작위 확인
+- v2:B-DEV-MIXED-038 무작위 확인
+- v2:B-DEV-HISTORY-023 무작위 확인

@@ -32,6 +32,7 @@ sys.path.insert(0, str(TOOLS))
 
 import product_hits as PH  # noqa: E402
 import score as SC  # noqa: E402
+from citation_hits import merge_whitespace  # noqa: E402
 from optidocu.b_pipeline import answer as A  # noqa: E402
 from optidocu.b_pipeline.interpret import interpret  # noqa: E402
 
@@ -156,12 +157,17 @@ def score(args):
     name = args.name or args.condition
     items = {i["key"]: i for i in SC.read_lines(args.out / f"items-{name}.jsonl")}
     responses = {r["key"]: r for r in SC.read_lines(args.out / f"responses-{name}.jsonl")}
+    raw: dict[str, str] = {}
     rows = []
     for key, item in items.items():
         g = gold[item["id"]]
         by_id = item["by_id"]
         hits = [{"path": p, "sha256": catalog["files"][p]["sha256"], "start": a, "end": b}
                 for r in by_id.values() for p, a, b in r["spans"]]
+        for h in hits:
+            if h["path"] not in raw:
+                raw[h["path"]] = (args.dataset_root / h["path"]).read_text(encoding="utf-8")
+        hits = merge_whitespace(hits, raw)                  # 이웃 문장 사이 공백을 잇는다(기록 #7)
         evidence_complete = SC.evaluate(g, hits)["complete"] if hits else False
         response = responses.get(key)
         kept, dropped, status = [], [], "insufficient_evidence"
