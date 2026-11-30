@@ -24,6 +24,7 @@ def control_input():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-number", type=int, default=1)
+    parser.add_argument("--product-only", action="store_true", help="Run only the current product instruction")
     parser.add_argument("--ssh-host", required=True)
     parser.add_argument("--server-checkout", required=True)
     parser.add_argument("--ssh-identity")
@@ -35,16 +36,17 @@ def main():
     directory.mkdir(parents=True, exist_ok=False)
     sources_sha256 = digest([{k: v for k, v in row.items() if k not in {"document_id", "chunk_id"}}
                              for row in rows])
+    arms = ("product",) if args.product_only else ("baseline", "wording")
     summary = {arm: {"status": "not_started", "source_count": 1, "sources_sha256": sources_sha256}
-               for arm in ("baseline", "wording")}
+               for arm in arms}
     meta = {**provenance, "started_at": datetime.now(timezone.utc).isoformat(), "input": "rfq.md#L19",
             "git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "provider": config.provider, "model": config.model, "json_mode": config.json_mode,
             "transport": "ssh", "model_client_sha256": transport.client_sha256,
-            "max_tokens": config.max_tokens, "product_json_attempts_per_stage": 2,
-            "added_instruction_sha256": hashlib.sha256(DELIVERY_WORDING.encode()).hexdigest(),
-            "arms": summary}
+            "max_tokens": config.max_tokens, "product_json_attempts_per_stage": 2, "arms": summary}
+    if not args.product_only:
+        meta["added_instruction_sha256"] = hashlib.sha256(DELIVERY_WORDING.encode()).hexdigest()
     write_json(directory / "metadata.json", meta)
     for arm, metrics in summary.items():
         try:

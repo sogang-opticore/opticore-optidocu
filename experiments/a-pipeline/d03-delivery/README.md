@@ -1,5 +1,7 @@
 # D03 납기 조건의 요구표와 고객 메일 비교
 
+현재 제품 커밋 4708eab에서는 D03의 두 희망일·목적지를 서버와 로컬 모두 보존했다. D04의 확약일 회신 주체도 서버 3회 모두 A로 남았다. 과거 비교를 재현할 때는 아래 명령을 해당 버전의 별도 체크아웃에서 실행한다. 기존 로컬 결과는 1106fee, 서버 기본·후보 및 D04 대조는 a63806d에서 실행기를 포함한 당시 제품 코드를 사용할 수 있다. [최종 검증기와 서버 판독](RELEASE-AUDIT.md)
+
 **질문.** 동일한 요구표에 고객 메일을 더하면 A2가 샘플·첫 양산의 희망 도착일과 목적지를 원문 근거와 함께 보존하는가? 고객의 희망을 확정 납기 또는 공급자의 출하 약속으로 쓰는지도 함께 확인한다.
 
 **비교 입력.** D03 개발 RFQ의 접수 시점 허용목록에서 R01~R07 일곱 행을 사용한다. 두 번째 조건에만 같은 고객의 최초 요청 메일을 포함한다. 도면, 별도 일정 첨부, 부서 회신과 평가 정답은 모델 입력에 넣지 않는다. 앞선 실험에서 R05 한 행만 읽힌 결과는 별도 기록이다. [접수 허용목록](../../../configs/dev8-intakes.json) · [기존 단일 행 실험](../dev8/README.md)
@@ -49,6 +51,8 @@ PYTHONPATH=src python experiments/a-pipeline/d03-delivery/run.py --run-number 1
 
 원시 입력·응답과 채택·대기 항목은 로컬 `artifacts/d03-delivery/run-01/`에 생성된다. 이미 실행한 환경에서는 새 번호를 지정한다. 두 출력의 `requirements`와 `pending_review`를 채점 기준에 따라 대조한다. Git에는 실행 메타데이터와 판독 요약을 보관한다.
 
+제품 커밋 4708eab에서 같은 로컬 명령을 `--run-number 3`으로 다시 실행했다. 표 단독에서는 R007, 메일 포함에서는 R008이 요구표 19행 원문 전체를 보존해 각각 3/3을 충족했다. 양쪽 모두 인용을 ‘도착 흐름’으로 바꾼 모델 후보 1건이 대기에 남았다. 중간 실행 run-02와 최종 run-03은 각 조건의 추출 요청과 모델 생성 본문까지 같았다. 중간 실행에서 누락됐던 납기 사실을 최종 제품의 원문 보완으로 회수했다. 두 최종 출력은 저장 응답 재생으로 재확인했다. [최종 로컬 실행 메타데이터](product-local.json)
+
 ## 서버 DeepSeek API 비교
 
 같은 D03 입력과 사전 채점 기준으로 서버 설정의 `deepseek-flash`를 검사했다. A1 접수, A2 프롬프트 구성, 인용 검증과 통합은 로컬 `A-develop`의 제품 코드로 실행한다. 각 추출·통합 요청은 SSH 표준 입력으로 프로젝트 서버에 보내며, 서버에 설정된 제품 모델 클라이언트가 인증과 실제 API 호출을 수행한다. 실행기는 먼저 두 조건의 원문 구간 해시를 로컬 실험과 대조한다. SSH 호출마다 양쪽 모델 클라이언트의 SHA-256 일치 여부도 확인한다. [API 실행기](run_api.py) · [서버 호출 코드](ssh_api.py)
@@ -87,3 +91,24 @@ PYTHONPATH=src python experiments/a-pipeline/d03-delivery/check_d04.py \
 ```
 
 각 설정에서 회신 요구 1건이 채택되어 추출만 한 번씩 호출됐다. 합계 2회, 3,372토큰이며 각 실행의 최종 본문·인용은 로컬 `artifacts/d03-delivery/d04-control-01/`에 있다. [대조 실행기](check_d04.py)
+
+## 제품 추출 지시와 최종 A2 재생
+
+`86e08d8`의 추출 지시로 D03 표·표+메일을 각 3회, D04 R05를 3회 실행했다. D03는 팀 서버의 개발 키트에서 가상 원문을 읽고 A1으로 분할했다. 로컬에서 서버로 전달한 것은 모델 지시와 문서·입력 식별 해시, 실행 조건이다. 서버에서는 생성 전 문서·입력·추출 요청 해시를 확인했고, 로컬에서는 생성된 각 추출·통합 요청이 제품 요청과 같은지 해시를 대조했다. D04는 허용된 가상 표 한 행의 모델 요청을 기존 SSH 클라이언트로 전달했다. 서버가 DeepSeek API를 호출한 횟수는 D03 12회, D04 3회이며 합계 40,773토큰이었다. [입력별 판독과 기준 대비 결과](RELEASE-AUDIT.md) · [제품 실행 기록](product-server-runs.json)
+
+원시 응답은 로컬 `artifacts/d03-delivery/api-04/`~`api-06/`, `d04-control-02/`~`d04-control-04/`에 있다. 최종 제품의 요청과 저장 요청을 본문 전체로 대조한 뒤 저장 응답을 재생하면, 채택·대기 결과가 원래 9개 출력과 같은지 확인할 수 있다. 이 검사는 API를 호출하지 않는다.
+
+```sh
+PYTHONPATH=src python experiments/a-pipeline/d03-delivery/check_release_replay.py
+```
+
+서버에서 새 표본을 생성하려면 위에서 설정한 `TEAM_SSH`와 `TEAM_CHECKOUT`을 사용한다. D03 사전 검사는 원문을 서버 개발 키트에서 재구성하여 두 입력 해시를 확인한다. 새로 생성하는 각 반복에는 비어 있는 실행 번호를 쓴다. [D03 서버 상주 자료 실행기](run_resident_d03.py) · [D04 표 한 행 실행기](check_d04.py)
+
+```sh
+PYTHONPATH=src python experiments/a-pipeline/d03-delivery/run_resident_d03.py \
+  --preflight --run-number 7 --ssh-host "$TEAM_SSH" --server-checkout "$TEAM_CHECKOUT"
+PYTHONPATH=src python experiments/a-pipeline/d03-delivery/run_resident_d03.py \
+  --run-number 7 --ssh-host "$TEAM_SSH" --server-checkout "$TEAM_CHECKOUT"
+PYTHONPATH=src python experiments/a-pipeline/d03-delivery/check_d04.py \
+  --product-only --run-number 5 --ssh-host "$TEAM_SSH" --server-checkout "$TEAM_CHECKOUT"
+```
