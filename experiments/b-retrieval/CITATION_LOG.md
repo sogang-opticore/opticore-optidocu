@@ -28,6 +28,7 @@ python experiments/b-retrieval/tools/citation_router.py artifacts/b-retrieval/ci
 | `tools/citation_units.py` | 실험 4 모의. 후보 기록으로 단위(문장 · 보정 문장 · 두 문장 묶음) · 자리 수 · 앞뒤 확장을 바꿔 다시 고르고, 출처마다 상위 3개 중 하나 고르기의 상한을 잰다. `--sections round2`는 혼합 10자리 · 표 이웃 행 · 리랭커 결합(#11) |
 | `tools/citation_scope.py` | 실험 4 자동 채점. 같은 강조 문장에 표시 범위 셋(핵심 · 앞뒤 · 필요한 쪽)을 1,920자 예산 안에서 적용 |
 | `tools/citation_sheet.py` | 실험 4 블라인드 판독표. 24문항 표본(고정 시드) · 방식명 없는 인용 A · B · C · 판정 양식 |
+| `tools/citation_tally.py` | 실험 4 판독 집계. 판정이 모인 뒤 대응표를 열어 방식별 확인 점수 · 선호 · 두 판독자 일치 · 세 번째 판독자 검토 목록 |
 | `tools/citation_leftover.py` | 단위 조건 하나에서 ②→③에 남는 손실을 근거마다 까닭 · 순위 · 자리로 나눈다(정답 사용, 개발셋만) |
 
 **선택기**
@@ -898,7 +899,9 @@ python experiments/b-retrieval/tools/citation_router.py artifacts/b-retrieval/ci
     - 견주는 대상이 문장 선택이 아니라 표시 범위라서다.
   - 강조 문장은 굵게, 같은 문서의 떨어진 구간은 「…」로 잇는다.
 - **세 인용이 같은 문항이 4개**다(붙일 문맥이 없음). 같은 인용에 같은 판정이 나오는지 보는 일관성 점검으로 둔다. 둘만 같은 문항은 17개다.
-- **배정:** 판독자 1 · 2(문항 1~8) / 2 · 3(9~16) / 3 · 1(17~24). 1인 16문항이고, 짝마다 유형이 섞인다.
+- **배정:** 유상 · 찬영(문항 1~8) / 찬영 · 지우(9~16) / 지우 · 유상(17~24). 1인 16문항이고, 짝마다 유형이 섞인다.
+  - 사람별 판독표는 `sheet-<이름>.md`, 판정 양식은 `judgments-<이름>.csv`다.
+  - 유상은 방식을 설계해 알고 있다. 길이로 ①과 ②가 짐작될 수 있어 완전한 블라인드는 아니다(판독 결과에 적는다).
 - **판정 양식** (`judgments.csv`)
   - 인용마다: 대상 · 수치 · 단위 · 조건 · 출처 확인(예 / 일부 / 아니오)과 혼동을 준 구절
   - 문항마다: 선호(A · B · C · 동률)
@@ -951,10 +954,10 @@ python experiments/b-retrieval/tools/citation_sheet.py artifacts/b-retrieval/cit
 
 ## 다음
 
-- **실험 4 판독**
-  - 판독자 세 명을 정하고 `results/citation-exp4/sheet.md` · `judgments.csv`를 나눈다(1인 16문항).
-  - 의견이 갈린 문항은 남은 한 명이 본다.
-  - 판독이 끝나면 대응표를 공개하고 집계한다. 집계 항목은 방식별 확인 가능 비율 · 선호율 · 두 판독자 일치율이다.
+- **실험 4 판독 (진행 중)**
+  - 유상 · 찬영 · 지우가 `results/citation-exp4/sheet-<이름>.md`를 읽고 `judgments-<이름>.csv`를 채운다(1인 16문항).
+  - 다 모이면 `citation_tally.py`로 대응표를 열어 집계한다.
+  - 세 번째 판독자 검토 목록의 문항은 남은 한 명이 본다.
 - **실험 4 검증**
   - 방식과 판독 기준을 고정한 뒤 검증 150에 `citation_hits` → `citation_scope`를 돌린다.
   - 검증 RFQ에서 표 · 부정 · 예외가 든 소표본(약 12문항)을 읽는다.

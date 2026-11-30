@@ -43,6 +43,7 @@ def main(argv=None):
     parser.add_argument("--name", default="v1")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--key", type=Path, required=True)
+    parser.add_argument("--readers", default="판독자1,판독자2,판독자3", help="판독자 세 이름(짝: 1 · 2 / 2 · 3 / 3 · 1)")
     parser.add_argument("--split", default="dev")
     parser.add_argument("--data-root", type=Path, default=REPO / "datasets/automotive-rfq/evaluation/b-retrieval/v1.2")
     parser.add_argument("--dataset-root", type=Path, default=REPO / "datasets/automotive-rfq")
@@ -133,7 +134,8 @@ def main(argv=None):
     for m in by_mode:
         for i, q in enumerate(by_mode[m]):
             blocks[i % 3 if len(blocks[i % 3]) < 8 else min(range(3), key=lambda b: len(blocks[b]))].append(q)
-    pairs = [("판독자1", "판독자2"), ("판독자2", "판독자3"), ("판독자3", "판독자1")]
+    r1, r2, r3 = [x.strip() for x in args.readers.split(",")]
+    pairs = [(r1, r2), (r2, r3), (r3, r1)]
     order = [(q, pairs[b]) for b in range(3) for q in blocks[b]]
 
     def render(qid: str, method: str) -> list[str]:
@@ -169,6 +171,7 @@ def main(argv=None):
         return out
 
     key, sheet, rows = {"seed": SEED, "items": []}, [], []
+    per_reader = {r: [] for r in (r1, r2, r3)}
     sheet.append("# 실험 4 · 화면 인용 블라인드 판독표\n")
     sheet.append("각 문항의 **질문과 답**을 읽고, 인용 A · B · C 만 보고 답의 대상 · 수치 · 단위 · 조건 · 출처를 확인할 수 있는지 판정합니다. "
                  "굵은 글씨가 강조 문장이고 나머지는 함께 보여 주는 문맥입니다. 세 인용이 같아 보이면 그대로 같다고 적습니다. "
@@ -179,6 +182,7 @@ def main(argv=None):
         mapping = dict(zip("ABC", letters))
         key["items"].append({"no": number, "id": qid, "readers": pair, "mapping": mapping, **info[qid]})
         q, g = questions[qid], gold[qid]
+        start = len(sheet)
         sheet.append(f"\n---\n\n## 문항 {number} · {' · '.join(pair)}\n")
         sheet.append(f"**질문** {q['question']}\n\n**답** {g['expected_answer']}\n")
         for letter in "ABC":
@@ -187,6 +191,8 @@ def main(argv=None):
                 head, _, body = block.partition("\n")
                 sheet.append(f"`{head.strip('[]')}`\n")
                 sheet.append("\n".join("> " + line for line in body.split("\n")) + "\n")
+        for reader in pair:
+            per_reader[reader] += sheet[start:]
         for reader in pair:
             for letter in "ABC":
                 rows.append([number, reader, letter, *[""] * len(JUDGE), "", ""])
@@ -203,6 +209,15 @@ def main(argv=None):
         writer.writerow(["문항", "판독자", "인용", *[f"{j} 확인(예/일부/아니오)" for j in JUDGE], "혼동을 준 구절",
                          "비고(인용=선호이면 A/B/C/동률)"])
         writer.writerows(rows)
+    head = sheet[:2]
+    for reader, part in per_reader.items():                 # 사람별 판독표 · 판정 양식(본인 16문항만)
+        (args.out / f"sheet-{reader}.md").write_text("\n".join([head[0].rstrip() + f" · {reader}\n", head[1], *part]) + "\n",
+                                                     encoding="utf-8")
+        with (args.out / f"judgments-{reader}.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["문항", "판독자", "인용", *[f"{j} 확인(예/일부/아니오)" for j in JUDGE], "혼동을 준 구절",
+                             "비고(인용=선호이면 A/B/C/동률)"])
+            writer.writerows([r for r in rows if r[1] == reader])
     args.key.parent.mkdir(parents=True, exist_ok=True)
     args.key.write_text(json.dumps(key, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     counts = {f: sum(info[q][f] for q in chosen) for f in ("table", "condition", "single")}
