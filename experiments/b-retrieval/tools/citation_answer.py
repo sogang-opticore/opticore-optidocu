@@ -178,11 +178,12 @@ def score(args):
                 dropped += misplaced
                 for allowed, finding in slots:
                     within = {sid: row for sid, row in by_id.items() if sid[:1] in allowed}
-                    ok, lost = A.verify([A.Finding(sentence_ids=finding.sentence_ids, text=finding.text)], within)
+                    ok, lost = A.verify([A.Finding(sentence_ids=finding.sentence_ids, text=finding.text)], within,
+                                        question=item["question"])
                     kept += ok
                     dropped += lost
             else:
-                kept, dropped = A.verify(list(result.findings), by_id)
+                kept, dropped = A.verify(list(result.findings), by_id, question=item["question"])
             status = A.decide(result, kept, question=item["question"])
         cited = {sid for f in kept for sid in f["sentence_ids"]}
         evidence = [(e["path"], s, t) for e in g["evidence"].values()
