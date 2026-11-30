@@ -1,0 +1,65 @@
+{
+  "_doc": "NUM5 실험 6-5 동결 설정(2026-11-30, 기록 #31). 개발셋에서 정한 뒤 검증셋에 한 번 적용한다. 바꾸면 「검증을 참고한 탐색 결과」로 따로 적는다.",
+  "retrieval": {
+    "history": {
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "rrf_k": 20,
+      "dense_weight": 1,
+      "sparse_weight": 2,
+      "code_weight": 1,
+      "case_focus": true,
+      "per_document": 0,
+      "table_atomic": false,
+      "top_k": 6
+    },
+    "rfq": {
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "rrf_k": 60,
+      "top_k": 6,
+      "table_atomic": true,
+      "per_document": 0,
+      "header_chunks": 0
+    },
+    "both": {
+      "history_top_k": 3,
+      "rfq_top_k": 6
+    }
+  },
+  "mixed_queries": "decompose",
+  "case_route": false,
+  "selection": {
+    "main": {
+      "name": "v2",
+      "selector": "rerank12",
+      "rerank_pool": 12
+    },
+    "alt": {
+      "name": "v1",
+      "selector": "fusion"
+    },
+    "single_seats": 8,
+    "mixed_seats": 14
+  },
+  "scope": {
+    "model_input": "pm1 (앞뒤 한 문장 + 표 이웃 행)",
+    "budget_chars": 1920,
+    "screen": "③ 필요한 쪽 기본, ② 펼쳐 보기"
+  },
+  "answer": {
+    "model": "deepseek-flash (서버, temperature 0)",
+    "instruction": "제품 기본 지시문",
+    "verify": "fix/b-verify-numbers (d528354)"
+  },
+  "compare": [
+    "current: 제품 기본 설정 · 낱말 선택 · 문장 8",
+    "common: 공통 기준점 · 낱말 선택 · 문장 8"
+  ],
+  "decided_on_dev": {
+    "v2": "81.3%",
+    "v1": "78.7%",
+    "current": "65.3%",
+    "common": "44.0%"
+  }
+}
