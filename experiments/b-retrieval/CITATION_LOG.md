@@ -300,7 +300,7 @@ python experiments/b-retrieval/tools/citation_router.py artifacts/b-retrieval/ci
 
 **방법** (`citation_router.py`)
 - 정밀 선택기를 부를지 문장 선택 시점의 신호로만 정한다.
-- 규칙 후보 14개:
+- 규칙 후보 15개(항상 현행 · 항상 정밀 포함):
   - 경계 동점(n번째와 n+1번째 낱말 점수가 같음)
   - 1·2위 차 ≤ t
   - 최고 점수 ≤ t
