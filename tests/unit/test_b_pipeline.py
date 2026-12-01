@@ -378,6 +378,9 @@ def test_compressed_records_keep_values_written_after_code_like_heads():
     assert A.evidence_numbers("4홀 PIN6.40/6.60 각 15/15") >= {"6.4", "6.6"}       # 식별자 안의 소수
     assert A.evidence_numbers("PR319→BR315→DB308→S1 307") >= {"319", "315", "308", "307"}   # 공정 흐름의 수량
     assert A.evidence_numbers("BR20→적합15+격리5") >= {"20", "15", "5"} and "1" not in A.evidence_numbers("S1 창구")
+    timed = {"S1": {"text": "BR20→적합15+격리5,DB-01/FIN15:40–15:55준비15분,DB추가격리0.15:56", "source": ""}}
+    kept, _ = A.verify([A.Finding(sentence_ids=["S1"], text="DB-01/FIN 에서 15:40–15:55 준비 뒤 추가 격리는 0이었다.")], timed)
+    assert kept                                                        # 시각이 붙어 쓴 설비 번호(DB-01/FIN15:40)도 근거다
     assert "4.18" not in A.evidence_numbers("발행 2025.04.18") and "2" not in A.evidence_numbers("Rev.2")   # 날짜 · 개정은 아니다
     provided = {"S1": {"text": "4월15일 최종QA18분·PK50분. DB추가격리0.15:56–16:06 QA접촉10분.", "source": ""}}
     kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 50분, 디버링 추가 격리는 0개였다.")], provided)
