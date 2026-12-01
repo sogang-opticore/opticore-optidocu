@@ -232,7 +232,7 @@ function TaskCard({
   )
 }
 
-/** Department members work here; the owner sees every department's progress read-only. */
+/** Owners can follow every department; membership determines which replies they can submit. */
 export function Replies({
   view,
   runner,
@@ -248,6 +248,7 @@ export function Replies({
   const everyone = [...new Set(view.questions.flatMap((q) => assigned(q)))]
   const tasks = replyTasks(view, owner ? everyone : myDepartments)
   const done = tasks.filter((t) => !t.pending.length).length
+  const closed = view.report?.owner_decision?.decision === 'approve_final'
   // Submissions keep only source IDs; their labels come from the drafts they were chosen from.
   const sources = new Map(view.drafts.flatMap((d) => d.sources.map((s) => [s.source_id, sourceLabel(s)] as const)))
   return (
@@ -260,7 +261,7 @@ export function Replies({
         <>
           <p className="muted">
             제출 완료 {done} / {tasks.length}
-            {owner && ' · 부서 담당자가 로그인해서 초안을 만들고 제출합니다.'}
+            {owner && !myDepartments.length && ' · 부서 담당자가 로그인해서 초안을 만들고 제출합니다.'}
           </p>
           <ul className="stack">
             {tasks.map((t) => (
@@ -268,7 +269,7 @@ export function Replies({
                 key={`${t.question.question_id}-${t.department}`}
                 task={t}
                 runner={runner}
-                canAct={!owner}
+                canAct={!closed && myDepartments.includes(t.department)}
                 sources={sources}
               />
             ))}

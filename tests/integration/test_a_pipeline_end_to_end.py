@@ -82,14 +82,16 @@ def token(actor):
 def test_rfq_runs_from_intake_to_approved_export(tmp_path, monkeypatch, fake_llm):
     config = tmp_path / "directory.json"
     config.write_text(json.dumps({
-        "scopes": [{"company": "가상회사", "division": "부품", "owner": "owner", "departments": {"시험실": ["lab"]}}],
-        "actor_tokens": {hashlib.sha256(s.encode()).hexdigest(): s for s in ("owner", "lab")}}))
+        "scopes": [{"company": "가상회사", "division": "부품", "owner": "owner", "owners": ["initiator", "approver"],
+                    "departments": {"시험실": ["lab", "initiator"]}}],
+        "actor_tokens": {hashlib.sha256(s.encode()).hexdigest(): s for s in ("owner", "lab", "initiator", "approver")}}))
     monkeypatch.setenv("OPTIDOCU_A_DIRECTORY", str(config))
     root = tmp_path / "storage"
     with TestClient(create_app(Settings(tmp_path, root, f"sqlite:///{root / 'state.db'}", api_token="web"))) as c:
         intake = c.post("/api/v1/rfqs", files={"rfq": ("request.md", RFQ)}, headers=token("owner")).json()
         url = f"/api/v1/rfqs/{intake['id']}/a-pipeline"
-        state = c.post(url, headers=token("owner"), json={"company": "가상회사", "division": "부품"}).json()
+        state = c.post(url, headers=token("initiator"), json={"company": "가상회사", "division": "부품"}).json()
+        assert state["owner"] == "initiator"
 
         def step(path, actor="owner", **fields):
             nonlocal state
@@ -100,10 +102,12 @@ def test_rfq_runs_from_intake_to_approved_export(tmp_path, monkeypatch, fake_llm
         step("/a2")
         assert state["requirements"][0]["citations"][0]["quote"].startswith("품번 K-210")
         step("/a3/propose")
-        step("/a3/confirm", decisions=[{"question_id": "Q001", "primary_department": "시험실"}])
+        step("/a3/confirm", "approver", decisions=[{"question_id": "Q001", "primary_department": "시험실"}])
+        assert state["questions"][0]["confirmed_by"] == "approver"
         slot = {"question_id": "Q001", "department": "시험실"}
         step("/a4/draft", "lab", **slot)
-        step("/a4/submit", "lab", **slot, answer="초도품 치수검사 시편은 7개입니다.")
+        step("/a4/submit", "initiator", **slot, answer="초도품 치수검사 시편은 7개입니다.")
+        assert state["submissions"][0]["submitted_by"] == "initiator"
         step("/a5")
         assert state["report"]["status"] == "ready_for_review"
         assert state["report"]["customer_items"][0]["released_claims"][0]["text"] == "초도품 치수검사 시편은 7개입니다."
@@ -114,19 +118,21 @@ def test_rfq_runs_from_intake_to_approved_export(tmp_path, monkeypatch, fake_llm
         assert any("9" in w for w in warnings) and any("빠졌" in w for w in warnings)
         step("/a5/edit", customer_draft="요청하신 검토 결과입니다.\n초도품 치수검사 시편은 7개입니다.")
         assert state["report"]["owner_edit"]["warnings"] == []
-        step("/a5/decision", decision="approve_final")
+        assert state["report"]["owner_edit"]["edited_by"] == "owner"
+        step("/a5/decision", "approver", decision="approve_final")
         final = state["report"]["final_reply"]
+        assert final["approved_by"] == state["events"][-1]["actor"] == "approver"
         assert final["edited"] and final["sha256"] == hashlib.sha256(final["text"].encode()).hexdigest()
         assert c.post(url + "/a5/edit", headers=token("owner"),
                       json={"expected_revision": state["revision"], "customer_draft": "x"}).status_code == 409
 
-        matrix = c.get(url + "/a5/matrix", headers=token("owner")).json()
+        matrix = c.get(url + "/a5/matrix", headers=token("approver")).json()
         row = matrix["rows"][0]
         assert matrix["final"] and row["status_label"] == "확인됨" and row["departments"] == ["시험실"]
         assert row["citations"][0]["filename"] == "request.md" and row["citations"][0]["location"]
         assert c.get(url + "/a5/matrix", headers=token("lab")).status_code == 403
 
-        book = c.get(url + "/a5/export?format=xlsx", headers=token("owner"))
+        book = c.get(url + "/a5/export?format=xlsx", headers=token("initiator"))
         assert book.status_code == 200 and "final" in book.headers["content-disposition"]
         from openpyxl import load_workbook
         sheets = load_workbook(io.BytesIO(book.content))

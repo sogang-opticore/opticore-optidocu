@@ -72,6 +72,17 @@ SHA256:CfWJfNsDa1pAskbTfG5CX0Kh0uaBDtoSFxnbVNEvaaA
 
 각 저장소는 브랜치·수정 파일·staging·가상환경이 독립적입니다. 같은 `ubuntu` 계정을 쓰므로 파일·키·DB 설정과 기존 sudo 권한에는 함께 접근할 수 있습니다. 본인 폴더에서 작업하고 다른 사람의 설정이나 공용 계정의 전역 Git 설정을 변경하지 않습니다. `config/`와 `ssh/`는 저장소 밖에 두며 API 키·개인키·비밀번호·인증 파일을 Git에 추가하지 않습니다.
 
+### 제품 담당자 키 받기
+
+`회사 A / 금속부품`에 발급된 담당자 키는 위 표의 **개인 Linux 계정**에 암호화해 둡니다. 각자 PC에서 자신의 서버 접속용 SSH 키로 암호문을 받고 `age`로 엽니다. 아래 예에서 계정과 SSH 키 경로를 본인 것으로 바꾸세요.
+
+```bash
+scp -i ~/.ssh/id_ed25519 jiwoo@43.201.251.51:.config/optidocu/actor-key.age ./actor-key.age
+age -d -i ~/.ssh/id_ed25519 ./actor-key.age | pbcopy
+```
+
+두 번째 명령은 macOS에서 복호화한 값을 클립보드에 넣습니다. Linux에서 Wayland를 사용하면 `pbcopy`를 `wl-copy`로 바꾸세요. 웹 로그인 화면의 **담당자 키**에 붙여넣고 **API 토큰**에는 기존 팀 운영 API 토큰을 입력합니다. 키 교체 또는 분실 처리는 해당 개인 ID를 기준으로 요청합니다.
+
 ## 3. Git 작성자와 코드 작업
 
 각 저장소에는 본인의 Git 작성자 이름·이메일과 GitHub 인증키가 이미 설정돼 있습니다. Git 명령은 저장소별 `core.sshCommand`를 통해 본인의 `ssh/config`를 읽고 `ssh.github.com:443`에 연결합니다. 서버 로그인은 공용 계정으로 하지만, GitHub 인증은 개인 계정으로 하며 코드를 주고받는 대상은 [팀 저장소](https://github.com/sogang-opticore/opticore-optidocu)입니다.
