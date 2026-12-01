@@ -16,6 +16,7 @@ from datetime import datetime
 
 from optidocu.a_pipeline.retrieval import identifiers, terms
 from optidocu.b_pipeline import answer as A
+from optidocu.b_pipeline.history_views import history_view_answer
 from optidocu.b_pipeline.interpret import content_terms, interpret, split_question
 from optidocu.b_pipeline.retrievers import citation_sources, physical, rfq_codes, search_history, search_rfq
 from optidocu.b_pipeline.selection import choose, local_selector
@@ -50,6 +51,7 @@ class Options:
     relevance_gate: bool = True      # 낱말 · 번호가 하나도 안 겹치면 모델 없이 근거 부족(거절의 일관성)
     check_premise: bool = True       # 질문이 단정한 수량이 근거와 하나도 안 맞으면 전제와 다른 근거(유도 질문)
     top_k: int | None = None         # 과거 업무 이력 검색 조각 수를 이 값으로(None = 검색 설정 그대로)
+    history_views: bool = True
     preserve_focused_citations: bool = True   # 질문이 지목한 사례의 인용은 2차 어휘 점수 정리에서도 보존
     trim_per_finding: bool = True    # 독립된 사실의 인용끼리 어휘 점수를 경쟁시키지 않는다
     answer_relation_check: bool = True        # 검색·생성 입력을 고정하고 답 관계 점검의 효과만 견주는 실험 옵션
@@ -192,6 +194,11 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     reading = interpret(question, now=now, client=client, as_of=as_of, department=department,
                         rfq_id=(rfq or {}).get("intake_id"), masked_question=masker.mask(question),
                         expand=options.expand_query, scope=scope)
+    if options.history_views and scope == "history":
+        view = history_view_answer(question=reading.question, index=index, company=company, division=division,
+                                   reading=reading, department=department, client=client, masker=masker, started=started)
+        if view is not None:
+            return view
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
     asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다

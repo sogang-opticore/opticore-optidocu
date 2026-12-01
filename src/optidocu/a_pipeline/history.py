@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 from optidocu.a_pipeline.retrieval import (
     _contains, bm25_scores, contains_target, fusion, identifiers, local_embedder, terms)
@@ -46,6 +46,9 @@ class HistoryRecord(BaseModel):
     available_at: AwareDatetime
     effective_from: AwareDatetime | None = None
     effective_until: AwareDatetime | None = None
+
+    # File ingestion supplies these separately from the searchable passage and public record.
+    _view_document: dict | None = PrivateAttr(default=None)
 
     @model_validator(mode="after")
     def _validate_scope(self):
@@ -82,10 +85,15 @@ class HistoryIndex:
                 kind TEXT NOT NULL, available TEXT NOT NULL, start TEXT, end TEXT,
                 payload TEXT NOT NULL, passage TEXT NOT NULL, vector BLOB NOT NULL,
                 PRIMARY KEY(company, division, id))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS history_view_document (
+                company TEXT NOT NULL, division TEXT NOT NULL, id TEXT NOT NULL, facts TEXT NOT NULL,
+                PRIMARY KEY(company, division, id),
+                FOREIGN KEY(company, division, id) REFERENCES history(company, division, id) ON DELETE CASCADE)""")
 
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=45)
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
         return db
 
     def _model(self):
@@ -122,9 +130,27 @@ class HistoryIndex:
                      _utc(r.effective_from) if r.effective_from else None,
                      _utc(r.effective_until) if r.effective_until else None,
                      r.model_dump_json(), r.passage, cached[r.passage]) for r in parsed))
+                db.executemany("INSERT INTO history_view_document VALUES (?,?,?,?)", (
+                    (company, division, r.evidence_id, json.dumps(r._view_document, ensure_ascii=False))
+                    for r in parsed if r._view_document is not None))
         return {"records": len(parsed), "documents": len(documents), "embedded": len(missing),
                 "cases": len({r.case_id for r in parsed if r.case_id}), "model": model.signature,
                 "by_kind": {k: sum(r.kind == k for r in parsed) for k in sorted({r.kind for r in parsed})}}
+
+    def view_documents(self, company: str, division: str, *, as_of: datetime | str,
+                       department: str | None = None) -> list[dict]:
+        """Only projected documents whose parent historical evidence is visible to this B query."""
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT h.payload, v.facts FROM history_view_document v
+                JOIN history h USING (company, division, id)
+                WHERE h.company=? AND h.division=? AND h.available<=?
+                ORDER BY h.case_id, h.doc_id, h.rev""", (company, division, _utc(as_of))).fetchall()
+        documents = []
+        for row in rows:
+            record = json.loads(row["payload"])
+            if department is None or record.get("department") == department:
+                documents.append({**record, **json.loads(row["facts"])})
+        return documents
 
     def routing_rules(self, company, division, as_of):
         """Return registered, effective company-wide role definitions and routing rows."""
