@@ -365,6 +365,7 @@ def test_answers_are_asked_in_full_and_a_case_request_number_backs_its_citation(
     for instruction in (A.INSTRUCTION, A.RFQ_INSTRUCTION, A.BOTH_INSTRUCTION, A.RFQ_INSTRUCTION_TOPIC_FIRST,
                         A.BOTH_INSTRUCTION_TOPIC_FIRST):
         assert "짧은 답" not in instruction and "빠짐없이" in instruction and "그대로 옮긴다" in instruction
+        assert "모두 sentence_ids" in instruction and "질문에만 나오고" in instruction
     passage = {"kind": "historical_reply", "doc_id": "H07-CAP", "case_id": "H07", "case_request": "REQ-V-2025-0007"}
     assert "사례 H07(요청번호 REQ-V-2025-0007)" in A.source_label(passage)
     assert "요청번호" not in A.source_label({**passage, "case_request": None})
