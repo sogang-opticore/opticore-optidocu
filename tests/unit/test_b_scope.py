@@ -300,6 +300,20 @@ def test_focused_citation_candidate_preserves_a_second_fact_in_the_named_case(ca
     assert "20상자" in answer(True)
 
 
+def test_sources_of_a_past_case_carry_its_request_number(cases):
+    # 사례를 대표하는 번호 — 그 사례 문서들의 머리말에 가장 많이 나오고 거의 그 사례에만 나오는 번호(요청번호).
+    # 여러 사례에 걸친 품번(VX-MP120)과 문서 자신의 번호(H09-CAP)는 고르지 않는다(NUM5 기록 #36).
+    assert cases.case_requests("가상전자", "모듈사업부", as_of=NOW) == {"H07": "REQ-V-2025-0007", "H09": "REQ-V-2025-0009"}
+    client = Scripted(lambda p: {"findings": [{"sentence_ids": [s["id"] for s in p["sentences"] if "20상자" in s["text"]],
+                                               "text": "REQ-V-2025-0007 건의 운송은 20상자 1회로 잡았습니다."}],
+                                 "premise_ok": True, "status": "answered"})
+    result = ask(question="REQ-V-2025-0007 건의 운송은 어떻게 잡았어?", company="가상전자", division="모듈사업부",
+                 index=cases, client=client, now=NOW, names=NAMES, scope="history")
+    sources = {s["source"] for s in client.inputs[-1][2]["sentences"] if "사례 H07" in s["source"]}
+    assert sources and all("사례 H07(요청번호 REQ-V-2025-0007)" in s for s in sources)
+    assert result["status"] == "answered"                     # 답이 부른 요청번호는 인용한 사례의 번호라 버리지 않는다
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 

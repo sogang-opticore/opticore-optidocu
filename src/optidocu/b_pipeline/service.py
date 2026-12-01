@@ -247,6 +247,14 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     if not usable_h and not usable_r:
         notice = NO_RFQ_TEXT if scope == "rfq" and not sources else INSUFFICIENT[scope]
         return empty("insufficient_evidence", notice)
+    lookup = getattr(index, "case_requests", None)
+    if lookup and any(m.get("case_id") for h in usable_h for m in h["members"]):
+        # 출처 표기에 사례의 요청번호를 붙인다 — 질문이 요청번호로 부른 건과 근거의 사례를 모델이 맞춰 보게(answer.source_label)
+        requests = lookup(company, division, as_of=reading.as_of)
+        for hit in usable_h:
+            for member in hit["members"]:
+                if member.get("case_id") in requests:
+                    member["case_request"] = requests[member["case_id"]]
     r_sent, h_sent = choose(passages={"rfq": _members(usable_r), "history": _members(usable_h)},
                             queries=found["queries"], scope=scope, settings=settings,
                             vectors=cache or VectorCache(None, index._model()), reranker=reranker,

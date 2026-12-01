@@ -349,6 +349,33 @@ class HistoryIndex:
                         named.append(case)
         return named
 
+    def case_requests(self, company: str, division: str, *, as_of: datetime | str) -> dict[str, str]:
+        """과거 사례마다 그 사례를 대표하는 번호(요청번호) — B 질의응답의 출처 표기에 붙인다.
+
+        사례 문서들의 머리말 번호 가운데 그 사례의 문서에 가장 많이 나오고, 그 번호가 나오는 문서의 80% 이상이 그 사례의
+        것인 번호다(named_cases 와 같은 몫). 문서 자신의 번호(문서번호)와 여러 사례에 걸친 번호(품번)는 빠진다.
+        """
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT case_id, doc_id, payload FROM history
+                WHERE company=? AND division=? AND available<=?""", (company, division, _utc(as_of))).fetchall()
+        documents = {}
+        for r in rows:
+            documents.setdefault((r["case_id"], r["doc_id"]), set(json.loads(r["payload"]).get("codes", ())))
+        own = {doc.casefold() for _, doc in documents}
+        total, cover = Counter(), {}
+        for (case, _), codes in documents.items():
+            for code in codes - own:
+                total[code] += 1
+                if case:
+                    cover.setdefault(case, Counter())[code] += 1
+        out = {}
+        for case, counts in cover.items():
+            # 문서 수가 같으면 그 사례에만 나오는 번호(요청번호)가 다른 사례와 나눠 쓰는 번호(품번)보다 앞선다
+            picks = [(n, n / total[code], code) for code, n in counts.items() if n >= self.CASE_SHARE * total[code]]
+            if picks:
+                out[case] = max(picks)[2].upper()
+        return out
+
     def records(self, company: str, division: str, *, as_of: datetime | str, kinds: tuple[str, ...] = KINDS,
                 department: str | None = None, cases: tuple[str, ...] = ()) -> list[dict]:
         """기준 시각에 열람 가능하고 효력이 있는 등록 조각을 등록 차례(문서 · 위치) 그대로 — 벡터 없이.

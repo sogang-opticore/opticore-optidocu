@@ -360,6 +360,21 @@ def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
     assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다
 
 
+def test_answers_are_asked_in_full_and_a_case_request_number_backs_its_citation():
+    # 「짧은 답」을 문자 그대로 따라 조건 · 시각을 빼던 답을 막는다 — 다섯 지시문 모두(NUM5 기록 #36)
+    for instruction in (A.INSTRUCTION, A.RFQ_INSTRUCTION, A.BOTH_INSTRUCTION, A.RFQ_INSTRUCTION_TOPIC_FIRST,
+                        A.BOTH_INSTRUCTION_TOPIC_FIRST):
+        assert "짧은 답" not in instruction and "빠짐없이" in instruction and "그대로 옮긴다" in instruction
+    passage = {"kind": "historical_reply", "doc_id": "H07-CAP", "case_id": "H07", "case_request": "REQ-V-2025-0007"}
+    assert "사례 H07(요청번호 REQ-V-2025-0007)" in A.source_label(passage)
+    assert "요청번호" not in A.source_label({**passage, "case_request": None})
+    finding = A.Finding(sentence_ids=["S1"], text="REQ-V-2025-0007 건의 운송은 20상자 1회였다.")
+    provided = {"S1": {"text": "운송은 20상자 1회로 잡았다.", "source": "", "passage": passage}}
+    assert A.verify([finding], provided)[0]                            # 인용한 사례의 요청번호는 근거다
+    bare = {"S1": {**provided["S1"], "passage": {k: v for k, v in passage.items() if k != "case_request"}}}
+    assert not A.verify([finding], bare, question="REQ-V-2025-0007 건의 운송은?")[0]   # 질문의 번호만으로는 아니다
+
+
 def test_compressed_records_keep_values_written_after_code_like_heads():
     # 띄어쓰기 없이 줄여 쓴 기록 — 식별자처럼 보이는 머리(S1 · PK · QA) 뒤에 붙은 값도 근거다(실험 6, 기록 #25 · #26)
     assert A.numbers("S1왕복40,000원") == {"40000"}                  # 식별자는 영문 · 숫자로만 잇는다
