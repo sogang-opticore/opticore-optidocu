@@ -10,15 +10,18 @@ from optidocu.a_pipeline.history import HistoryRecord, _utc
 from optidocu.a_pipeline.retrieval import identifiers
 from optidocu.backend.formats import check
 from optidocu.backend.inputs import BASE, DatasetInputs, InputError
+from optidocu.ingestion.history_views import project_history
 from optidocu.ingestion.upload import UploadFile, load_upload
 
 _MANIFEST = Path(__file__).resolve().parents[3] / "configs/a-pipeline/company-history.json"
 
 
-def _file_records(content: bytes, metadata: dict) -> list[HistoryRecord]:
+def _file_records(content: bytes, metadata: dict, *, include_view: bool = True) -> list[HistoryRecord]:
     source = metadata["source"]
     # Use an internal parse handle so customers' identifiers can include spaces and Unicode.
     upload = UploadFile("DOC", Path(source).name, check(source, content).name, content)
+    view = (project_history(content, source, metadata.get("case_id", ""))
+            if include_view and upload.file_format == "markdown" and metadata["kind"] != "company_document" else None)
     loaded = load_upload(upload)
     if loaded.status != "processed" or not loaded.located:
         raise ValueError(f"No readable history evidence in {source}: {loaded.reason or 'empty'}.")
@@ -45,6 +48,7 @@ def _file_records(content: bytes, metadata: dict) -> list[HistoryRecord]:
         records.append(HistoryRecord(**{**metadata, "locator": location, "title": title, "piece": chunk.kind,
                                         "codes": codes,
                                         "target": target, "scope_kind": scope, "department": dept, "text": chunk.text}))
+    records[0]._view_document = view
     return records
 
 
@@ -127,5 +131,6 @@ def load_frozen_history(dataset_root: Path, case_key: str | None = None) -> list
         scope = manifest.get("document_scope", {}).get(source, {})
         if scope.get("target") and scope["target"] not in content.decode("utf-8-sig"):
             raise ValueError(f"Registered target is absent from source {source}.")
-        result.extend(_file_records(content, {**metadata, **scope}))
+        # E scenario packets are never material for cross-case views, including their H attachments.
+        result.extend(_file_records(content, {**metadata, **scope}, include_view=not (case_key or "").startswith("E")))
     return result

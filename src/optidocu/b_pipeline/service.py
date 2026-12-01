@@ -14,10 +14,13 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 
-from optidocu.a_pipeline.retrieval import terms
+from optidocu.a_pipeline.retrieval import identifiers, terms
 from optidocu.b_pipeline import answer as A
-from optidocu.b_pipeline.interpret import content_terms, interpret
+from optidocu.b_pipeline.history_views import history_view_answer
+from optidocu.b_pipeline.interpret import content_terms, interpret, split_question
 from optidocu.b_pipeline.retrievers import citation_sources, physical, rfq_codes, search_history, search_rfq
+from optidocu.b_pipeline.selection import choose, local_selector
+from optidocu.b_pipeline.vectors import VectorCache
 from optidocu.b_pipeline.settings import ORIGIN_LABEL, SCOPE_LABEL, SCOPES, QaSettings, load_settings
 from optidocu.llm import ModelError
 
@@ -48,6 +51,10 @@ class Options:
     relevance_gate: bool = True      # 낱말 · 번호가 하나도 안 겹치면 모델 없이 근거 부족(거절의 일관성)
     check_premise: bool = True       # 질문이 단정한 수량이 근거와 하나도 안 맞으면 전제와 다른 근거(유도 질문)
     top_k: int | None = None         # 과거 업무 이력 검색 조각 수를 이 값으로(None = 검색 설정 그대로)
+    history_views: bool = True
+    preserve_focused_citations: bool = True   # 질문이 지목한 사례의 인용은 2차 어휘 점수 정리에서도 보존
+    trim_per_finding: bool = True    # 독립된 사실의 인용끼리 어휘 점수를 경쟁시키지 않는다
+    answer_relation_check: bool = True        # 검색·생성 입력을 고정하고 답 관계 점검의 효과만 견주는 실험 옵션
 
 
 @dataclass
@@ -132,17 +139,27 @@ def retrieve(*, query: str, reading, lexical: set[str], company: str, division: 
     """범위에 맞게 검색기를 따로 돌린다. {"history": [...], "rfq": [...], "codes": 과거 이력 검색에 쓴 번호}."""
     sources = (rfq or {}).get("sources") or []
     rfq_hits, history_hits, codes = [], [], list(reading.codes)
+    queries = {"history": (query, list(reading.codes)), "rfq": (query, list(reading.codes))}
+    lexical_h = lexical_r = lexical
+    if scope == "both" and settings.mixed_queries == "decompose":
+        past, current = split_question(reading.question)
+        if past != reading.question:
+            queries = {"history": (past, identifiers(past)), "rfq": (current, identifiers(current))}
+            lexical_h = (content_terms(past) | set(queries["history"][1])) & lexical
+            lexical_r = (content_terms(current) | set(queries["rfq"][1])) & lexical
     if scope in ("rfq", "both"):
         limit = settings.rfq.top_k if scope == "rfq" else settings.both_rfq_top_k
-        rfq_hits = search_rfq(sources, query, embedder=index._model(), params=settings.rfq, limit=limit,
-                              codes=reading.codes, lexical=lexical, cache=cache, as_of=(rfq or {}).get("as_of") or "")
+        r_query, r_codes = queries["rfq"]
+        rfq_hits = search_rfq(sources, r_query, embedder=index._model(), params=settings.rfq, limit=limit,
+                              codes=r_codes, lexical=lexical_r, cache=cache, as_of=(rfq or {}).get("as_of") or "")
     if scope in ("history", "both"):
-        if scope == "both":
+        h_query, codes = queries["history"]
+        if scope == "both" and settings.mixed_queries == "single":
             # 이번 RFQ 의 품번 · 도면 번호로 같은 품목의 과거 이력을 끌어온다(A3 · A4 의 이력 검색과 같은 생각).
             codes = list(dict.fromkeys([*reading.codes, *rfq_codes(sources)]))
         limit = history_top_k or (settings.history.top_k if scope == "history" else settings.both_history_top_k)
-        history_hits = search_history(index, company, division, query, as_of=reading.as_of, params=settings.history,
-                                      limit=limit, codes=codes, department=department, lexical=lexical, cache=cache)
+        history_hits = search_history(index, company, division, h_query, as_of=reading.as_of, params=settings.history,
+                                      limit=limit, codes=codes, department=department, lexical=lexical_h, cache=cache)
     for hit in history_hits:
         hit.setdefault("locator", "")
         hit.setdefault("salient", [])
@@ -150,7 +167,7 @@ def retrieve(*, query: str, reading, lexical: set[str], company: str, division: 
         for member in hit["members"]:
             member.setdefault("origin", "history")
             member["place"] = physical(member.get("locator", ""))
-    return {"history": history_hits, "rfq": rfq_hits, "codes": codes}
+    return {"history": history_hits, "rfq": rfq_hits, "codes": codes, "queries": queries}
 
 
 def _retrieved(hits: list[dict]) -> list[dict]:
@@ -177,6 +194,11 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     reading = interpret(question, now=now, client=client, as_of=as_of, department=department,
                         rfq_id=(rfq or {}).get("intake_id"), masked_question=masker.mask(question),
                         expand=options.expand_query, scope=scope)
+    if options.history_views and scope == "history":
+        view = history_view_answer(question=reading.question, index=index, company=company, division=division,
+                                   reading=reading, department=department, client=client, masker=masker, started=started)
+        if view is not None:
+            return view
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
     asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다
@@ -204,7 +226,10 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         notes.append(LOOSE_NOTE)
     retrieved = _retrieved([*rfq_hits, *history_hits])
     interpretation = {**reading.model_dump(), "notes": notes}
-    params = {"scope": scope, "history": None if scope == "rfq" else asdict(settings.history),
+    selector, reranker, fallback = local_selector(settings.selector)
+    params = {"scope": scope, "selector": settings.selector, "effective_selector": selector,
+              "selector_fallback": fallback, "budget_chars": settings.budget_chars, "mixed_seats": settings.mixed_seats,
+              "mixed_queries": settings.mixed_queries, "history": None if scope == "rfq" else asdict(settings.history),
               "rfq": None if scope == "history" else asdict(settings.rfq), "max_sentences": settings.max_sentences,
               "top_k": {"history": 0 if scope == "rfq" else (options.top_k or (
                             settings.history.top_k if scope == "history" else settings.both_history_top_k)),
@@ -222,9 +247,13 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     if not usable_h and not usable_r:
         notice = NO_RFQ_TEXT if scope == "rfq" and not sources else INSUFFICIENT[scope]
         return empty("insufficient_evidence", notice)
-    limit = settings.max_sentences
+    r_sent, h_sent = choose(passages={"rfq": _members(usable_r), "history": _members(usable_h)},
+                            queries=found["queries"], scope=scope, settings=settings,
+                            vectors=cache or VectorCache(None, index._model()), reranker=reranker,
+                            canonical=options.canonical_order, selector=selector, loose=loose,
+                            text_size=lambda text: len(masker.mask(text)))
+    provided = [*r_sent, *h_sent]
     if not scoped:
-        provided = A.sentences(_members(usable_h), query, reading.codes, canonical=options.canonical_order, limit=limit)
         payload = {"question": masker.mask(reading.question), **({"question_translated": reading.translation}
                                                                   if reading.translation else {}),
                    "as_of": reading.as_of[:10],
@@ -232,22 +261,6 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                                  for s in provided]}
         instruction, schema = A.INSTRUCTION, A.Answer
     else:
-        def pick(passages, prefix, n, lead=False):
-            if not passages or n < 1:
-                return []
-            if lead:
-                return A.lead_sentences(passages, limit=n, prefix=prefix)
-            # 문장은 질문의 낱말 · 번호로 고른다 — both 범위의 과거 검색에 보탠 RFQ 자체의 번호(품번 · 도면)로 고르면
-            # 질문과 무관하게 그 번호가 적힌 문장(첨부 목록 · 적용 문서 줄)이 요구 문장을 밀어낸다.
-            return A.sentences(passages, query, reading.codes, canonical=options.canonical_order, limit=n, prefix=prefix)
-        r_passages, h_passages = _members(usable_r), _members(usable_h)
-        r_all, h_all = pick(r_passages, "R", limit, loose), pick(h_passages, "H", limit)
-        # 두 묶음이 문장 수 상한을 나눠 쓴다 — 한쪽이 다른 쪽을 밀어내지 않게 절반씩, 남는 자리는 다른 쪽이 쓴다.
-        r_n = min(len(r_all), max((limit + 1) // 2, limit - len(h_all)))
-        h_n = min(len(h_all), limit - r_n)
-        r_sent, h_sent = pick(r_passages, "R", r_n, loose), pick(h_passages, "H", h_n)
-        provided = [*r_sent, *h_sent]
-
         def group(rows):
             return [{"id": s["id"], "text": masker.mask(s["text"]), "source": masker.mask(s["source"])} for s in rows]
         payload = {"question": masker.mask(reading.question), **({"question_translated": reading.translation}
@@ -290,11 +303,11 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         # 질문 낱말이 어느 근거에도 닿지 않았고 모델도 업무와 관계없는 질문이라고 본다 — 답으로 삼지 않는다.
         dropped.extend({"text": f["text"], "reason": OFF_TOPIC} for f in kept)
         kept = []
-    if options.relevance_gate and (anchored or not scoped):
+    focused = {m["evidence_id"] for h in usable_h if h.get("case_focus") for m in h["members"]}
+    if options.relevance_gate and options.answer_relation_check and (anchored or not scoped):
         # 답의 근거 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 질문과 관계없는 근거로 본다.
         salient = {t for h in [*usable_h, *usable_r] for t in h.get("salient", [])}
         # 지목한 사례의 기록만 인용한 답은 관계를 따지지 않는다 — 질문이 그 사례를 불렀다(_relevant 와 같은 까닭).
-        focused = {m["evidence_id"] for h in usable_h if h.get("case_focus") for m in h["members"]}
         on_topic = []
         for finding in kept:
             cited = [by_id[s] for s in finding["sentence_ids"]]
@@ -304,23 +317,33 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
         kept = on_topic
     if options.relevance_gate and kept:
-        # 같은 질문의 답 안에서 질문 낱말을 가장 많이 담은 근거 문장의 절반에 못 미치는 문장은 덜 관련된 근거 —
-        # 인용에서 뺀다(형식 · 길이에 따라 곁가지 문서가 붙었다 말았다 하는 흔들림을 줄인다). 출처마다 따로 견준다.
+        # 한 사실의 같은 출처 안에서 가장 관련된 문장을 기준으로 약한 인용을 정리한다.
         def relevance(sid):
             text = by_id[sid]["text"]
             return len(lexical & content_terms(text)) + sum(2 for c in reading.codes if c in text.casefold())
-        best: dict[str, int] = {}
-        for finding in kept:
-            for sid in finding["sentence_ids"]:
-                origin = by_id[sid]["origin"]
-                best[origin] = max(best.get(origin, 0), relevance(sid))
+
+        def strongest_by_origin(findings):
+            best = {}
+            for finding in findings:
+                for sid in finding["sentence_ids"]:
+                    origin = by_id[sid]["origin"]
+                    best[origin] = max(best.get(origin, 0), relevance(sid))
+            return best
+
+        shared_best = None if options.trim_per_finding else strongest_by_origin(kept)
         trimmed = []
         for finding in kept:
-            ids = [s for s in finding["sentence_ids"] if relevance(s) * 2 >= best[by_id[s]["origin"]]]
+            best = strongest_by_origin([finding]) if shared_best is None else shared_best
+            ids = [s for s in finding["sentence_ids"]
+                   if relevance(s) * 2 >= best[by_id[s]["origin"]]
+                   or (options.preserve_focused_citations and by_id[s]["passage"]["evidence_id"] in focused)]
             if not ids:
                 dropped.append({"text": finding["text"], "reason": "같은 답의 다른 근거보다 질문과 관계가 약합니다."})
                 continue
-            again, lost = A.verify([A.Finding(sentence_ids=ids, text=finding["text"])], by_id,
+            # 숫자 보정으로 되살리는 문장도 최초 판정과 같은 출처에 있어야 한다.
+            origins = {by_id[s]["origin"] for s in finding["sentence_ids"]}
+            within = {sid: row for sid, row in by_id.items() if row["origin"] in origins}
+            again, lost = A.verify([A.Finding(sentence_ids=ids, text=finding["text"])], within,
                                    check_numbers=options.verify_numbers, question=asked)
             if again:
                 trimmed.append(again[0])
@@ -371,6 +394,8 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
             entry = citations[numbering[key] - 1]
             if quote not in entry["quotes"]:
                 entry["quotes"].append(quote)
+                if sentence.get("context"):
+                    entry.setdefault("contexts", []).append({"quote": quote, "neighbours": sentence["context"]})
         finding["citations"] = sorted({numbering[by_id[s]["passage"]["evidence_id"]] for s in finding["sentence_ids"]})
         finding["quotes"] = [by_id[s]["text"] for s in finding["sentence_ids"]]
     # 답을 가장 직접 뒷받침하는 근거 하나 — 모델이 고른 문장이 남은 답의 근거면 그것, 아니면 첫 답의 첫 근거.

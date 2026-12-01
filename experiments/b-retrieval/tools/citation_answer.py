@@ -1,5 +1,9 @@
 """실험 6 · 실제 답변 — 조건별 근거 입력을 만들고(prepare), 서버에서 받은 응답을 제품과 같게 후처리한다(score).
 
+    # 동결 제품을 실제 서비스 경로로 채점(개발 전용, 응답/정답 관련 산출물은 artifacts 아래)
+    python experiments/b-retrieval/tools/citation_answer.py score --condition product --product-check \\
+        --out artifacts/b-retrieval/product-dev --shared-cache artifacts/b-retrieval/product-cache
+
     # 1) 근거 입력과 호출 목록(로컬)
     python experiments/b-retrieval/tools/citation_answer.py prepare artifacts/b-retrieval/citation/baseline-v1 \\
         --condition sentence --scope-name v1 --sample results/…/sample.json --out artifacts/b-retrieval/exp6/6-0
@@ -225,6 +229,9 @@ def score(args):
             if added and status == "insufficient_evidence":
                 status = "answered"
         gate = item.get("gate")
+        required_gate = {"anchored", "salient", "codes", "focused"}
+        if args.product_check and (not isinstance(gate, dict) or not required_gate.issubset(gate)):
+            raise ValueError(f"{item['id']}: incomplete gate; regenerate candidates before --product-check")
         if args.product_check and gate and (item["scope"] == "history" or gate["anchored"]):
             # 제품의 답 관계 점검(service.ask) — 인용 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 버린다.
             # 지목한 사례의 조각에서 온 문장만 인용했으면 그대로 둔다(기록 #34)
@@ -272,7 +279,8 @@ def main(argv=None):
     for name in ("prepare", "score"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, required=True)
-        p.add_argument("--condition", choices=("sentence", "chunk"), required=True)
+        conditions = ("sentence", "chunk", "product") if name == "score" else ("sentence", "chunk")
+        p.add_argument("--condition", choices=conditions, required=True)
         p.add_argument("--name", default="", help="결과 이름(호출 key 머리 · 파일 이름). 비우면 --condition")
         p.add_argument("--split", default="dev")
         p.add_argument("--data-root", type=Path, default=REPO / "datasets/automotive-rfq/evaluation/b-retrieval/v1.2")
@@ -286,14 +294,26 @@ def main(argv=None):
             p.add_argument("--history-pass", action="store_true",
                            help="혼합 질문에 과거 칸 2단계 호출을 더한다(과거 문장만 · 질문의 과거 부분, 기록 #33)")
         else:
+            p.add_argument("--inputs-only", action="store_true", help="product: API 및 정답 없이 문항별 제품 입력 지문 확인")
+            p.add_argument("--shared-cache", type=Path, help="product: 조건 사이에 공유하는 색인과 동일 API 입력의 응답")
+            p.add_argument("--workers", type=int, default=5, help="product: 답 생성·채점 동시 호출 수")
+            p.add_argument("--limit-dev", type=int, default=0, help="product: 개발 문항 일부만 점검")
+            p.add_argument("--views", action=argparse.BooleanOptionalAction, default=None)
+            p.add_argument("--focused", action=argparse.BooleanOptionalAction, default=None)
+            p.add_argument("--trim-per-finding", action=argparse.BooleanOptionalAction, default=None,
+                           help="product: 개별 답·출처 안에서만 인용을 정리한다(끔: 답 전체의 같은 출처와 비교)")
+            p.add_argument("--require-selector", help="product: 실제 선택기가 다르면 평가 중단")
             p.add_argument("--history-merge", choices=("off", "new", "empty"), default="off",
                            help="과거 칸 2단계 답 합치기 — new: 본답이 인용하지 않은 과거 문장을 쓴 답만 · "
                                 "empty: 본답의 과거 칸이 비었을 때만")
             p.add_argument("--save-as", default="", help="answers-<이름>.jsonl 의 이름(비우면 --name)")
-            p.add_argument("--product-check", action="store_true",
+            p.add_argument("--product-check", action=argparse.BooleanOptionalAction, default=None,
                            help="제품의 답 관계 점검(질문 낱말이 닿지 않은 인용 문장의 답을 버림)까지 한다 — "
                                 "citation_hits 의 gate 가 있는 결과에서만(기록 #34)")
     args = parser.parse_args(argv)
+    if args.command == "score" and args.condition == "product":
+        from product_dev import run
+        return run(args)
     return prepare(args) if args.command == "prepare" else score(args)
 
 

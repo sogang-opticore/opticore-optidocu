@@ -380,6 +380,7 @@ export interface QaCitation {
   quotes: string[]
   origin?: QaOrigin
   origin_label?: string
+  contexts?: { quote: string; neighbours: { text: string; place: string; before: boolean; needed: boolean }[] }[]
   // Current-RFQ evidence only: the intake document, chunk and source position, so a screen can open the original there.
   document_id?: string
   filename?: string

@@ -39,7 +39,15 @@ def normalize(text: str) -> str:
 
 def language(text: str) -> Literal["ko", "en", "mixed"]:
     hangul = len(re.findall(r"[가-힣]", text))
-    latin = len(re.findall(r"[A-Za-z]", "".join(re.split(r"[A-Za-z]+[-_./]?\d[\w\-./]*", text))))  # 번호는 빼고 센다
+    # Part/request IDs and role labels such as QA-RECV are not English prose.
+    code_pattern = r"(?<![A-Za-z0-9])(?:[A-Z][A-Z0-9]*(?:[-_./][A-Z0-9]+)+|[A-Za-z]+[-_./]?\d+[A-Za-z0-9./_-]*)"
+    prose = re.sub(code_pattern, " ", text)
+    words = list(re.finditer(r"[A-Za-z]+", prose))
+    latin = sum(len(m.group()) for m in words)
+    # One loanword with a Korean particle in an otherwise Korean sentence needs no translation.
+    if len(words) == 1 and hangul >= 2 * latin and re.match(r"(?:은|는|이|가|을|를|의|에서|으로)(?![가-힣])",
+                                                           prose[words[0].end():]):
+        return "ko"
     if not hangul and not latin:
         return "ko"
     if hangul >= 0.85 * (hangul + latin):
@@ -132,6 +140,31 @@ def content_terms(text: str) -> set[str]:
         elif len(word) >= 3:
             out.add(word.casefold())
     return out
+
+
+_BOUNDARY = re.compile(r"(?<=[?!.。！？])\s+|\s+(?:그리고|반면|아울러|한편)\s+")
+_CURRENT = re.compile(r"이번|금번|현재|이\s*RFQ", re.I)
+_PAST = re.compile(r"과거|예전|지난|이전|당시")
+_CASE = re.compile(r"(?<![A-Za-z0-9])H\d{2}(?![A-Za-z0-9])", re.I)
+_REQUEST = re.compile(r"REQ-[A-Z]+-\d{4}-\d{4}", re.I)
+
+
+def split_question(question: str) -> tuple[str, str]:
+    """(과거 질문절, 현재 질문절) — 경계가 뚜렷하지 않으면 둘 다 원 질문(실험 1 의 past_clause 와 같은 규칙)."""
+    parts = [x.strip() for x in _BOUNDARY.split(question) if x.strip()]
+    if len(parts) < 2:
+        return question, question
+    past, current = [], []
+    for part in parts:
+        if _CASE.search(part) or _PAST.search(part) or (_REQUEST.search(part) and not _CURRENT.search(part)):
+            if _CURRENT.search(part):
+                return question, question
+            past.append(part)
+        else:
+            current.append(part)
+    if past and current and all(_CURRENT.search(part) for part in current):
+        return " ".join(past), " ".join(current)
+    return question, question
 
 
 class Terms(BaseModel):

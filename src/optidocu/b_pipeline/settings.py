@@ -69,9 +69,9 @@ class RetrieverParams:
         return self.chunk_size > 0 or self.table_atomic
 
 
-# 과거 업무 이력: 등록 조각 그대로(지금까지의 동작). 현재 RFQ: 문단을 700자까지 묶고 표는 통째로.
-HISTORY_DEFAULT = RetrieverParams(table_atomic=False)
-RFQ_DEFAULT = RetrieverParams(chunk_size=700, chunk_overlap=100, per_document=0)
+# NUM5 개발셋에서 고정한 과거·현재 검색 설정.
+HISTORY_DEFAULT = RetrieverParams(top_k=6, rrf_k=20, sparse_weight=2, chunk_size=400, per_document=0, table_atomic=False)
+RFQ_DEFAULT = RetrieverParams(top_k=6, chunk_size=400, chunk_overlap=80, per_document=0)
 
 
 @dataclass(frozen=True)
@@ -79,9 +79,13 @@ class QaSettings:
     history: RetrieverParams = HISTORY_DEFAULT
     rfq: RetrieverParams = RFQ_DEFAULT
     both_history_top_k: int = 3      # 범위가 both 일 때 과거 업무 이력에서 가져오는 검색 조각 수
-    both_rfq_top_k: int = 3          # 범위가 both 일 때 현재 RFQ 에서 가져오는 검색 조각 수
+    both_rfq_top_k: int = 6          # 범위가 both 일 때 현재 RFQ 에서 가져오는 검색 조각 수
     default_scope: str = "rfq"       # RFQ 를 골랐는데 범위를 안 준 요청의 범위(RFQ 가 없으면 언제나 history)
-    max_sentences: int = 8           # 모델에 넘기는 근거 문장 수 상한(범위가 both 면 두 묶음이 나눠 쓴다)
+    max_sentences: int = 10           # 단일 출처에서 우선 고르는 문장 수
+    mixed_seats: int = 18            # 혼합 질문에서 두 출처가 나누는 문장 수
+    budget_chars: int = 1920         # 이웃 문장·표 행을 포함한 질문당 근거 입력 글자 예산
+    selector: str = "rerank12"
+    mixed_queries: str = "decompose"
 
     def check(self) -> QaSettings:
         self.history.check("history")
@@ -92,15 +96,23 @@ class QaSettings:
             raise ValueError(f"default_scope 는 {', '.join(SCOPES)} 가운데 하나여야 합니다.")
         if not 2 <= self.max_sentences <= 60:
             raise ValueError("max_sentences 는 2 ~ 60 이어야 합니다.")
+        if not 2 <= self.mixed_seats <= 60 or not 240 <= self.budget_chars <= 20000:
+            raise ValueError("mixed_seats 는 2 ~ 60, budget_chars 는 240 ~ 20000 이어야 합니다.")
+        if self.selector not in {"rerank12", "fusion", "lexical"}:
+            raise ValueError("selector 는 rerank12, fusion, lexical 가운데 하나여야 합니다.")
+        if self.mixed_queries not in {"single", "decompose"}:
+            raise ValueError("mixed_queries 는 single 또는 decompose 여야 합니다.")
         return self
 
     def describe(self) -> dict:
         return {"history": asdict(self.history), "rfq": asdict(self.rfq),
                 "both": {"history_top_k": self.both_history_top_k, "rfq_top_k": self.both_rfq_top_k},
-                "default_scope": self.default_scope, "max_sentences": self.max_sentences}
+                "default_scope": self.default_scope, "max_sentences": self.max_sentences, "mixed_seats": self.mixed_seats,
+                "budget_chars": self.budget_chars, "selector": self.selector, "mixed_queries": self.mixed_queries}
 
 
-_TOP = {"both_history_top_k": int, "both_rfq_top_k": int, "default_scope": str, "max_sentences": int}
+_TOP = {"both_history_top_k": int, "both_rfq_top_k": int, "default_scope": str, "max_sentences": int,
+        "mixed_seats": int, "budget_chars": int, "selector": str, "mixed_queries": str}
 _PARAM = {f.name: f.type for f in fields(RetrieverParams)}
 
 
@@ -176,7 +188,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> QaSettings:
         value = env.get(f"OPTIDOCU_QA_BOTH_{name.upper()}")
         if value not in (None, ""):
             overrides.setdefault("both", {})[name] = value
-    for name in ("default_scope", "max_sentences"):
+    for name in ("default_scope", "max_sentences", "mixed_seats", "budget_chars", "selector", "mixed_queries"):
         value = env.get(f"OPTIDOCU_QA_{name.upper()}")
         if value not in (None, ""):
             overrides[name] = value.strip().lower() if name == "default_scope" else value

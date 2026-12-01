@@ -183,7 +183,7 @@ def test_three_scopes_search_separate_sources(service):
     assert payload["history"]["sentences"] and all(s["id"].startswith("H") for s in payload["history"]["sentences"])
     assert {c["origin"] for c in both["citations"]} == {"current_rfq", "history"}
     assert both["findings"][0]["origins"] == ["current_rfq"] and both["findings"][-1]["origins"] == ["history"]
-    assert both["retrieval"]["top_k"] == {"history": 3, "rfq": 3}
+    assert both["retrieval"]["top_k"] == {"history": 3, "rfq": 6}
 
 
 def test_retrieve_only_and_settings(service, monkeypatch):
@@ -203,7 +203,7 @@ def test_retrieve_only_and_settings(service, monkeypatch):
     assert bad.status_code == 422 and bad.json()["error"]["code"] == "invalid_retrieval_settings"
     assert client.post("/api/v1/qa/retrieve", headers=headers("other"), json=body).status_code == 403
     shown = client.get("/api/v1/qa/settings", headers=headers("qa")).json()
-    assert shown["default_scope"] == "rfq" and shown["both"] == {"history_top_k": 3, "rfq_top_k": 3}
+    assert shown["default_scope"] == "rfq" and shown["both"] == {"history_top_k": 3, "rfq_top_k": 6}
     assert shown["rfq"]["table_atomic"] is True and set(shown["scopes"]) == {"history", "rfq", "both"}
     monkeypatch.setenv("OPTIDOCU_QA_HISTORY_TOP_K", "2")
     assert client.get("/api/v1/qa/settings", headers=headers("qa")).json()["history"]["top_k"] == 2

@@ -31,6 +31,7 @@ services:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       # 검색(E5) 모델과 조직 설정 — 호스트의 artifacts/ 를 읽기 전용으로 붙인다
       OPTIDOCU_E5_DIR: /models/multilingual-e5-small
+      OPTIDOCU_QA_RERANKER_DIR: /models/ko-reranker-onnx
       OPTIDOCU_A_DIRECTORY: ${OPTIDOCU_A_DIRECTORY_IN_CONTAINER:-/config/directory.json}
     volumes:
       - documents:/var/lib/optidocu

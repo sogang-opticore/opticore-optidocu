@@ -87,6 +87,9 @@ def sid(payload, needle):
 def test_language_dates_and_codes():
     assert language("초도품 시편은 몇 개?") == "ko"
     assert language("How many samples per lot?") == "en"
+    assert language("INTAKE-LOC에서 지난달 물량을 왜 나눠 받았나요?") == "ko"
+    assert language("주문 변경 뒤의 검토 순서에서 inspection은 어디에 들어가나요?") == "ko"
+    assert language("Which QA-RECV delivery is scheduled for Tuesday?") == "en"
     assert language("QS-12 기준의 sample 수량 requirement 는?") == "mixed"
     assert date_in_question("2025년 6월 기준 시편 수는?").date().isoformat() == "2025-06-30"
     assert date_in_question("2025-02-10 에 적용된 기준").date().isoformat() == "2025-02-10"
@@ -277,6 +280,25 @@ def test_answer_citing_an_unrelated_sentence_is_dropped(index):
         assert result["dropped"][-1]["reason"] == "질문과 관계없는 근거 문장입니다."
 
 
+def test_answer_relation_ablation_reuses_identical_model_input(index):
+    def answer(payload):
+        return {"findings": [{"sentence_ids": [sid(payload, "성적서는 출하")], "text": "검사 성적서를 제출합니다."}],
+                "premise_ok": True, "status": "answered"}
+
+    results = []
+    payloads = []
+    for enabled in (True, False):
+        client = Scripted(answer)
+        result = ask(question="로트당 시편은 몇 개인가요?", company="가상전자", division="모듈사업부",
+                     index=index, client=client, now=NOW, options=Options(answer_relation_check=enabled))
+        payloads.append(client.inputs)
+        results.append(result)
+    assert payloads[0] == payloads[1]
+    assert results[0]["status"] == "insufficient_evidence"
+    assert results[0]["dropped"][0]["reason"] == "질문과 관계없는 근거 문장입니다."
+    assert results[1]["status"] == "answered"
+
+
 def test_title_only_sentence_is_not_evidence():
     passage = {"evidence_id": "E1", "kind": "historical_reply", "doc_id": "R", "revision": "1", "case_id": "",
                "locator": "L1", "title": "도금 사양 검토 회신", "text": "도금 사양 검토 회신"}
@@ -435,3 +457,19 @@ def test_unmask_accepts_numbered_placeholders_without_brackets():
     assert masker.unmask("[부서 1]가 주관했다.") == "생산기술팀가 주관했다."
     assert masker.unmask("부서 1이 주관하고 부서 2가 협조했다.") == "생산기술팀이 주관하고 품질팀가 협조했다."
     assert masker.unmask("회사 기준 부서 12곳 · 부서 3") == "회사 기준 부서 12곳 · 부서 3"      # 보통 낱말 · 없는 번호는 그대로
+
+
+def test_independent_findings_keep_their_own_relevant_citations(tmp_path):
+    idx = HistoryIndex(tmp_path / "h.sqlite3", embedder=HashEmbedder())
+    idx.register("제조", "구매", [
+        record("입고", "주조품 입고 확인 절차는 담당자가 서명한다."),
+        record("포장", "포장은 개별 상자를 쓴다."),
+    ])
+
+    def answer(payload):
+        return {"findings": [{"sentence_ids": [s["id"]], "text": s["text"]} for s in payload["sentences"]],
+                "premise_ok": True, "status": "answered"}
+
+    result = ask(question="주조품 입고 확인 절차와 포장은 어떻게 하나요?", company="제조", division="구매",
+                 index=idx, client=Scripted(answer), now=NOW)
+    assert {c["doc_id"] for c in result["citations"]} == {"입고", "포장"}

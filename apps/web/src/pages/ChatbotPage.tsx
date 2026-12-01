@@ -129,6 +129,24 @@ function AnswerBubble({
   )
 }
 
+function EvidenceQuote({ citation, quote, isKey }: { citation: QaCitation; quote: string; isKey: boolean }) {
+  const neighbours = citation.contexts?.find((entry) => entry.quote === quote)?.neighbours ?? []
+  const before = neighbours.filter((row) => row.before && row.needed)
+  const after = neighbours.filter((row) => !row.before && row.needed)
+  const more = neighbours.filter((row) => !row.needed)
+  const context = (rows: typeof neighbours) => rows.map((row, i) => (
+    <p key={i}>{row.text}{row.place && <small className="muted"> · {row.place}</small>}</p>
+  ))
+  return (
+    <div>
+      {context(before)}
+      <blockquote className={isKey ? 'key-quote' : undefined}>{quote}</blockquote>
+      {context(after)}
+      {more.length > 0 && <details><summary>앞뒤 문맥 보기</summary>{context(more)}</details>}
+    </div>
+  )
+}
+
 function Evidence({ c, id, active, keyQuote }: { c: QaCitation; id: string; active: boolean; keyQuote: string | null }) {
   return (
     <li id={id} className={`evidence${active ? ' active' : ''}${keyQuote !== null ? ' key' : ''}`}>
@@ -143,9 +161,7 @@ function Evidence({ c, id, active, keyQuote }: { c: QaCitation; id: string; acti
         {[c.place, c.effective_from && `시행 ${c.effective_from.slice(0, 10)}`].filter(Boolean).join(' · ')}
       </span>
       {c.quotes.map((quote, i) => (
-        <blockquote key={i} className={quote === keyQuote ? 'key-quote' : undefined}>
-          {quote}
-        </blockquote>
+        <EvidenceQuote key={i} citation={c} quote={quote} isKey={quote === keyQuote} />
       ))}
     </li>
   )
