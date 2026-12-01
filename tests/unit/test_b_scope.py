@@ -314,6 +314,39 @@ def test_sources_of_a_past_case_carry_its_request_number(cases):
     assert result["status"] == "answered"                     # 답이 부른 요청번호는 인용한 사례의 번호라 버리지 않는다
 
 
+def test_a_past_case_described_without_its_number_is_picked_by_its_metadata(tmp_path):
+    # 번호 없이 묘사한 사례(「3월에 접수한 B-MP120 A 1,502개 건」) — 같은 품번을 다룬 사례끼리는 판 · 달 · 수량으로 가르고,
+    # 애매하면 고르지 않는다. 혼합 질문은 「… 건」 구절의 단서만 쓴다(「이번 C-CP120」은 현재 RFQ 의 품번이다)(NUM5 기록 #39).
+    from optidocu.b_pipeline import case_routing as R
+
+    idx = HistoryIndex(tmp_path / "route.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H05-ENG", "B-MP120 A 반복품 1,502개 검토. 마지막 부분상자는 수량을 표시했다.", case_id="H05",
+                  available="2025-03-05T15:30:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120 A"},
+        {**record("H12-BUY", "B-MP120 A 원천 변경 검토. 1,360개 기준으로 조달했다.", case_id="H12",
+                  available="2025-05-28T16:10:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120 A"},
+        {**record("H07-QA", "C-HB110 B 임시 조립검증 300개 — 수치형 버 검사는 미확립이다.", case_id="H07",
+                  available="2025-04-03T10:00:00+09:00", **reply), "target": "PRG-C-H1 / C-HB110 B"},
+        {**record("H18-CAP", "C-CP120 포장 · 보관 일정 검토.", case_id="H18", available="2025-07-01T09:00:00+09:00", **reply),
+         "target": "C-CP120"},
+    ])
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    assert set(docs) == {"H05", "H07", "H12", "H18"} and docs["H05"][0]["month"] == 3
+    assert R.route("3월에 접수한 B-MP120 A 1,502개 건에서 마지막 포장은 어떻게 표시했어?", docs) == "H05"
+    assert R.route("5월 B-MP120 A 원천 변경 건의 조달 기준은?", docs) == "H12"
+    assert R.route("B-MP120 A 건의 포장은?", docs) is None                         # 같은 품번 · 판 둘 — 애매하면 고르지 않는다
+    assert R.route("이번 C-CP120 의 납품 조건은? C-HB110 B판 임시 조립검증 건과 견줘줘.", docs, mixed=True) == "H07"
+    assert R.route("이번 C-CP120 의 납품 조건은?", docs, mixed=True) is None          # 현재 RFQ 의 품번으로 고르지 않는다
+    assert R.cues("포장 조건을 정리해줘", mixed=False)["terms"] == set()            # 「조건」의 건은 사례 이름이 아니다
+    hits = search_history(idx, "가상전자", "모듈사업부", "3월에 접수한 B-MP120 A 1,502개 건의 포장 표시는?", as_of=NOW,
+                          params=RetrieverParams(table_atomic=False, per_document=0), limit=2)
+    assert hits[0]["case_focus"] == "H05" and hits[0]["case_routed"]
+    plain = search_history(idx, "가상전자", "모듈사업부", "3월에 접수한 B-MP120 A 1,502개 건의 포장 표시는?", as_of=NOW,
+                           params=RetrieverParams(table_atomic=False, per_document=0, case_route=False), limit=2)
+    assert not any(h.get("case_focus") for h in plain)                              # 끄면 지금까지처럼
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 

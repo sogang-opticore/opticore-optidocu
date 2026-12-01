@@ -349,6 +349,24 @@ class HistoryIndex:
                         named.append(case)
         return named
 
+    def case_documents(self, company: str, division: str, *, as_of: datetime | str) -> dict[str, list[dict]]:
+        """과거 사례마다 등록 문서(제목 · 대상 · 열린 달 · 본문) — 사례 번호 없는 질문의 사례 고르기(b_pipeline.case_routing)."""
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT case_id, doc_id, available, payload, passage FROM history
+                WHERE company=? AND division=? AND available<=? AND case_id!='' ORDER BY rowid""",
+                              (company, division, _utc(as_of))).fetchall()
+        documents: dict[tuple[str, str], dict] = {}
+        for r in rows:
+            record = json.loads(r["payload"])
+            doc = documents.setdefault((r["case_id"], r["doc_id"]), {
+                "title": str(record.get("title") or "").split(" / ", 1)[0], "target": record.get("target") or "",
+                "month": int(r["available"][5:7]), "text": []})
+            doc["text"].append(r["passage"])
+        out: dict[str, list[dict]] = {}
+        for (case, _), doc in documents.items():
+            out.setdefault(case, []).append({**doc, "text": "\n".join(doc["text"])})
+        return out
+
     def case_requests(self, company: str, division: str, *, as_of: datetime | str) -> dict[str, str]:
         """과거 사례마다 그 사례를 대표하는 번호(요청번호) — B 질의응답의 출처 표기에 붙인다.
 

@@ -159,7 +159,8 @@ def retrieve(*, query: str, reading, lexical: set[str], company: str, division: 
             codes = list(dict.fromkeys([*reading.codes, *rfq_codes(sources)]))
         limit = history_top_k or (settings.history.top_k if scope == "history" else settings.both_history_top_k)
         history_hits = search_history(index, company, division, h_query, as_of=reading.as_of, params=settings.history,
-                                      limit=limit, codes=codes, department=department, lexical=lexical_h, cache=cache)
+                                      limit=limit, codes=codes, department=department, lexical=lexical_h, cache=cache,
+                                      mixed=scope == "both")
     for hit in history_hits:
         hit.setdefault("locator", "")
         hit.setdefault("salient", [])
