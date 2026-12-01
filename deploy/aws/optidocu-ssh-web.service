@@ -1,0 +1,22 @@
+[Unit]
+Description=OptiDocu personal SSH web login
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/optidocu/ssh_sessions.py broker --socket /run/optidocu-web/broker.sock --database /opt/optidocu/runtime/artifacts/ssh-sessions/state.sqlite --actors $OPTIDOCU_SSH_WEB_USERS
+EnvironmentFile=/etc/optidocu/ssh-web.env
+RuntimeDirectory=optidocu-web
+RuntimeDirectoryMode=0755
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/opt/optidocu/runtime/artifacts/ssh-sessions
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

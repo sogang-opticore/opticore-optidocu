@@ -17,10 +17,11 @@ export function contextFrom(event: Pick<MessageEvent, 'origin' | 'data'>, origin
  * Open the chatbot window, or bring it forward and switch its RFQ without losing the conversation.
  * Returns false when the browser blocked the window.
  */
-export function openChatbotWindow(rfqId?: string | null): boolean {
+export function openChatbotWindow(rfqId?: string | null, sshPopupId?: string | null): boolean {
   // An empty URL finds the open chatbot window by name without reloading it, even after this page reloaded;
   // when there is none it opens a blank window, which is then sent to the chatbot.
-  const win = window.open('', CHATBOT_WINDOW, 'popup,width=1180,height=860')
+  const name = sshPopupId ? `${CHATBOT_WINDOW}-${sshPopupId}` : CHATBOT_WINDOW
+  const win = window.open('', name, 'popup,width=1180,height=860')
   if (!win) return false
   let blank: boolean
   try {

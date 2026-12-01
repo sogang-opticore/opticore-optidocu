@@ -18,7 +18,7 @@ function loginError(reason: unknown): unknown {
 }
 
 export function LoginPage() {
-  const { login } = useSession()
+  const { login, notice } = useSession()
   const [apiToken, setApiToken] = useState('')
   const [actorKey, setActorKey] = useState('')
   const [error, setError] = useState<unknown>(null)
@@ -42,6 +42,7 @@ export function LoginPage() {
       <form className="card login-card" onSubmit={submit}>
         <h1>OptiDocu</h1>
         <p className="muted">RFQ 검토 담당자 로그인</p>
+        {notice && <p role="status">{notice}</p>}
         <label>
           API 토큰
           <input

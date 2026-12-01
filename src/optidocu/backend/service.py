@@ -121,7 +121,8 @@ class Backend:
 
     def create_intake(self, files: list[tuple[str, bytes]], *, customer: str | None = None,
                       customer_request_id: str | None = None, customer_request_rev: str | None = None,
-                      received_at: datetime | None = None, note: str = "") -> dict:
+                      received_at: datetime | None = None, note: str = "",
+                      scope: tuple[str, str] | None = None) -> dict:
         """Store a new RFQ (first file) and its attachments as one received intake.
 
         Every file is checked before anything is written, so a rejected intake leaves no record.
@@ -168,6 +169,7 @@ class Backend:
         blobs = [self.store.put_bytes(content) for _, content, _ in checked]
         with self.sessions.begin() as session:
             intake = RfqIntake(id=str(uuid4()), status="received", customer=_optional(customer),
+                               company=scope[0] if scope else None, division=scope[1] if scope else None,
                                customer_request_id=_optional(customer_request_id),
                                customer_request_rev=_optional(customer_request_rev), note=note.strip(),
                                received_at=received_at, created_at=created)
@@ -254,6 +256,7 @@ class Backend:
                                .join(RfqIntakeDocument, RfqIntakeDocument.document_id == Document.id)
                                .where(RfqIntakeDocument.intake_id == intake.id).order_by(RfqIntakeDocument.ordinal))
         return {"id": intake.id, "status": intake.status, "customer": intake.customer,
+                "company": intake.company, "division": intake.division,
                 "customer_request_id": intake.customer_request_id, "customer_request_rev": intake.customer_request_rev,
                 "note": intake.note, "received_at": iso(intake.received_at), "created_at": iso(intake.created_at),
                 "documents": [{**self.document_view(document), "ordinal": link.ordinal, "role": link.role,

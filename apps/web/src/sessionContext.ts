@@ -5,6 +5,8 @@ import type { Me } from './api/types'
 export interface SessionValue {
   me: Me | null
   restoring: boolean
+  notice: string | null
+  sshPopupId: string | null
   login: (credentials: Credentials) => Promise<void>
   logout: () => void
 }

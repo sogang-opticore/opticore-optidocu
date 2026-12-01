@@ -1,6 +1,6 @@
 # 팀원 서버 워크스페이스 사용안내
 
-2026-11-26 기준입니다. **다섯 명 모두 `ubuntu` 계정으로 서버에 접속하고, 각자 폴더의 독립 Git 저장소에서 작업합니다.** 기존 서버 접속키와 서버의 개인별 GitHub 키는 유지했습니다. 저장소·Git 작성자·GitHub 인증키·443 포트 설정과 개인 개발 환경은 준비돼 있으므로 `git init`이나 `clone`을 다시 할 필요가 없습니다. **새 SSH 접속에서는 DeepSeek 키가 자동으로 로드됩니다.**
+**공동 개발 작업은 `ubuntu` 계정의 개인별 저장소에서 합니다. 운영 웹에는 개인 SSH 계정으로 접속합니다.** 기존 서버 접속키와 서버의 개인별 GitHub 키는 유지했습니다. 저장소·Git 작성자·GitHub 인증키·443 포트 설정과 개인 개발 환경은 준비돼 있으므로 `git init`이나 `clone`을 다시 할 필요가 없습니다. **새 SSH 접속에서는 DeepSeek 키가 자동으로 로드됩니다.**
 
 이 문서의 **내 PC**는 본인의 노트북·데스크톱 터미널, **서버**는 SSH 로그인한 뒤의 터미널입니다. 예시 폴더는 `jiwoo`이며 아래 표에서 본인 폴더와 포트를 찾아 바꿉니다. 프로젝트 소개는 [README](../README.md), 협업 규칙은 [CONTRIBUTING](../CONTRIBUTING.md)을 따릅니다.
 
@@ -46,7 +46,7 @@ SHA256:CfWJfNsDa1pAskbTfG5CX0Kh0uaBDtoSFxnbVNEvaaA
 | 지상원 | `sangwon` | `optidocu_dev_sangwon` | `18400`~`18409` |
 | 박찬영 | `chanyoung` | `optidocu_dev_chanyoung` | `18500`~`18509` |
 
-로그인 계정은 모두 `ubuntu`이므로 `~`는 `/home/ubuntu`입니다. 위 폴더 이름은 서버 안에서 본인의 작업 공간을 구분하는 이름입니다.
+공동 개발 작업 계정에서 `~`는 `/home/ubuntu`입니다. 위 폴더 이름은 서버 안에서 본인의 작업 공간을 구분하는 이름입니다.
 
 ```text
 /home/ubuntu/team-workspaces/
@@ -72,7 +72,19 @@ SHA256:CfWJfNsDa1pAskbTfG5CX0Kh0uaBDtoSFxnbVNEvaaA
 
 각 저장소는 브랜치·수정 파일·staging·가상환경이 독립적입니다. 같은 `ubuntu` 계정을 쓰므로 파일·키·DB 설정과 기존 sudo 권한에는 함께 접근할 수 있습니다. 본인 폴더에서 작업하고 다른 사람의 설정이나 공용 계정의 전역 Git 설정을 변경하지 않습니다. `config/`와 `ssh/`는 저장소 밖에 두며 API 키·개인키·비밀번호·인증 파일을 Git에 추가하지 않습니다.
 
-### 제품 담당자 키 받기
+### 운영 웹에 개인 SSH 키로 접속하기
+
+내 PC에서 최신 `dev` 저장소 폴더를 열고 본인의 계정명으로 실행합니다. 아래는 지우의 예입니다.
+
+```bash
+python3 scripts/team_web.py jiwoo
+```
+
+Windows에서는 `py scripts/team_web.py jiwoo`를 사용합니다. 저장소가 없는 PC에서는 [실행 파일](https://github.com/sogang-opticore/opticore-optidocu/blob/dev/scripts/team_web.py)을 한 번 내려받아 해당 폴더에서 `python3 team_web.py jiwoo`를 실행해도 됩니다. Python 3과 OpenSSH 클라이언트가 필요합니다. SSH 키를 직접 지정하는 경우 명령 끝에 `-i ~/.ssh/본인_접속키`를 붙입니다. 첫 접속 때에는 1절의 호스트 지문을 확인합니다.
+
+기본 브라우저에서 본인의 RFQ 화면이 열립니다. 조직은 `회사 A / 금속부품`이며, 웹 오른쪽 위에 본인의 담당자 ID가 표시됩니다. 이 터미널을 열어 둔 채 사용하고 끝나면 `Ctrl+C`를 누릅니다. 세션은 최대 4시간이며 같은 명령으로 다시 접속할 수 있습니다. SSH에는 위 표의 영어 이름을 사용합니다. 운영 웹 접속은 개인 계정에 등록된 기존 서버 접속키로 인증합니다.
+
+### 수동 로그인용 담당자 키 받기
 
 `회사 A / 금속부품`에 발급된 담당자 키는 위 표의 **개인 Linux 계정**에 암호화해 둡니다. 각자 PC에서 자신의 서버 접속용 SSH 키로 암호문을 받고 `age`로 엽니다. 아래 예에서 계정과 SSH 키 경로를 본인 것으로 바꾸세요.
 

@@ -167,6 +167,8 @@ class RfqIntakeResponse(ResponseModel):
 
     id: UUID
     status: Literal["received"]
+    company: str | None = None
+    division: str | None = None
     customer: str | None
     customer_request_id: str | None
     customer_request_rev: str | None

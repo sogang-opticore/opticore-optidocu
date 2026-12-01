@@ -5,7 +5,7 @@ import { useMe, useSession } from '../sessionContext'
 
 export function Layout() {
   const me = useMe()
-  const { logout } = useSession()
+  const { logout, sshPopupId } = useSession()
   // On an RFQ's pages the chatbot window opens with that RFQ chosen.
   const onRfq = useMatch('/rfqs/:id/*')?.params.id
   const rfqId = onRfq && onRfq !== 'new' ? onRfq : null
@@ -23,7 +23,7 @@ export function Layout() {
             <button
               type="button"
               className="button-small button-ghost"
-              onClick={() => openChatbotWindow(rfqId)}
+              onClick={() => openChatbotWindow(rfqId, sshPopupId)}
               title={rfqId ? '이 RFQ를 고른 채 CHATBOT을 새 창으로 엽니다' : 'CHATBOT을 새 창으로 엽니다'}
             >
               ↗ 새 창

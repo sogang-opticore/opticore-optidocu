@@ -69,6 +69,24 @@ ssh -N -L 8000:127.0.0.1:8000 ubuntu@SERVER_HOST
 
 로컬 브라우저의 `http://127.0.0.1:8000/docs`로 접속한다. SSH의 키·포트·ProxyJump는 실제 발급된 접속 설정을 사용한다. API 토큰은 서버의 비밀 파일에서 사용자가 직접 확인하고 Swagger Authorize에 입력한다. 채팅·스크린샷·명령 로그에 토큰을 복사하지 않는다. `compose config`는 비밀 값이 출력될 수 있으므로 검사에는 `config --quiet`를 사용한다.
 
+## 운영 웹의 개인 SSH 로그인
+
+팀원의 실행 명령과 계정은 [서버 작업 안내](../../docs/SERVER_WORKSPACE.md#운영-웹에-개인-ssh-키로-접속하기)에 있습니다. API가 배포된 웹 빌드를 제공하고 개인 SSH 로컬 포워딩을 통해 접속합니다. 운영 API의 바인딩은 `127.0.0.1:8000`입니다.
+
+운영 서버의 개인 Linux 계정과 제품의 담당자 ID가 일치해야 합니다. SSH 서버는 해당 계정에 공개키 인증을 요구하며 로컬 포워딩을 허용해야 합니다. 호스트 서비스는 Unix 소켓의 커널 UID를 허용 목록과 대조합니다. 상시 관리자 권한을 가진 서버 운영자는 이 인증 경계 안에 있습니다.
+
+릴리스에는 `apps/web`에서 `npm ci && npm run build`로 생성한 `apps/web/dist/`를 포함합니다. 운영 서버에서 다음 파일과 디렉터리를 준비합니다.
+
+| 경로 | 내용 |
+| --- | --- |
+| `/usr/local/lib/optidocu/ssh_sessions.py` | 릴리스의 `src/optidocu/backend/ssh_sessions.py`, root 소유 0644 |
+| `/usr/local/bin/optidocu-web` | `deploy/aws/optidocu-web`, root 소유 0755 |
+| `/etc/systemd/system/optidocu-ssh-web.service` | 같은 이름의 배포 unit |
+| `/etc/optidocu/ssh-web.env` | root 소유 0600. `OPTIDOCU_SSH_WEB_USERS="hyunuk yusang jiwoo sangwon chanyoung"` |
+| `/opt/optidocu/runtime/artifacts/ssh-sessions/` | root 소유 0700. API와 서비스가 공유하는 로컬 디렉터리 |
+
+릴리스의 `artifacts`는 `/opt/optidocu/runtime/artifacts`를 가리킵니다. 기존 `/etc/optidocu/backend.env`에 `OPTIDOCU_WEB_DIST=/optidocu-web`, `OPTIDOCU_SSH_SESSION_DB=/optidocu-ssh-sessions/state.sqlite`를 지정합니다. `systemctl daemon-reload` 후 `systemctl enable --now optidocu-ssh-web.service`로 브로커를 시작하고 API를 배포합니다. 이후 브로커 코드 변경 시 호스트에 설치한 사본을 갱신하고 서비스를 재시작합니다. 배포 검증은 개인 SSH로 웹을 열어 담당자를 확인한 후 SSH 연결 종료와 함께 접근이 만료되는지 확인합니다.
+
 ## 운영과 복구
 
 ```bash

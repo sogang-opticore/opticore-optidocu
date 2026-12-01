@@ -62,6 +62,12 @@ class WorkflowStore:
         with closing(self.connect()) as db:
             return [json.loads(row[0]) for row in db.execute("SELECT data FROM workflow")]
 
+    def intake_scopes(self) -> dict[str, tuple[str, str]]:
+        """Read only ownership metadata for RFQs that predate intake scope binding."""
+        with closing(self.connect()) as db:
+            rows = db.execute("SELECT id, json_extract(data, '$.company'), json_extract(data, '$.division') FROM workflow")
+            return {key: (company, division) for key, company, division in rows}
+
     def mutate(self, key, expected, action, actor, inputs, authorize, run, trace):
         signature = hashlib.sha256(json.dumps([action, actor, inputs], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         with self.lock(key):

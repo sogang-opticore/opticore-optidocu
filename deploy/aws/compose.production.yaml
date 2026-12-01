@@ -37,7 +37,12 @@ services:
     stop_grace_period: 30s
     environment:
       OPTIDOCU_API_TOKEN: ${OPTIDOCU_API_TOKEN:?Set a nonempty OPTIDOCU_API_TOKEN}
+      OPTIDOCU_SSH_SESSION_DB: ${OPTIDOCU_SSH_SESSION_DB:-}
+      OPTIDOCU_WEB_DIST: ${OPTIDOCU_WEB_DIST:-}
       PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./artifacts/ssh-sessions:/optidocu-ssh-sessions
+      - ./apps/web/dist:/optidocu-web:ro
     healthcheck:
       test:
         - CMD

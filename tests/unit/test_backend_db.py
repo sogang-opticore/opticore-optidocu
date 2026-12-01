@@ -8,7 +8,9 @@ import subprocess
 import sys
 
 import pytest
+from alembic import command
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, select, text
 from sqlalchemy.dialects import postgresql
@@ -30,7 +32,7 @@ from optidocu.backend.db import (
 )
 
 
-HEAD_REVISION = "0002_rfq_intakes"
+HEAD_REVISION = "0003_rfq_intake_scope"
 
 
 @pytest.fixture
@@ -94,6 +96,27 @@ def test_migration_is_repeatable_and_matches_models(database, monkeypatch, tmp_p
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == HEAD_REVISION
         context = MigrationContext.configure(connection)
         assert compare_metadata(context, Base.metadata) == []
+
+
+def test_intake_scope_upgrade_preserves_legacy_rows_and_downgrade_protects_bindings(database):
+    config = Config()
+    config.set_main_option("script_location", str(Path(__file__).resolve().parents[2] / "migrations"))
+    with database.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "0002_rfq_intakes")
+        connection.execute(text(
+            "INSERT INTO rfq_intakes (id, status, note, received_at, created_at) "
+            "VALUES ('legacy', 'received', 'existing RFQ', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+        ))
+        command.upgrade(config, "head")
+        assert tuple(connection.execute(text("SELECT note, company, division FROM rfq_intakes")).one()) == (
+            "existing RFQ", None, None
+        )
+        connection.execute(text("UPDATE rfq_intakes SET company='A', division='Parts' WHERE id='legacy'"))
+        with pytest.raises(RuntimeError, match="RFQ 소속"):
+            command.downgrade(config, "0002_rfq_intakes")
+        assert tuple(connection.execute(text("SELECT company, division FROM rfq_intakes")).one()) == ("A", "Parts")
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == HEAD_REVISION
 
 
 def test_foreign_keys_are_enforced(database):

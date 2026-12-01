@@ -4078,6 +4078,30 @@
             "maxLength": 10000,
             "title": "Note",
             "default": ""
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division"
           }
         },
         "type": "object",
@@ -6657,6 +6681,22 @@
           "max_sentences": {
             "type": "integer",
             "title": "Max Sentences"
+          },
+          "mixed_seats": {
+            "type": "integer",
+            "title": "Mixed Seats"
+          },
+          "budget_chars": {
+            "type": "integer",
+            "title": "Budget Chars"
+          },
+          "selector": {
+            "type": "string",
+            "title": "Selector"
+          },
+          "mixed_queries": {
+            "type": "string",
+            "title": "Mixed Queries"
           }
         },
         "additionalProperties": false,
@@ -6667,7 +6707,11 @@
           "rfq",
           "both",
           "default_scope",
-          "max_sentences"
+          "max_sentences",
+          "mixed_seats",
+          "budget_chars",
+          "selector",
+          "mixed_queries"
         ],
         "title": "QaSettingsView"
       },
@@ -7173,6 +7217,28 @@
             "type": "string",
             "const": "received",
             "title": "Status"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "division": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division"
           },
           "customer": {
             "anyOf": [
