@@ -1,80 +1,86 @@
 # OptiDocu
 
-**근거로 쓰고, 빠짐없이 답한다.**
+**제조업 RFQ 검토·회신 지원 시스템** · 서강대학교 2026학년도 2학기 산학 캡스톤디자인 · OptiCore
 
-Every Answer, With Evidence
+자동차 부품 공급사가 고객의 견적요청서(RFQ)를 받으면 영업 담당자는 메일·요구표·도면을 대조하고, 생산기술·품질·구매·생산계획 부서의 답을 모아 고객에게 회신합니다. OptiDocu는 이 업무를 **RFQ 검토·회신(A)** 과 **문서·업무 이력 질의응답(B)** 두 파이프라인으로 지원합니다. 담당자는 검토 화면에서 고객 요구와 부서 회신을 원문까지 추적하고, 같은 RFQ를 열어 둔 채 챗봇에서 관련 문서를 찾아볼 수 있습니다.
 
-OptiCore 팀의 2026학년도 2학기 산학 캡스톤 프로젝트입니다. 자동차 부품 공급사가 고객 RFQ를 검토하고 부서별 근거를 모아 응답 초안을 작성하며 누락·상충을 확인하도록 돕는 PoC를 준비합니다.
+## A · RFQ 검토와 회신
 
-첫 가상 업무 데이터의 제작·검수를 마쳤고, **공통 구조·문서 처리에 API·DB·단계 실행기를 연결한 개발 버전**을 제공합니다. 회사·과거 거래·기준시점 상태와 신규 RFQ 24건의 72개 시점별 입력·근거답안/채점후보를 공유합니다. 현재 실행기의 AI 단계는 고정 응답(stub)이며 실제 요구 추출·검색·생성·업무 점검, 웹 화면과 모델 성능평가는 남아 있습니다. [데이터 사용안내](datasets/automotive-rfq/README.md)와 [백엔드 실행 안내](docs/BACKEND.md)를 따릅니다.
-
-## 업무 환경과 현재 상태
-
-가상 회사 A는 고객 도면에 따라 소형 금속 브래킷·장착판을 생산하는 2차 협력사입니다. 고객 B는 전장모듈, C는 하네스·연결 어셈블리를 공급합니다. A의 영업은 생산기술·품질·구매·생산계획의 검토를 취합하고 승인된 조건을 고객에게 회신합니다. 일반 역량과 개별 거래에서 확인한 가격·납기·승인을 구분합니다.
-
-데이터는 2026-11-05 공유판 `AUTO-RFQ-2026-11-05-r1`, 구현 상태는 2026-11-18 기준입니다.
-
-| 구분 | 현재 상태 |
+| 단계 | 담당자가 화면에서 하는 일 |
 | --- | --- |
-| [회사 A 공통기준](datasets/automotive-rfq/company-a/README.md) | 기준6문서와 업무자료75개, 추가 기준시점 기록31개 공유 |
-| [과거 RFQ·처리 이력](datasets/automotive-rfq/authoring/case-index.md) | H01~H24의24사례·635파일 검토·공유. 업무상 미완 유지 |
-| [신규 RFQ](datasets/automotive-rfq/authoring/new-case-index.md) | 개발8·평가16의24요청·543파일, 각3시점의72입력 고정 |
-| [평가자료](datasets/automotive-rfq/evaluation/README.md) | 근거답안72세트·채점후보525항목 공유. 가중치·합격선 미합의 |
-| [현재 회사 상태](datasets/automotive-rfq/authoring/base-t0.md) | 9/30 문서관측·10/1 이월을 연결한 BASE-T0 검토 완료. 현물·승인 등 미확인 유지 |
-| 제품 구현 | 공통 구조 0.2·Markdown 문서 처리, API·저장·DB 작업 큐·워커·고정 응답 실행기. 실제 AI 연결·웹·모델 성능평가는 미완 |
+| A1 · 접수 | 메일(EML), 요구표(XLSX), 도면(SVG) 등 고객 원문을 등록합니다. 파일 형식에 따라 줄·쪽·셀·문단 위치를 보존하고, 읽을 수 없는 원문은 경고로 표시합니다. |
+| A2 · 요구 추출 | 회신이 필요한 요구와 원문 인용을 함께 확인합니다. 도면에 적힌 치수와 고객이 검사를 요청한 치수를 구별하고, 근거가 불분명한 항목은 검토 대기 목록에서 확인합니다. |
+| A3 · 부서 배정 | 과거 배정 사례를 참고해 제안된 질문과 주관·협조 부서를 검토합니다. 주관 담당자가 질문과 담당 부서를 수정·확정합니다. |
+| A4 · 부서 회신 | 각 부서가 배정된 질문에 대해 고객 원문, 적용할 사내 기준, 참고할 과거 회신을 확인하고 초안을 수정해 제출합니다. |
+| A5 · 취합과 승인 | 요구사항 대응표에서 미회신·상충 항목을 확인합니다. 해당 부서에 다시 묻거나 확인된 항목만 중간 회신에 담을 수 있습니다. 주관 담당자가 최종 회신을 승인하고 대응표와 회신을 Excel·Word로 내려받습니다. |
 
-공유 보관은 업무1,284개+양식27개, 총1,311파일입니다. 채택된 업무원문은1,272개이며 현재72패킷의 허용 합집합은1,009개입니다. 폴더 전체를 모델에 넣지 않습니다. **D05/E07은 계산 기반이 겹치는 관련군이므로 엄격한 독립 일반화 평가로 해석하지 않습니다.**
+예를 들어 고객이 적은 **도착 희망일**과 공급자가 확인한 **납기 확약일**은 별도로 다룹니다. 같은 시제품에 대해 두 부서가 서로 다른 수량을 확약하면 해당 답을 보류하고 양쪽에 재확인을 요청합니다. 고객에게 최종 회신을 보내는 일은 담당자가 수행합니다. [A 파이프라인 사양과 검증 사례](docs/A_PIPELINE_SPEC.md)
 
-공개 RFQ·매뉴얼·빈 양식의 보유 수는 완성된 거래 사례 수가 아닙니다. 합성 자료의 검증 결과는 실제 기업의 제조능력이나 업무 효과와 구분합니다.
+## B · 문서와 업무 이력에 묻기
 
-## 지원할 흐름
+| 검색 범위 | 질문 예시 | 답변 근거 |
+| --- | --- | --- |
+| 현재 RFQ | 이번 RFQ에서 고객이 요청한 포장 조건은 무엇인가요? | 선택한 RFQ의 고객 메일과 첨부. 부서 담당자는 자기 부서에 배정된 요구와 연결된 원문을 조회합니다. |
+| 과거 업무 이력 | 지난 5월에 고객 B가 보낸 RFQ는 어떤 건이었나요? | 등록된 접수·배정 기록, 부서 회신, 사내 기준. 고객·품번·기간별 사례 목록에는 해당 원문 줄을 연결합니다. |
+| 둘 다 | 이번 포장 요구는 과거 회신에서 합의한 조건과 어떻게 다른가요? | 두 검색기가 각각 근거를 찾습니다. 이번 요구와 과거 조건의 출처를 구분해 비교합니다. |
 
-RFQ와 첨부 확인 → 요구사항·담당 기능 정리 → 적용 가능한 회사 기준·과거 이력 검색 → 부서 회신과 미확인 사항 취합 → 근거가 연결된 응답 초안 → 누락·상충·개정·승인 상태 검토를 목표로 합니다.
+검색은 다국어 E5 임베딩, BM25 키워드 검색, 품번·도면번호 일치 순위를 RRF로 결합합니다. 선별한 문장을 바탕으로 답을 생성한 뒤 수치·식별번호를 인용과 대조합니다. 화면에서 답 문장에 붙은 번호를 누르면 근거 문장과 주변 문맥을 읽을 수 있습니다. 뒷받침할 문장이 없으면 ‘근거 부족’으로 표시합니다. [B 파이프라인과 검색 설정](docs/B_PIPELINE.md)
 
-승인된 산출표의 금액·조건을 인용할 수 있지만 모델이 공정시간·수율·마진을 정해 판매가격이나 납기를 확약하지 않습니다. 자동 견적 결정·생산 스케줄러·OCR·PMS 실연동·운영 배포는 현재 구현 범위에 넣지 않습니다. PMS 설계안은 보류하며 최종 기능·입출력 형식·평가 수치는 [요구사항](docs/REQUIREMENTS.md)과 [설계 결정](docs/DECISIONS.md)의 상태를 따릅니다.
+## 데이터와 평가
 
-## 저장소 안내
+자동차 부품 공급사 한 곳과 고객사 두 곳의 업무를 가정해 팀이 작성한 합성 데이터입니다. 각 판단 시점에 열람할 수 있는 문서만 입력에 포함하며, 참고답안은 채점에 사용합니다. [데이터 구성과 사용 범위](datasets/automotive-rfq/README.md)
 
-| 위치 | 역할 |
+| 평가 대상 | 구성과 확인 결과 |
 | --- | --- |
-| [datasets/](datasets/README.md) | 직접 작성·검토한 가상 회사·RFQ·이력·평가자료의 공유 원본 |
-| [data/](data/README.md) | 공개 참고 원본과 로컬 변환본. 원본 파일은 Git 제외 |
-| [artifacts/](artifacts/README.md) | 임시 초안·색인·실행 결과와 발표자료 등 로컬 산출물 |
-| `src/optidocu/` | 공통 구조·문서 처리, `backend` API·저장·워커, `pipeline` 단계 실행기와 고정 응답 |
-| [configs/](configs/README.md) · [prompts/](prompts/README.md) · [scripts/](scripts/README.md) | 설정·프롬프트 관리 기준과 `demo_backend.py` 개발 시연 |
-| [experiments/](experiments/README.md) · `tests/` | 실험 재현과 기능 검증의 관리 기준 |
-| [docs/](docs/ARCHITECTURE.md) · `.github/` | 프로젝트 기준 문서와 협업 양식 |
+| A · RFQ 검토·회신 | 과거 이력 24건과 별도로 신규 RFQ 24건(개발 8건·평가 16건)을 구성했습니다. 신규 건마다 접수·부서 회신 취합·고객 제출 직전의 세 시점에 대해 참고답안 **72세트**, 채점 후보 **525항목**을 마련했습니다. [평가 기준](datasets/automotive-rfq/evaluation/README.md) |
+| A · 부서 회신 상충 | 합성 회신 24쌍을 재생한 실험에서 같은 조건의 수량 충돌 **9쌍 중 8쌍**을 검출했습니다. 충돌이 없는 15쌍에서는 오탐이 없었습니다. [사례와 채점 방법](experiments/a-pipeline/a5/README.md) |
+| B · 근거 기반 답변 | 개발·검증 각 150문항이며, 각 세트에 현재 RFQ·과거 이력·혼합 질문이 50개씩 있습니다. 검색 설정을 조정한 **개발셋**에서 DeepSeek Flash가 모든 필수 사실을 맞힌 답은 **120/150**이었습니다. 현재 RFQ 48/50, 과거 이력 41/50, 혼합 31/50입니다. [개발셋 측정 기록](https://github.com/sogang-opticore/opticore-optidocu/blob/f57a4932f9e7766bfec8a477280bf5efd9c65952/experiments/b-retrieval/results/final-fix/development.md) · [검증셋 실험](experiments/b-retrieval/README.md) |
 
-API는 `src/optidocu/backend/`에서 실행합니다. Swagger로 API를 확인할 수 있습니다. 검토 화면은 `apps/web/`에서 개발 중입니다([화면 안내](apps/web/README.md)). [백엔드 안내](docs/BACKEND.md)에 입력 범위와 실행 방법, [AWS 배포 안내](deploy/aws/README.md)에 개발 서버 운영 절차를 정리했습니다. 현재 API는 D01–D08의 고정 개발 패킷을 실행합니다. 신규 RFQ는 접수 기록으로 저장만 하며 분석은 아직 지원하지 않습니다.
+## 로컬 실행
 
-## 개발 환경 준비
+### 모델 키 없이 백엔드 확인
 
-- [AI팀 인계 · A2 개발 8건 결과와 후속 작업](docs/AI_HANDOFF.md)
-- [개발 RFQ 8건 개인 복사·테스트](docs/DEV8.md)
-
-Python 3.11 이상과 `src` 패키징을 사용합니다. 코어만 설치하려면 아래 절차를 사용합니다.
+저장소 루트에서 Python 3.11 이상으로 실행합니다. D01 샘플의 접수·취합·제출 전 세 시점을 고정 응답으로 실행해 SQLite 저장과 담당자 수정본 기록을 확인합니다.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-cp .env.example .env
-```
-
-백엔드와 테스트 의존성을 추가하면 로컬 SQLite로 고정 응답 시연과 테스트를 실행할 수 있습니다.
-
-```bash
 python -m pip install -e '.[backend,test]'
 python scripts/demo_backend.py
-python -m pytest -q tests/unit tests/integration
 ```
 
-시연은 D01의 세 판단 시점을 실행하고 `artifacts/backend-demo/run-*/`에 결과를 남깁니다. 실제 LLM 호출은 없습니다. API·워커와 PostgreSQL 설정은 [백엔드 안내](docs/BACKEND.md)를 참고합니다. `.env`는 Git에서 제외하며 백엔드는 환경변수를 직접 읽고 `.env`를 자동 로드하지 않습니다.
+완료되면 터미널에 `"status": "succeeded"`와 `"stages": 3`이 표시됩니다. 함께 출력되는 `demo-report.json` 경로에서 단계별 결과를 확인할 수 있습니다.
 
-## 협업과 기준 문서
+### 웹에서 RFQ 검토와 챗봇 실행
 
-`main`을 통합 기준으로 기능은 `feature/<topic>`, 수정은 `fix/<topic>`에서 진행합니다. 직접 push 대신 PR을 작성하고 팀원 1명 이상 승인 후 병합합니다. 커밋은 `feat:`, `fix:`, `docs:`, `refactor:`, `test:` 형식을 사용하며 이슈에 담당·완료 조건·기한을 기록합니다.
+위 가상환경에 검색 런타임을 추가합니다. 저장소 루트의 `.env`는 처음 설정할 때 예시 파일에서 복사합니다.
 
-[서버 작업 공간·접속 안내](docs/SERVER_WORKSPACE.md) · [기여 방법](CONTRIBUTING.md) · [자료 관리](docs/DATA_POLICY.md) · [평가 계획](docs/EVALUATION.md) · [진행 단계](docs/ROADMAP.md) · [공개 참고자료](data/public-reference/automotive/README.md)
+```bash
+python -m pip install -r requirements-a-search.txt
+cp -n .env.example .env
+```
 
-2026-09-30의 [프로젝트 착수 문서 및 킥오프 회의록](https://docs.google.com/document/d/1svYmLZ2dlCQsKx3e27QojTLFXGoIicoP/edit)은 초기 제안의 출처입니다. 당시 RFP 1종·과거 문서 30~50건과 일정은 현재 데이터 제작 범위나 진척을 뜻하지 않습니다. 원문과 서명·학번은 저장소에 복제하지 않습니다.
+1. 조직 설정에 회사·사업부·담당자 키를 등록하고, 다국어 E5 모델 파일을 준비합니다. 시연 데이터는 회사 `A`, 사업부 `금속부품`을 사용합니다. [조직 설정 예시](docs/A_PIPELINE.md) · [모델 파일과 기본 경로](apps/web/README.md)
+2. 로컬에서 실행 중인 Ollama 모델을 연결하거나, `.env`에 외부 API 공급자와 키를 설정합니다. B의 로컬 리랭커를 추가하면 후보 문장을 다시 정렬합니다. 리랭커가 없을 때는 결합 순위를 사용합니다. [LLM 연결](docs/LLM.md) · [검색 설정](docs/B_PIPELINE.md)
+3. 아래 명령으로 준비 상태를 확인합니다. 이력 색인이 없으면 스크립트가 출력하는 `register-history` 명령으로 시연 이력을 등록한 뒤 API를 시작합니다.
+
+```bash
+scripts/dev_local.sh --check
+scripts/dev_local.sh
+```
+
+별도 터미널에서 Node.js 22.12 이상으로 웹을 실행합니다.
+
+```bash
+cd apps/web
+npm ci
+npm run dev
+```
+
+[검토 화면](http://localhost:5173)에서 주관 담당자로 로그인한 뒤 **새 RFQ 접수**로 시작합니다. 시연에는 [D01 고객 요청서](datasets/automotive-rfq/rfqs/D01/rfq.md)를 사용할 수 있습니다. API 명세는 백엔드의 [Swagger UI](http://127.0.0.1:8000/docs)에서 확인할 수 있습니다.
+
+## 개발 문서
+
+- [개발 RFQ 8건으로 테스트하기](docs/DEV8.md) · [실험 재현 안내](experiments/README.md)
+- [웹 화면과 역할별 기능](apps/web/README.md) · [고정 패킷 실행기와 DB 워커](docs/BACKEND.md)
+- [AWS 배포](deploy/aws/README.md) · [서버 작업 공간](docs/SERVER_WORKSPACE.md) · [자료 관리 기준](docs/DATA_POLICY.md)
