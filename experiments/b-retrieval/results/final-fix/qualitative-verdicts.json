@@ -1,0 +1,154 @@
+[
+  {
+    "id": "Q1",
+    "view_label": "B",
+    "winner": "frozen",
+    "raw_verdict": "{\n  \"A_assessment\": \"답 A는 질문에 정확하게 답변하며, 과거 사례에서 확인된 빈도와 일치합니다. 답변은 문서에서 직접 인용되어 신뢰성이 높습니다.\",\n  \"B_assessment\": \"답 B는 과거 사례에서 확인된 빈도를 제시하지만, 질문이 요구한 검토 과정에 대한 세부 정보는 부족합니다. 또한, 빈도는 특정 사례의 수로만 판단되므로 전체적인 검토 절차를 명확히 하지 못합니다.\",\n  \"winner\": \"A\",\n  \"rationale\": \"답 A는 질문에 대한 답변이 완전하며, 인용된 문서에서 확인된 빈도와 일치합니다. 반면, 답 B는 빈도를 제시하지만, 검토 과정에 대한 세부 정보가 부족하여 완전성을 떨어뜨립니다.\"\n}",
+    "elapsed_s": 30.86,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 7371,
+          "completion_tokens": 218,
+          "total_tokens": 7589
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "view_label": "B",
+    "winner": "tie",
+    "raw_verdict": "{\n  \"A_assessment\": \"A의 답변은 고객 C가 검사와 품질에 대한 요구를 자주 했다는 점을 명확히 서술했지만, 인용한 문서는 고객 C의 요구가 명확히 확인되지 않는 문서입니다. 고객 C의 요구가 명시된 문서는 인용된 문서 중 하나도 확인되지 않았습니다.\",\n  \"B_assessment\": \"B의 답변은 고객 C의 RFQ 접수 이력이 12건이라는 점을 명확히 서술했으며, 이 중 6건에서 검사와 품질 관련 표현이 확인되었습니다. 그러나 B의 답변은 고객 C의 요구가 명시된 문서를 인용하지 않았습니다.\",\n  \"winner\": \"tie\",\n  \"rationale\": \"A와 B의 답변은 모두 고객 C가 검사와 품질에 대한 요구를 자주 했다는 점을 서술했지만, 인용한 문서는 고객 C의 요구가 명시된 문서가 아닙니다. 따라서 두 답변은 같은 수준으로 평가됩니다.\"\n}",
+    "elapsed_s": 33.66,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 6036,
+          "completion_tokens": 243,
+          "total_tokens": 6279
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "view_label": "A",
+    "winner": "tie",
+    "raw_verdict": "{\n  \"A_assessment\": \"A의 답변은 질문에 정확하게 답하였으며, B-EM110을 다룬 과거 요청 사례를 6건 확인하였습니다. 원문에서 요청 번호, 대상, 요청 행 등을 명확히 확인할 수 있습니다.\",\n  \"B_assessment\": \"B의 답변도 질문에 정확하게 답하였으며, B-EM110을 다룬 과거 요청 사례를 3건 확인하였습니다. 원문에서 요청 번호, 대상, 요청 행 등을 명확히 확인할 수 있습니다.\",\n  \"winner\": \"tie\",\n  \"rationale\": \"A와 B의 답변 모두 질문에 정확하게 답하였으며, B-EM110을 다룬 과거 요청 사례를 확인하였습니다. A는 6건, B는 3건의 사례를 확인하였으나, 둘 다 질문에 필요한 정보를 제공하였기 때문에 동점으로 평가합니다.\"\n}",
+    "elapsed_s": 23.46,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 5901,
+          "completion_tokens": 217,
+          "total_tokens": 6118
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "view_label": "A",
+    "winner": "neither",
+    "raw_verdict": "{\n  \"A_assessment\": \"답변이 질문에 충분히 대답하지 못했다. C-HB110의 RFQ 접수는 확인되었으나, 고객 발주 여부는 명확히 확인되지 않았다. 근거는 RFQ 접수만으로는 고객 발주 여부를 판단할 수 없다는 점이다.\",\n  \"B_assessment\": \"답변이 질문에 대답하지 못했다. 관련 사내 문서와 과거 RFQ 이력에서 이 질문에 대한 답변을 찾을 수 없었다.\",\n  \"winner\": \"neither\",\n  \"rationale\": \"두 답 모두 질문에 완전히 대답하지 못했다. A는 RFQ 접수 확인이 있었으나 고객 발주 여부는 명확히 확인되지 않았다. B는 근거가 부족하여 답변을 찾지 못했다. 따라서 두 답 모두 완전성을 갖추지 못했으므로 neither를 선택한다.\"\n}",
+    "elapsed_s": 18.41,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 5119,
+          "completion_tokens": 215,
+          "total_tokens": 5334
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "view_label": "B",
+    "winner": "views",
+    "raw_verdict": "{\n  \"A_assessment\": \"답변이 부족하거나 부적절합니다. 질문에 대한 근거가 부족하여 답변을 제공할 수 없습니다.\",\n  \"B_assessment\": \"답변이 충분하며 정확합니다. 질문에 대한 근거를 제시하고, 문서 위치를 명확히 지정했습니다.\",\n  \"winner\": \"B\",\n  \"rationale\": \"B의 답변은 질문에 대한 충분한 근거를 제공하며, 문서 위치를 명확히 지정하여 답변이 정확합니다. 반면 A는 관련 사내 문서와 과거 RFQ 이력에서 답변을 찾지 못했음을 인정하고 있어, B가 더 우수한 답변입니다.\"\n}",
+    "elapsed_s": 17.05,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 5017,
+          "completion_tokens": 160,
+          "total_tokens": 5177
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "view_label": "A",
+    "winner": "frozen",
+    "raw_verdict": "{\n  \"A_assessment\": \"A의 답변은 B 고객의 RFQ 접수 이력이 12건이라는 사실을 제시했지만, 납기와 물류 관련 표현이 확인된 사례는 9건으로, 전체의 75%에 불과하다. 이는 B 고객의 모든 요청에 대해 같은 납기를 보장할 수 없다는 것을 시사한다. A는 반복된 접수 항목을 인용했지만, 건별 조건이 다르다는 점을 명확히 하지 않았다.\",\n  \"B_assessment\": \"B의 답변은 B 고객의 RFQ 접수 이력이 12건이라는 사실을 제시했으며, 건별 조건이 다르므로 같은 납기가 보장되지 않는다는 점을 명확히 했다. 이 답변은 건별 조건의 차이를 고려하여 B 고객의 모든 요청에 대해 같은 납기를 보장할 수 없다는 결론을 내렸다.\",\n  \"winner\": \"B\",\n  \"rationale\": \"B의 답변은 건별 조건의 차이를 명확히 언급하여 B 고객의 모든 요청에 대해 같은 납기를 보장할 수 없다는 점을 잘 설명했다. 반면 A는 납기와 물류 관련 표현이 확인된 사례가 9건이라는 점을 제시했지만, 건별 조건의 차이를 명확히 하지 않았다.\"\n}",
+    "elapsed_s": 25.08,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 6138,
+          "completion_tokens": 321,
+          "total_tokens": 6459
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q7",
+    "view_label": "B",
+    "winner": "tie",
+    "raw_verdict": "{\n  \"A_assessment\": \"답변은 질문에 정확하게 대답하지만, 원문에서 Z-QQ999와 관련된 고객 발주 사례를 찾지 못했음을 명확히 하지 않았습니다.\",\n  \"B_assessment\": \"답변은 질문에 정확하게 대답하지만, 원문에서 Z-QQ999와 관련된 고객 발주 사례를 찾지 못했음을 명확히 하지 않았습니다.\",\n  \"winner\": \"tie\",\n  \"rationale\": \"두 답 모두 질문에 대한 정보를 제공했지만, 원문에서 Z-QQ999와 관련된 고객 발주 사례를 찾지 못했음을 명확히 하지 않았습니다. 따라서 두 답은 같은 수준으로 평가됩니다.\"\n}",
+    "elapsed_s": 24.82,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 7263,
+          "completion_tokens": 174,
+          "total_tokens": 7437
+        }
+      }
+    ]
+  },
+  {
+    "id": "Q8",
+    "view_label": "A",
+    "winner": "neither",
+    "raw_verdict": "{\n  \"A_assessment\": \"neither\",\n  \"B_assessment\": \"neither\",\n  \"winner\": \"neither\",\n  \"rationale\": \"두 답 모두 관련 사내 문서 및 과거 RFQ 이력에서 질문에 대한 충분한 근거를 찾지 못했으며, 질문이 요청하지 않은 주제 목록이나 무관한 사례를 포함하고 있지 않으므로 완전성을 판단할 수 없습니다.\"\n}",
+    "elapsed_s": 13.79,
+    "model": "qwen2.5:latest",
+    "resolved_model": "qwen2.5:latest",
+    "calls": [
+      {
+        "status": "ok",
+        "usage": {
+          "prompt_tokens": 4508,
+          "completion_tokens": 101,
+          "total_tokens": 4609
+        }
+      }
+    ]
+  }
+]
