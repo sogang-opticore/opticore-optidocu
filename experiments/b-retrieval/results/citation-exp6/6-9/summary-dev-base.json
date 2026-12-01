@@ -1,0 +1,93 @@
+{
+  "dev_questions": 150,
+  "dev_sha256": "c8bb0968da5525be9fcd7b73e20fcc4ccbadfae9cea2268afbdaa61cf420e6ad",
+  "drop_reasons": {
+    "질문과 관계없는 근거 문장입니다.": 19,
+    "근거 문장에 없는 수치": 2,
+    "근거 문장에 없는 번호": 9
+  },
+  "perfect": 120,
+  "perfect_by_mode": {
+    "history": 40,
+    "current": 48,
+    "mixed": 32
+  },
+  "facts": {
+    "맞음": 180,
+    "빠짐": 25,
+    "틀림": 8
+  },
+  "status": {
+    "answered": 140,
+    "insufficient_evidence": 4,
+    "premise_conflict": 6
+  },
+  "product_check": true,
+  "options": {
+    "expand_query": true,
+    "relevance_gate": true
+  },
+  "settings": {
+    "history": {
+      "top_k": 6,
+      "rrf_k": 20,
+      "dense_weight": 1.0,
+      "sparse_weight": 2.0,
+      "code_weight": 1.0,
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "table_atomic": false,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": true,
+      "header_chunks": 0
+    },
+    "rfq": {
+      "top_k": 6,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "table_atomic": true,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": true,
+      "header_chunks": 0
+    },
+    "both": {
+      "history_top_k": 3,
+      "rfq_top_k": 6
+    },
+    "default_scope": "rfq",
+    "max_sentences": 10,
+    "mixed_seats": 18,
+    "budget_chars": 1920,
+    "selector": "rerank12",
+    "mixed_queries": "decompose"
+  },
+  "effective_selector": {
+    "rerank12": 150
+  },
+  "api_model": "deepseek-flash",
+  "api_attempts": {
+    "B.answer": 50,
+    "B.answer.both": 49,
+    "B.answer.rfq": 49,
+    "eval.judge": 144
+  },
+  "usage": {
+    "prompt_tokens": 581335,
+    "completion_tokens": 39219,
+    "total_tokens": 620554
+  },
+  "answer_reuses": 2,
+  "judge_reuses": 2,
+  "unreadable": [],
+  "duration_s": 184.0,
+  "product_ms_p50_p95": [
+    2046.0,
+    4022
+  ]
+}
