@@ -375,6 +375,8 @@ def test_compressed_records_keep_values_written_after_code_like_heads():
     assert A.numbers("11:20∼12:00,15:40") == {"11", "20", "12", "0", "15", "40"}   # 쉼표는 세 자리씩 끊길 때만 천 단위
     assert A.numbers("1,000+1,000 · 40,000원") == {"1000", "40000"}
     assert A.evidence_numbers("4월4일DB/FIN11:20∼12:00") >= {"4", "11", "20", "12", "0"}   # 머리 뒤에 붙은 시각
+    assert A.evidence_numbers("4홀 PIN6.40/6.60 각 15/15") >= {"6.4", "6.6"}       # 식별자 안의 소수
+    assert "4.18" not in A.evidence_numbers("발행 2025.04.18") and "2" not in A.evidence_numbers("Rev.2")   # 날짜 · 개정은 아니다
     provided = {"S1": {"text": "4월15일 최종QA18분·PK50분. DB추가격리0.15:56–16:06 QA접촉10분.", "source": ""}}
     kept, dropped = A.verify([A.Finding(sentence_ids=["S1"], text="포장은 50분, 디버링 추가 격리는 0개였다.")], provided)
     assert kept and not dropped

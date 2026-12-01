@@ -234,6 +234,8 @@ _UNIT_VALUE = re.compile(r"[A-Za-z]+(" + _NUMBER.pattern + r")(?=\s*(?:분|초|�
                          r"kg|g|mm|cm|μm|um|h|N|t|EA|ea|pcs)(?![A-Za-z]))")
 _CLOCK_VALUE = re.compile(r"[A-Za-z]+(\d{1,2})(?=:\d{2}(?!\d))")
 _DECIMAL_TIME = re.compile(r"(?<![\d.])(\d+)\.([01]?\d|2[0-3])(?=:[0-5]\d(?!\d))")
+# 식별자 안의 소수(「PIN6.40/6.60」) — 식별자 번호에는 소수점을 쓰지 않는다.
+_DECIMAL_VALUE = re.compile(r"[A-Za-z]+(\d+\.\d+)(?![\d.])")
 
 
 def evidence_numbers(text: str) -> set[str]:
@@ -241,6 +243,7 @@ def evidence_numbers(text: str) -> set[str]:
     text = _UNIT_VALUE.sub(r" \1", unicodedata.normalize("NFKC", text))
     text = _CLOCK_VALUE.sub(r" \1", text)
     text = _DECIMAL_TIME.sub(r"\1 \2", text)
+    text = _DECIMAL_VALUE.sub(r" \1", text)
     return numbers(text)
 
 
