@@ -62,10 +62,10 @@ def service(tmp_path, monkeypatch):
     monkeypatch.setenv("OPTIDOCU_LLM_BASE_URL", f"http://127.0.0.1:{server.server_address[1]}/v1")
     config = tmp_path / "directory.json"
     config.write_text(json.dumps({
-        "scopes": [{"company": "가상전자", "division": "모듈", "owner": "owner",
+        "scopes": [{"company": "가상전자", "division": "모듈", "owner": "owner", "owners": ["peer"],
                     "departments": {"품질팀": ["qa"], "구매팀": ["buyer"]}},
                    {"company": "다른회사", "division": "모듈", "owner": "other", "departments": {}}],
-        "actor_tokens": {hashlib.sha256(s.encode()).hexdigest(): s for s in ("owner", "qa", "buyer", "other")}}))
+        "actor_tokens": {hashlib.sha256(s.encode()).hexdigest(): s for s in ("owner", "peer", "qa", "buyer", "other")}}))
     monkeypatch.setenv("OPTIDOCU_A_DIRECTORY", str(config))
     root = (tmp_path / "storage").resolve()
     settings = Settings(tmp_path, root, f"sqlite:///{root / 'state.db'}", api_token="web")
@@ -152,32 +152,33 @@ def test_current_rfq_scope_follows_workflow_visibility(service):
     assert ask(client, "owner", question="x", rfq_id="22222222-2222-2222-2222-222222222222").status_code == 404
 
 
-def test_three_scopes_search_separate_sources(service):
+@pytest.mark.parametrize("owner", ["owner", "peer"])
+def test_three_scopes_search_separate_sources(service, owner):
     client, settings, seen = service
     workflow(settings, sources=[source("c1", "포장은 박스당 50개로 납품해 주세요.", "A3:B3"),
                                 source("c2", "회신 기한은 12월 10일입니다.", "A5:B5")])
-    assert ask(client, "owner", question="x", scope="rfq").status_code == 422           # RFQ 없이 현재 RFQ 범위는 못 고른다
-    assert ask(client, "owner", question="x", scope="both").status_code == 422
-    assert ask(client, "owner", question="x", scope="everything", rfq_id=RFQ).status_code == 422
+    assert ask(client, owner, question="x", scope="rfq").status_code == 422           # RFQ 없이 현재 RFQ 범위는 못 고른다
+    assert ask(client, owner, question="x", scope="both").status_code == 422
+    assert ask(client, owner, question="x", scope="everything", rfq_id=RFQ).status_code == 422
     # ① 과거 업무 이력만 — RFQ 를 골라도 현재 RFQ 원문은 넘기지 않는다
-    history = ask(client, "owner", question="초도품 치수검사 시편은 몇 개인가요?", rfq_id=RFQ, scope="history").json()
+    history = ask(client, owner, question="초도품 치수검사 시편은 몇 개인가요?", rfq_id=RFQ, scope="history").json()
     assert history["scope"] == "history" and history["status"] == "answered"
     assert all(c["origin"] == "history" for c in history["citations"])
     stage, payload = seen[-1]
     assert stage == "B_answer" and "current_rfq" not in payload and "박스당" not in json.dumps(payload, ensure_ascii=False)
     # ③ 현재 RFQ 만 — 과거 업무 이력은 넘기지 않는다. 주관 담당은 원문 전체에서 찾는다
-    rfq = ask(client, "owner", question="포장은 박스당 몇 개인가요?", rfq_id=RFQ, scope="rfq").json()
+    rfq = ask(client, owner, question="포장은 박스당 몇 개인가요?", rfq_id=RFQ, scope="rfq").json()
     assert rfq["status"] == "answered" and [c["origin"] for c in rfq["citations"]] == ["current_rfq"]
     assert rfq["citations"][0]["document_id"] == "doc-1" and rfq["citations"][0]["origins"][0]["cells"] == "A3:B3"
     stage, payload = seen[-1]
     assert stage == "B_answer_rfq" and "history" not in payload and "시편" not in json.dumps(payload, ensure_ascii=False)
-    deadline = ask(client, "owner", question="회신 기한은 언제인가요?", rfq_id=RFQ, scope="rfq").json()
+    deadline = ask(client, owner, question="회신 기한은 언제인가요?", rfq_id=RFQ, scope="rfq").json()
     assert any("회신 기한" in r["text"] for r in deadline["retrieved"])
     # 부서 담당은 자기에게 배정된 고객 요구가 인용한 조각(c1)만 — 배정 밖 조각(c2)은 검색되지 않는다
     buyer = ask(client, "buyer", question="회신 기한은 언제인가요?", rfq_id=RFQ, scope="rfq").json()
     assert not any("회신 기한" in r["text"] for r in buyer["retrieved"])
     # ② 둘 다 — 따로 찾아 출처별 묶음으로 넘기고, 인용마다 출처가 남는다
-    both = ask(client, "owner", question="초도품 시편과 포장 박스 기준은?", rfq_id=RFQ, scope="both").json()
+    both = ask(client, owner, question="초도품 시편과 포장 박스 기준은?", rfq_id=RFQ, scope="both").json()
     stage, payload = seen[-1]
     assert stage == "B_answer_both" and all(s["id"].startswith("R") for s in payload["current_rfq"]["sentences"])
     assert payload["history"]["sentences"] and all(s["id"].startswith("H") for s in payload["history"]["sentences"])

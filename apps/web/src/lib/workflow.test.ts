@@ -1,5 +1,8 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Draft, Question, Report, Submission, WorkflowView } from '../api/types'
+import { Replies } from '../pages/review/Replies'
 import {
   casesUsed,
   decisionFor,
@@ -129,6 +132,26 @@ const view = (extra: Partial<WorkflowView>): WorkflowView =>
   ({ questions: [confirmed], drafts: [], submissions: [], requeries: [], ...extra }) as WorkflowView
 
 describe('A4 department tasks', () => {
+  it('shows reply actions per department even when the member is also an owner', () => {
+    const current = view({ drafts: [draft('품질', { draft_text: '검토 완료' })] })
+    const runner = { busy: null, run: async () => true }
+    const render = (owner: boolean, myDepartments: string[]) =>
+      renderToStaticMarkup(createElement(Replies, { view: current, runner, owner, myDepartments }))
+
+    const qualityOwner = render(true, ['품질'])
+    expect(qualityOwner).toContain('회신 제출')
+    expect(qualityOwner).not.toContain('초안 만들기')
+    const buyingOwner = render(true, ['구매'])
+    expect(buyingOwner).toContain('초안 만들기')
+    expect(buyingOwner).not.toContain('회신 제출')
+    const ownerOnly = render(true, [])
+    expect(ownerOnly).not.toContain('<button')
+    expect(ownerOnly).toContain('구매')
+    const qualityMember = render(false, ['품질'])
+    expect(qualityMember).toContain('회신 제출')
+    expect(qualityMember).not.toContain('구매')
+  })
+
   it('gives each department only the points it answers', () => {
     const tasks = replyTasks(view({}), ['품질', '구매'])
     expect(tasks.map((t) => [t.department, t.points.map((p) => p.point_id), t.draftPoint])).toEqual([

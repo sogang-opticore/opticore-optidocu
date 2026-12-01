@@ -166,7 +166,7 @@ class Workflows(BaseModel):
 
 
 def _access(scope, actor):
-    return actor == scope["owner"], [d for d, members in scope["departments"].items() if actor in members]
+    return actor in scope["owners"], [d for d, members in scope["departments"].items() if actor in members]
 
 
 def _pending_replies(state, departments):
@@ -255,7 +255,7 @@ def _view(state, scope, actor):
              "drafts": [{**row, "sources": [{**src, "use_label": a4.source_use(src)}
                                             for src in row.get("sources", [])]} for row in state["drafts"]],
              "submissions": [present_submission(row) for row in state["submissions"]]}
-    if actor == scope["owner"]:
+    if actor in scope["owners"]:
         sources = {s["chunk_id"]: s for s in state["sources"]}
         warnings = []
         for warning in state["warnings"]:
@@ -499,7 +499,7 @@ def make_router(auth):
     def start(intake_id: UUID, body: Start, request: Request, identity=Depends(identity)):
         config, actor = identity
         scope = _scope(config, body.company, body.division)
-        _allowed(actor == scope["owner"])
+        _allowed(actor in scope["owners"])
         backend = request.app.state.backend
         key = str(intake_id)
         store = WorkflowStore(backend.settings.storage_root)
@@ -516,7 +516,7 @@ def make_router(auth):
             initial = {k: [] for k in ("trace", "events", "sources", "warnings", "requirements", "questions", "drafts",
                                         "submissions", "submission_history", "requeries", "previous_reports")}
             return store.create({**initial, "intake_id": key, "company": body.company, "division": body.division,
-                                 "drawing_ids": ids, "as_of": intake["received_at"], "owner": scope["owner"],
+                                 "drawing_ids": ids, "as_of": intake["received_at"], "owner": actor,
                                  "revision": 0, "stage": "A1", "report": None, "updated_at": now()})
 
     @router.get("", response_model=OwnerView | DepartmentView)
@@ -544,9 +544,9 @@ def make_router(auth):
                 if action == "a4/submit":
                     _allowed(member)
                 elif action == "a4/draft":
-                    _allowed(member or actor == scope["owner"])
+                    _allowed(member or actor in scope["owners"])
                 else:
-                    _allowed(actor == scope["owner"])
+                    _allowed(actor in scope["owners"])
             def run(state):
                 try:
                     _apply(action, state, data, scope_for(state), actor, backend, client)
@@ -569,7 +569,7 @@ def make_router(auth):
         state = WorkflowStore(request.app.state.backend.settings.storage_root).read(str(intake_id))
         if not state:
             raise ServiceError("workflow_missing", "시작된 A 파이프라인이 없습니다.", 404)
-        _allowed(actor == _scope(config, state["company"], state["division"])["owner"])
+        _allowed(actor in _scope(config, state["company"], state["division"])["owners"])
         _require(state["report"] is not None, "A5 초안을 먼저 생성하세요.")
         return state
 

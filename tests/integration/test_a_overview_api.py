@@ -116,6 +116,36 @@ def test_workflows_show_only_the_actor_work_and_what_waits_for_a_reply(client):
     assert [r["intake_id"] for r in listed("owner")] == [later["intake_id"], first["intake_id"]]
 
 
+def test_common_owners_are_scoped_and_revocable_on_existing_workflows(client):
+    c, settings = client
+    state = start(c, "A", "owner")
+    path = f"/api/v1/rfqs/{state['intake_id']}/a-pipeline"
+    config = settings.repository_root / "directory.json"
+    data = json.loads(config.read_text())
+    scope = data["scopes"][0]
+    del scope["owner"]
+    scope["owners"] = ["reviewer", "both"]
+    config.write_text(json.dumps(data))
+    assert c.get("/api/v1/a-pipeline/me", headers=token("both")).json()["scopes"] == [
+        {"company": "A", "division": "B", "is_owner": True, "departments": ["Lab", "Plans"],
+         "my_departments": ["Lab", "Plans"]}]
+    assert start(c, "A", "both")["owner"] == "both"
+    assert c.get(path, headers=token("reviewer")).json()["owner"] == "owner"
+    assert c.get(path, headers=token("owner")).status_code == 403
+    assert c.get(path, headers=token("outside")).status_code == 403
+
+
+@pytest.mark.parametrize("invalid", ["reviewer", ["reviewer", None]])
+def test_malformed_owner_list_fails_closed(client, invalid):
+    c, settings = client
+    config = settings.repository_root / "directory.json"
+    data = json.loads(config.read_text())
+    data["scopes"][0]["owners"] = invalid
+    config.write_text(json.dumps(data))
+    response = c.get("/api/v1/a-pipeline/me", headers=token("reviewer"))
+    assert response.status_code == 503 and response.json()["error"]["code"] == "directory_invalid"
+
+
 def test_a_second_entry_for_the_same_division_is_refused_everywhere(client):
     # The list once took the last entry while the RFQ view took the first: a second owner registered for
     # the same company and division would have seen RFQs and pending replies it cannot open.
