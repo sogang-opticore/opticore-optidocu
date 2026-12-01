@@ -6,20 +6,19 @@
 """
 from __future__ import annotations
 
-import hashlib
 import os
 from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from optidocu.a_pipeline import api as a_api
 from optidocu.a_pipeline.history import HistoryIndex
 from optidocu.a_pipeline.sources import collect
-from optidocu.a_pipeline.state import WorkflowStore, directory
+from optidocu.a_pipeline.state import WorkflowStore
 from optidocu.b_pipeline.interpret import content_terms, interpret
 from optidocu.b_pipeline.retrievers import citation_sources
 from optidocu.b_pipeline.service import _retrieved, ask, resolve_scope, retrieve
@@ -147,21 +146,14 @@ def make_router(auth):
     router = APIRouter(prefix="/api/v1/qa", dependencies=auth,
                        responses={k: {"model": ErrorEnvelope, "description": v} for k, v in errors.items()})
 
-    def identity(actor_key: str | None = Header(default=None, alias="X-A-Actor-Key")):
-        config = directory()
-        actor = config["actor_tokens"].get(hashlib.sha256((actor_key or "").encode()).hexdigest())
-        if not actor_key or not actor:
-            raise ServiceError("actor_unauthorized", "담당자 인증이 필요합니다.", 401)
-        return config, actor
-
     @router.get("/model", response_model=ModelInfo)
-    def model(identity=Depends(identity)):
+    def model(identity=Depends(a_api.identity)):
         """지금 답을 만드는 모델 — 자가 모델인지 외부 API 인지(키 값은 내보내지 않는다)."""
         client = _client()
         return {**client.config.describe(), "external": client.config.external}
 
     @router.get("/settings", response_model=QaSettingsView)
-    def settings(identity=Depends(identity)):
+    def settings(identity=Depends(a_api.identity)):
         """지금 서버가 쓰는 검색 범위 기본값과 검색기 파라미터(설정 파일 · 환경 변수를 읽은 결과)."""
         return {"scopes": SCOPE_LABEL, **_settings().describe()}
 
@@ -196,7 +188,7 @@ def make_router(auth):
         return ServiceError("invalid_question", str(exc), 422)
 
     @router.post("/ask", response_model=QaAnswer)
-    def question(body: Ask, request: Request, identity=Depends(identity)):
+    def question(body: Ask, request: Request, identity=Depends(a_api.identity)):
         index, rfq, names, vectors = context(body, request, identity)
         settings = _settings()
         client = _client()
@@ -212,7 +204,7 @@ def make_router(auth):
         return {**result, "calls": calls}
 
     @router.post("/retrieve", response_model=QaRetrieved)
-    def search(body: Retrieve, request: Request, identity=Depends(identity)):
+    def search(body: Retrieve, request: Request, identity=Depends(a_api.identity)):
         """검색만 한다(모델을 부르지 않는다) — 검색기 튜닝 · 평가용. params 로 이 호출의 파라미터를 바꿔 볼 수 있다."""
         index, rfq, _, vectors = context(body, request, identity)
         settings = _settings(body.params)

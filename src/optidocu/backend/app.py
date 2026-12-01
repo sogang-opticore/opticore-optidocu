@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException
 
 from optidocu.a_pipeline.api import make_router
 from optidocu.b_pipeline.api import make_router as make_qa_router
+from optidocu.backend import ssh_intakes, ssh_web
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
 from optidocu.backend.inputs import InputError
@@ -38,6 +39,7 @@ from optidocu.backend.schemas import (
     SaveReview,
 )
 from optidocu.backend.service import Backend, ServiceError
+from optidocu.backend.ssh_sessions import SessionStore
 from optidocu.backend.storage import StorageError
 
 
@@ -66,6 +68,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.api_token:
             if credentials is None or not secrets.compare_digest(credentials.credentials.encode(), settings.api_token.encode()):
                 raise ServiceError("unauthorized", "API 인증이 필요합니다.", 401)
+
+    # Global operational routes still require the original service credential.
+    ssh_store = SessionStore(settings.ssh_session_db) if settings.ssh_session_db else None
+    if not settings.api_token and ssh_store is not None:
+        raise ValueError("SSH web login requires an API token for existing operational endpoints.")
+
+    def authenticate_product(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+        if ssh_store is not None and credentials is not None:
+            actor = ssh_store.verify(credentials.credentials)
+            if actor is not None:
+                ssh_web.local_browser(request)
+                ssh_web.check_registered(actor)
+                if request.headers.get("X-A-Actor-Key"):
+                    raise ServiceError("conflicting_identity", "SSH 로그인에서는 담당자 키를 함께 보낼 수 없습니다.", 403)
+                request.state.ssh_actor = actor
+                return
+        authenticate(credentials)
 
     app = FastAPI(title="OptiDocu Backend", version="0.1.0", lifespan=lifespan,
                   description="개발 패킷 실행 및 업로드 RFQ의 회사별 A 파이프라인 API.")
@@ -139,6 +158,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # advertises public operations instead of implying a required credential.
     auth = [Depends(authenticate)] if settings.api_token else []
 
+    product_auth = [Depends(authenticate_product)] if ssh_store else auth
+
+    def authorize_source(intake_id: UUID, request: Request, service: Backend = Depends(backend)):
+        if actor := getattr(request.state, "ssh_actor", None):
+            ssh_intakes.require_source(service, actor, str(intake_id))
+
+    source_auth = [*product_auth, Depends(authorize_source)] if ssh_store else auth
+
     @app.get("/api/v1/cases", dependencies=auth, response_model=CasesResponse, responses=errors(401, 422, 500))
     def cases(service: Backend = Depends(backend)):
         return {"cases": service.inputs.list_development_cases()}
@@ -152,18 +179,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await file.close()
 
-    @app.post("/api/v1/rfqs", status_code=201, dependencies=auth, response_model=RfqIntakeResponse,
+    @app.post("/api/v1/rfqs", status_code=201, dependencies=product_auth, response_model=RfqIntakeResponse,
               responses=errors(400, 401, 413, 415, 422, 500))
-    async def create_intake(rfq: UploadFile = File(..., description="RFQ 본문 파일"),
+    async def create_intake(request: Request, rfq: UploadFile = File(..., description="RFQ 본문 파일"),
                             attachments: list[UploadFile] | None = File(None, description="첨부 파일(여러 개)"),
                             customer: str | None = Form(None, max_length=128),
                             customer_request_id: str | None = Form(None, max_length=128),
                             customer_request_rev: str | None = Form(None, max_length=32),
                             received_at: datetime | None = Form(None, description="RFQ 수신 시각(시간대 포함, 없으면 업로드 시각)"),
                             note: str = Form("", max_length=10_000),
+                            company: str | None = Form(None, max_length=256),
+                            division: str | None = Form(None, max_length=256),
                             service: Backend = Depends(backend)):
+        actor = getattr(request.state, "ssh_actor", None)
         uploads = [rfq, *(attachments or [])]
         try:
+            scope = ssh_intakes.owner_scope(actor, company, division) if actor else None
             files, total = [], 0
             for upload in uploads:
                 data = await upload.read(settings.max_upload_bytes + 1)
@@ -173,31 +204,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     raise ServiceError("intake_too_large", "한 접수의 전체 파일 크기 제한을 초과했습니다.", 413)
                 files.append((upload.filename or "document.bin", data))
             return service.create_intake(files, customer=customer, customer_request_id=customer_request_id,
-                                         customer_request_rev=customer_request_rev, received_at=received_at, note=note)
+                                         customer_request_rev=customer_request_rev, received_at=received_at, note=note,
+                                         scope=scope)
         finally:
             for upload in uploads:
                 await upload.close()
 
-    @app.get("/api/v1/rfqs", dependencies=auth, response_model=RfqIntakesResponse, responses=errors(401, 422, 500))
-    def intakes(limit: int = Query(50, ge=1, le=200), service: Backend = Depends(backend)):
+    @app.get("/api/v1/rfqs", dependencies=product_auth, response_model=RfqIntakesResponse, responses=errors(401, 422, 500))
+    def intakes(request: Request, limit: int = Query(50, ge=1, le=200), service: Backend = Depends(backend)):
+        if actor := getattr(request.state, "ssh_actor", None):
+            return {"intakes": ssh_intakes.visible_intakes(service, actor, limit)}
         return {"intakes": service.intakes(limit)}
 
-    @app.get("/api/v1/rfqs/{intake_id}", dependencies=auth, response_model=RfqIntakeResponse,
+    @app.get("/api/v1/rfqs/{intake_id}", dependencies=source_auth, response_model=RfqIntakeResponse,
              responses=errors(401, 404, 422, 500))
     def intake(intake_id: UUID, service: Backend = Depends(backend)):
         return service.intake(str(intake_id))
 
-    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}", dependencies=auth, response_class=Response,
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}", dependencies=source_auth, response_class=Response,
              responses={**errors(401, 404, 422, 500), **downloadable("Immutable source bytes uploaded with this intake")})
     def intake_original(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
         return download(*service.intake_original(str(intake_id), str(document_id)))
 
-    @app.get("/api/v1/rfqs/{intake_id}/chunks", dependencies=auth, response_model=IntakeChunksResponse,
+    @app.get("/api/v1/rfqs/{intake_id}/chunks", dependencies=source_auth, response_model=IntakeChunksResponse,
              responses=errors(401, 404, 422, 500))
     def intake_chunks(intake_id: UUID, service: Backend = Depends(backend)):
         return service.intake_chunks(str(intake_id))
 
-    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/rendered", dependencies=auth,
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/rendered", dependencies=source_auth,
              response_class=Response, responses={**errors(401, 404, 409, 422, 500), 200: {
                  "description": "Text that chunk line ranges point into: the Markdown, or the PDF/Excel rendition",
                  "content": {"text/plain": {"schema": {"type": "string"}}}}})
@@ -205,12 +239,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return PlainTextResponse(service.intake_rendered(str(intake_id), str(document_id)),
                                  headers={"X-Content-Type-Options": "nosniff"})
 
-    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing", dependencies=auth,
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing", dependencies=source_auth,
              response_model=IntakeDrawingResponse, responses=errors(401, 404, 409, 422, 500))
     def intake_drawing(intake_id: UUID, document_id: UUID, service: Backend = Depends(backend)):
         return service.intake_drawing(str(intake_id), str(document_id))[0]
 
-    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing.png", dependencies=auth,
+    @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}/drawing.png", dependencies=source_auth,
              response_class=Response, responses={**errors(401, 404, 409, 422, 500), 200: {
                  "description": "PNG preview of an SVG drawing (external resources are never fetched)",
                  "content": {"image/png": {"schema": {"type": "string", "format": "binary"}}}}})
@@ -255,6 +289,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def save_review(run_id: UUID, body: SaveReview, service: Backend = Depends(backend)):
         return service.save_review(str(run_id), body)
 
-    app.include_router(make_router(auth))
-    app.include_router(make_qa_router(auth))
+    app.include_router(make_router(product_auth))
+    app.include_router(make_qa_router(product_auth))
+    if ssh_store is not None:
+        ssh_web.install_session_routes(app, ssh_store)
+    if settings.web_dist is not None:
+        ssh_web.install_web(app, settings.web_dist)
     return app

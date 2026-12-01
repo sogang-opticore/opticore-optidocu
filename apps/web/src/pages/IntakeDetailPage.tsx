@@ -69,8 +69,7 @@ function Documents({ intake }: { intake: Intake }) {
   )
 }
 
-function StartForm({ intake, me, onStarted }: { intake: Intake; me: Me; onStarted: (view: WorkflowView) => void }) {
-  const scopes = ownerScopes(me)
+function StartForm({ intake, scopes, onStarted }: { intake: Intake; scopes: Me['scopes']; onStarted: (view: WorkflowView) => void }) {
   const [scope, setScope] = useState(0)
   const [drawings, setDrawings] = useState<string[]>([])
   const [error, setError] = useState<unknown>(null)
@@ -135,16 +134,18 @@ function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
   const load = useLoad(() => getWorkflow(intake.id), intake.id)
   const view = load.data
   const denied = load.error instanceof ApiError && load.error.status === 403
+  const scopes = ownerScopes(me).filter((s) =>
+    !intake.company || (s.company === intake.company && s.division === intake.division))
 
   let body
   if (load.loading && view === undefined) body = <p className="muted">불러오는 중…</p>
   else if (denied) body = <p className="muted">이 RFQ의 검토 정보를 볼 권한이 없습니다.</p>
   else if (load.error) body = <ErrorBox error={load.error} onRetry={load.reload} />
   else if (!view)
-    body = ownerScopes(me).length ? (
+    body = scopes.length ? (
       <>
         <p className="muted">아직 A 파이프라인 검토를 시작하지 않았습니다.</p>
-        <StartForm intake={intake} me={me} onStarted={() => navigate(`/rfqs/${intake.id}/review`)} />
+        <StartForm intake={intake} scopes={scopes} onStarted={() => navigate(`/rfqs/${intake.id}/review`)} />
       </>
     ) : (
       <p className="muted">아직 주관 담당이 검토를 시작하지 않았습니다.</p>

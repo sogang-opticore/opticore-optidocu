@@ -169,6 +169,8 @@ class RfqIntake(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     status: Mapped[str] = mapped_column(String(16), default="received")
+    company: Mapped[str | None] = mapped_column(Text, nullable=True)
+    division: Mapped[str | None] = mapped_column(Text, nullable=True)
     # The customer's own identifiers stay as written; the internal ID is `id` (T3-2).
     customer: Mapped[str | None] = mapped_column(String(128), nullable=True)
     customer_request_id: Mapped[str | None] = mapped_column(String(128), nullable=True)

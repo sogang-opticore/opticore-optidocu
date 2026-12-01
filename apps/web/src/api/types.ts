@@ -16,6 +16,8 @@ export interface IntakeDocument {
 }
 
 export interface Intake {
+  company?: string | null
+  division?: string | null
   id: string
   status: 'received'
   customer: string | null

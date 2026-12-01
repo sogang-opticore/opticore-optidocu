@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from optidocu.backend.schemas import ErrorEnvelope
 from optidocu.backend.service import ServiceError
+from optidocu.backend.ssh_intakes import check_start
 
 from . import a2, a3, a4, a5, export, review
 from .revisions import coordinate_comparisons
@@ -480,6 +481,17 @@ def _apply(action, state, data, scope, actor, backend, client):
         raise ValueError("지원하지 않는 A 파이프라인 단계입니다.")
 
 
+def identity(request: Request, actor_key: str | None = Header(default=None, alias="X-A-Actor-Key")):
+    config = directory()
+    ssh_actor = getattr(request.state, "ssh_actor", None)
+    if ssh_actor is not None:
+        return config, ssh_actor
+    actor = config["actor_tokens"].get(hashlib.sha256((actor_key or "").encode()).hexdigest())
+    if not actor_key or not actor:
+        raise ServiceError("actor_unauthorized", "담당자 인증이 필요합니다.", 401)
+    return config, actor
+
+
 def make_router(auth):
     errors = {401: "Bearer or actor authentication required", 403: "Actor outside authorized role",
               404: "Intake or workflow not found", 409: "Workflow state or revision conflict",
@@ -487,13 +499,6 @@ def make_router(auth):
               503: "Actor directory unavailable"}
     router = APIRouter(prefix="/api/v1/rfqs/{intake_id}/a-pipeline", dependencies=auth,
                        responses={k: {"model": ErrorEnvelope, "description": v} for k, v in errors.items()})
-
-    def identity(actor_key: str | None = Header(default=None, alias="X-A-Actor-Key")):
-        config = directory()
-        actor = config["actor_tokens"].get(hashlib.sha256((actor_key or "").encode()).hexdigest())
-        if not actor_key or not actor:
-            raise ServiceError("actor_unauthorized", "담당자 인증이 필요합니다.", 401)
-        return config, actor
 
     @router.post("", response_model=OwnerView)
     def start(intake_id: UUID, body: Start, request: Request, identity=Depends(identity)):
@@ -505,11 +510,16 @@ def make_router(auth):
         store = WorkflowStore(backend.settings.storage_root)
         ids = sorted(set(map(str, body.drawing_ids)))
         with store.lock(key):
+            ssh_actor = getattr(request.state, "ssh_actor", None)
+            if ssh_actor is not None:
+                check_start(backend, key, body.company, body.division, ssh_actor=ssh_actor)
             existing = store.read(key)
             if existing:
                 if (existing["company"], existing["division"], existing["drawing_ids"]) != (body.company, body.division, ids):
                     raise conflict("이 RFQ의 회사·사업부 또는 도면 목록이 다릅니다.")
                 return _view(existing, scope, actor)
+            if ssh_actor is None:
+                check_start(backend, key, body.company, body.division)
             intake = backend.intake(key)
             if set(ids) - {str(d["id"]) for d in intake["documents"]}:
                 raise ServiceError("invalid_drawing", "현재 RFQ에 없는 도면입니다.", 422)

@@ -6,6 +6,14 @@ export interface Credentials {
   actorKey: string // personal key checked against the A pipeline directory
 }
 
+export interface SshCredentials {
+  sessionToken: string
+  popupId: string
+}
+
+export type TabCredentials = Credentials | SshCredentials
+export const SSH_SESSION_EXPIRED = 'optidocu:ssh-session-expired'
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
@@ -22,14 +30,18 @@ export class ApiError extends Error {
 // Empty means the same origin (the Vite proxy in development).
 const BASE: string = import.meta.env.VITE_API_BASE ?? ''
 
-let credentials: Credentials | null = null
+let credentials: TabCredentials | null = null
 
-export function applyCredentials(next: Credentials | null) {
+export function applyCredentials(next: TabCredentials | null) {
   credentials = next
 }
 
-export function authHeaders(current: Credentials | null, extra?: HeadersInit): Headers {
+export function authHeaders(current: TabCredentials | null, extra?: HeadersInit): Headers {
   const headers = new Headers(extra)
+  if (current && 'sessionToken' in current) {
+    headers.set('Authorization', `Bearer ${current.sessionToken}`)
+    return headers
+  }
   if (current?.apiToken) headers.set('Authorization', `Bearer ${current.apiToken}`)
   if (current?.actorKey) headers.set('X-A-Actor-Key', current.actorKey)
   return headers
@@ -58,14 +70,28 @@ export async function toApiError(response: Response): Promise<ApiError> {
   )
 }
 
+// SSH credentials belong only to the web origin, even if a legacy API base is configured.
+export function sameOriginRequest(path: string, init: RequestInit): Promise<Response> {
+  return fetch(path, { ...init, mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'strict-origin', cache: 'no-store' })
+}
+
 async function send(path: string, init: RequestInit = {}): Promise<Response> {
+  const current = credentials
   let response: Response
   try {
-    response = await fetch(BASE + path, { ...init, headers: authHeaders(credentials, init.headers) })
+    const request = { ...init, headers: authHeaders(current, init.headers) }
+    response = current && 'sessionToken' in current
+      ? await sameOriginRequest(path, request)
+      : await fetch(BASE + path, request)
   } catch {
     throw new ApiError(0, 'network_error', '서버에 연결할 수 없습니다. 백엔드가 실행 중인지 확인하세요.')
   }
-  if (!response.ok) throw await toApiError(response)
+  if (!response.ok) {
+    if (response.status === 401 && current === credentials && current && 'sessionToken' in current) {
+      window.dispatchEvent(new Event(SSH_SESSION_EXPIRED))
+    }
+    throw await toApiError(response)
+  }
   return response
 }
 

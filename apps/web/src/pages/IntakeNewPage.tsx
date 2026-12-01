@@ -2,11 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createIntake } from '../api/endpoints'
 import { ErrorBox } from '../components/ErrorBox'
-import { formatBytes } from '../lib/format'
+import { formatBytes, ownerScopes } from '../lib/format'
+import { useMe, useSession } from '../sessionContext'
 import { ACCEPTED, uploadProblems } from '../lib/upload'
 
 export function IntakeNewPage() {
   const navigate = useNavigate()
+  const me = useMe()
+  const { sshPopupId } = useSession()
+  const scopes = sshPopupId ? ownerScopes(me) : []
+  const [scopeIndex, setScopeIndex] = useState(0)
   const [rfq, setRfq] = useState<File | null>(null)
   const [attachments, setAttachments] = useState<File[]>([])
   const [fields, setFields] = useState({ customer: '', customerRequestId: '', customerRequestRev: '', receivedAt: '', note: '' })
@@ -22,7 +27,7 @@ export function IntakeNewPage() {
     setBusy(true)
     setError(null)
     try {
-      const intake = await createIntake({ rfq, attachments, ...fields })
+      const intake = await createIntake({ rfq, attachments, scope: scopes[scopeIndex], ...fields })
       navigate(`/rfqs/${intake.id}`)
     } catch (reason) {
       setError(reason)
@@ -42,6 +47,16 @@ export function IntakeNewPage() {
         </div>
       </div>
       <form className="card form" onSubmit={submit}>
+        {scopes.length > 1 && (
+          <label>
+            회사 · 사업부
+            <select value={scopeIndex} onChange={(e) => setScopeIndex(Number(e.target.value))}>
+              {scopes.map((scope, i) => (
+                <option key={i} value={i}>{scope.company} · {scope.division}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           고객 요청 원문 <span className="required">필수</span>
           <input type="file" accept={ACCEPTED.join(',')} onChange={(e) => setRfq(e.target.files?.[0] ?? null)} />

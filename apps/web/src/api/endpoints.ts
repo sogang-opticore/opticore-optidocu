@@ -12,6 +12,7 @@ export const listIntakes = async (limit = 100) =>
 export const getIntake = (id: string) => getJson<Intake>(`/api/v1/rfqs/${id}`)
 
 export interface NewIntake {
+  scope?: { company: string; division: string }
   rfq: File
   attachments: File[]
   customer: string
@@ -24,6 +25,10 @@ export interface NewIntake {
 export function createIntake(input: NewIntake) {
   const form = new FormData()
   form.append('rfq', input.rfq)
+  if (input.scope) {
+    form.append('company', input.scope.company)
+    form.append('division', input.scope.division)
+  }
   for (const file of input.attachments) form.append('attachments', file)
   const fields: [string, string][] = [
     ['customer', input.customer],

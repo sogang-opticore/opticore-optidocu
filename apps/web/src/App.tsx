@@ -8,6 +8,7 @@ import { LoginPage } from './pages/LoginPage'
 import { ReviewPage } from './pages/review/ReviewPage'
 import { SessionProvider } from './session'
 import { useSession } from './sessionContext'
+import type { InitialSession } from './tabSession'
 
 function Gate() {
   const { me, restoring } = useSession()
@@ -30,9 +31,9 @@ function Gate() {
   )
 }
 
-export default function App() {
+export default function App({ initialSession }: { initialSession: InitialSession }) {
   return (
-    <SessionProvider>
+    <SessionProvider initialSession={initialSession}>
       <BrowserRouter>
         <Gate />
       </BrowserRouter>
