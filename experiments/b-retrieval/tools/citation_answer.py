@@ -45,17 +45,33 @@ SPEC = {"history": ("optidocu.b_pipeline.answer:INSTRUCTION", "optidocu.b_pipeli
 SCHEMA = {"history": A.Answer, "rfq": A.ScopedAnswer, "both": A.BothAnswer}
 PROMPT_P1 = {"history": "citation_prompts:INSTRUCTION_P1", "rfq": "citation_prompts:RFQ_INSTRUCTION_P1",
              "both": "citation_prompts:BOTH_INSTRUCTION_P1"}
+PROMPT_L1 = {"history": "citation_prompts:INSTRUCTION_L1", "rfq": "citation_prompts:RFQ_INSTRUCTION_L1",
+             "both": "citation_prompts:BOTH_INSTRUCTION_L1"}
 CHUNK_BUDGET = 2400
 
 
-def label(path: str, source: str) -> str:
+def label(path: str, source: str, requests: dict[str, str] | None = None) -> str:
     parts = Path(path).parts
     name = Path(path).name
     if source == "current":
         return f"현재 RFQ · {name}"
     if parts[0] == "histories" and len(parts) > 2:
-        return f"과거 회신 · 사례 {parts[1]} · {name}"
+        request = (requests or {}).get(parts[1])
+        return f"과거 회신 · 사례 {parts[1]}{f'(요청번호 {request})' if request else ''} · {name}"
     return f"사내 문서 · {name}"
+
+
+def case_requests(dataset_root: Path) -> dict[str, str]:
+    """과거 사례마다 그 사례의 요청번호 — 사례 문서들에 가장 많이 나오는 요청번호(다른 건을 한두 번 언급한 것은 밀린다)."""
+    import re
+    from collections import Counter
+    out = {}
+    for folder in sorted((dataset_root / "histories").glob("H*")):
+        counts = Counter(i for f in folder.glob("*.md")
+                         for i in set(re.findall(r"REQ-[A-Z]+-\d{4}-\d{4}", f.read_text(encoding="utf-8"))))
+        if counts:
+            out[folder.name] = counts.most_common(1)[0][0]
+    return out
 
 
 def passage_of(path: str, source: str) -> dict:
@@ -81,6 +97,7 @@ def prepare(args):
     scope_rows = {r["id"]: r for r in SC.read_lines(args.folder / f"scope-{args.scope_name}.jsonl")} \
         if args.condition == "sentence" else {}
     stage2 = {r["id"]: r["hits"] for r in SC.read_lines(args.folder / "stage2.jsonl")}
+    requests = case_requests(args.dataset_root) if args.labels == "case-req" else None
     calls, items = [], []
     for qid in ids:
         q = questions[qid]
@@ -124,7 +141,7 @@ def prepare(args):
             counters[head] = counters.get(head, 0) + 1
             sid = f"{head}{counters[head]}"
             path = spans[0][0]
-            row = {"id": sid, "text": text, "source": label(path, src)}
+            row = {"id": sid, "text": text, "source": label(path, src, requests)}
             by_id[sid] = {**row, "origin": "current_rfq" if src == "current" else "history", "spans": spans,
                           "passage": passage_of(path, src)}
             grouped[src].append(row)
@@ -136,6 +153,8 @@ def prepare(args):
             if scope == "both":
                 payload["history"] = {"sentences": grouped["history"]}
         instruction, schema = SPEC[scope]
+        if args.prompt == "l1":                             # gpt-6-luna 에 맞춘 지시문(citation_prompts, 기록 #36)
+            instruction = PROMPT_L1[scope]
         if args.prompt == "p1":                             # 지시문 보강안(citation_prompts) · 분해한 물음을 함께 넘김
             instruction = PROMPT_P1[scope]
             queries = candidates[qid].get("queries") if scope == "both" else None
@@ -282,7 +301,10 @@ def main(argv=None):
             p.add_argument("--sample", type=Path, required=True)
             p.add_argument("--scope-name", default="v1")
             p.add_argument("--method", default="pm1", help="sentence 조건에서 쓸 citation_scope 방식")
-            p.add_argument("--prompt", choices=("base", "p1"), default="base", help="p1 = citation_prompts 지시문 보강안")
+            p.add_argument("--prompt", choices=("base", "p1", "l1"), default="base",
+                           help="p1 = citation_prompts 지시문 보강안 · l1 = gpt-6-luna 에 맞춘 안")
+            p.add_argument("--labels", choices=("plain", "case-req"), default="plain",
+                           help="case-req = 과거 회신 출처에 그 사례의 요청번호를 함께 적는다(기록 #36)")
             p.add_argument("--history-pass", action="store_true",
                            help="혼합 질문에 과거 칸 2단계 호출을 더한다(과거 문장만 · 질문의 과거 부분, 기록 #33)")
         else:
