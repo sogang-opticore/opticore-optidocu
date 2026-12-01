@@ -236,6 +236,8 @@ _CLOCK_VALUE = re.compile(r"[A-Za-z]+(\d{1,2})(?=:\d{2}(?!\d))")
 _DECIMAL_TIME = re.compile(r"(?<![\d.])(\d+)\.([01]?\d|2[0-3])(?=:[0-5]\d(?!\d))")
 # 식별자 안의 소수(「PIN6.40/6.60」) — 식별자 번호에는 소수점을 쓰지 않는다.
 _DECIMAL_VALUE = re.compile(r"[A-Za-z]+(\d+\.\d+)(?![\d.])")
+# 공정 흐름을 줄여 쓴 수량(「PR319→BR315」 「BR20→적합15+격리5」) — 식별자 번호 뒤에는 화살표 · 더하기가 오지 않는다.
+_FLOW_VALUE = re.compile(r"[A-Za-z]+(" + _NUMBER.pattern + r")(?=\s*(?:→|->|\+|=))")
 
 
 def evidence_numbers(text: str) -> set[str]:
@@ -244,6 +246,7 @@ def evidence_numbers(text: str) -> set[str]:
     text = _CLOCK_VALUE.sub(r" \1", text)
     text = _DECIMAL_TIME.sub(r"\1 \2", text)
     text = _DECIMAL_VALUE.sub(r" \1", text)
+    text = _FLOW_VALUE.sub(r" \1", text)
     return numbers(text)
 
 
