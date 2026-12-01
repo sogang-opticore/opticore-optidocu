@@ -139,7 +139,7 @@ def _neighbours(rows):
     return result
 
 
-def choose(*, passages, queries, scope, settings, vectors, reranker, canonical, selector, loose):
+def choose(*, passages, queries, scope, settings, vectors, reranker, canonical, selector, loose, text_size=len):
     """출처별 순위에서 핵심 문장을 고르고, 남은 글자 예산에 같은 검색 후보의 이웃만 더한다."""
     candidates, rankings = {}, {}
     limit = settings.mixed_seats if scope == "both" else settings.max_sentences
@@ -167,10 +167,11 @@ def choose(*, passages, queries, scope, settings, vectors, reranker, canonical, 
     def add(source, row):
         nonlocal remaining
         key = (row["p"], row["s"])
-        if key in selected[source] or len(row["text"]) > remaining:
+        size = text_size(row["text"])
+        if key in selected[source] or size > remaining:
             return False
         selected[source][key] = row
-        remaining -= len(row["text"])
+        remaining -= size
         return True
 
     cores = [(source, row) for source, row in ordered if add(source, row)]

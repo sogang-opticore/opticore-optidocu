@@ -277,6 +277,25 @@ def test_answer_citing_an_unrelated_sentence_is_dropped(index):
         assert result["dropped"][-1]["reason"] == "질문과 관계없는 근거 문장입니다."
 
 
+def test_answer_relation_ablation_reuses_identical_model_input(index):
+    def answer(payload):
+        return {"findings": [{"sentence_ids": [sid(payload, "성적서는 출하")], "text": "검사 성적서를 제출합니다."}],
+                "premise_ok": True, "status": "answered"}
+
+    results = []
+    payloads = []
+    for enabled in (True, False):
+        client = Scripted(answer)
+        result = ask(question="로트당 시편은 몇 개인가요?", company="가상전자", division="모듈사업부",
+                     index=index, client=client, now=NOW, options=Options(answer_relation_check=enabled))
+        payloads.append(client.inputs)
+        results.append(result)
+    assert payloads[0] == payloads[1]
+    assert results[0]["status"] == "insufficient_evidence"
+    assert results[0]["dropped"][0]["reason"] == "질문과 관계없는 근거 문장입니다."
+    assert results[1]["status"] == "answered"
+
+
 def test_title_only_sentence_is_not_evidence():
     passage = {"evidence_id": "E1", "kind": "historical_reply", "doc_id": "R", "revision": "1", "case_id": "",
                "locator": "L1", "title": "도금 사양 검토 회신", "text": "도금 사양 검토 회신"}

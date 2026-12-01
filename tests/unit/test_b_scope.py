@@ -571,3 +571,15 @@ def test_sentence_budget_is_shared_between_the_two_groups(index):
     payload = client.inputs[-1][2]
     assert len(payload["current_rfq"]["sentences"]) + len(payload["history"]["sentences"]) <= 4
     assert len(payload["current_rfq"]["sentences"]) >= 2 and payload["history"]["sentences"]
+
+
+def test_input_budget_counts_the_masked_text(index):
+    index.register("동진", "소재", [
+        record("운송", "납품은 " + "동진 " * 61 + "확정. 납품은 내일입니다.")
+    ])
+    client = Scripted(lambda payload: scoped([]))
+    ask(question="납품은 언제인가요?", company="동진", division="소재", index=index, client=client, now=NOW,
+        scope="history", names=["동진"], settings=QaSettings(selector="fusion", budget_chars=240))
+    sentences = client.inputs[-1][2]["sentences"]
+    assert [s["text"] for s in sentences] == ["납품은 내일입니다."]
+    assert sum(len(row["text"]) for row in sentences) <= 240

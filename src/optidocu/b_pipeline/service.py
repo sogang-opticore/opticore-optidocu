@@ -50,7 +50,8 @@ class Options:
     relevance_gate: bool = True      # 낱말 · 번호가 하나도 안 겹치면 모델 없이 근거 부족(거절의 일관성)
     check_premise: bool = True       # 질문이 단정한 수량이 근거와 하나도 안 맞으면 전제와 다른 근거(유도 질문)
     top_k: int | None = None         # 과거 업무 이력 검색 조각 수를 이 값으로(None = 검색 설정 그대로)
-    preserve_focused_citations: bool = False  # 지목한 사례 근거를 2차 인용 정리에서도 보존하는 개발 후보
+    preserve_focused_citations: bool = True   # 질문이 지목한 사례의 인용은 2차 어휘 점수 정리에서도 보존
+    answer_relation_check: bool = True        # 검색·생성 입력을 고정하고 답 관계 점검의 효과만 견주는 실험 옵션
 
 
 @dataclass
@@ -241,7 +242,8 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     r_sent, h_sent = choose(passages={"rfq": _members(usable_r), "history": _members(usable_h)},
                             queries=found["queries"], scope=scope, settings=settings,
                             vectors=cache or VectorCache(None, index._model()), reranker=reranker,
-                            canonical=options.canonical_order, selector=selector, loose=loose)
+                            canonical=options.canonical_order, selector=selector, loose=loose,
+                            text_size=lambda text: len(masker.mask(text)))
     provided = [*r_sent, *h_sent]
     if not scoped:
         payload = {"question": masker.mask(reading.question), **({"question_translated": reading.translation}
@@ -294,7 +296,7 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
         dropped.extend({"text": f["text"], "reason": OFF_TOPIC} for f in kept)
         kept = []
     focused = {m["evidence_id"] for h in usable_h if h.get("case_focus") for m in h["members"]}
-    if options.relevance_gate and (anchored or not scoped):
+    if options.relevance_gate and options.answer_relation_check and (anchored or not scoped):
         # 답의 근거 문장이 질문의 드문 낱말 · 번호를 하나도 담지 않으면 질문과 관계없는 근거로 본다.
         salient = {t for h in [*usable_h, *usable_r] for t in h.get("salient", [])}
         # 지목한 사례의 기록만 인용한 답은 관계를 따지지 않는다 — 질문이 그 사례를 불렀다(_relevant 와 같은 까닭).

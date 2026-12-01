@@ -11,6 +11,7 @@ import json
 import random
 import re
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -21,7 +22,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[2]
 sys.path.insert(0, str(REPO / "src"))
 from optidocu.a_pipeline.history import HistoryIndex, load_dataset_history
-from optidocu.b_pipeline.service import ask
+from optidocu.b_pipeline.service import Options, ask
 from optidocu.b_pipeline.vectors import VectorCache
 from optidocu.llm import ModelClient
 
@@ -96,7 +97,9 @@ def evidence_for(answer, lookup):
             "citations": cites}
 
 
-def answers(args, client_factory=ModelClient):
+def answers(args):
+    from product_dev import CachedClient
+
     config = read(QUESTIONS)
     moment = datetime.fromisoformat(config["as_of"])
     lookup, _ = audit_inventory(config, moment)
@@ -105,15 +108,27 @@ def answers(args, client_factory=ModelClient):
     # Upsert identical documents on each invocation to backfill new parse-time projections.
     registration = index.register("가상회사", "부품", load_dataset_history(REPO))
     vectors = VectorCache(args.work / "b-qa-vectors.sqlite3", index._model())
+    response_cache = args.work / "answers"
+    response_cache.mkdir(exist_ok=True)
     results = {}
+    values = {}
+    if args.history_views is not None:
+        if args.history_views or hasattr(Options, "history_views"):
+            values["history_views"] = args.history_views
+    if args.focused is not None:
+        values["preserve_focused_citations"] = args.focused
+    options = Options(**values)
     for item in config["questions"]:
-        client = client_factory()
+        started = time.monotonic()
+        client = CachedClient(response_cache)
         response = ask(question=item["question"], company="가상회사", division="부품", index=index,
-                       client=client, scope="history", now=moment, as_of=moment, cache=vectors)
+                       client=client, scope="history", now=moment, as_of=moment, cache=vectors, options=options)
         if response["status"] == "evidence_only":
-            raise RuntimeError(f'{item["id"]}: answer model unavailable')
+            raise RuntimeError(f'{item["id"]}: {response["notice"]}')
         results[item["id"]] = {"output": evidence_for(response, lookup), "model": response["model"],
-                               "retrieval": response["retrieval"], "calls": client.trace}
+                               "retrieval": response["retrieval"], "calls": client.trace,
+                               "reused": client.reused, "input_keys": client.keys,
+                               "elapsed_s": round(time.monotonic() - started, 2)}
         write(args.output, {"as_of": config["as_of"], "registered": registration, "items": results})
 
 
@@ -139,12 +154,13 @@ def judge(args, client_factory=JudgeClient):
         if q.get("previous_id"):
             data["intended_previous_question"] = next(item["question"] for item in questions
                                                       if item["id"] == q["previous_id"])
+        started = time.monotonic()
         client = client_factory()
         verdict = client.complete("eval.history_views", prompt, data, Verdict)
         winner = (("views" if verdict.winner == view_label else "frozen")
                   if verdict.winner in {"A", "B"} else verdict.winner)
         verdicts.append({"id": q["id"], "view_label": view_label, "winner": winner,
-                         "raw_verdict": client.verbatim, "model": client.config.model,
+                         "raw_verdict": client.verbatim, "elapsed_s": round(time.monotonic() - started, 2), "model": client.config.model,
                          "resolved_model": client.trace[-1].get("resolved_model"), "calls": [
                              {key: t.get(key) for key in ("status", "usage")} for t in client.trace]})
         write(args.output, verdicts)
@@ -154,6 +170,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     gen = modes.add_parser("answers")
+    gen.add_argument("--history-views", action=argparse.BooleanOptionalAction, default=None)
+    gen.add_argument("--focused", action=argparse.BooleanOptionalAction, default=None)
     gen.add_argument("--work", type=Path, required=True)
     gen.add_argument("--output", type=Path, required=True)
     compare = modes.add_parser("judge")
