@@ -226,7 +226,7 @@ _NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?")
 
 # 근거 쪽에서만 더 읽는 값 — 띄어쓰기 없이 줄여 쓴 기록에서 식별자처럼 보이는 머리 뒤에 단위가 붙은 수(「PK50분」 「QA32.8분」
 # 「NSS96h」), 머리 뒤에 천 단위 쉼표가 있는 수(「PR1,214」), 머리 뒤에 붙은 시각(「FIN11:20」 = 11:20), 식별자 안의 소수
-# (「PIN6.40/6.60」), 소수처럼 붙어 버린 「수.시각」(「격리0.15:56」 = 0 · 15:56)이다.
+# (「PIN6.40/6.60」), 공정 흐름의 수량(「PR319→BR315」), 소수처럼 붙어 버린 「수.시각」(「격리0.15:56」 = 0 · 15:56)이다.
 # 답 쪽은 numbers 그대로 엄격하게 센다.
 _UNIT_VALUE = re.compile(r"[A-Za-z]+(\d[\d,]*(?:\.\d+)?)(?=\s*(?:분|초|시간|개월|개|원|상자|박스|회|장|일|주|건|명|대|매|로트|%|"
                          r"kg|g|mm|cm|μm|um|h|N|t|EA|ea|pcs)(?![A-Za-z]))")
@@ -236,6 +236,8 @@ _GROUPED_VALUE = re.compile(r"[A-Za-z]+(\d{1,3}(?:,\d{3})+(?:\.\d+)?)(?![\d,])")
 _CLOCK_VALUE = re.compile(r"[A-Za-z]+(\d{1,2})(?=:\d{2}(?!\d))")
 # 식별자 모양 토큰 안의 소수(「PIN6.40/6.60」의 6.40 · 6.60) — 식별자 번호에는 소수점을 쓰지 않는다. 날짜(2025.04.18)는 빼고
 _DECIMAL_VALUE = re.compile(r"(?<![\d.])\d+\.\d+(?![\d.])")
+# 공정 흐름을 줄여 쓴 수량(「PR319→BR315→DB308」 「BR20→적합15+격리5」) — 식별자 번호 뒤에는 화살표 · 더하기가 오지 않는다
+_FLOW_VALUE = re.compile(r"[A-Za-z]+(\d[\d,]*)(?=\s*(?:→|->|\+|=))")
 
 
 def evidence_numbers(text: str) -> set[str]:
@@ -246,6 +248,7 @@ def evidence_numbers(text: str) -> set[str]:
     out |= {_value(m.group(1)) for m in _GROUPED_VALUE.finditer(normalized)}
     out |= {_value(m.group(1)) for m in _CLOCK_VALUE.finditer(normalized)}
     out |= {_value(m.group(0)) for m in _DECIMAL_VALUE.finditer(normalized)}
+    out |= {_value(m.group(1)) for m in _FLOW_VALUE.finditer(normalized)}
     for m in _DECIMAL_TIME.finditer(normalized):
         out |= {_value(m.group(1)), _value(m.group(2))}
     return out
