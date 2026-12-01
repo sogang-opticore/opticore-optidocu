@@ -1,0 +1,94 @@
+{
+  "dev_questions": 150,
+  "dev_sha256": "07964a2039996dbdc21e9bf2fbce8cfb8f0e459da482f7630fcdd66cb37ddfc9",
+  "drop_reasons": {
+    "질문과 관계없는 근거 문장입니다.": 20,
+    "근거 문장에 없는 수치": 7,
+    "근거 문장에 없는 번호": 22
+  },
+  "perfect": 99,
+  "perfect_by_mode": {
+    "history": 32,
+    "current": 47,
+    "mixed": 20
+  },
+  "facts": {
+    "맞음": 160,
+    "빠짐": 47,
+    "틀림": 6
+  },
+  "status": {
+    "answered": 131,
+    "insufficient_evidence": 13,
+    "premise_conflict": 6
+  },
+  "product_check": true,
+  "options": {
+    "expand_query": true,
+    "relevance_gate": true
+  },
+  "settings": {
+    "history": {
+      "top_k": 6,
+      "rrf_k": 20,
+      "dense_weight": 1.0,
+      "sparse_weight": 2.0,
+      "code_weight": 1.0,
+      "chunk_size": 400,
+      "chunk_overlap": 0,
+      "table_atomic": false,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": true,
+      "case_route": true,
+      "header_chunks": 0
+    },
+    "rfq": {
+      "top_k": 6,
+      "rrf_k": 60,
+      "dense_weight": 1.0,
+      "sparse_weight": 1.0,
+      "code_weight": 1.0,
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "table_atomic": true,
+      "table_max_chars": 2400,
+      "per_document": 0,
+      "case_focus": true,
+      "case_route": true,
+      "header_chunks": 0
+    },
+    "both": {
+      "history_top_k": 3,
+      "rfq_top_k": 6
+    },
+    "default_scope": "rfq",
+    "max_sentences": 10,
+    "mixed_seats": 18,
+    "budget_chars": 1920,
+    "selector": "rerank12",
+    "mixed_queries": "decompose"
+  },
+  "effective_selector": {
+    "rerank12": 150
+  },
+  "api_model": "deepseek-flash",
+  "api_attempts": {
+    "B.answer.both": 13,
+    "B.answer": 10,
+    "eval.judge": 22
+  },
+  "usage": {
+    "prompt_tokens": 115102,
+    "completion_tokens": 7871,
+    "total_tokens": 122973
+  },
+  "answer_reuses": 127,
+  "judge_reuses": 115,
+  "unreadable": [],
+  "duration_s": 151.3,
+  "product_ms_p50_p95": [
+    825.5,
+    3495
+  ]
+}
