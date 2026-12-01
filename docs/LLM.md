@@ -18,6 +18,7 @@ A 파이프라인(A2 요구 추출 · A3 배정 · A4 부서 초안 · A5 취합
   `OPTIDOCU_LOCAL_MODEL`(compose 가 받아 둘 모델) · `OPTIDOCU_LOCAL_LLM_URL` 을 따로 받는다 — 외부 설정과 섞이지 않게.
 - 그 밖: `OPTIDOCU_LLM_TIMEOUT`(초, 자가 모델 기본 900 · 외부 120), `OPTIDOCU_LLM_MAX_TOKENS`, `OPTIDOCU_LLM_JSON_MODE`
   (`schema` · `object` — 자가 모델 서버가 JSON Schema 를 못 받으면 `object`).
+- 추론 모델(OpenAI gpt-5 · gpt-6 계열 등)은 `max_tokens` 와 `temperature` 0 을 거절한다(HTTP 400): `OPTIDOCU_LLM_TOKEN_FIELD=max_completion_tokens`, `OPTIDOCU_LLM_TEMPERATURE=default`(보내지 않음). 추론에도 토큰을 쓰므로 `OPTIDOCU_LLM_MAX_TOKENS` 를 넉넉히 둔다. 온도를 0 으로 못 두면 같은 입력에도 답이 조금씩 달라진다.
 - 결과는 언제나 단계별 Pydantic 스키마로 검증하고, 어긋나면 한 번 더 부른 뒤 `model_error`(502)로 멈춘다.
 - 호출 기록(`trace`)에는 단계 · 공급자 · 모델 · 시간 · 토큰 수 · 프롬프트 해시만 남는다. 키는 오류 · 기록 어디에도 없다.
 

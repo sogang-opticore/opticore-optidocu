@@ -55,6 +55,9 @@ class LLMConfig:
     json_mode: str = "schema"          # schema(JSON Schema 고정) · object(json_object) · tool(Anthropic 도구 호출)
     timeout: float = 120.0
     max_tokens: int = 4096
+    # 추론 모델(OpenAI gpt-5 · gpt-6 계열 등)은 max_tokens 대신 max_completion_tokens 를 받고, temperature 는 기본값만 받는다.
+    token_field: str = "max_tokens"    # max_tokens · max_completion_tokens
+    temperature: float | None = 0.0    # None 이면 보내지 않는다(공급자 기본값)
 
     @property
     def label(self) -> str:
@@ -99,7 +102,15 @@ def load_config(env: Mapping[str, str] | None = None) -> LLMConfig:
         raise ModelError("OPTIDOCU_LLM_JSON_MODE 가 공급자와 맞지 않습니다.")
     timeout = float(env.get("OPTIDOCU_LLM_TIMEOUT") or (900 if provider == "local" else 120))
     max_tokens = int(env.get("OPTIDOCU_LLM_MAX_TOKENS") or (8192 if provider == "deepseek" else 4096))
-    return LLMConfig(provider, base_url, model, key, json_mode, timeout, max_tokens)
+    token_field = (env.get("OPTIDOCU_LLM_TOKEN_FIELD") or "").strip().lower() or "max_tokens"
+    if token_field not in {"max_tokens", "max_completion_tokens"} or (token_field != "max_tokens" and provider == "anthropic"):
+        raise ModelError("OPTIDOCU_LLM_TOKEN_FIELD 는 max_tokens · max_completion_tokens 중 하나여야 합니다(Anthropic 은 max_tokens).")
+    raw = (env.get("OPTIDOCU_LLM_TEMPERATURE") or "").strip().lower()
+    try:
+        temperature = None if raw == "default" else float(raw or 0)
+    except ValueError:
+        raise ModelError("OPTIDOCU_LLM_TEMPERATURE 는 숫자이거나 default(보내지 않음)여야 합니다.") from None
+    return LLMConfig(provider, base_url, model, key, json_mode, timeout, max_tokens, token_field, temperature)
 
 
 def inline_schema(schema: dict) -> dict:
@@ -188,14 +199,19 @@ class ModelClient:
         config = self.config
         if config.provider == "anthropic":
             content = user if retry_note is None else user + "\n\n" + retry_note
-            return {"model": config.model, "max_tokens": config.max_tokens, "temperature": 0, "system": prompt,
+            body = {"model": config.model, "max_tokens": config.max_tokens, "system": prompt,
                     "messages": [{"role": "user", "content": content}],
                     "tools": [{"name": "respond", "description": "Return the result object.", "input_schema": schema}],
                     "tool_choice": {"type": "tool", "name": "respond"}}
+            if config.temperature is not None:
+                body["temperature"] = config.temperature
+            return body
         messages = [{"role": "system", "content": prompt}, {"role": "user", "content": user}]
         if retry_note is not None:
             messages.append({"role": "user", "content": retry_note})
-        body = {"model": config.model, "messages": messages, "temperature": 0, "max_tokens": config.max_tokens}
+        body = {"model": config.model, "messages": messages, config.token_field: config.max_tokens}
+        if config.temperature is not None:
+            body["temperature"] = config.temperature
         if config.provider == "deepseek":
             body["thinking"] = {"type": "disabled"}
         if config.json_mode == "object":
