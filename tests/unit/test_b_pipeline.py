@@ -457,3 +457,19 @@ def test_unmask_accepts_numbered_placeholders_without_brackets():
     assert masker.unmask("[부서 1]가 주관했다.") == "생산기술팀가 주관했다."
     assert masker.unmask("부서 1이 주관하고 부서 2가 협조했다.") == "생산기술팀이 주관하고 품질팀가 협조했다."
     assert masker.unmask("회사 기준 부서 12곳 · 부서 3") == "회사 기준 부서 12곳 · 부서 3"      # 보통 낱말 · 없는 번호는 그대로
+
+
+def test_independent_findings_keep_their_own_relevant_citations(tmp_path):
+    idx = HistoryIndex(tmp_path / "h.sqlite3", embedder=HashEmbedder())
+    idx.register("제조", "구매", [
+        record("입고", "주조품 입고 확인 절차는 담당자가 서명한다."),
+        record("포장", "포장은 개별 상자를 쓴다."),
+    ])
+
+    def answer(payload):
+        return {"findings": [{"sentence_ids": [s["id"]], "text": s["text"]} for s in payload["sentences"]],
+                "premise_ok": True, "status": "answered"}
+
+    result = ask(question="주조품 입고 확인 절차와 포장은 어떻게 하나요?", company="제조", division="구매",
+                 index=idx, client=Scripted(answer), now=NOW)
+    assert {c["doc_id"] for c in result["citations"]} == {"입고", "포장"}

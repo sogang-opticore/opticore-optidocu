@@ -82,7 +82,7 @@ flowchart LR
 | `case_focus` | 질문이 부른 과거 사례 안에서 먼저 찾는다 | true | (쓰지 않음) |
 | `header_chunks` | 문서 머리말 조각(제목 · 문서번호 · 요청번호 · 발행 줄)을 몇 개까지 고르나 | (쓰지 않음) | 0 |
 
-혼합 질문은 과거 3개·현재 6개의 조각을 검색한다. 단일 출처는 `max_sentences=8`, 혼합은 `mixed_seats=14`개의 핵심 문장을 고른다. 혼합은 출처별 절반씩 배정하고 빈자리를 다른 출처에서 채운다. 선택한 문장부터 남긴 뒤 이웃 문맥을 더한다. `budget_chars=1920`은 모델에 보내는 근거 텍스트의 글자 수 상한이다.
+혼합 질문은 과거 3개·현재 6개의 조각을 검색한다. 단일 출처는 `max_sentences=10`, 혼합은 `mixed_seats=18`개의 핵심 문장을 고른다. 혼합은 출처별 절반씩 배정하고 빈자리를 다른 출처에서 채운다. 선택한 문장부터 남긴 뒤 이웃 문맥을 더한다. `budget_chars=1920`은 모델에 보내는 근거 텍스트의 글자 수 상한이다.
 
 기본 선택기는 `rerank12`이다. `OPTIDOCU_QA_RERANKER_DIR`(기본 `artifacts/models/ko-reranker-onnx`)에서 `model_quantized.onnx`와 `tokenizer.json`을 읽는다. 모델 파일 또는 런타임이 없는 설치에서는 `fusion`으로 처리하고 응답의 `retrieval.effective_selector`와 `retrieval.selector_fallback`에 사용한 방식과 이유를 남긴다. 모델은 실험 도구 `experiments/b-retrieval/tools/export_reranker.py`로 준비한다.
 

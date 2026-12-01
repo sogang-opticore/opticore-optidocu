@@ -300,6 +300,8 @@ def main(argv=None):
             p.add_argument("--limit-dev", type=int, default=0, help="product: 개발 문항 일부만 점검")
             p.add_argument("--views", action=argparse.BooleanOptionalAction, default=None)
             p.add_argument("--focused", action=argparse.BooleanOptionalAction, default=None)
+            p.add_argument("--trim-per-finding", action=argparse.BooleanOptionalAction, default=None,
+                           help="product: 개별 답·출처 안에서만 인용을 정리한다(끔: 답 전체의 같은 출처와 비교)")
             p.add_argument("--require-selector", help="product: 실제 선택기가 다르면 평가 중단")
             p.add_argument("--history-merge", choices=("off", "new", "empty"), default="off",
                            help="과거 칸 2단계 답 합치기 — new: 본답이 인용하지 않은 과거 문장을 쓴 답만 · "

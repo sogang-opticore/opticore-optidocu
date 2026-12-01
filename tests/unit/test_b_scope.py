@@ -99,7 +99,7 @@ def test_settings_defaults_file_env_and_call_overrides(tmp_path):
     assert (base.history.top_k, base.rfq.top_k, base.both_history_top_k, base.both_rfq_top_k) == (6, 6, 3, 6)
     assert (base.history.rrf_k, base.rfq.rrf_k) == (20, 60) and base.default_scope == "rfq"
     assert base.history.regrouped and base.rfq.regrouped and base.rfq.table_atomic
-    assert (base.selector, base.max_sentences, base.mixed_seats, base.budget_chars) == ("rerank12", 8, 14, 1920)
+    assert (base.selector, base.max_sentences, base.mixed_seats, base.budget_chars) == ("rerank12", 10, 18, 1920)
     config = tmp_path / "retrieval.json"
     config.write_text(json.dumps({"_doc": "설명", "history": {"top_k": 7}, "rfq": {"chunk_size": 400, "chunk_overlap": 50},
                                   "both": {"rfq_top_k": 4}}))
@@ -294,7 +294,7 @@ def test_focused_citation_candidate_preserves_a_second_fact_in_the_named_case(ca
     def answer(preserve):
         return ask(question="H07 버 검사는 전수로 했나? 납품은?", company="가상전자", division="모듈사업부",
                    index=cases, client=Scripted(reply), now=NOW, scope="history", settings=QaSettings(selector="fusion"),
-                   options=Options(preserve_focused_citations=preserve))["answer"]
+                   options=Options(preserve_focused_citations=preserve, trim_per_finding=False))["answer"]
 
     assert "20상자" not in answer(False)
     assert "20상자" in answer(True)

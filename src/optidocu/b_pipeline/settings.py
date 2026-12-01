@@ -81,8 +81,8 @@ class QaSettings:
     both_history_top_k: int = 3      # 범위가 both 일 때 과거 업무 이력에서 가져오는 검색 조각 수
     both_rfq_top_k: int = 6          # 범위가 both 일 때 현재 RFQ 에서 가져오는 검색 조각 수
     default_scope: str = "rfq"       # RFQ 를 골랐는데 범위를 안 준 요청의 범위(RFQ 가 없으면 언제나 history)
-    max_sentences: int = 8           # 단일 출처에서 우선 고르는 문장 수
-    mixed_seats: int = 14            # 혼합 질문에서 두 출처가 나누는 문장 수
+    max_sentences: int = 10           # 단일 출처에서 우선 고르는 문장 수
+    mixed_seats: int = 18            # 혼합 질문에서 두 출처가 나누는 문장 수
     budget_chars: int = 1920         # 이웃 문장·표 행을 포함한 질문당 근거 입력 글자 예산
     selector: str = "rerank12"
     mixed_queries: str = "decompose"

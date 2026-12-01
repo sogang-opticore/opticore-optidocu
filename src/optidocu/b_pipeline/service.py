@@ -51,6 +51,7 @@ class Options:
     check_premise: bool = True       # 질문이 단정한 수량이 근거와 하나도 안 맞으면 전제와 다른 근거(유도 질문)
     top_k: int | None = None         # 과거 업무 이력 검색 조각 수를 이 값으로(None = 검색 설정 그대로)
     preserve_focused_citations: bool = True   # 질문이 지목한 사례의 인용은 2차 어휘 점수 정리에서도 보존
+    trim_per_finding: bool = True    # 독립된 사실의 인용끼리 어휘 점수를 경쟁시키지 않는다
     answer_relation_check: bool = True        # 검색·생성 입력을 고정하고 답 관계 점검의 효과만 견주는 실험 옵션
 
 
@@ -309,18 +310,23 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
                 dropped.append({"text": finding["text"], "reason": "질문과 관계없는 근거 문장입니다."})
         kept = on_topic
     if options.relevance_gate and kept:
-        # 같은 질문의 답 안에서 질문 낱말을 가장 많이 담은 근거 문장의 절반에 못 미치는 문장은 덜 관련된 근거 —
-        # 인용에서 뺀다(형식 · 길이에 따라 곁가지 문서가 붙었다 말았다 하는 흔들림을 줄인다). 출처마다 따로 견준다.
+        # 한 사실의 같은 출처 안에서 가장 관련된 문장을 기준으로 약한 인용을 정리한다.
         def relevance(sid):
             text = by_id[sid]["text"]
             return len(lexical & content_terms(text)) + sum(2 for c in reading.codes if c in text.casefold())
-        best: dict[str, int] = {}
-        for finding in kept:
-            for sid in finding["sentence_ids"]:
-                origin = by_id[sid]["origin"]
-                best[origin] = max(best.get(origin, 0), relevance(sid))
+
+        def strongest_by_origin(findings):
+            best = {}
+            for finding in findings:
+                for sid in finding["sentence_ids"]:
+                    origin = by_id[sid]["origin"]
+                    best[origin] = max(best.get(origin, 0), relevance(sid))
+            return best
+
+        shared_best = None if options.trim_per_finding else strongest_by_origin(kept)
         trimmed = []
         for finding in kept:
+            best = strongest_by_origin([finding]) if shared_best is None else shared_best
             ids = [s for s in finding["sentence_ids"]
                    if relevance(s) * 2 >= best[by_id[s]["origin"]]
                    or (options.preserve_focused_citations and by_id[s]["passage"]["evidence_id"] in focused)]

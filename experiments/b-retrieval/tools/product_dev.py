@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import statistics
 import threading
 import time
@@ -93,6 +94,8 @@ class CachedClient(ModelClient):
         self.inputs_only = inputs_only
 
     def complete(self, stage, instruction, payload, schema, *, preamble=DEFAULT_PREAMBLE):
+        if not (stage.startswith("B.answer") or stage.startswith("eval.judge")):
+            raise ValueError(f"Only answer and grading calls are allowed in this development run: {stage}")
         if self.release_cpu:
             self.release_cpu()
             self.release_cpu = None
@@ -107,11 +110,17 @@ class CachedClient(ModelClient):
             self.reused += 1
             return result
         result = super().complete(stage, instruction, payload, schema, preamble=preamble)
-        scratch = path.with_suffix(f".{threading.get_ident()}.tmp")
-        scratch.write_text(result.model_dump_json(), encoding="utf-8")
-        scratch.replace(path)
+        scratch = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+        try:
+            scratch.write_text(result.model_dump_json(), encoding="utf-8")
+            try:
+                # Concurrent comparisons must all use the first completed sample for this request.
+                os.link(scratch, path)
+            except FileExistsError:
+                return schema.model_validate_json(path.read_bytes())
+        finally:
+            scratch.unlink(missing_ok=True)
         return result
-
 
 
 class SingleFact(BaseModel):
@@ -168,11 +177,14 @@ def run(args):
     print(f"Registered {len(cases)} development catalogs, {len(unreadable)} unreadable documents", flush=True)
 
     settings = load_settings()
-    opts = {"expand_query": False, "relevance_gate": True}
+    opts = {"expand_query": service.Options().expand_query, "relevance_gate": True}
     if not args.product_check:
         opts["answer_relation_check"] = False
-    if args.views is not None:
+    # The pre-view frozen service has no history_views field; its behavior is already views off.
+    if args.views is True or (args.views is False and hasattr(service.Options, "history_views")):
         opts["history_views"] = args.views
+    if args.trim_per_finding is not None:
+        opts["trim_per_finding"] = args.trim_per_finding
     if args.focused is not None:
         opts["preserve_focused_citations"] = args.focused
     options = service.Options(**opts)
