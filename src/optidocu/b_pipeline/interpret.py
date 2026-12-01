@@ -39,7 +39,15 @@ def normalize(text: str) -> str:
 
 def language(text: str) -> Literal["ko", "en", "mixed"]:
     hangul = len(re.findall(r"[가-힣]", text))
-    latin = len(re.findall(r"[A-Za-z]", "".join(re.split(r"[A-Za-z]+[-_./]?\d[\w\-./]*", text))))  # 번호는 빼고 센다
+    # Part/request IDs and role labels such as QA-RECV are not English prose.
+    code_pattern = r"(?<![A-Za-z0-9])(?:[A-Z][A-Z0-9]*(?:[-_./][A-Z0-9]+)+|[A-Za-z]+[-_./]?\d+[A-Za-z0-9./_-]*)"
+    prose = re.sub(code_pattern, " ", text)
+    words = list(re.finditer(r"[A-Za-z]+", prose))
+    latin = sum(len(m.group()) for m in words)
+    # One loanword with a Korean particle in an otherwise Korean sentence needs no translation.
+    if len(words) == 1 and hangul >= 2 * latin and re.match(r"(?:은|는|이|가|을|를|의|에서|으로)(?![가-힣])",
+                                                           prose[words[0].end():]):
+        return "ko"
     if not hangul and not latin:
         return "ko"
     if hangul >= 0.85 * (hangul + latin):

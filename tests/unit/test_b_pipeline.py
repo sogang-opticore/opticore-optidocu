@@ -87,6 +87,9 @@ def sid(payload, needle):
 def test_language_dates_and_codes():
     assert language("초도품 시편은 몇 개?") == "ko"
     assert language("How many samples per lot?") == "en"
+    assert language("INTAKE-LOC에서 지난달 물량을 왜 나눠 받았나요?") == "ko"
+    assert language("주문 변경 뒤의 검토 순서에서 inspection은 어디에 들어가나요?") == "ko"
+    assert language("Which QA-RECV delivery is scheduled for Tuesday?") == "en"
     assert language("QS-12 기준의 sample 수량 requirement 는?") == "mixed"
     assert date_in_question("2025년 6월 기준 시편 수는?").date().isoformat() == "2025-06-30"
     assert date_in_question("2025-02-10 에 적용된 기준").date().isoformat() == "2025-02-10"
