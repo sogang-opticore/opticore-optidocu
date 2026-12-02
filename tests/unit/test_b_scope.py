@@ -483,6 +483,43 @@ def test_a_case_described_with_a_part_no_case_handled_is_not_answered_from_anoth
     assert "4월 24일" in right["answer"]
 
 
+def test_an_intake_month_list_counts_only_cases_whose_intake_date_is_known(tmp_path):
+    # 「3월에 접수한 사례」 — 접수일이 확인된 사례만 목록 · 첫 줄의 건수에 넣는다. 2월에 접수하고 3월에 회신한 H03 은 접수 문서가
+    # 보이면 2월 건이고, 3월 회신만 보이면 3월 건수에서 빠져 「접수일 미확인 후보」로만 나온다. 「3월에 처리한」은 3월 회신으로
+    # 넣는다(PR #30 리뷰).
+    reply = dict(kind="historical_reply")
+    intake_h05 = {**record("H05-INTAKE", "B-MP120 A RFQ 를 접수하고 담당을 배정했다.", case_id="H05", title="RFQ 접수·담당배정",
+                           available="2025-03-04T10:00:00+09:00", **reply), "target": "B-MP120 A", "issued": "2025-03-04"}
+    intake_h03 = {**record("H03-INTAKE", "C-HB110 B RFQ 를 접수하고 담당을 배정했다.", case_id="H03", title="RFQ 접수·담당배정",
+                           available="2025-02-20T10:00:00+09:00", **reply), "target": "C-HB110 B", "issued": "2025-02-20"}
+    reply_h03 = {**record("H03-REPLY", "C-HB110 B 포장 조건을 회신했다.", case_id="H03", available="2025-03-12T10:00:00+09:00",
+                          **reply), "target": "C-HB110 B", "issued": "2025-03-12"}
+    client = Scripted(lambda p: pytest.fail("사례 목록은 모델을 부르지 않는다"))
+
+    def listing(rows, question):
+        idx = HistoryIndex(tmp_path / f"intake-{len(rows)}.sqlite3", embedder=HashEmbedder())
+        idx.register("가상전자", "모듈사업부", rows)
+        return ask(question=question, company="가상전자", division="모듈사업부", index=idx, client=client, now=NOW,
+                   names=NAMES, scope="history")
+
+    seen = [intake_h05, intake_h03, reply_h03]                          # 접수 문서가 보인다
+    feb = listing(seen, "2월에 접수한 과거 사례는 어떤 것들이 있어?")
+    assert feb["answer"].startswith("조건에 맞는 과거 사례는 1건입니다") and "사례 H03" in feb["answer"]
+    march = listing(seen, "3월에 접수한 과거 사례는 어떤 것들이 있어?")
+    assert {c["case_id"] for c in march["citations"]} == {"H05"} and "H03" not in march["answer"]
+
+    unseen = [intake_h05, reply_h03]                                    # 3월 회신만 보인다
+    march = listing(unseen, "3월에 접수한 과거 사례는 어떤 것들이 있어?")
+    first, *rest = march["answer"].splitlines()
+    assert first == "조건에 맞는 과거 사례는 1건입니다(접수일이 확인된 사례)." and rest[0].startswith("사례 H05")
+    assert rest[1].startswith("접수일 미확인 후보 1건") and rest[2].startswith("사례 H03") and "접수 문서 없음" in rest[2]
+    assert march["retrieval"]["unconfirmed_cases"] == ["H03"] and {c["case_id"] for c in march["citations"]} == {"H05", "H03"}
+    handled = listing(unseen, "3월에 처리한 과거 사례는 어떤 것들이 있어?")
+    assert handled["answer"].startswith("조건에 맞는 과거 사례는 2건입니다.") and not handled["retrieval"]["unconfirmed_cases"]
+    only = listing([reply_h03], "3월에 접수한 과거 사례는 어떤 것들이 있어?")
+    assert only["answer"].startswith("조건에 맞는 과거 사례는 0건입니다(접수일이 확인된 사례).") and "사례 H03" in only["answer"]
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 

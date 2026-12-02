@@ -3,6 +3,8 @@
 사례 메타데이터(case_routing.metadata)에서 조건(대표 품번 · 판, 고객, 달)에 맞는 사례를 모두 고른다. 모델을 부르지 않는다 —
 목록은 빠짐없이 · 지어내지 않고 내야 하므로 메타데이터 그대로 쓰고, 사례마다 그 근거(품번이 나온 등록 조각)를 인용한다.
 사례를 번호로 부른 질문 · 한 사례의 내용(얼마 · 어떻게 · 왜)을 묻는 질문은 여기로 오지 않는다(보통 질의응답).
+「3월에 접수한」은 접수일이 확인된 사례(접수 문서가 보임)만 목록 · 건수에 넣고, 접수 문서가 보이지 않는데 첫 문서가 그 달인
+사례는 「접수일 미확인 후보」로 따로 보인다 — 직원이 첫 줄의 건수를 그대로 쓸 수 있게. 「3월에 처리한」은 그 달의 문서로 넣는다.
 """
 from __future__ import annotations
 
@@ -31,18 +33,25 @@ def conditions(question: str) -> dict:
             "intake": "접수" in question}
 
 
-def matches(meta: dict, cond: dict) -> bool:
+CONFIRMED, UNCONFIRMED = "confirmed", "unconfirmed"
+
+
+def matches(meta: dict, cond: dict) -> str | None:
+    """조건에 맞으면 CONFIRMED, 접수 달만 확인하지 못했으면 UNCONFIRMED(접수 문서가 없고 첫 문서가 그 달), 아니면 None."""
     if cond["parts"]:
         names = {p for p, _ in meta["main_parts"]}
         if not all(p in names and (not r or (p, r) in meta["main_parts"]) for p, r in cond["parts"]):
-            return False
+            return None
     if cond["customers"] and meta["customer"] not in cond["customers"]:
-        return False
-    if cond["months"]:
-        # 「3월에 접수한」은 사례의 첫 문서 달, 그 밖(「4월에 진행한」)은 사례 기간의 어느 달
-        if (meta["first"] not in cond["months"]) if cond["intake"] else not (cond["months"] & meta["months"]):
-            return False
-    return True
+        return None
+    if cond["months"] and cond["intake"]:
+        # 「3월에 접수한」 — 접수 문서의 날이 그 달인 사례. 접수 문서가 없으면 첫 문서의 달로 어림한 후보일 뿐이다
+        if meta["intake"]:
+            return CONFIRMED if int(meta["intake"][5:7]) in cond["months"] else None
+        return UNCONFIRMED if meta["first"] in cond["months"] else None
+    if cond["months"] and not cond["months"] & meta["months"]:
+        return None                              # 「4월에 진행 · 처리한」 — 사례 기간의 어느 달
+    return CONFIRMED
 
 
 def evidence(meta: dict, documents: list[dict], cond: dict) -> dict | None:
@@ -57,23 +66,31 @@ def evidence(meta: dict, documents: list[dict], cond: dict) -> dict | None:
 
 
 def answer(question: str, documents: dict[str, list[dict]], requests: dict[str, str] | None = None) -> dict | None:
-    """조건에 맞는 사례 목록 — {"cases": [...], "lines": [...], "evidence": [...], "conditions": …}. 조건이 하나도 없으면 None."""
+    """조건에 맞는 사례 목록 — {"cases": [...], "lines": [...], "evidence": [...], "conditions": …,
+    "unconfirmed": 접수일 미확인 후보 [...], "unconfirmed_lines": [...], "unconfirmed_evidence": [...]}. 조건이 하나도 없으면 None."""
     cond = conditions(question)
     if not (cond["parts"] or cond["customers"] or cond["months"]):
         return None
     metas = metadata(documents, requests)
-    picked = sorted(c for c, m in metas.items() if matches(m, cond))
-    lines, cited = [], []
-    for case in picked:
-        m = metas[case]
-        main = ", ".join(f"{p} {r}".strip() for p, r in sorted(m["main_parts"])) or "품번 미확인"
-        period = " ~ ".join(x for x in dict.fromkeys(m["period"]) if x)
-        when = (f", 접수 {m['intake']}" if m["intake"] else
-                f", 접수 문서 없음 — 첫 문서 날짜 기준 {m['period'][0]}" if cond["months"] and cond["intake"] else "")
-        lines.append(f"사례 {case}" + (f"(요청번호 {m['request']})" if m["request"] else "") +
-                     f" — {main}" + (f", 고객 {m['customer']}" if m["customer"] else "") + (f", {period}" if period else "") + when)
-        cited.append(evidence(m, documents[case], cond))
-    return {"cases": picked, "lines": lines, "evidence": cited, "conditions": cond}
+    verdicts = {c: matches(m, cond) for c, m in metas.items()}
+
+    def listed(kind):
+        cases = sorted(c for c, v in verdicts.items() if v == kind)
+        lines, cited = [], []
+        for case in cases:
+            m = metas[case]
+            main = ", ".join(f"{p} {r}".strip() for p, r in sorted(m["main_parts"])) or "품번 미확인"
+            period = " ~ ".join(x for x in dict.fromkeys(m["period"]) if x)
+            when = (f", 접수 {m['intake']}" if m["intake"] else
+                    f", 접수 문서 없음 — 첫 문서 {m['period'][0]}" if cond["months"] and cond["intake"] else "")
+            lines.append(f"사례 {case}" + (f"(요청번호 {m['request']})" if m["request"] else "") + f" — {main}" +
+                         (f", 고객 {m['customer']}" if m["customer"] else "") + (f", {period}" if period else "") + when)
+            cited.append(evidence(m, documents[case], cond))
+        return cases, lines, cited
+    cases, lines, cited = listed(CONFIRMED)
+    unsure, unsure_lines, unsure_cited = listed(UNCONFIRMED)
+    return {"cases": cases, "lines": lines, "evidence": cited, "conditions": cond,
+            "unconfirmed": unsure, "unconfirmed_lines": unsure_lines, "unconfirmed_evidence": unsure_cited}
 
 
 def respond(*, question: str, index, company: str, division: str, reading, client, started: float) -> dict | None:
@@ -92,7 +109,9 @@ def respond(*, question: str, index, company: str, division: str, reading, clien
         return None
     scope = "history"
     citations, findings = [], []
-    for n, (case, line, chunk) in enumerate(zip(listed["cases"], listed["lines"], listed["evidence"]), 1):
+    rows = [*zip(listed["cases"], listed["lines"], listed["evidence"]),
+            *zip(listed["unconfirmed"], listed["unconfirmed_lines"], listed["unconfirmed_evidence"])]
+    for n, (case, line, chunk) in enumerate(rows, 1):
         doc = chunk["doc"] if chunk else {}
         passage = {"kind": doc.get("kind", "historical_reply"), "doc_id": doc.get("doc_id", ""), "title": doc.get("title", ""),
                    "revision": doc.get("revision", ""), "case_id": case, "case_request": requests.get(case),
@@ -105,20 +124,26 @@ def respond(*, question: str, index, company: str, division: str, reading, clien
                           "available_at": (doc.get("date") or "")[:10], "quotes": [(chunk or {}).get("text", "")[:240]]})
         findings.append({"text": line, "citations": [n], "origins": [scope], "sentence_ids": [],
                          "quotes": citations[-1]["quotes"]})
-    count = len(listed["cases"])
-    status = "answered" if count else "insufficient_evidence"
+    count, unsure = len(listed["cases"]), len(listed["unconfirmed"])
+    status = "answered" if count or unsure else "insufficient_evidence"
     notice = ("등록된 과거 문서로 만든 사례 메타데이터(대표 품번 · 고객 · 문서 날짜)의 목록입니다. 열람 가능한 문서만 셉니다."
-              if count else "등록된 과거 문서에서 조건에 맞는 사례를 찾지 못했습니다.")
-    head = f"조건에 맞는 과거 사례는 {count}건입니다." if count else ""
+              if count or unsure else "등록된 과거 문서에서 조건에 맞는 사례를 찾지 못했습니다.")
+    intake = listed["conditions"]["months"] and listed["conditions"]["intake"]
+    head = (f"조건에 맞는 과거 사례는 {count}건입니다" + ("(접수일이 확인된 사례)." if intake else ".")) if count or unsure else ""
+    lines = [f["text"] + f" [{f['citations'][0]}]" for f in findings]
+    if unsure:
+        # 건수에 넣지 않은 후보 — 접수 문서가 보이지 않아 첫 문서의 달로만 맞는 사례
+        lines.insert(count, f"접수일 미확인 후보 {unsure}건 — 접수 문서가 보이지 않아 첫 문서의 달로만 맞는 사례입니다(건수에 넣지 않음).")
     timing = round((time.monotonic() - started) * 1000)
     return {"question": reading.question, "scope": scope, "scope_label": SCOPE_LABEL[scope],
-            "interpretation": reading.model_dump(), "retrieval": {"scope": scope, "case_list": True},
+            "interpretation": reading.model_dump(),
+            "retrieval": {"scope": scope, "case_list": True, "unconfirmed_cases": listed["unconfirmed"]},
             "retrieved": [{k: c[k] for k in ("evidence_id", "origin", "kind", "kind_label", "case_id", "doc_id", "revision",
                                              "title", "place")} | {"similarity": None, "text": c["quotes"][0]}
                           for c in citations],
             "model": {**client.config.describe(), "calls": 0}, "status": status, "notice": notice,
             "findings": findings, "citations": citations, "dropped": [],
-            "answer": "\n".join([head, *(f["text"] + f" [{f['citations'][0]}]" for f in findings)]).strip(),
+            "answer": "\n".join([head, *lines]).strip(),
             "key_citation": {"n": 1, "quote": citations[0]["quotes"][0]} if citations else None,
             "trace": client.trace, "timing_ms": {"search_ms": timing, "total_ms": timing}}
 
