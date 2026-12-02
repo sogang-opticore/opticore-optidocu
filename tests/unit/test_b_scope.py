@@ -432,6 +432,24 @@ def test_an_ambiguous_past_case_is_asked_back_with_candidates(tmp_path):
     assert plain["status"] != "needs_clarification"                           # 끄면 지금까지처럼 답한다
 
 
+def test_a_revision_match_does_not_decide_when_another_case_has_no_revision(tmp_path):
+    # 「4월에 접수한 B-EM110 B 개정 건」 — 판(B)이 맞은 사례가 2점 앞서도, 같은 품번의 다른 사례가 보이는 문서에 판이 없으면
+    # 그 사례가 정답일 수 있다. 확정하지 않고 같은 품번의 사례를 후보로 되묻는다(NUM5 기록 #41).
+    from optidocu.b_pipeline import case_routing as R
+    idx = HistoryIndex(tmp_path / "rev.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H23-CAP", "B-EM110 B 재배정 조건을 검토했다.", case_id="H23", available="2025-09-15T10:00:00+09:00", **reply),
+         "target": "PRG-B-E1 / B-EM110 B", "issued": "2025-09-15"},
+        {**record("H10-ALLOC", "개조 · 시험 · 양산 조건부 배정표.", case_id="H10", available="2025-05-07T10:00:00+09:00", **reply),
+         "codes": ["b-em110", "req-b-2025-0010"], "issued": "2025-05-07"},
+    ])
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    question = "B-EM110 B 개정 건에서 PR 셋업은 언제 했어?"
+    assert R.route(question, docs) is None and R.ambiguous(question, docs) == ["H23", "H10"]
+    assert R.route("B-EM110 B 개정 건에서 재배정 조건은?", {"H23": docs["H23"]}) == "H23"   # 판을 모르는 사례가 없으면 고른다
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 

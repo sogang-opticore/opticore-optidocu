@@ -191,6 +191,25 @@ def rank_content(text: str, metas: dict[str, dict]) -> list[tuple[float, str]]:
     return sorted(ranked, key=lambda r: (-r[0], r[1]))
 
 
+def _revision_unsure(cue: dict, metas: dict[str, dict], ranked: list[tuple[float, str]]) -> bool:
+    """1위가 판 일치(+2) 덕에만 2위와 MARGIN 이상 벌어졌는데, 같은 품번의 다른 사례가 판을 모르면(보이는 문서에 판이 없음)
+    확정하지 않는다 — 판을 모르는 사례가 정답일 수 있다(기록 #41)."""
+    revised = {(p, r) for p, r in cue["parts"] if r}
+    if len(ranked) < 2 or not revised:
+        return False
+    top_score, top = ranked[0]
+    if not revised & (metas[top]["main_parts"] | metas[top]["parts"]):
+        return False
+    for score, case in ranked[1:]:
+        if score <= 0:
+            break
+        named = {p for p, _ in metas[case]["main_parts"]}
+        unknown = any(p in named and not any(q == p and r for q, r in metas[case]["main_parts"]) for p, _ in revised)
+        if unknown and top_score - 2 - score < MARGIN:
+            return True
+    return False
+
+
 def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True) -> str | None:
     """질문이 번호 없이 묘사한 과거 사례 — 확실할 때만. content 가 거짓이면(혼합 질문에서 과거 쪽을 떼어 내지 못함) 2단계는 건너뛴다."""
     metas = metadata(documents)
@@ -198,7 +217,7 @@ def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = Fals
     if cue["parts"] or cue["quantities"] or cue["terms"]:
         ranked = rank(cue, metas)
         if ranked and ranked[0][0] >= THRESHOLD and (len(ranked) < 2 or ranked[0][0] - ranked[1][0] >= MARGIN):
-            return ranked[0][1]
+            return None if _revision_unsure(cue, metas, ranked) else ranked[0][1]
     if not content:
         return None
     ranked = rank_content(question, metas)
@@ -216,7 +235,9 @@ def ambiguous(question: str, documents: dict[str, list[dict]], *, mixed: bool = 
     if not (cue["parts"] or cue["quantities"] or cue["terms"]):
         return []
     ranked = rank(cue, metas)
-    if not ranked or ranked[0][0] < THRESHOLD or (len(ranked) > 1 and ranked[0][0] - ranked[1][0] >= MARGIN):
+    if not ranked or ranked[0][0] < THRESHOLD:
+        return []
+    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] >= MARGIN and not _revision_unsure(cue, metas, ranked):
         return []
     if route(question, documents, mixed=mixed, content=content):
         return []
