@@ -26,6 +26,7 @@ CASE_PHRASE = re.compile(r"((?:[^\s?!;]+\s+){1,6}?)건(?=에서는|에서|의|�
 PART = re.compile(r"(?<![A-Za-z0-9-])([A-Z]{1,3}-[A-Z]{2}\d{3})(?:\s*/?\s*([A-Z]\d?)(?:판)?)?(?![A-Za-z0-9])")
 PROGRAM = re.compile(r"(?<![A-Za-z0-9-])PRG-[A-Z0-9]+(?:-[A-Z0-9]+)*")
 DRAWING = re.compile(r"(?<![A-Za-z0-9-])DWG-[A-Z0-9-]+(?:/[A-Z0-9]+)?")
+DRAWING_REV = re.compile(r"DWG-([A-Z]{1,3}-[A-Z]{2}\d{3})\s*/?\s*([A-Z]\d?)(?![A-Za-z0-9])")   # 도면 번호의 판(DWG-B-EM210/P0)
 REQUEST = re.compile(r"REQ-([A-Z]+)-\d{4}-\d{4}")
 DAY = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*월\s*(3[01]|[12]\d|[1-9])\s*일|(?<![\d/])(1[0-2]|[1-9])/(3[01]|[12]\d|0?[1-9])(?![\d/])"
                  r"|20\d{2}-(\d{2})-(\d{2})")
@@ -74,18 +75,38 @@ def metadata(documents: dict[str, list[dict]], requests: dict[str, str] | None =
         issued = [(d.get("date") or "")[:10] for d in docs]
         dated = sorted(x for x in issued if x)
         months = [int(x[5:7]) for x in dated]
+        # 접수 문서(제목에 접수 · 배정/담당)가 등록돼 있으면 그 날이 접수일, 없으면 첫 문서의 날로 어림한다
+        intake = sorted(day for d, day in zip(docs, issued)
+                        if day and "접수" in (d.get("title") or "") and re.search("배정|담당", d.get("title") or ""))
         topics = {name: sorted({d["doc_id"] for d in docs
                                 if re.search(pattern, " ".join([d.get("title") or "", *(d.get("sections") or [])]))})
                   for name, pattern in TOPICS.items()}
+        # 대표 품번 — 머리말 「대상」의 품번, 없으면 머리말 번호의 품번, 그래도 없으면 본문에 가장 많이 나온 품번(지나가며
+        # 언급한 다른 사례의 품번과 가른다). 판은 대상 · 본문에서 그 품번 뒤에 붙은 것
+        headed = " ".join(c.upper() for d in docs for c in d.get("codes") or ())
+        drawn = {}
+        for part, rev in DRAWING_REV.findall("\n".join([heads.upper(), headed, text])):
+            drawn.setdefault(part, rev)
+        targeted = set().union(*(parts(d.get("target") or "") for d in docs)) or {
+            (p, r) for p, r in parts(headed) if not headed[max(0, headed.find(p) - 4):headed.find(p)].endswith("DWG-")}
+        if not targeted and where:
+            top = max(len(v) for v in where.values())
+            targeted = {k for k, v in where.items() if len(v) == top}
+        named = {p for p, r in targeted}
+        main = {(p, r) for p, r in targeted if r} | {(p, r) for p, r in where if p in named and r and not any(
+            q == p and s for q, s in targeted)}
+        main |= {(p, drawn.get(p, "")) for p in named if not any(q == p for q, _ in main)}
         out[case] = {
-            "case": case, "request": request,
+            "case": case, "request": request, "main_parts": main,
             "customer": (REQUEST.match(request).group(1) if REQUEST.match(request) else
                          (found.most_common(1)[0][0] if found else "")),
             "programs": sorted(set(PROGRAM.findall(heads + "\n" + text))),
             "parts": set(where), "part_places": where,
             "drawings": sorted(set(DRAWING.findall(heads + "\n" + text))),
             "quantities": quantities(text) | {g.replace(",", "") for g in GROUPED.findall(text)},
-            "months": set(months), "first": min(months) if months else None,
+            "months": set(months),
+            "first": int(intake[0][5:7]) if intake else (min(months) if months else None),
+            "intake": intake[0] if intake else "",
             "period": (dated[0], dated[-1]) if dated else ("", ""),
             "days": days(text), "codes": codes(text),
             "terms": set(content_terms("\n".join([*(d.get("title") or "" for d in docs), text]))),
@@ -104,10 +125,11 @@ def render(meta: dict) -> str:
     lines = [f"# 과거 사례 {meta['case']} — 메타데이터", "",
              f"- 요청번호: {meta['request'] or '—'} · 고객: {meta['customer'] or '—'}",
              f"- 프로그램: {', '.join(meta['programs']) or '—'} · 도면: {', '.join(meta['drawings']) or '—'}",
-             f"- 기간(문서가 열린 날): {meta['period'][0] or '—'} ~ {meta['period'][1] or '—'}",
+             f"- 접수일: {meta['intake'] or '— (접수 문서 없음)'} · 기간(문서의 날): {meta['period'][0] or '—'} ~ {meta['period'][1] or '—'}",
              f"- 수량: {', '.join(sorted(meta['quantities'], key=int)) or '—'}",
              f"- 주제: {', '.join(f'{k}({len(v)})' for k, v in meta['topics'].items()) or '—'}",
              f"- 작성 부서: {', '.join(meta['departments']) or '—'}",
+             f"- 대표 품번: {', '.join(f'{p} {r}'.strip() for p, r in sorted(meta['main_parts'])) or '—'}",
              "- 품번 · 판과 다룬 문서 · 절:", *(part_lines or ["  - —"]),
              "", "| 문서 | 제목 | 열린 날 |", "|---|---|---|",
              *[f"| {d['doc_id']} | {d['title']} | {d['date']} |" for d in meta["documents"]], ""]

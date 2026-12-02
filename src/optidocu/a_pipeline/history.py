@@ -358,7 +358,7 @@ class HistoryIndex:
         문서마다 문서 번호 · 종류 · 제목 · 절 제목 · 대상 · 작성 부서 · 열린 시각 · 머리말 번호와, 조각(근거 번호 · 절 · 글)을 준다.
         """
         with closing(self._connect()) as db:
-            rows = db.execute("""SELECT id, case_id, doc_id, kind, available, payload, passage FROM history
+            rows = db.execute("""SELECT id, case_id, doc_id, rev, kind, available, payload, passage FROM history
                 WHERE company=? AND division=? AND available<=? AND case_id!='' ORDER BY rowid""",
                               (company, division, _utc(as_of))).fetchall()
         documents: dict[tuple[str, str], dict] = {}
@@ -366,7 +366,8 @@ class HistoryIndex:
             record = json.loads(r["payload"])
             title, _, section = str(record.get("title") or "").partition(" / ")
             doc = documents.setdefault((r["case_id"], r["doc_id"]), {
-                "doc_id": r["doc_id"], "kind": r["kind"], "title": title, "target": record.get("target") or "",
+                "doc_id": r["doc_id"], "revision": r["rev"], "source": record.get("source") or "", "kind": r["kind"],
+                "title": title, "target": record.get("target") or "",
                 "department": record.get("department") or "", "date": record.get("issued") or r["available"][:10],
                 "month": int((record.get("issued") or r["available"])[5:7]),
                 "codes": list(record.get("codes") or ()), "sections": [], "chunks": []})

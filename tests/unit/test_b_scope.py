@@ -358,6 +358,44 @@ def test_a_past_case_described_without_its_number_is_picked_by_its_metadata(tmp_
     assert "과거 사례 H07" in R.render(meta) and "C-HB110 B: H07-QA" in R.render(meta)
 
 
+def test_case_list_questions_are_answered_from_case_metadata(tmp_path):
+    # 「B 부품을 다룬 사례 이름 나열해줘」 — 사례 메타데이터(대표 품번 · 고객 · 접수일)로 모두 답한다. 모델을 부르지 않는다.
+    # 한 사례의 내용을 묻는 질문 · 사례를 번호로 부른 질문은 보통 질의응답으로 간다(NUM5 기록 #40).
+    from optidocu.b_pipeline import case_list as L
+
+    assert L.is_case_list("B 부품을 다룬 사례 이름 나열해줘") and L.is_case_list("3월에 접수한 과거 사례는 어떤 것들이 있어?")
+    assert not L.is_case_list("H07 에서 운송은 어떻게 했어?") and not L.is_case_list("3월 C-HB110 B 건에서 포장비는 얼마였어?")
+    assert L.conditions("B 부품을 다룬 사례 이름 나열해줘")["customers"] == {"B"}
+    assert L.conditions("C-HB110 B판 사례는 몇 건이야?")["parts"] == {("C-HB110", "B")}
+
+    idx = HistoryIndex(tmp_path / "list.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H05-INTAKE", "B-MP120 A 1,502개 RFQ 를 접수하고 담당을 배정했다.", case_id="H05", title="RFQ 접수·담당배정",
+                  available="2025-03-04T10:00:00+09:00", **reply), "target": "L01 / B-MP120 A", "issued": "2025-03-04",
+         "codes": ["req-b-2025-0005"]},
+        {**record("H12-BUY", "B-MP120 A 원천 변경 검토.", case_id="H12", available="2025-05-28T16:10:00+09:00", **reply),
+         "target": "PRG-B-E1 / B-MP120 A", "codes": ["req-b-2025-0012"]},
+        {**record("H07-QA", "C-HB110 B 수치형 버 검사는 미확립이다. 앞선 B-MP120 견적은 쓰지 않는다.", case_id="H07",
+                  available="2025-04-03T10:00:00+09:00", **reply), "target": "PRG-C-H1 / C-HB110 B", "codes": ["req-c-2025-0007"]},
+    ])
+    client = Scripted(lambda p: pytest.fail("사례 목록은 모델을 부르지 않는다"))
+    result = ask(question="B 부품을 다룬 사례 이름 나열해줘", company="가상전자", division="모듈사업부", index=idx,
+                 client=client, now=NOW, names=NAMES, scope="history")
+    assert result["status"] == "answered" and result["retrieval"]["case_list"] and client.inputs == []
+    assert "2건" in result["answer"] and "사례 H05(요청번호 REQ-B-2025-0005)" in result["answer"] and "H12" in result["answer"]
+    assert {c["case_id"] for c in result["citations"]} == {"H05", "H12"} and "H07" not in result["answer"]
+    listed = ask(question="B-MP120 관련 과거 사례를 모두 나열해줘", company="가상전자", division="모듈사업부", index=idx,
+                 client=client, now=NOW, names=NAMES, scope="history")
+    assert {c["case_id"] for c in listed["citations"]} == {"H05", "H12"}      # H07 은 B-MP120 을 지나가며 말했을 뿐
+    march = ask(question="3월에 접수한 과거 사례는 어떤 것들이 있어?", company="가상전자", division="모듈사업부", index=idx,
+                client=client, now=NOW, names=NAMES, scope="history")
+    assert {c["case_id"] for c in march["citations"]} == {"H05"} and "접수 2025-03-04" in march["answer"]
+    none = ask(question="C-CP120 관련 과거 사례를 모두 나열해줘", company="가상전자", division="모듈사업부", index=idx,
+               client=client, now=NOW, names=NAMES, scope="history")
+    assert none["status"] == "insufficient_evidence" and not none["citations"]
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 
