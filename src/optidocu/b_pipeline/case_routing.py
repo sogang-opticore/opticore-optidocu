@@ -8,6 +8,7 @@
 1. 사례를 묘사한 단서(품번 · 판 · 수량 · 달 · 「… 건」 앞 낱말)로 정렬. 1위가 3 이상, 2위와 2 이상 차이.
 2. 1단계로 못 고르면 질문(혼합 질문은 떼어 낸 과거 쪽 부분만)의 날짜 · 짧은 기호 · 드문 낱말을 사례 본문과 맞춘다.
    그 사례에만 있는 날짜 · 드문 단서일수록 크다. 1위가 6 이상이고 2위의 1.6배 이상.
+질문이 품번을 댔으면 그 품번을 다룬 사례만 본다 — 두 단계 모두, 되묻기 후보도, 과거 검색의 근거도(`eligible`).
 """
 from __future__ import annotations
 
@@ -155,16 +156,21 @@ def cues(question: str, *, mixed: bool) -> dict:
             "terms": set(content_terms(phrase)) - {t for p, _ in parts(phrase) for t in content_terms(p)}}
 
 
+def _covers(cue: dict, meta: dict) -> bool:
+    """질문이 댄 품번을 다룬 사례인가 — 품번을 대지 않은 질문이면 모든 사례."""
+    return not cue["parts"] or bool({p for p, _ in cue["parts"]} & {p for p, _ in meta["parts"]})
+
+
 def rank(cue: dict, metas: dict[str, dict]) -> list[tuple[float, str]]:
     """1단계 점수 — 품번 3 · 판까지 맞으면 2 더, 수량 3, 달(사례 첫 문서의 달 2 · 그 밖 1), 「… 건」 낱말(드문 낱말일수록 큼)."""
     df = Counter(t for m in metas.values() for t in m["terms"])
     n = max(1, len(metas))
     ranked = []
     for case, m in metas.items():
-        names = {p for p, _ in m["parts"]}
-        if cue["parts"] and not {p for p, _ in cue["parts"]} & names:
+        if not _covers(cue, m):
             ranked.append((0.0, case))           # 질문이 댄 품번을 다루지 않은 사례는 고르지도 되묻지도 않는다
             continue
+        names = {p for p, _ in m["parts"]}
         score = 3 * len({p for p, _ in cue["parts"] if p in names})
         score += 2 * len({(p, r) for p, r in cue["parts"] if r and (p, r) in m["parts"]})
         score += 3 * len(cue["quantities"] & m["quantities"])
@@ -210,9 +216,11 @@ def _revision_unsure(cue: dict, metas: dict[str, dict], ranked: list[tuple[float
     return False
 
 
-def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True) -> str | None:
-    """질문이 번호 없이 묘사한 과거 사례 — 확실할 때만. content 가 거짓이면(혼합 질문에서 과거 쪽을 떼어 내지 못함) 2단계는 건너뛴다."""
-    metas = metadata(documents)
+def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True,
+          metas: dict[str, dict] | None = None) -> str | None:
+    """질문이 번호 없이 묘사한 과거 사례 — 확실할 때만. content 가 거짓이면(혼합 질문에서 과거 쪽을 떼어 내지 못함) 2단계는 건너뛴다.
+    metas 를 주면(이미 만든 메타데이터) documents 대신 쓴다."""
+    metas = metadata(documents) if metas is None else metas
     cue = cues(question, mixed=mixed)
     if cue["parts"] or cue["quantities"] or cue["terms"]:
         ranked = rank(cue, metas)
@@ -220,11 +228,20 @@ def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = Fals
             return None if _revision_unsure(cue, metas, ranked) else ranked[0][1]
     if not content:
         return None
-    ranked = rank_content(question, metas)
+    # 본문 대조도 질문이 댄 품번을 다룬 사례끼리만 — 날짜 · 낱말만 맞는 다른 품번의 사례를 고르지 않는다(드문 정도는 전체 사례로 잰다)
+    ranked = sorted(((score if _covers(cue, metas[case]) else 0.0, case) for score, case in rank_content(question, metas)),
+                    key=lambda r: (-r[0], r[1]))
     if not ranked or ranked[0][0] < CONTENT_MIN:
         return None
     second = ranked[1][0] if len(ranked) > 1 else 0.0
     return ranked[0][1] if ranked[0][0] >= CONTENT_RATIO * max(second, 1e-9) else None
+
+
+def eligible(question: str, metas: dict[str, dict], *, mixed: bool = False) -> set[str] | None:
+    """질문이 품번을 대며 과거 사례를 묘사하면 그 품번을 다룬 사례들(하나도 없으면 빈 집합), 품번을 대지 않았으면 None.
+    과거 검색은 이 밖의 사례 기록을 근거로 쓰지 않는다 — 다른 품번 사례의 기록으로 그 품번의 이력을 답하지 않게."""
+    cue = cues(question, mixed=mixed)
+    return {case for case, meta in metas.items() if _covers(cue, meta)} if cue["parts"] else None
 
 
 def ambiguous(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True) -> list[str]:

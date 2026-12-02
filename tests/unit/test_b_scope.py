@@ -450,6 +450,39 @@ def test_a_revision_match_does_not_decide_when_another_case_has_no_revision(tmp_
     assert R.route("B-EM110 B 개정 건에서 재배정 조건은?", {"H23": docs["H23"]}) == "H23"   # 판을 모르는 사례가 없으면 고른다
 
 
+def test_a_case_described_with_a_part_no_case_handled_is_not_answered_from_another_part(tmp_path):
+    # 품번을 대며 묘사한 사례 — 1단계에서 그 품번을 다룬 사례가 없으면 2단계(본문 대조)가 날짜 · 낱말만으로 다른 품번의
+    # 사례를 골랐다. 질문이 댄 품번을 다루지 않은 사례는 고르지도 되묻지도 않고, 그 기록을 근거로 쓰지도 않는다(PR #31 리뷰).
+    from optidocu.b_pipeline import case_routing as R
+    idx = HistoryIndex(tmp_path / "part.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H01-RET", "B-MP120 4월 22일 반송분은 재검사 후 4월 24일 다시 보냈다.", case_id="H01",
+                  available="2025-04-22T10:00:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120", "issued": "2025-04-22"},
+        {**record("H02-REP", "C-HB110 5월 10일 회신에서 포장 수량을 정했다.", case_id="H02",
+                  available="2025-05-10T10:00:00+09:00", **reply), "target": "PRG-C-H1 / C-HB110", "issued": "2025-05-10"},
+    ])
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    assert R.route("4월 22일 B-MP120 건의 반송은?", docs) == "H01"
+    assert R.route("4월 22일 B-EM110 건의 반송은?", docs) is None and R.ambiguous("4월 22일 B-EM110 건의 반송은?", docs) == []
+    assert R.route("4월 22일 반송분은 어떻게 했어?", docs) == "H01"              # 품번을 대지 않으면 본문 대조로 고른다
+
+    def reply_with(payload):
+        found = [s["id"] for s in payload["sentences"] if "반송" in s["text"]][:1]
+        return {"findings": [{"sentence_ids": found, "text": "반송분은 재검사 후 4월 24일 다시 보냈습니다."}] if found else [],
+                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
+    client = Scripted(reply_with)
+    other = ask(question="4월 22일 B-EM110 건의 반송은 어떻게 처리했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert other["status"] == "insufficient_evidence" and not other["citations"]
+    assert not any(s["passage"].get("case_id") == "H01" for s in other.get("sentences", []))
+    assert not any("H01" in s["source"] for _, _, payload in client.inputs for s in payload.get("sentences", []))
+    right = ask(question="4월 22일 B-MP120 건의 반송은 어떻게 처리했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert right["status"] == "answered" and {c["case_id"] for c in right["citations"]} == {"H01"}
+    assert "4월 24일" in right["answer"]
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 
