@@ -355,7 +355,7 @@ def test_a_past_case_described_without_its_number_is_picked_by_its_metadata(tmp_
     assert R.route("포장은 어떻게 했어?", docs) is None                                   # 흔한 낱말만으로는 고르지 않는다
     meta = R.metadata(docs, {"H07": "REQ-C-2025-0007"})["H07"]
     assert meta["customer"] == "C" and ("C-HB110", "B") in meta["part_places"] and "PRG-C-H1" in meta["programs"]
-    assert "과거 사례 H07" in R.render(meta) and "C-HB110 B: H07-QA" in R.render(meta)
+    assert "과거 사례 H07" in R.render(meta) and "C-HB110 B: 문서 2건" in R.render(meta)
 
 
 def test_case_list_questions_are_answered_from_case_metadata(tmp_path):

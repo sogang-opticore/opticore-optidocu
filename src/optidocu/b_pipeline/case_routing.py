@@ -104,6 +104,7 @@ def metadata(documents: dict[str, list[dict]], requests: dict[str, str] | None =
             "parts": set(where), "part_places": where,
             "drawings": sorted(set(DRAWING.findall(heads + "\n" + text))),
             "quantities": quantities(text) | {g.replace(",", "") for g in GROUPED.findall(text)},
+            "pieces": Counter(q.replace(",", "") for q in QUANTITY.findall(text)),     # 「…개」 수량(보여 주기용)
             "months": set(months),
             "first": int(intake[0][5:7]) if intake else (min(months) if months else None),
             "intake": intake[0] if intake else "",
@@ -111,7 +112,8 @@ def metadata(documents: dict[str, list[dict]], requests: dict[str, str] | None =
             "days": days(text), "codes": codes(text),
             "terms": set(content_terms("\n".join([*(d.get("title") or "" for d in docs), text]))),
             "topics": {k: v for k, v in topics.items() if v},
-            "departments": sorted({d["department"] for d in docs if d.get("department")}),
+            "departments": sorted({code for d in docs for code in re.findall(r"(?<![A-Za-z0-9])[A-Z0-9]{1,3}-[A-Z]{2,5}(?![A-Za-z0-9-])",
+                                                                              d.get("department") or "")}),
             "documents": [{"doc_id": d["doc_id"], "title": d.get("title") or "", "date": day}
                           for d, day in zip(docs, issued)],
         }
@@ -119,20 +121,24 @@ def metadata(documents: dict[str, list[dict]], requests: dict[str, str] | None =
 
 
 def render(meta: dict) -> str:
-    """사람이 읽는 메타데이터 문서(Markdown) — 부품마다 어느 문서 · 절에서 다뤘는지까지."""
-    part_lines = [f"  - {p} {r}".rstrip() + f": {', '.join(places)}"
-                  for (p, r), places in sorted(meta["part_places"].items())]
+    """사람이 읽는 메타데이터 문서(Markdown) — 대표 품번, 그리고 품번마다 어느 문서 · 절에서 다뤘는지."""
+    def places(items: list[str]) -> str:
+        documents = list(dict.fromkeys(x.split(" § ", 1)[0].rsplit("/", 1)[-1] for x in items))
+        shown = ", ".join(documents[:5]) + (f" 외 {len(documents) - 5}건" if len(documents) > 5 else "")
+        return f"문서 {len(documents)}건 · 절 {len(items)}곳 ({shown})"
+    part_lines = [f"  - {p} {r}".rstrip() + f": {places(items)}" for (p, r), items in sorted(meta["part_places"].items())]
+    pieces = ", ".join(f"{int(q):,}개" for q, _ in meta["pieces"].most_common(8))
     lines = [f"# 과거 사례 {meta['case']} — 메타데이터", "",
              f"- 요청번호: {meta['request'] or '—'} · 고객: {meta['customer'] or '—'}",
+             f"- 대표 품번: {', '.join(f'{p} {r}'.strip() for p, r in sorted(meta['main_parts'])) or '—'}",
              f"- 프로그램: {', '.join(meta['programs']) or '—'} · 도면: {', '.join(meta['drawings']) or '—'}",
              f"- 접수일: {meta['intake'] or '— (접수 문서 없음)'} · 기간(문서의 날): {meta['period'][0] or '—'} ~ {meta['period'][1] or '—'}",
-             f"- 수량: {', '.join(sorted(meta['quantities'], key=int)) or '—'}",
-             f"- 주제: {', '.join(f'{k}({len(v)})' for k, v in meta['topics'].items()) or '—'}",
-             f"- 작성 부서: {', '.join(meta['departments']) or '—'}",
-             f"- 대표 품번: {', '.join(f'{p} {r}'.strip() for p, r in sorted(meta['main_parts'])) or '—'}",
-             "- 품번 · 판과 다룬 문서 · 절:", *(part_lines or ["  - —"]),
-             "", "| 문서 | 제목 | 열린 날 |", "|---|---|---|",
-             *[f"| {d['doc_id']} | {d['title']} | {d['date']} |" for d in meta["documents"]], ""]
+             f"- 주요 수량: {pieces or '—'}",
+             f"- 주제(문서 수): {', '.join(f'{k} {len(v)}' for k, v in meta['topics'].items()) or '—'}",
+             f"- 관련 부서 · 창구: {', '.join(meta['departments']) or '—'}",
+             "- 품번 · 판과 다룬 문서:", *(part_lines or ["  - —"]),
+             "", "| 문서 | 제목 | 문서의 날 |", "|---|---|---|",
+             *[f"| {d['doc_id'].rsplit('/', 1)[-1]} | {d['title']} | {d['date']} |" for d in meta["documents"]], ""]
     return "\n".join(lines)
 
 
