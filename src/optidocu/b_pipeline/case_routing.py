@@ -8,6 +8,7 @@
 1. 사례를 묘사한 단서(품번 · 판 · 수량 · 달 · 「… 건」 앞 낱말)로 정렬. 1위가 3 이상, 2위와 2 이상 차이.
 2. 1단계로 못 고르면 질문(혼합 질문은 떼어 낸 과거 쪽 부분만)의 날짜 · 짧은 기호 · 드문 낱말을 사례 본문과 맞춘다.
    그 사례에만 있는 날짜 · 드문 단서일수록 크다. 1위가 6 이상이고 2위의 1.6배 이상.
+질문이 품번을 댔으면 그 품번을 다룬 사례만 본다 — 두 단계 모두, 되묻기 후보도, 과거 검색의 근거도(`eligible`).
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ REQUEST = re.compile(r"REQ-([A-Z]+)-\d{4}-\d{4}")
 DAY = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*월\s*(3[01]|[12]\d|[1-9])\s*일|(?<![\d/])(1[0-2]|[1-9])/(3[01]|[12]\d|0?[1-9])(?![\d/])"
                  r"|20\d{2}-(\d{2})-(\d{2})")
 CODE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{1,4}\d{0,3})(?![A-Za-z0-9])")
+CURRENT = re.compile(r"(?:이번|금번|현재|지금|이\s)")
 THRESHOLD, MARGIN = 3.0, 2.0          # 1단계 — 품번 하나(3)는 맞아야 하고, 같은 품번의 사례끼리는 판 · 수량 · 달이 더 맞아야
 CONTENT_MIN, CONTENT_RATIO = 6.0, 1.6  # 2단계 — 본문 대조는 흔한 낱말이 우연히 맞기 쉬워 더 엄격하게
 COMMON_SHARE = 1 / 3                   # 2단계에서 사례의 이만큼 이상에 나오는 낱말은 단서로 치지 않는다(작업 · 계획 · 확인)
@@ -102,7 +104,8 @@ def metadata(documents: dict[str, list[dict]], requests: dict[str, str] | None =
             "customer": (REQUEST.match(request).group(1) if REQUEST.match(request) else
                          (found.most_common(1)[0][0] if found else "")),
             "programs": sorted(set(PROGRAM.findall(heads + "\n" + text))),
-            "parts": set(where), "part_places": where,
+            # 본문 · 대상의 품번에 머리말 번호로만 남은 품번(대표 품번)도 — 사례 고르기 · 되묻기가 같은 품번 목록을 본다
+            "parts": set(where) | main, "part_places": where,
             "drawings": sorted(set(DRAWING.findall(heads + "\n" + text))),
             "quantities": quantities(text) | {g.replace(",", "") for g in GROUPED.findall(text)},
             "pieces": Counter(q.replace(",", "") for q in QUANTITY.findall(text)),     # 「…개」 수량(보여 주기용)
@@ -145,11 +148,17 @@ def render(meta: dict) -> str:
 
 def cues(question: str, *, mixed: bool) -> dict:
     """질문이 사례를 묘사한 단서. 혼합 질문은 「이번 …」(현재 RFQ)과 섞이므로 「… 건」 구절 안의 단서만 쓴다."""
-    phrase = " ".join(p.strip() for p in CASE_PHRASE.findall(question))
+    # 「이번 C-CP120 건」 「현재 …건」은 지금 검토 중인 RFQ 다 — 과거 사례를 부른 구절이 아니다
+    phrase = " ".join(p.strip() for p in CASE_PHRASE.findall(question) if not CURRENT.match(p.strip()))
     source = phrase if (phrase or mixed) else question
     return {"parts": parts(source), "quantities": quantities(source),
             "months": {int(m) for m in MONTH.findall(source)},
             "terms": set(content_terms(phrase)) - {t for p, _ in parts(phrase) for t in content_terms(p)}}
+
+
+def _covers(cue: dict, meta: dict) -> bool:
+    """질문이 댄 품번을 다룬 사례인가 — 품번을 대지 않은 질문이면 모든 사례."""
+    return not cue["parts"] or bool({p for p, _ in cue["parts"]} & {p for p, _ in meta["parts"]})
 
 
 def rank(cue: dict, metas: dict[str, dict]) -> list[tuple[float, str]]:
@@ -158,6 +167,9 @@ def rank(cue: dict, metas: dict[str, dict]) -> list[tuple[float, str]]:
     n = max(1, len(metas))
     ranked = []
     for case, m in metas.items():
+        if not _covers(cue, m):
+            ranked.append((0.0, case))           # 질문이 댄 품번을 다루지 않은 사례는 고르지도 되묻지도 않는다
+            continue
         names = {p for p, _ in m["parts"]}
         score = 3 * len({p for p, _ in cue["parts"] if p in names})
         score += 2 * len({(p, r) for p, r in cue["parts"] if r and (p, r) in m["parts"]})
@@ -185,18 +197,71 @@ def rank_content(text: str, metas: dict[str, dict]) -> list[tuple[float, str]]:
     return sorted(ranked, key=lambda r: (-r[0], r[1]))
 
 
-def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True) -> str | None:
-    """질문이 번호 없이 묘사한 과거 사례 — 확실할 때만. content 가 거짓이면(혼합 질문에서 과거 쪽을 떼어 내지 못함) 2단계는 건너뛴다."""
-    metas = metadata(documents)
+def _revision_unsure(cue: dict, metas: dict[str, dict], ranked: list[tuple[float, str]]) -> bool:
+    """1위가 판 일치(+2) 덕에만 2위와 MARGIN 이상 벌어졌는데, 같은 품번의 다른 사례가 판을 모르면(보이는 문서에 판이 없음)
+    확정하지 않는다 — 판을 모르는 사례가 정답일 수 있다(기록 #41)."""
+    revised = {(p, r) for p, r in cue["parts"] if r}
+    if len(ranked) < 2 or not revised:
+        return False
+    top_score, top = ranked[0]
+    if not revised & (metas[top]["main_parts"] | metas[top]["parts"]):
+        return False
+    for score, case in ranked[1:]:
+        if score <= 0:
+            break
+        named = {p for p, _ in metas[case]["main_parts"]}
+        unknown = any(p in named and not any(q == p and r for q, r in metas[case]["main_parts"]) for p, _ in revised)
+        if unknown and top_score - 2 - score < MARGIN:
+            return True
+    return False
+
+
+def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True,
+          metas: dict[str, dict] | None = None) -> str | None:
+    """질문이 번호 없이 묘사한 과거 사례 — 확실할 때만. content 가 거짓이면(혼합 질문에서 과거 쪽을 떼어 내지 못함) 2단계는 건너뛴다.
+    metas 를 주면(이미 만든 메타데이터) documents 대신 쓴다."""
+    metas = metadata(documents) if metas is None else metas
     cue = cues(question, mixed=mixed)
     if cue["parts"] or cue["quantities"] or cue["terms"]:
         ranked = rank(cue, metas)
         if ranked and ranked[0][0] >= THRESHOLD and (len(ranked) < 2 or ranked[0][0] - ranked[1][0] >= MARGIN):
-            return ranked[0][1]
+            return None if _revision_unsure(cue, metas, ranked) else ranked[0][1]
     if not content:
         return None
-    ranked = rank_content(question, metas)
+    # 본문 대조도 질문이 댄 품번을 다룬 사례끼리만 — 날짜 · 낱말만 맞는 다른 품번의 사례를 고르지 않는다(드문 정도는 전체 사례로 잰다)
+    ranked = sorted(((score if _covers(cue, metas[case]) else 0.0, case) for score, case in rank_content(question, metas)),
+                    key=lambda r: (-r[0], r[1]))
     if not ranked or ranked[0][0] < CONTENT_MIN:
         return None
     second = ranked[1][0] if len(ranked) > 1 else 0.0
     return ranked[0][1] if ranked[0][0] >= CONTENT_RATIO * max(second, 1e-9) else None
+
+
+def eligible(question: str, metas: dict[str, dict], *, mixed: bool = False) -> set[str] | None:
+    """질문이 품번을 대며 과거 사례를 묘사하면 그 품번을 다룬 사례들(하나도 없으면 빈 집합), 품번을 대지 않았으면 None.
+    과거 검색은 이 밖의 사례 기록을 근거로 쓰지 않는다 — 다른 품번 사례의 기록으로 그 품번의 이력을 답하지 않게."""
+    cue = cues(question, mixed=mixed)
+    return {case for case, meta in metas.items() if _covers(cue, meta)} if cue["parts"] else None
+
+
+def ambiguous(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True) -> list[str]:
+    """되묻기 후보 — 사례를 묘사한 단서(1단계)는 맞는데 1위와 2위가 갈리지 않고, 본문 대조(2단계)로도 못 고를 때.
+    1위와 MARGIN 안의 사례가 2 ~ 4 개면 그 사례들(점수 차례), 아니면 빈 목록(확실하거나 단서가 없음)."""
+    metas = metadata(documents)
+    cue = cues(question, mixed=mixed)
+    if not (cue["parts"] or cue["quantities"] or cue["terms"]):
+        return []
+    ranked = rank(cue, metas)
+    if not ranked or ranked[0][0] < THRESHOLD:
+        return []
+    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] >= MARGIN and not _revision_unsure(cue, metas, ranked):
+        return []
+    if route(question, documents, mixed=mixed, content=content):
+        return []
+    if cue["parts"]:
+        # 품번을 댄 질문 — 그 품번을 다룬 사례를 점수 차례로 모두(최대 4). 보이는 문서가 적은 사례는 판 · 달이 비어
+        # 점수가 낮을 수 있다. 되묻기는 사용자가 고르는 것이니 빠뜨리지 않는다
+        close = [case for score, case in ranked if score >= THRESHOLD][:4]
+    else:
+        close = [case for score, case in ranked if score >= THRESHOLD and ranked[0][0] - score < MARGIN]
+    return close if 2 <= len(close) <= 4 else []

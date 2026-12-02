@@ -396,6 +396,93 @@ def test_case_list_questions_are_answered_from_case_metadata(tmp_path):
     assert none["status"] == "insufficient_evidence" and not none["citations"]
 
 
+def test_an_ambiguous_past_case_is_asked_back_with_candidates(tmp_path):
+    # 번호 없이 묘사한 사례가 둘과 맞아 갈리지 않으면 답 대신 후보를 보여 주고 되묻는다. 후보의 다시 묻기 문장(사례 번호를
+    # 넣음)으로 물으면 그 사례에서 찾아 답한다. 달처럼 갈리는 단서가 있으면 되묻지 않는다(NUM5 기록 #41).
+    idx = HistoryIndex(tmp_path / "ask.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H05-ENG", "B-MP120 A 마지막 부분상자는 수량을 표시했다.", case_id="H05",
+                  available="2025-03-05T15:30:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120 A", "issued": "2025-03-05"},
+        {**record("H12-PK", "B-MP120 A 부분상자는 라벨에 잔량을 적었다.", case_id="H12",
+                  available="2025-05-28T16:10:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120 A", "issued": "2025-05-28"},
+    ])
+
+    def reply_with(payload):
+        found = [s["id"] for s in payload["sentences"] if "부분상자" in s["text"]][:1]
+        return {"findings": [{"sentence_ids": found, "text": "부분상자는 수량을 표시했습니다."}] if found else [],
+                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
+    client = Scripted(reply_with)
+    asked = ask(question="B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert asked["status"] == "needs_clarification" and client.inputs == []
+    assert [c["case_id"] for c in asked["candidates"]] == ["H05", "H12"] and "H05" in asked["answer"]
+    chosen = ask(question=asked["candidates"][0]["question"], company="가상전자", division="모듈사업부", index=idx,
+                 client=client, now=NOW, names=NAMES, scope="history")
+    assert chosen["status"] == "answered" and {c["case_id"] for c in chosen["citations"]} == {"H05"}
+    dated = ask(question="3월 B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert dated["status"] == "answered"                                     # 달이 갈라 주면 되묻지 않는다
+    from optidocu.b_pipeline import case_routing as R
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    assert R.ambiguous("이번 B-MP120 A 건은 몇 상자야?", docs, mixed=True) == []      # 「이번 … 건」은 현재 RFQ
+    assert R.ambiguous("3월에 접수한 C-HB110 B 개정 건의 포장은?", docs) == []        # 댄 품번을 다룬 사례가 없으면 후보도 없다
+    plain = ask(question="B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history", options=Options(clarify=False))
+    assert plain["status"] != "needs_clarification"                           # 끄면 지금까지처럼 답한다
+
+
+def test_a_revision_match_does_not_decide_when_another_case_has_no_revision(tmp_path):
+    # 「4월에 접수한 B-EM110 B 개정 건」 — 판(B)이 맞은 사례가 2점 앞서도, 같은 품번의 다른 사례가 보이는 문서에 판이 없으면
+    # 그 사례가 정답일 수 있다. 확정하지 않고 같은 품번의 사례를 후보로 되묻는다(NUM5 기록 #41).
+    from optidocu.b_pipeline import case_routing as R
+    idx = HistoryIndex(tmp_path / "rev.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H23-CAP", "B-EM110 B 재배정 조건을 검토했다.", case_id="H23", available="2025-09-15T10:00:00+09:00", **reply),
+         "target": "PRG-B-E1 / B-EM110 B", "issued": "2025-09-15"},
+        {**record("H10-ALLOC", "개조 · 시험 · 양산 조건부 배정표.", case_id="H10", available="2025-05-07T10:00:00+09:00", **reply),
+         "codes": ["b-em110", "req-b-2025-0010"], "issued": "2025-05-07"},
+    ])
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    question = "B-EM110 B 개정 건에서 PR 셋업은 언제 했어?"
+    assert R.route(question, docs) is None and R.ambiguous(question, docs) == ["H23", "H10"]
+    assert R.route("B-EM110 B 개정 건에서 재배정 조건은?", {"H23": docs["H23"]}) == "H23"   # 판을 모르는 사례가 없으면 고른다
+
+
+def test_a_case_described_with_a_part_no_case_handled_is_not_answered_from_another_part(tmp_path):
+    # 품번을 대며 묘사한 사례 — 1단계에서 그 품번을 다룬 사례가 없으면 2단계(본문 대조)가 날짜 · 낱말만으로 다른 품번의
+    # 사례를 골랐다. 질문이 댄 품번을 다루지 않은 사례는 고르지도 되묻지도 않고, 그 기록을 근거로 쓰지도 않는다(PR #31 리뷰).
+    from optidocu.b_pipeline import case_routing as R
+    idx = HistoryIndex(tmp_path / "part.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H01-RET", "B-MP120 4월 22일 반송분은 재검사 후 4월 24일 다시 보냈다.", case_id="H01",
+                  available="2025-04-22T10:00:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120", "issued": "2025-04-22"},
+        {**record("H02-REP", "C-HB110 5월 10일 회신에서 포장 수량을 정했다.", case_id="H02",
+                  available="2025-05-10T10:00:00+09:00", **reply), "target": "PRG-C-H1 / C-HB110", "issued": "2025-05-10"},
+    ])
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    assert R.route("4월 22일 B-MP120 건의 반송은?", docs) == "H01"
+    assert R.route("4월 22일 B-EM110 건의 반송은?", docs) is None and R.ambiguous("4월 22일 B-EM110 건의 반송은?", docs) == []
+    assert R.route("4월 22일 반송분은 어떻게 했어?", docs) == "H01"              # 품번을 대지 않으면 본문 대조로 고른다
+
+    def reply_with(payload):
+        found = [s["id"] for s in payload["sentences"] if "반송" in s["text"]][:1]
+        return {"findings": [{"sentence_ids": found, "text": "반송분은 재검사 후 4월 24일 다시 보냈습니다."}] if found else [],
+                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
+    client = Scripted(reply_with)
+    other = ask(question="4월 22일 B-EM110 건의 반송은 어떻게 처리했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert other["status"] == "insufficient_evidence" and not other["citations"]
+    assert not any(s["passage"].get("case_id") == "H01" for s in other.get("sentences", []))
+    assert not any("H01" in s["source"] for _, _, payload in client.inputs for s in payload.get("sentences", []))
+    right = ask(question="4월 22일 B-MP120 건의 반송은 어떻게 처리했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert right["status"] == "answered" and {c["case_id"] for c in right["citations"]} == {"H01"}
+    assert "4월 24일" in right["answer"]
+
+
 def test_an_intake_month_list_counts_only_cases_whose_intake_date_is_known(tmp_path):
     # 「3월에 접수한 사례」 — 접수일이 확인된 사례만 목록 · 첫 줄의 건수에 넣는다. 2월에 접수하고 3월에 회신한 H03 은 접수 문서가
     # 보이면 2월 건이고, 3월 회신만 보이면 3월 건수에서 빠져 「접수일 미확인 후보」로만 나온다. 「3월에 처리한」은 3월 회신으로

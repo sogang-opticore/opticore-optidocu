@@ -80,11 +80,13 @@ function AnswerBubble({
   selected,
   onSelect,
   onCite,
+  onPick,
 }: {
   item: Asked
   selected: boolean
   onSelect: () => void
   onCite: (n: number) => void
+  onPick: (question: string) => void
 }) {
   const { result } = item
   const status = qaStatus(result.status)
@@ -123,6 +125,26 @@ function AnswerBubble({
         ))
       ) : (
         result.answer && <p className="prewrap">{result.answer}</p>
+      )}
+      {/* A past case the question described matched several cases — pick one to ask again about that case. */}
+      {(result.candidates ?? []).length > 0 && (
+        <div className="actions">
+          {(result.candidates ?? []).map((c) => (
+            <button
+              key={c.case_id}
+              type="button"
+              className="button-small button-ghost"
+              title={c.label}
+              onClick={(e) => {
+                e.stopPropagation()
+                onPick(c.question)
+              }}
+            >
+              {c.case_id}
+              {c.request ? ` · ${c.request}` : ''}
+            </button>
+          ))}
+        </div>
       )}
       {result.notice && <p className="muted small">{result.notice}</p>}
     </div>
@@ -349,6 +371,7 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
                   selected={item.key === shown?.key}
                   onSelect={() => setSelected({ key: item.key, n: null })}
                   onCite={(n) => cite(item.key, n)}
+                  onPick={(text) => setQuestion(text)}
                 />
               </div>
             ))}
