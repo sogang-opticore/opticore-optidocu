@@ -200,3 +200,19 @@ def route(question: str, documents: dict[str, list[dict]], *, mixed: bool = Fals
         return None
     second = ranked[1][0] if len(ranked) > 1 else 0.0
     return ranked[0][1] if ranked[0][0] >= CONTENT_RATIO * max(second, 1e-9) else None
+
+
+def ambiguous(question: str, documents: dict[str, list[dict]], *, mixed: bool = False, content: bool = True) -> list[str]:
+    """되묻기 후보 — 사례를 묘사한 단서(1단계)는 맞는데 1위와 2위가 갈리지 않고, 본문 대조(2단계)로도 못 고를 때.
+    1위와 MARGIN 안의 사례가 2 ~ 4 개면 그 사례들(점수 차례), 아니면 빈 목록(확실하거나 단서가 없음)."""
+    metas = metadata(documents)
+    cue = cues(question, mixed=mixed)
+    if not (cue["parts"] or cue["quantities"] or cue["terms"]):
+        return []
+    ranked = rank(cue, metas)
+    if not ranked or ranked[0][0] < THRESHOLD or (len(ranked) > 1 and ranked[0][0] - ranked[1][0] >= MARGIN):
+        return []
+    if route(question, documents, mixed=mixed, content=content):
+        return []
+    close = [case for score, case in ranked if score >= THRESHOLD and ranked[0][0] - score < MARGIN]
+    return close if 2 <= len(close) <= 4 else []

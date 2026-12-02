@@ -53,8 +53,10 @@ class QaAnswer(BaseModel):
     question: str
     scope: Scope
     scope_label: str
-    status: Literal["answered", "premise_conflict", "insufficient_evidence", "evidence_only"]
+    status: Literal["answered", "premise_conflict", "insufficient_evidence", "evidence_only", "needs_clarification"]
     answer: str
+    # needs_clarification 일 때 후보 과거 사례 — {case_id, request, label, question(그 사례로 다시 묻는 문장)}
+    candidates: list[dict] = Field(default_factory=list)
     findings: list[dict]
     citations: list[dict]
     key_citation: dict | None

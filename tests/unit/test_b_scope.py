@@ -396,6 +396,38 @@ def test_case_list_questions_are_answered_from_case_metadata(tmp_path):
     assert none["status"] == "insufficient_evidence" and not none["citations"]
 
 
+def test_an_ambiguous_past_case_is_asked_back_with_candidates(tmp_path):
+    # 번호 없이 묘사한 사례가 둘과 맞아 갈리지 않으면 답 대신 후보를 보여 주고 되묻는다. 후보의 다시 묻기 문장(사례 번호를
+    # 넣음)으로 물으면 그 사례에서 찾아 답한다. 달처럼 갈리는 단서가 있으면 되묻지 않는다(NUM5 기록 #41).
+    idx = HistoryIndex(tmp_path / "ask.sqlite3", embedder=HashEmbedder())
+    reply = dict(kind="historical_reply")
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H05-ENG", "B-MP120 A 마지막 부분상자는 수량을 표시했다.", case_id="H05",
+                  available="2025-03-05T15:30:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120 A", "issued": "2025-03-05"},
+        {**record("H12-PK", "B-MP120 A 부분상자는 라벨에 잔량을 적었다.", case_id="H12",
+                  available="2025-05-28T16:10:00+09:00", **reply), "target": "PRG-B-E1 / B-MP120 A", "issued": "2025-05-28"},
+    ])
+
+    def reply_with(payload):
+        found = [s["id"] for s in payload["sentences"] if "부분상자" in s["text"]][:1]
+        return {"findings": [{"sentence_ids": found, "text": "부분상자는 수량을 표시했습니다."}] if found else [],
+                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
+    client = Scripted(reply_with)
+    asked = ask(question="B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert asked["status"] == "needs_clarification" and client.inputs == []
+    assert [c["case_id"] for c in asked["candidates"]] == ["H05", "H12"] and "H05" in asked["answer"]
+    chosen = ask(question=asked["candidates"][0]["question"], company="가상전자", division="모듈사업부", index=idx,
+                 client=client, now=NOW, names=NAMES, scope="history")
+    assert chosen["status"] == "answered" and {c["case_id"] for c in chosen["citations"]} == {"H05"}
+    dated = ask(question="3월 B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history")
+    assert dated["status"] == "answered"                                     # 달이 갈라 주면 되묻지 않는다
+    plain = ask(question="B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
+                index=idx, client=client, now=NOW, names=NAMES, scope="history", options=Options(clarify=False))
+    assert plain["status"] != "needs_clarification"                           # 끄면 지금까지처럼 답한다
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 

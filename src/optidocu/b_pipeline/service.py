@@ -16,6 +16,7 @@ from datetime import datetime
 
 from optidocu.a_pipeline.retrieval import identifiers, terms
 from optidocu.b_pipeline import answer as A
+from optidocu.b_pipeline.case_list import clarify as case_list_clarify
 from optidocu.b_pipeline.case_list import respond as case_list_respond
 from optidocu.b_pipeline.history_views import history_view_answer
 from optidocu.b_pipeline.interpret import content_terms, interpret, split_question
@@ -54,6 +55,7 @@ class Options:
     top_k: int | None = None         # 과거 업무 이력 검색 조각 수를 이 값으로(None = 검색 설정 그대로)
     history_views: bool = True
     case_lists: bool = True        # 사례 목록 질문은 사례 메타데이터로 답한다(b_pipeline.case_list)
+    clarify: bool = True           # 번호 없이 묘사한 과거 사례가 갈리지 않으면 후보를 보여 주고 되묻는다
     preserve_focused_citations: bool = True   # 질문이 지목한 사례의 인용은 2차 어휘 점수 정리에서도 보존
     trim_per_finding: bool = True    # 독립된 사실의 인용끼리 어휘 점수를 경쟁시키지 않는다
     answer_relation_check: bool = True        # 검색·생성 입력을 고정하고 답 관계 점검의 효과만 견주는 실험 옵션
@@ -214,6 +216,16 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
             return listed
     if view is not None:
         return view
+    if options.clarify and scope in ("history", "both") and settings.history.case_focus and settings.history.case_route:
+        # 되묻기 — 번호 없이 묘사한 과거 사례가 여럿과 맞아 갈리지 않으면 답 대신 후보를 보여 준다(retrieve 와 같은 과거 쪽 질문)
+        past = reading.question
+        if scope == "both" and settings.mixed_queries == "decompose":
+            past = split_question(reading.question)[0]
+        asked_back = case_list_clarify(question=reading.question, past=past, index=index, company=company,
+                                       division=division, reading=reading, client=client, started=started,
+                                       mixed=scope == "both", content=scope == "history" or past != reading.question)
+        if asked_back is not None:
+            return asked_back
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
     asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다
