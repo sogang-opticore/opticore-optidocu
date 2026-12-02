@@ -103,7 +103,8 @@ def metadata(documents: dict[str, list[dict]], requests: dict[str, str] | None =
             "customer": (REQUEST.match(request).group(1) if REQUEST.match(request) else
                          (found.most_common(1)[0][0] if found else "")),
             "programs": sorted(set(PROGRAM.findall(heads + "\n" + text))),
-            "parts": set(where), "part_places": where,
+            # 본문 · 대상의 품번에 머리말 번호로만 남은 품번(대표 품번)도 — 사례 고르기 · 되묻기가 같은 품번 목록을 본다
+            "parts": set(where) | main, "part_places": where,
             "drawings": sorted(set(DRAWING.findall(heads + "\n" + text))),
             "quantities": quantities(text) | {g.replace(",", "") for g in GROUPED.findall(text)},
             "pieces": Counter(q.replace(",", "") for q in QUANTITY.findall(text)),     # 「…개」 수량(보여 주기용)
