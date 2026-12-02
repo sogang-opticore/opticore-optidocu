@@ -219,5 +219,10 @@ def ambiguous(question: str, documents: dict[str, list[dict]], *, mixed: bool = 
         return []
     if route(question, documents, mixed=mixed, content=content):
         return []
-    close = [case for score, case in ranked if score >= THRESHOLD and ranked[0][0] - score < MARGIN]
+    if cue["parts"]:
+        # 품번을 댄 질문 — 그 품번을 다룬 사례를 점수 차례로 모두(최대 4). 보이는 문서가 적은 사례는 판 · 달이 비어
+        # 점수가 낮을 수 있다. 되묻기는 사용자가 고르는 것이니 빠뜨리지 않는다
+        close = [case for score, case in ranked if score >= THRESHOLD][:4]
+    else:
+        close = [case for score, case in ranked if score >= THRESHOLD and ranked[0][0] - score < MARGIN]
     return close if 2 <= len(close) <= 4 else []
