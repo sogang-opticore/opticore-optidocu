@@ -9,6 +9,7 @@
 정답: 사례마다 대표 품번 · 판(접수 문서 · 원래 RFQ 머리말의 대상 · 도면), 고객(요청번호의 머리), 접수일(접수 문서의 작성 · 발행일).
 시나리오에 보이는 사례(목록에 그 사례의 과거 문서가 하나라도 있음)만 셈한다 — 시스템이 모르는 사례는 답할 수 없다.
 채점: 답 글에 나온 사례 번호(H00) 집합을 정답 집합과 견준다 — 완전 일치 · 정밀도 · 재현율. 정답이 없으면 사례 번호가 없어야 맞음.
+「접수일 미확인 후보」 칸(접수 문서가 보이지 않는 사례)은 건수 밖이라 채점하지 않고, 거기 든 정답 수만 따로 센다.
 """
 from __future__ import annotations
 
@@ -114,11 +115,13 @@ def make(args):
 
 
 def grade(answer: str, gold: list[str]) -> dict:
-    said = set(CASE_ID.findall(answer))
+    listed, _, unsure = answer.partition("접수일 미확인 후보")
+    said, maybe = set(CASE_ID.findall(listed)), set(CASE_ID.findall(unsure))
     want = set(gold)
     hit = len(said & want)
-    return {"said": sorted(said), "exact": said == want, "precision": hit / len(said) if said else float(not want),
-            "recall": hit / len(want) if want else float(not said)}
+    return {"said": sorted(said), "unconfirmed": sorted(maybe), "exact": said == want,
+            "precision": hit / len(said) if said else float(not want),
+            "recall": hit / len(want) if want else float(not said), "gold_unconfirmed": len(want & maybe)}
 
 
 def run(args):
@@ -151,10 +154,11 @@ def run(args):
     by = {}
     for r in rows:
         by.setdefault(r["kind"], []).append(r)
-    lines = [f"| 묶음 | 문항 | 완전 일치 | 정밀도 | 재현율 |", "|---|---|---|---|---|"]
+    lines = ["| 묶음 | 문항 | 완전 일치 | 정밀도 | 재현율 | 후보 칸이 있는 문항 · 거기 든 정답 |", "|---|---|---|---|---|---|"]
     for kind, rs in [("전체", rows), *by.items()]:
         lines.append(f"| {kind} | {len(rs)} | {sum(r['exact'] for r in rs)} ({sum(r['exact'] for r in rs) / len(rs):.0%}) | "
-                     f"{sum(r['precision'] for r in rs) / len(rs):.0%} | {sum(r['recall'] for r in rs) / len(rs):.0%} |")
+                     f"{sum(r['precision'] for r in rs) / len(rs):.0%} | {sum(r['recall'] for r in rs) / len(rs):.0%} | "
+                     f"{sum(bool(r['unconfirmed']) for r in rs)} · {sum(r['gold_unconfirmed'] for r in rs)} |")
     text = "\n".join(lines)
     (args.out / f"summary-{args.name}.md").write_text(text + "\n", encoding="utf-8")
     print(text)
