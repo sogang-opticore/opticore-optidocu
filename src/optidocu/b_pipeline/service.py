@@ -199,17 +199,21 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     reading = interpret(question, now=now, client=client, as_of=as_of, department=department,
                         rfq_id=(rfq or {}).get("intake_id"), masked_question=masker.mask(question),
                         expand=options.expand_query, scope=scope)
+    view = None
     if options.history_views and scope == "history":
         view = history_view_answer(question=reading.question, index=index, company=company, division=division,
                                    reading=reading, department=department, client=client, masker=masker, started=started)
-        if view is not None:
+        if view is not None and view["status"] != "insufficient_evidence":
             return view
     if options.case_lists and scope == "history":
-        # 사례 목록 질문(「B-MP120 을 다룬 사례를 모두 나열해줘」) — 접수 문서의 집계(history_views)가 없을 때 사례 메타데이터로
+        # 사례 목록 질문(「B-MP120 을 다룬 사례를 모두 나열해줘」) — 접수 문서의 집계(history_views)가 없거나 답하지 못했을 때
+        # 사례 메타데이터로
         listed = case_list_respond(question=reading.question, index=index, company=company, division=division,
                                    reading=reading, client=client, started=started)
         if listed is not None:
             return listed
+    if view is not None:
+        return view
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
     asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다
