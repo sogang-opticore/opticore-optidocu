@@ -395,6 +395,15 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
             status = "premise_conflict"
             if not any(negation["id"] in f["sentence_ids"] for f in kept):
                 kept.insert(0, {"text": negation["text"], "sentence_ids": [negation["id"]], "quotes": [negation["text"]]})
+    for finding in kept:
+        # 근거 문서가 여러 품번을 함께 다루는데 인용 문장이 품번을 나누지 않으면, 값은 안내하되 어느 품번에 적용되는지는
+        # 확인되지 않았다고 붙인다(대조 · 판정을 마친 뒤 — 붙인 품번이 수치 · 번호 대조에 걸리지 않게).
+        parts = A.unattributed(asked, [{"text": by_id[s]["text"], "target": by_id[s]["passage"].get("target", "")}
+                                       for s in finding["sentence_ids"]])
+        if parts:
+            finding["unattributed"] = parts
+            finding["text"] = (finding["text"].rstrip() + f" (근거 문서의 대상이 {' · '.join(parts)} 여러 품번이고 인용 문장이 "
+                               "품번을 나누지 않아, 어느 품번에 적용되는 값인지는 확인되지 않습니다.)")
     order = {"current_rfq": 0, "history": 1}
     for finding in kept:
         finding["origins"] = sorted({by_id[s]["origin"] for s in finding["sentence_ids"]}, key=order.__getitem__)
