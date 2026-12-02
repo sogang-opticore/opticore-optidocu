@@ -160,7 +160,9 @@ def retrieve(*, query: str, reading, lexical: set[str], company: str, division: 
         limit = history_top_k or (settings.history.top_k if scope == "history" else settings.both_history_top_k)
         history_hits = search_history(index, company, division, h_query, as_of=reading.as_of, params=settings.history,
                                       limit=limit, codes=codes, department=department, lexical=lexical_h, cache=cache,
-                                      mixed=scope == "both")
+                                      mixed=scope == "both",
+                                      # 본문 대조로 사례를 고르는 것은 과거 질문, 또는 과거 쪽을 떼어 낸 혼합 질문만
+                                      content_route=scope == "history" or h_query != reading.question)
     for hit in history_hits:
         hit.setdefault("locator", "")
         hit.setdefault("salient", [])

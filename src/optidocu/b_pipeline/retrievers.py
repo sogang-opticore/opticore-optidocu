@@ -90,7 +90,7 @@ def _history_window(members: list[dict]) -> dict:
 
 def search_history(index, company: str, division: str, query: str, *, as_of, params: RetrieverParams, limit: int,
                    codes: list[str] | tuple = (), department: str | None = None, lexical: set[str] | None = None,
-                   cache: VectorCache | None = None, mixed: bool = False) -> list[dict]:
+                   cache: VectorCache | None = None, mixed: bool = False, content_route: bool = True) -> list[dict]:
     """과거 배정 · 과거 회신 · 사내 문서에서 검색 조각 limit 개. 기준 시각에 열람 가능했고 효력이 있던 것만.
 
     질문이 과거 사례를 직접 부르면(사례 번호 · 그 사례에만 나오는 요청번호), 또는 번호 없이 묘사한 사례를 메타데이터 정렬로
@@ -102,7 +102,7 @@ def search_history(index, company: str, division: str, query: str, *, as_of, par
     routed = False
     if not named and params.case_focus and params.case_route and hasattr(index, "case_documents"):
         # 번호 없이 사례를 묘사한 질문(「3월에 접수한 B-MP120 A 1,502개 건」) — 사례 메타데이터로 정렬해 확실할 때만 고른다
-        picked = route(query, index.case_documents(company, division, as_of=as_of), mixed=mixed)
+        picked = route(query, index.case_documents(company, division, as_of=as_of), mixed=mixed, content=content_route)
         named, routed = ((picked,), True) if picked else ((), False)
     if not named:
         return _search_history(index, company, division, query, as_of=as_of, params=params, limit=limit, codes=codes,

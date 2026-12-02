@@ -345,6 +345,17 @@ def test_a_past_case_described_without_its_number_is_picked_by_its_metadata(tmp_
     plain = search_history(idx, "가상전자", "모듈사업부", "3월에 접수한 B-MP120 A 1,502개 건의 포장 표시는?", as_of=NOW,
                            params=RetrieverParams(table_atomic=False, per_document=0, case_route=False), limit=2)
     assert not any(h.get("case_focus") for h in plain)                              # 끄면 지금까지처럼
+    # 사례 단서가 없으면 본문 대조(2단계) — 그 사례에만 있는 날짜 · 기호 · 낱말이 2배 이상 앞설 때만
+    idx.register("가상전자", "모듈사업부", [
+        {**record("H07-CAP", "4월22일 반송분 최종QA13:10–14:02, PK15:40. E3/E4 재마감은 DB에 반영했다.", case_id="H07",
+                  available="2025-04-03T10:00:00+09:00", **reply), "target": "PRG-C-H1 / C-HB110 B"}])
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    assert R.route("4월 22일 반송분의 최종 QA와 포장은 같은 시간대였어?", docs) == "H07"
+    assert R.route("4월 22일 반송분의 최종 QA와 포장은 같은 시간대였어?", docs, content=False) is None
+    assert R.route("포장은 어떻게 했어?", docs) is None                                   # 흔한 낱말만으로는 고르지 않는다
+    meta = R.metadata(docs, {"H07": "REQ-C-2025-0007"})["H07"]
+    assert meta["customer"] == "C" and ("C-HB110", "B") in meta["part_places"] and "PRG-C-H1" in meta["programs"]
+    assert "과거 사례 H07" in R.render(meta) and "C-HB110 B: H07-QA" in R.render(meta)
 
 
 def test_rfq_document_headers_do_not_crowd_out_the_body():
@@ -390,6 +401,7 @@ def test_registration_keeps_the_numbers_written_in_a_document_header():
 | 요청번호·개정 | REQ-V-2025-0007 / 01 |
 | 대상 | L01 · VX-MP120 · DWG-VX-MP120/B |
 | 작성자·역할 | 품질팀 |
+| 작성·발행 | 2025-03-26T15:30:00+09:00 |
 
 ## 검토
 
@@ -399,6 +411,7 @@ def test_registration_keeps_the_numbers_written_in_a_document_header():
                                     "case_id": "H07", "available_at": "2025-06-01T00:00:00+09:00"})
     assert records and all({"req-v-2025-0007", "h07-qa"} <= set(r.codes) for r in records)
     assert all("REQ-V-2025-0007" not in r.passage for r in records)          # 검색 글 · 임베딩은 그대로다
+    assert {r.issued for r in records} == {"2025-03-26"}                       # 표로 된 머리말의 작성 · 발행일도 남긴다
 
 
 def test_vector_cache_embeds_each_text_once(tmp_path):

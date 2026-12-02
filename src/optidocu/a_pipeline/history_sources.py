@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import asdict
 from pathlib import Path
 
@@ -34,6 +35,9 @@ def _file_records(content: bytes, metadata: dict, *, include_view: bool = True) 
     dept = metadata.get("department") or (author if kind == "historical_reply" else "")
     # 머리말의 번호(요청번호 · 문서번호 · 대상) — 조각 글에는 없어서, 번호로 과거 사례를 부르는 질문이 찾게 따로 남긴다
     codes = tuple(identifiers("\n".join(str(value) for value in header.values())))
+    # 머리말의 작성 · 발행일(머리말이 표인 문서도) — 사례 메타데이터의 기간 · 달
+    stamp = next((header[k] for k in ("작성·발행", "작성/발행", "발행", "작성일", "발행일", "열람 가능") if header.get(k)), "")
+    issued = metadata.get("issued") or (re.search(r"20\d{2}-\d{2}-\d{2}", str(stamp)) or [""])[0]
     records = []
     for located in loaded.located:
         chunk = located.chunk
@@ -46,7 +50,7 @@ def _file_records(content: bytes, metadata: dict, *, include_view: bool = True) 
         if chunk.section:
             title += " / " + " / ".join(chunk.section)
         records.append(HistoryRecord(**{**metadata, "locator": location, "title": title, "piece": chunk.kind,
-                                        "codes": codes,
+                                        "codes": codes, "issued": issued,
                                         "target": target, "scope_kind": scope, "department": dept, "text": chunk.text}))
     records[0]._view_document = view
     return records
