@@ -426,6 +426,42 @@ def asserted_numbers(question: str) -> set[str]:
 _NEGATED = re.compile(r"([가-힣A-Za-z0-9][가-힣A-Za-z0-9 ]{1,30}?)\s*(?:은|는|이|가)\s*없(?:다|음|었|습니다|고|으며|어서|으므로)")
 
 
+_ROW = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]\d{2}(?![A-Za-z0-9])")      # 요청행 · 줄 번호(L01)
+
+
+def _shape(code: str) -> str:
+    return re.sub(r"[a-z]", "a", re.sub(r"\d", "9", code))
+
+
+def _with_revision(target: str, code: str) -> str:
+    """대상 칸에 적힌 그대로의 품번과 판 — 「C-HB110 B」 「B-EM110/B」."""
+    found = re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?:\s*/?\s*[A-Z]\d?(?![A-Za-z0-9]))?", target, re.I)
+    return found.group(0) if found else code
+
+
+def unattributed(question: str, cited: list[dict]) -> list[str]:
+    """질문이 댄 품번을 근거 문서의 머리말 대상이 같은 꼴의 다른 품번과 함께 적었는데(「L01 / C-HB110 B · L02 / C-CP120 P0」),
+    인용 문장이 어느 품번인지 말하지 않으면(그 품번들 · 그 줄 번호가 하나도 없음) 대상의 품번들(원래 표기, 판까지 —
+    「C-HB110 B」). 아니면 빈 목록 —
+    값이 어느 품번에 적용되는지 문서에서 확인되지 않는다. cited = [{"text": 인용 문장, "target": 그 문서의 머리말 대상}]."""
+    asked = identifiers(question)
+    said = " ".join(c["text"] for c in cited).casefold()
+    for c in cited:
+        target = c.get("target") or ""
+        found = [code for code in identifiers(target) if "/" not in code]          # 판을 붙인 번호(B-EM110/B)는 품번과 겹친다
+        for code in asked:
+            same = list(dict.fromkeys(f for f in found if _shape(f) == _shape(code)))
+            if code not in found or len(same) < 2:
+                continue
+            keys = set(same)
+            for segment in re.split(r"[·,;]", target):
+                if sum(f in identifiers(segment) for f in same) == 1:              # 품번 하나만 적힌 줄의 줄 번호도 그 품번을 가리킨다
+                    keys |= {row.casefold() for row in _ROW.findall(segment)}
+            if not any(re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", said) for k in keys):
+                return [_with_revision(target, f) for f in same]
+    return []
+
+
 def negated_premise(question: str, sentences: list[dict]) -> dict | None:
     """근거 문장이 「X 은/는 없다」고 하는데 질문이 X 를 전제하면 그 문장(질문의 전제를 바로잡는 근거).
 
