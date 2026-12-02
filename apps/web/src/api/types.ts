@@ -358,7 +358,14 @@ export interface WorkflowView {
 
 // B 파이프라인 · 질의응답 (POST /api/v1/qa/ask)
 
-export type QaStatus = 'answered' | 'premise_conflict' | 'insufficient_evidence' | 'evidence_only'
+export type QaStatus = 'answered' | 'premise_conflict' | 'insufficient_evidence' | 'evidence_only' | 'needs_clarification'
+/** 되묻기 후보 — 질문이 가리킨 과거 사례가 여럿일 때. question 은 그 사례로 다시 묻는 문장이다. */
+export interface QaCandidate {
+  case_id: string
+  request: string
+  label: string
+  question: string
+}
 export type EvidenceKind = 'company_document' | 'historical_reply' | 'assignment' | 'current_rfq'
 /** Where the chatbot searches: past work history only, the current RFQ only, or both (searched apart, answered together). */
 export type QaScope = 'history' | 'rfq' | 'both'
@@ -426,6 +433,8 @@ export interface QaAnswer {
   answer: string
   findings: QaFinding[]
   citations: QaCitation[]
+  /** status 가 needs_clarification 일 때 후보 과거 사례. */
+  candidates?: QaCandidate[]
   notice: string | null
   interpretation: {
     language: 'ko' | 'en' | 'mixed'

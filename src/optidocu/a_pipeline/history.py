@@ -43,6 +43,9 @@ class HistoryRecord(BaseModel):
     # 문서 머리말에 적힌 번호(요청번호 · 문서번호 · 대상 품번) — 질문이 「REQ-… 건에서는」처럼 과거 사례를 번호로 부를 때
     # 그 사례를 찾는 데 쓴다. 검색 글(passage)과 근거 ID 에는 넣지 않는다. 옛 등록분은 비어 있다.
     codes: tuple[str, ...] = ()
+    # 문서 머리말의 작성 · 발행일(YYYY-MM-DD) — 사례 메타데이터의 기간 · 달(b_pipeline.case_routing). 열람 가능 시각과 따로 둔다
+    # (평가 · 이관 등록은 열람 시각을 한 날로 몰아 넣는다). 옛 등록분은 비어 있다.
+    issued: str = ""
     available_at: AwareDatetime
     effective_from: AwareDatetime | None = None
     effective_until: AwareDatetime | None = None
@@ -348,6 +351,33 @@ class HistoryIndex:
                     if case and case not in named and count >= self.CASE_SHARE * sum(holders.values()):
                         named.append(case)
         return named
+
+    def case_documents(self, company: str, division: str, *, as_of: datetime | str) -> dict[str, list[dict]]:
+        """과거 사례마다 등록 문서 — 사례 메타데이터(b_pipeline.case_routing)의 재료.
+
+        문서마다 문서 번호 · 종류 · 제목 · 절 제목 · 대상 · 작성 부서 · 열린 시각 · 머리말 번호와, 조각(근거 번호 · 절 · 글)을 준다.
+        """
+        with closing(self._connect()) as db:
+            rows = db.execute("""SELECT id, case_id, doc_id, rev, kind, available, payload, passage FROM history
+                WHERE company=? AND division=? AND available<=? AND case_id!='' ORDER BY rowid""",
+                              (company, division, _utc(as_of))).fetchall()
+        documents: dict[tuple[str, str], dict] = {}
+        for r in rows:
+            record = json.loads(r["payload"])
+            title, _, section = str(record.get("title") or "").partition(" / ")
+            doc = documents.setdefault((r["case_id"], r["doc_id"]), {
+                "doc_id": r["doc_id"], "revision": r["rev"], "source": record.get("source") or "", "kind": r["kind"],
+                "title": title, "target": record.get("target") or "",
+                "department": record.get("department") or "", "date": record.get("issued") or r["available"][:10],
+                "month": int((record.get("issued") or r["available"])[5:7]),
+                "codes": list(record.get("codes") or ()), "sections": [], "chunks": []})
+            if section and section not in doc["sections"]:
+                doc["sections"].append(section)
+            doc["chunks"].append({"evidence_id": r["id"], "section": section, "text": r["passage"]})
+        out: dict[str, list[dict]] = {}
+        for (case, _), doc in documents.items():
+            out.setdefault(case, []).append({**doc, "text": "\n".join(c["text"] for c in doc["chunks"])})
+        return out
 
     def case_requests(self, company: str, division: str, *, as_of: datetime | str) -> dict[str, str]:
         """과거 사례마다 그 사례를 대표하는 번호(요청번호) — B 질의응답의 출처 표기에 붙인다.

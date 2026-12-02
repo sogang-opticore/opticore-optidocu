@@ -46,6 +46,7 @@ describe('question answering screen', () => {
       '자가 모델 qwen2.5:3b',
     )
     expect(qaStatus('insufficient_evidence').label).toBe('근거 부족')
+    expect(qaStatus('needs_clarification').label).toBe('확인 필요')
     expect(qaStatus('new_status')).toEqual({ label: 'new_status', tone: 'neutral' })
   })
 

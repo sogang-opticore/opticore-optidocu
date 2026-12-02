@@ -16,6 +16,8 @@ from datetime import datetime
 
 from optidocu.a_pipeline.retrieval import identifiers, terms
 from optidocu.b_pipeline import answer as A
+from optidocu.b_pipeline.case_list import clarify as case_list_clarify
+from optidocu.b_pipeline.case_list import respond as case_list_respond
 from optidocu.b_pipeline.history_views import history_view_answer
 from optidocu.b_pipeline.interpret import content_terms, interpret, split_question
 from optidocu.b_pipeline.retrievers import citation_sources, physical, rfq_codes, search_history, search_rfq
@@ -52,6 +54,8 @@ class Options:
     check_premise: bool = True       # 질문이 단정한 수량이 근거와 하나도 안 맞으면 전제와 다른 근거(유도 질문)
     top_k: int | None = None         # 과거 업무 이력 검색 조각 수를 이 값으로(None = 검색 설정 그대로)
     history_views: bool = True
+    case_lists: bool = True        # 사례 목록 질문은 사례 메타데이터로 답한다(b_pipeline.case_list)
+    clarify: bool = True           # 번호 없이 묘사한 과거 사례가 갈리지 않으면 후보를 보여 주고 되묻는다
     preserve_focused_citations: bool = True   # 질문이 지목한 사례의 인용은 2차 어휘 점수 정리에서도 보존
     trim_per_finding: bool = True    # 독립된 사실의 인용끼리 어휘 점수를 경쟁시키지 않는다
     answer_relation_check: bool = True        # 검색·생성 입력을 고정하고 답 관계 점검의 효과만 견주는 실험 옵션
@@ -159,7 +163,10 @@ def retrieve(*, query: str, reading, lexical: set[str], company: str, division: 
             codes = list(dict.fromkeys([*reading.codes, *rfq_codes(sources)]))
         limit = history_top_k or (settings.history.top_k if scope == "history" else settings.both_history_top_k)
         history_hits = search_history(index, company, division, h_query, as_of=reading.as_of, params=settings.history,
-                                      limit=limit, codes=codes, department=department, lexical=lexical_h, cache=cache)
+                                      limit=limit, codes=codes, department=department, lexical=lexical_h, cache=cache,
+                                      mixed=scope == "both",
+                                      # 본문 대조로 사례를 고르는 것은 과거 질문, 또는 과거 쪽을 떼어 낸 혼합 질문만
+                                      content_route=scope == "history" or h_query != reading.question)
     for hit in history_hits:
         hit.setdefault("locator", "")
         hit.setdefault("salient", [])
@@ -194,11 +201,31 @@ def ask(*, question: str, company: str, division: str, index, client, now: datet
     reading = interpret(question, now=now, client=client, as_of=as_of, department=department,
                         rfq_id=(rfq or {}).get("intake_id"), masked_question=masker.mask(question),
                         expand=options.expand_query, scope=scope)
+    view = None
     if options.history_views and scope == "history":
         view = history_view_answer(question=reading.question, index=index, company=company, division=division,
                                    reading=reading, department=department, client=client, masker=masker, started=started)
-        if view is not None:
+        if view is not None and view["status"] != "insufficient_evidence":
             return view
+    if options.case_lists and scope == "history":
+        # 사례 목록 질문(「B-MP120 을 다룬 사례를 모두 나열해줘」) — 접수 문서의 집계(history_views)가 없거나 답하지 못했을 때
+        # 사례 메타데이터로
+        listed = case_list_respond(question=reading.question, index=index, company=company, division=division,
+                                   reading=reading, client=client, started=started)
+        if listed is not None:
+            return listed
+    if view is not None:
+        return view
+    if options.clarify and scope in ("history", "both") and settings.history.case_focus and settings.history.case_route:
+        # 되묻기 — 번호 없이 묘사한 과거 사례가 여럿과 맞아 갈리지 않으면 답 대신 후보를 보여 준다(retrieve 와 같은 과거 쪽 질문)
+        past = reading.question
+        if scope == "both" and settings.mixed_queries == "decompose":
+            past = split_question(reading.question)[0]
+        asked_back = case_list_clarify(question=reading.question, past=past, index=index, company=company,
+                                       division=division, reading=reading, client=client, started=started,
+                                       mixed=scope == "both", content=scope == "history" or past != reading.question)
+        if asked_back is not None:
+            return asked_back
     keywords = [masker.unmask(k) for k in reading.keywords]
     translation = masker.unmask(reading.translation)
     asked = " ".join([reading.question, translation])       # 다른 언어 질문은 번역으로 전제 · 되풀이한 수치를 읽는다
