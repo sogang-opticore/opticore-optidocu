@@ -36,7 +36,8 @@ class Answer(BaseModel):
 # 답을 짧게 줄이지 않고 근거 그대로 옮기게 하는 규칙(NUM5 기록 #36) — 「짧은 답」을 문자 그대로 따르는 모델은 시각 · 조건 · 금액을
 # 빼고, 수치를 반올림하거나 용어 · 주체를 바꿔 말하고, 질문이 요청번호로 부른 과거 건을 근거의 사례와 맞추지 못해 답을 비웠다.
 # 출처 표기의 「사례 H06(요청번호 …)」(source_label)와 짝이다 — 둘 중 하나만 넣으면 효과가 없거나 줄었다.
-# 값을 빠짐없이 옮기면 값이 적힌 다른 문장 인용 · 질문의 품번 되풀이가 늘어 대조(verify)에서 버린다 — 끝의 두 줄(기록 #38).
+# 값을 빠짐없이 옮기면 값이 적힌 다른 문장 인용이 늘어 대조(verify)에서 버린다 — 마지막 줄(기록 #38). 질문의 품번은 인용한
+# 문서의 머리말 번호로 받친다(verify) — 「품번을 쓰지 말라」는 줄은 대상을 요청번호 · 줄 번호로 바꿔 부르게 해 뺐다(기록 #43).
 _EXACT_RULES = """
 - 답(text)에는 질문이 묻는 것에 대해 근거 문장에 적힌 값 · 날짜 · 시각 · 수량 · 조건 · 예외 · 담당을 빠짐없이 쓴다.
   질문이 여러 가지를 물으면 물음마다 답한다.
@@ -44,8 +45,7 @@ _EXACT_RULES = """
 - 질문이 사례 번호(H07 꼴)나 요청번호로 과거 건을 지목하면, 출처(source)에 같은 사례 번호 · 요청번호가 적힌 문장이
   그 건의 기록이다. 그 문장으로 그 건의 사실을 바로 답하고, 「이 건인지 확인할 수 없다」는 말을 덧붙이지 않는다.
 - 근거 문장이 질문에 직접 답하면 답을 비우지 않는다.
-- 답에 쓴 수치 · 날짜 · 시각 · 번호마다 그 값이 적힌 근거 문장의 ID 를 모두 sentence_ids 에 넣는다.
-- 질문에만 나오고 근거 문장에 없는 품번 · 도면 · 문서 번호는 답에 쓰지 않는다. 과거 건은 출처의 사례 번호 · 요청번호로 부른다."""
+- 답에 쓴 수치 · 날짜 · 시각 · 번호마다 그 값이 적힌 근거 문장의 ID 를 모두 sentence_ids 에 넣는다."""
 _EXACT_RULES_BOTH = _EXACT_RULES + """
 - history 칸의 답도 질문이 과거 쪽에 묻는 값 · 날짜 · 시각 · 조건을 근거 문장에 적힌 만큼 빠짐없이 적는다."""
 
@@ -388,6 +388,10 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         idents = evidence + " " + " ".join(str(provided[i].get("passage", {}).get(k) or "") for i in ids
                                            for k in ("doc_id", "case_id", "case_request"))
         idents += " " + _CLOCK_SPLIT.sub(r"\1 ", evidence)   # 「DB-01/FIN15:40」의 DB-01/FIN 도 번호로 맞춰 본다
+        # 인용한 문서의 머리말 번호(요청번호 · 대상 품번 · 도면)와 대상 칸 — 그 문서가 다루는 품번을 부르는 것은 근거가 있다.
+        # 질문에만 있는 번호는 여전히 근거가 아니다(test_question_tokens_do_not_ground_factual_claims)
+        idents += " " + " ".join(" ".join([*(provided[i].get("passage", {}).get("codes") or ()),
+                                           str(provided[i].get("passage", {}).get("target") or "")]) for i in ids)
         if check_numbers:
             wanted = _claim_numbers(bare, question, evidence)
             extra = wanted - evidence_numbers(evidence)

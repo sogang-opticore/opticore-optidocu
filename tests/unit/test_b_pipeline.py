@@ -365,7 +365,7 @@ def test_answers_are_asked_in_full_and_a_case_request_number_backs_its_citation(
     for instruction in (A.INSTRUCTION, A.RFQ_INSTRUCTION, A.BOTH_INSTRUCTION, A.RFQ_INSTRUCTION_TOPIC_FIRST,
                         A.BOTH_INSTRUCTION_TOPIC_FIRST):
         assert "짧은 답" not in instruction and "빠짐없이" in instruction and "그대로 옮긴다" in instruction
-        assert "모두 sentence_ids" in instruction and "질문에만 나오고" in instruction
+        assert "모두 sentence_ids" in instruction and "질문에만 나오고" not in instruction
     passage = {"kind": "historical_reply", "doc_id": "H07-CAP", "case_id": "H07", "case_request": "REQ-V-2025-0007"}
     assert "사례 H07(요청번호 REQ-V-2025-0007)" in A.source_label(passage)
     assert "요청번호" not in A.source_label({**passage, "case_request": None})
@@ -374,6 +374,13 @@ def test_answers_are_asked_in_full_and_a_case_request_number_backs_its_citation(
     assert A.verify([finding], provided)[0]                            # 인용한 사례의 요청번호는 근거다
     bare = {"S1": {**provided["S1"], "passage": {k: v for k, v in passage.items() if k != "case_request"}}}
     assert not A.verify([finding], bare, question="REQ-V-2025-0007 건의 운송은?")[0]   # 질문의 번호만으로는 아니다
+    # 인용한 문서의 머리말 번호 · 대상 칸에 있는 품번은 근거다(기록 #43) — 「B-MP120 A 는 기존 금형으로 평판 공정」
+    part = A.Finding(sentence_ids=["S1"], text="B-MP120 A 는 기존 금형으로 평판 공정을 적용했다.")
+    plain_passage = {"kind": "historical_reply", "doc_id": "H12-ENG", "case_id": "H12"}
+    sentence = {"text": "기존 금형으로 평판 PR→DB→QA→PK 를 적용했다.", "source": ""}
+    assert not A.verify([part], {"S1": {**sentence, "passage": plain_passage}})[0]
+    assert A.verify([part], {"S1": {**sentence, "passage": {**plain_passage, "codes": ["h12-eng", "b-mp120"]}}})[0]
+    assert A.verify([part], {"S1": {**sentence, "passage": {**plain_passage, "target": "L01 / B-MP120 A"}}})[0]
 
 
 def test_compressed_records_keep_values_written_after_code_like_heads():
