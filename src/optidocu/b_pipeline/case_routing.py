@@ -31,6 +31,7 @@ REQUEST = re.compile(r"REQ-([A-Z]+)-\d{4}-\d{4}")
 DAY = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*월\s*(3[01]|[12]\d|[1-9])\s*일|(?<![\d/])(1[0-2]|[1-9])/(3[01]|[12]\d|0?[1-9])(?![\d/])"
                  r"|20\d{2}-(\d{2})-(\d{2})")
 CODE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{1,4}\d{0,3})(?![A-Za-z0-9])")
+CURRENT = re.compile(r"(?:이번|금번|현재|지금|이\s)")
 THRESHOLD, MARGIN = 3.0, 2.0          # 1단계 — 품번 하나(3)는 맞아야 하고, 같은 품번의 사례끼리는 판 · 수량 · 달이 더 맞아야
 CONTENT_MIN, CONTENT_RATIO = 6.0, 1.6  # 2단계 — 본문 대조는 흔한 낱말이 우연히 맞기 쉬워 더 엄격하게
 COMMON_SHARE = 1 / 3                   # 2단계에서 사례의 이만큼 이상에 나오는 낱말은 단서로 치지 않는다(작업 · 계획 · 확인)
@@ -145,7 +146,8 @@ def render(meta: dict) -> str:
 
 def cues(question: str, *, mixed: bool) -> dict:
     """질문이 사례를 묘사한 단서. 혼합 질문은 「이번 …」(현재 RFQ)과 섞이므로 「… 건」 구절 안의 단서만 쓴다."""
-    phrase = " ".join(p.strip() for p in CASE_PHRASE.findall(question))
+    # 「이번 C-CP120 건」 「현재 …건」은 지금 검토 중인 RFQ 다 — 과거 사례를 부른 구절이 아니다
+    phrase = " ".join(p.strip() for p in CASE_PHRASE.findall(question) if not CURRENT.match(p.strip()))
     source = phrase if (phrase or mixed) else question
     return {"parts": parts(source), "quantities": quantities(source),
             "months": {int(m) for m in MONTH.findall(source)},
@@ -159,6 +161,9 @@ def rank(cue: dict, metas: dict[str, dict]) -> list[tuple[float, str]]:
     ranked = []
     for case, m in metas.items():
         names = {p for p, _ in m["parts"]}
+        if cue["parts"] and not {p for p, _ in cue["parts"]} & names:
+            ranked.append((0.0, case))           # 질문이 댄 품번을 다루지 않은 사례는 고르지도 되묻지도 않는다
+            continue
         score = 3 * len({p for p, _ in cue["parts"] if p in names})
         score += 2 * len({(p, r) for p, r in cue["parts"] if r and (p, r) in m["parts"]})
         score += 3 * len(cue["quantities"] & m["quantities"])

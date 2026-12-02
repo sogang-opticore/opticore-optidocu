@@ -30,6 +30,24 @@ from optidocu.b_pipeline import service  # noqa: E402
 from optidocu.b_pipeline.settings import load_settings  # noqa: E402
 
 
+class Client(PD.CachedClient):
+    """product_dev 의 캐시 클라이언트에 질문 해석(B.interpret — 다른 언어 질문의 번역 · 검색 낱말) 호출을 더한다.
+    제품도 그렇게 부른다. 같은 입력이면 같은 응답을 다시 쓴다(product_dev 와 같은 열쇠)."""
+
+    def complete(self, stage, instruction, payload, schema, *, preamble=PD.DEFAULT_PREAMBLE):
+        if not stage.startswith("B.interpret"):
+            return super().complete(stage, instruction, payload, schema, preamble=preamble)
+        key = PD.digest([self.config.base_url, self.chat_model, self.config.provider, self.config.json_mode,
+                         self.config.max_tokens, stage, instruction, payload, schema.model_json_schema(), preamble])
+        path = self.cache / f"{key}.json"
+        if path.is_file():
+            self.reused += 1
+            return schema.model_validate_json(path.read_bytes())
+        result = PD.ModelClient.complete(self, stage, instruction, payload, schema, preamble=preamble)
+        path.write_text(result.model_dump_json(), encoding="utf-8")
+        return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
@@ -58,7 +76,7 @@ def main(argv=None):
     gold = {g["id"]: g for g in PD.read_jsonl(read("gold.jsonl"))}
 
     def ask(q, text, opts):
-        client = PD.CachedClient(responses)
+        client = Client(responses)
         moment = datetime.fromisoformat(q["as_of"])
         scope = ph.SCOPE[q["mode"]]
         rfq = {"intake_id": q["case"], "as_of": q["as_of"], "sources": rfqs[q["case"]]}

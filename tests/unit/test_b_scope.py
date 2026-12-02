@@ -423,6 +423,10 @@ def test_an_ambiguous_past_case_is_asked_back_with_candidates(tmp_path):
     dated = ask(question="3월 B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
                 index=idx, client=client, now=NOW, names=NAMES, scope="history")
     assert dated["status"] == "answered"                                     # 달이 갈라 주면 되묻지 않는다
+    from optidocu.b_pipeline import case_routing as R
+    docs = idx.case_documents("가상전자", "모듈사업부", as_of=NOW)
+    assert R.ambiguous("이번 B-MP120 A 건은 몇 상자야?", docs, mixed=True) == []      # 「이번 … 건」은 현재 RFQ
+    assert R.ambiguous("3월에 접수한 C-HB110 B 개정 건의 포장은?", docs) == []        # 댄 품번을 다룬 사례가 없으면 후보도 없다
     plain = ask(question="B-MP120 A 건에서 마지막 부분상자는 어떻게 표시했어?", company="가상전자", division="모듈사업부",
                 index=idx, client=client, now=NOW, names=NAMES, scope="history", options=Options(clarify=False))
     assert plain["status"] != "needs_clarification"                           # 끄면 지금까지처럼 답한다
