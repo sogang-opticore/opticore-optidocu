@@ -314,6 +314,42 @@ def test_sources_of_a_past_case_carry_its_request_number(cases):
     assert result["status"] == "answered"                     # 답이 부른 요청번호는 인용한 사례의 번호라 버리지 않는다
 
 
+def test_a_value_from_a_document_on_several_parts_is_marked_when_its_part_is_not_stated(tmp_path):
+    # 머리말 대상이 품번 둘(「L01 / C-HB110 B · L02 / C-CP120 P0」)인 문서 — 품번별 표의 행이나 두 품번 모두를 말한 문장을
+    # 인용하면 그대로 답하고, 본문이 「상자당 50개」만 적었으면 값은 안내하되 어느 품번에 적용되는지는 확인되지 않았다고
+    # 붙인다(PR #29 리뷰).
+    target = "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"
+    reply = dict(kind="historical_reply", case_id="H31", available="2025-06-10T10:00:00+09:00")
+    bodies = {"표": "요청행: L01 · 품번: C-HB110 B · 상자당 수량: 50개 · 상자: BX-40",
+              "공통": "L01 C-HB110 B · L02 C-CP120 P0 모두 상자당 50개로 BX-40 상자에 포장한다.",
+              "머리말만": "상자당 50개로 BX-40 상자에 포장한다."}
+
+    def reply_with(payload):
+        found = [s["id"] for s in payload["sentences"] if "50개" in s["text"]][:1]
+        return {"findings": [{"sentence_ids": found, "text": "상자당 50개로 포장했습니다."}] if found else [],
+                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
+    answers = {}
+    for name, body in bodies.items():
+        idx = HistoryIndex(tmp_path / f"parts-{len(answers)}.sqlite3", embedder=HashEmbedder())
+        idx.register("가상전자", "모듈사업부", [{**record("H31-PK", body, **reply), "target": target}])
+        answers[name] = ask(question="H31 건에서 C-HB110 B는 상자당 몇 개로 포장했어?", company="가상전자", division="모듈사업부",
+                            index=idx, client=Scripted(reply_with), now=NOW, names=NAMES, scope="history")
+    assert all(a["status"] == "answered" for a in answers.values())
+    assert "확인되지 않습니다" not in answers["표"]["answer"] and "확인되지 않습니다" not in answers["공통"]["answer"]
+    marked = answers["머리말만"]
+    assert marked["findings"][0]["unattributed"] == ["C-HB110", "C-CP120"]
+    assert marked["answer"].startswith("상자당 50개로 포장했습니다. (근거 문서의 대상이 C-HB110 · C-CP120 여러 품번이고")
+    assert marked["citations"][0]["quotes"] == ["상자당 50개로 BX-40 상자에 포장한다."]
+
+    def unattributed(text, target_=target, question="C-HB110 의 상자당 수량은?"):
+        return A.unattributed(question, [{"text": text, "target": target_}])
+    assert unattributed("L01 은 상자당 50개.") == []                              # 품번 하나만 적힌 줄의 줄 번호
+    assert unattributed("L02 는 상자당 30개.") == []                              # 다른 품번을 말함 — 미확인이 아니다
+    assert unattributed("상자당 50개.", "PRG-C-H1 / C-HB110 B") == []             # 대상 품번이 하나
+    assert unattributed("상자당 50개.", "B-EM110/B · B-MP120/A", "B-EM110 의 포장은?") == ["B-EM110", "B-MP120"]
+    assert unattributed("상자당 50개.", question="포장 수량은?") == []             # 질문이 품번을 대지 않음
+
+
 def test_rfq_document_headers_do_not_crowd_out_the_body():
     first = """# 견적 요청서
 
