@@ -6,8 +6,8 @@
 
 사례 고르기(`route`)는 두 단계다 — 확실할 때만 고르고, 애매하면 고르지 않아 전체에서 찾는다.
 1. 사례를 묘사한 단서(품번 · 판 · 수량 · 달 · 「… 건」 앞 낱말)로 정렬. 1위가 3 이상, 2위와 2 이상 차이.
-2. 1단계로 못 고르면 질문(혼합 질문은 떼어 낸 과거 쪽 부분만)의 날짜 · 짧은 기호 · 낱말을 사례 본문과 맞춘다.
-   드문 단서일수록 크다. 1위가 6 이상이고 2위의 2배 이상.
+2. 1단계로 못 고르면 질문(혼합 질문은 떼어 낸 과거 쪽 부분만)의 날짜 · 짧은 기호 · 드문 낱말을 사례 본문과 맞춘다.
+   그 사례에만 있는 날짜 · 드문 단서일수록 크다. 1위가 6 이상이고 2위의 1.6배 이상.
 """
 from __future__ import annotations
 
@@ -32,7 +32,8 @@ DAY = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*월\s*(3[01]|[12]\d|[1-9])\s*일|(?<!
                  r"|20\d{2}-(\d{2})-(\d{2})")
 CODE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{1,4}\d{0,3})(?![A-Za-z0-9])")
 THRESHOLD, MARGIN = 3.0, 2.0          # 1단계 — 품번 하나(3)는 맞아야 하고, 같은 품번의 사례끼리는 판 · 수량 · 달이 더 맞아야
-CONTENT_MIN, CONTENT_RATIO = 6.0, 2.0  # 2단계 — 본문 대조는 흔한 낱말이 우연히 맞기 쉬워 더 엄격하게
+CONTENT_MIN, CONTENT_RATIO = 6.0, 1.6  # 2단계 — 본문 대조는 흔한 낱말이 우연히 맞기 쉬워 더 엄격하게
+COMMON_SHARE = 1 / 3                   # 2단계에서 사례의 이만큼 이상에 나오는 낱말은 단서로 치지 않는다(작업 · 계획 · 확인)
 
 
 def parts(text: str) -> set[tuple[str, str]]:
@@ -168,16 +169,18 @@ def rank(cue: dict, metas: dict[str, dict]) -> list[tuple[float, str]]:
 
 
 def rank_content(text: str, metas: dict[str, dict]) -> list[tuple[float, str]]:
-    """2단계 점수 — 질문의 낱말 · 짧은 기호(드문 것일수록 큼, 모든 사례에 있는 것은 0)와 날짜(3씩)를 사례 본문과 맞춘다."""
+    """2단계 점수 — 질문의 드문 낱말 · 짧은 기호(드문 것일수록 큼)와 날짜(그 사례에만 있으면 6, 아니면 3)를 사례 본문과 맞춘다."""
     n = max(1, len(metas))
     df_t = Counter(t for m in metas.values() for t in m["terms"])
     df_c = Counter(c for m in metas.values() for c in m["codes"])
+    df_d = Counter(d for m in metas.values() for d in m["days"])
     q_terms, q_days, q_codes = set(content_terms(text)), days(text), codes(text)
     ranked = []
     for case, m in metas.items():
-        score = sum(math.log((n + 1) / (df_t[t] + 0.5)) for t in q_terms if t in m["terms"] and df_t[t] < n)
+        score = sum(math.log((n + 1) / (df_t[t] + 0.5)) for t in q_terms
+                    if t in m["terms"] and df_t[t] < n and df_t[t] <= COMMON_SHARE * n)
         score += sum(math.log((n + 1) / (df_c[c] + 0.5)) for c in q_codes if c in m["codes"] and df_c[c] < n)
-        score += 3 * len(q_days & m["days"])
+        score += sum(6 if df_d[d] == 1 else 3 for d in q_days if d in m["days"])
         ranked.append((round(score, 3), case))
     return sorted(ranked, key=lambda r: (-r[0], r[1]))
 
