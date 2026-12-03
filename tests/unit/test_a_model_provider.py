@@ -149,6 +149,27 @@ def test_external_openai_compatible_key_header_and_retry(fake):
     assert "dummy-key" not in json.dumps(client.trace)
 
 
+def test_reasoning_model_gets_completion_token_field_and_default_temperature(fake):
+    # 추론 모델은 max_tokens · temperature 0 을 거절한다(HTTP 400) — 환경 변수로 필드 이름을 바꾸고 온도는 보내지 않는다
+    config = load_config({"OPTIDOCU_LLM_PROVIDER": "openai", "OPTIDOCU_LLM_MODEL": "reasoner", "OPTIDOCU_LLM_API_KEY": "k",
+                          "OPTIDOCU_LLM_TOKEN_FIELD": "max_completion_tokens", "OPTIDOCU_LLM_TEMPERATURE": "default",
+                          "OPTIDOCU_LLM_MAX_TOKENS": "16000"})
+    assert (config.token_field, config.temperature, config.max_tokens) == ("max_completion_tokens", None, 16000)
+    server = fake([(200, _chat('{"value": "추론"}'))])
+    client = ModelClient(LLMConfig("openai", server.url + "/v1", "reasoner", "k", token_field=config.token_field,
+                                   temperature=config.temperature, max_tokens=config.max_tokens))
+    assert client.complete("A2", "x", {}, Output).value == "추론"
+    body = server.requests[0]["body"]
+    assert body["max_completion_tokens"] == 16000 and "max_tokens" not in body and "temperature" not in body
+    # 기본은 지금까지와 같다
+    plain = load_config({"OPTIDOCU_LLM_PROVIDER": "openai", "OPTIDOCU_LLM_MODEL": "m", "OPTIDOCU_LLM_API_KEY": "k"})
+    assert (plain.token_field, plain.temperature) == ("max_tokens", 0.0)
+    with pytest.raises(ModelError):
+        load_config({"OPTIDOCU_LLM_PROVIDER": "openai", "OPTIDOCU_LLM_TEMPERATURE": "warm"})
+    with pytest.raises(ModelError):
+        load_config({"OPTIDOCU_LLM_PROVIDER": "anthropic", "OPTIDOCU_LLM_TOKEN_FIELD": "max_completion_tokens"})
+
+
 def test_external_http_error_hides_key(fake):
     server = fake([(401, {"error": {"message": "bad key"}})])
     client = ModelClient(LLMConfig("openai", server.url + "/v1", "ext-model", "dummy-key"))

@@ -115,7 +115,7 @@ def test_ssh_browser_binds_redeem_api_and_logout_to_loopback_origin(web):
 def test_server_serves_the_product_routes_without_shadowing_the_api(web):
     client, _, _ = web
     rfq = "/rfqs/10000000-0000-4000-8000-000000000000"
-    for path in ("/", "/chatbot", "/chatbot/window", "/qa", "/rfqs/new", rfq, rfq + "/review"):
+    for path in ("/", "/chatbot", "/chatbot/window", "/qa", "/history", "/rfqs/new", rfq, rfq + "/review"):
         response = client.get(path)
         assert response.status_code == 200 and response.text == "<html>Product UI</html>"
         assert response.headers["referrer-policy"] == "no-referrer"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Intake, QaAnswer, QaCitation, ScopeAccess, WorkflowSummary } from '../api/types'
-import { answerMeta, citationGroups, QA_SCOPE, qaStatus, rfqChoices, scopeOf, searchSummary, toggleScope } from './qa'
+import { answerMeta, citationGroups, originOf, QA_SCOPE, qaStatus, rfqChoices, SCOPE_ORDER, scopeFor, searchSummary } from './qa'
 
 const scope: ScopeAccess = { company: 'A', division: '금속부품', is_owner: true, departments: ['A-QA'], my_departments: [] }
 const workflow = (intake_id: string, extra: Partial<WorkflowSummary> = {}) =>
@@ -50,25 +50,17 @@ describe('question answering screen', () => {
     expect(qaStatus('new_status')).toEqual({ label: 'new_status', tone: 'neutral' })
   })
 
-  it('maps the two source toggles onto the three search scopes', () => {
-    expect(scopeOf(true, false, true)).toBe('rfq')
-    expect(scopeOf(false, true, true)).toBe('history')
-    expect(scopeOf(true, true, true)).toBe('both')
-    // Without an RFQ the current-RFQ toggle counts for nothing; with neither source there is nothing to ask.
-    expect(scopeOf(true, true, false)).toBe('history')
-    expect(scopeOf(true, false, false)).toBeNull()
-    expect(scopeOf(false, false, true)).toBeNull()
-    expect(Object.keys(QA_SCOPE).sort()).toEqual(['both', 'history', 'rfq'])
+  it('offers the three search scopes and falls back to the past history without an RFQ', () => {
+    expect(SCOPE_ORDER.map((s) => QA_SCOPE[s].label)).toEqual(['현재 RFQ', '현재 RFQ + 과거 업무 이력', '과거 업무 이력'])
+    expect(Object.keys(QA_SCOPE).sort()).toEqual([...SCOPE_ORDER].sort())
+    expect(SCOPE_ORDER.map((s) => scopeFor(s, true))).toEqual(['rfq', 'both', 'history'])
+    expect(SCOPE_ORDER.map((s) => scopeFor(s, false))).toEqual(['history', 'history', 'history'])
   })
 
-  it('keeps one source on when a toggle is pressed', () => {
-    const rfqOnly = { rfq: true, history: false }
-    expect(toggleScope(rfqOnly, 'history', true)).toEqual({ rfq: true, history: true })
-    expect(toggleScope({ rfq: true, history: true }, 'rfq', true)).toEqual({ rfq: false, history: true })
-    // Turning off the only source switches to the other one instead of leaving nothing to search.
-    expect(toggleScope(rfqOnly, 'rfq', true)).toEqual({ rfq: false, history: true })
-    expect(toggleScope({ rfq: false, history: true }, 'history', true)).toEqual(rfqOnly)
-    expect(toggleScope(rfqOnly, 'rfq', false)).toEqual({ rfq: false, history: true })
+  it('reads the source of a citation from its kind when the backend sends no origin', () => {
+    expect(originOf({ kind: 'current_rfq' })).toBe('current_rfq')
+    expect(originOf({ kind: 'historical_reply' })).toBe('history')
+    expect(originOf({ kind: 'current_rfq', origin: 'history' })).toBe('history')
   })
 
   it('lists evidence by source, the current RFQ first, and reads answers without an origin by kind', () => {

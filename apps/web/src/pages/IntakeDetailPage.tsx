@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { downloadDocument, getIntake, getWorkflow, startWorkflow } from '../api/endpoints'
+import { downloadDocument, getIntake, getWorkflow, listWorkflows, setReplyDue, startWorkflow } from '../api/endpoints'
 import type { Intake, Me, WorkflowView } from '../api/types'
 import { ErrorBox } from '../components/ErrorBox'
 import { StageSteps } from '../components/StageSteps'
 import { saveBlob } from '../lib/download'
 import { formatBytes, formatDateTime, ownerScopes } from '../lib/format'
+import { daysLeft, dday, localInput } from '../lib/home'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../sessionContext'
 
@@ -131,11 +132,19 @@ function StartForm({ intake, scopes, onStarted }: { intake: Intake; scopes: Me['
 
 function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
   const navigate = useNavigate()
-  const load = useLoad(() => getWorkflow(intake.id), intake.id)
-  const view = load.data
-  const denied = load.error instanceof ApiError && load.error.status === 403
   const scopes = ownerScopes(me).filter((s) =>
     !intake.company || (s.company === intake.company && s.division === intake.division))
+  // An owner sees every started workflow of their scopes in the list. An RFQ missing there has not been started
+  // (by them), and reading its workflow would only answer 404, which the browser logs as an error. Department
+  // members still read it directly: their list holds only the RFQs assigned to them.
+  const listed = scopes.length > 0
+  const load = useLoad(
+    async () =>
+      listed && !(await listWorkflows()).some((w) => w.intake_id === intake.id) ? null : getWorkflow(intake.id),
+    intake.id,
+  )
+  const view = load.data
+  const denied = load.error instanceof ApiError && load.error.status === 403
 
   let body
   if (load.loading && view === undefined) body = <p className="muted">불러오는 중…</p>
@@ -190,6 +199,83 @@ function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
   )
 }
 
+/** The customer's reply deadline: shown to everyone, entered or changed by an owner of the RFQ's scope. */
+function ReplyDue({ intake, canEdit, onSaved }: { intake: Intake; canEdit: boolean; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState('')
+  const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  const [now] = useState(() => new Date())
+  const due = intake.reply_due_at ?? null
+
+  async function save(next: string | null) {
+    setBusy(true)
+    setError(null)
+    try {
+      await setReplyDue(intake.id, next)
+      setEditing(false)
+      onSaved()
+    } catch (reason) {
+      setError(reason)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!editing)
+    return (
+      <p className="due-line">
+        <span className="muted">회신 기한</span>
+        {due ? (
+          <>
+            <strong>{formatDateTime(due)}</strong>
+            <span className={daysLeft(due, now) <= 3 ? 'due-d is-hot' : 'due-d'}>{dday(daysLeft(due, now))}</span>
+          </>
+        ) : (
+          <span className="muted">적지 않음</span>
+        )}
+        {canEdit && (
+          <button
+            type="button"
+            className="button-small button-ghost"
+            onClick={() => {
+              setValue(localInput(due))
+              setEditing(true)
+            }}
+          >
+            {due ? '고치기' : '적기'}
+          </button>
+        )}
+      </p>
+    )
+  return (
+    <form
+      className="due-line"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (value) void save(new Date(value).toISOString())
+      }}
+    >
+      <label className="muted" htmlFor="reply-due">
+        회신 기한
+      </label>
+      <input id="reply-due" type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} />
+      <button type="submit" className="button-small" disabled={busy || !value}>
+        저장
+      </button>
+      {due && (
+        <button type="button" className="button-small button-ghost" disabled={busy} onClick={() => void save(null)}>
+          지우기
+        </button>
+      )}
+      <button type="button" className="button-small button-ghost" disabled={busy} onClick={() => setEditing(false)}>
+        취소
+      </button>
+      <ErrorBox error={error} />
+    </form>
+  )
+}
+
 export function IntakeDetailPage() {
   const { id = '' } = useParams()
   const me = useMe()
@@ -215,6 +301,11 @@ export function IntakeDetailPage() {
               <p className="muted">
                 접수 {formatDateTime(intake.received_at)} · 문서 {intake.documents.length}개
               </p>
+              <ReplyDue
+                intake={intake}
+                canEdit={ownerScopes(me).some((s) => !intake.company || (s.company === intake.company && s.division === intake.division))}
+                onSaved={load.reload}
+              />
             </div>
           </div>
           {intake.note && <div className="card note">{intake.note}</div>}

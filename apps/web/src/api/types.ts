@@ -28,6 +28,42 @@ export interface Intake {
   created_at: string
   documents: IntakeDocument[]
   notice: string
+  /** The customer's reply deadline as the owner entered it (ISO, UTC); null when none was entered. */
+  reply_due_at?: string | null
+}
+
+// GET /api/v1/rfqs/{id}/chunks — the original text of every document, in document order, with its position.
+
+export interface IntakeChunk {
+  document_id: string
+  chunk: {
+    chunk_id: string
+    kind: 'paragraph' | 'list_item' | 'table_row' | string
+    section: string[]
+    text: string
+    table_header?: string[] | null
+  }
+  origins: SourceOrigin[]
+}
+
+export interface IntakeDocumentChunks {
+  document_id: string
+  ordinal: number
+  role: IntakeRole
+  file_format: IntakeFormat
+  filename: string
+  status: 'processed' | 'skipped' | 'failed'
+  reason: string | null
+  detail: string
+  title: string
+  chunk_count: number
+}
+
+export interface IntakeChunks {
+  intake_id: string
+  documents: IntakeDocumentChunks[]
+  chunks: IntakeChunk[]
+  notice: string
 }
 
 export interface ScopeAccess {
@@ -457,6 +493,21 @@ export interface QaAnswer {
   timing_ms: { search_ms?: number; total_ms?: number }
 }
 
+/** POST /api/v1/qa/retrieve — search only, no model call. `members` are the registered pieces of one search hit. */
+export interface QaChunk extends QaRetrieved {
+  code_match?: string[]
+  members: {
+    evidence_id: string
+    chunk_id: string
+    document_id: string
+    doc_id: string
+    revision: string
+    case_id: string
+    place: string
+    text: string
+  }[]
+}
+
 export interface QaModel {
   provider: string
   model: string
@@ -464,4 +515,63 @@ export interface QaModel {
   json_mode: string
   key_configured: boolean
   external: boolean
+}
+
+// 과거 업무 이력 열람 (GET /api/v1/history/…) — the same index the chatbot cites, read only.
+
+export interface HistoryDocumentRef {
+  doc_id: string
+  revision: string
+  kind: 'assignment' | 'historical_reply' | 'company_document'
+  kind_label: string
+  title: string
+  department: string
+  /** The date written in the document's header (YYYY-MM-DD), else the day it became available. */
+  date: string
+  pieces: number
+}
+
+export interface HistoryCase {
+  case_id: string
+  /** The customer's request number that stands for the case; empty when the documents give none. */
+  request: string
+  /** The customer code of the request number (REQ-B-… → B). */
+  customer: string
+  parts: { part: string; revision: string }[]
+  programs: string[]
+  drawings: string[]
+  received_on: string
+  period_from: string
+  period_to: string
+  departments: string[]
+  topics: string[]
+  documents: HistoryDocumentRef[]
+}
+
+export interface HistoryCompanyDocument extends HistoryDocumentRef {
+  scope_kind: 'company_wide' | 'specific' | 'unspecified'
+  target: string
+  effective_from: string | null
+  effective_until: string | null
+}
+
+export interface HistoryRecords {
+  company: string
+  division: string
+  as_of: string
+  cases: HistoryCase[]
+  documents: HistoryCompanyDocument[]
+}
+
+export interface HistoryDocument extends HistoryCompanyDocument {
+  case_id: string
+  source_name: string
+  available_at: string
+  /** The whole text in document order; `evidence_id` equals a chatbot citation's `evidence_id`. */
+  texts: { evidence_id: string; section: string; place: string; piece: string; text: string }[]
+}
+
+export interface HistoryCaseDetail {
+  case: HistoryCase
+  documents: HistoryDocument[]
 }

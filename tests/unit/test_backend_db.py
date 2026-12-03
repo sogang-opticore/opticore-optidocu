@@ -32,7 +32,7 @@ from optidocu.backend.db import (
 )
 
 
-HEAD_REVISION = "0003_rfq_intake_scope"
+HEAD_REVISION = "0004_rfq_intake_reply_due"
 
 
 @pytest.fixture
@@ -116,6 +116,25 @@ def test_intake_scope_upgrade_preserves_legacy_rows_and_downgrade_protects_bindi
         with pytest.raises(RuntimeError, match="RFQ 소속"):
             command.downgrade(config, "0002_rfq_intakes")
         assert tuple(connection.execute(text("SELECT company, division FROM rfq_intakes")).one()) == ("A", "Parts")
+        # The later reply-deadline revision is undone first; the scope revision then refuses and stays.
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0003_rfq_intake_scope"
+
+
+def test_reply_deadline_upgrade_keeps_existing_intakes_without_a_deadline(database):
+    config = Config()
+    config.set_main_option("script_location", str(Path(__file__).resolve().parents[2] / "migrations"))
+    with database.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "0003_rfq_intake_scope")
+        connection.execute(text(
+            "INSERT INTO rfq_intakes (id, status, note, received_at, created_at) "
+            "VALUES ('before', 'received', 'existing RFQ', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+        ))
+        command.upgrade(config, "head")
+        assert tuple(connection.execute(text("SELECT note, reply_due_at FROM rfq_intakes")).one()) == ("existing RFQ", None)
+        command.downgrade(config, "0003_rfq_intake_scope")
+        assert "reply_due_at" not in {column["name"] for column in inspect(connection).get_columns("rfq_intakes")}
+        command.upgrade(config, "head")
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == HEAD_REVISION
 
 

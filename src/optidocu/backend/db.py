@@ -177,6 +177,8 @@ class RfqIntake(Base):
     customer_request_rev: Mapped[str | None] = mapped_column(String(32), nullable=True)
     note: Mapped[str] = mapped_column(Text, default="")
     received_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    # The customer's reply deadline, entered by the owner (the main page sorts open RFQs by it). Not parsed from files.
+    reply_due_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 

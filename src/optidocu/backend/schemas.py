@@ -37,6 +37,12 @@ class CreateRun(RequestModel):
     mode: Literal["stub"] = "stub"
 
 
+class UpdateIntake(RequestModel):
+    """Change what the owner knows about a received RFQ. `null` clears the deadline."""
+
+    reply_due_at: datetime | None = Field(description="고객 회신 기한(시간대 포함). null 이면 지운다")
+
+
 class SaveReview(RequestModel):
     expected_revision: int = Field(ge=0)
     draft_text: str = Field(min_length=1, max_length=100_000)
@@ -174,6 +180,7 @@ class RfqIntakeResponse(ResponseModel):
     customer_request_rev: str | None
     note: str
     received_at: Timestamp
+    reply_due_at: Timestamp | None = None   # 고객 회신 기한 — 주관 담당이 적은 값(없으면 null)
     created_at: Timestamp
     documents: list[IntakeDocumentResponse]
     notice: str

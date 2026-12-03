@@ -1,8 +1,10 @@
 # OptiDocu 검토 화면 (`apps/web`)
 
-React + Vite + TypeScript. 백엔드 A 파이프라인 API([docs/A_PIPELINE.md](../../docs/A_PIPELINE.md))를 쓰는 RFQ 검토 화면과 B 파이프라인 CHATBOT 화면([docs/B_PIPELINE.md](../../docs/B_PIPELINE.md))입니다.
+React + Vite + TypeScript. 백엔드 A 파이프라인 API([docs/A_PIPELINE.md](../../docs/A_PIPELINE.md))를 쓰는 RFQ 검토 화면과 B 파이프라인 챗봇 · 과거 이력 화면([docs/B_PIPELINE.md](../../docs/B_PIPELINE.md))입니다. 화면 구성은 11/30 회의가 정한 확정안을 따릅니다 — 메뉴는 상단바, 색은 흑백(뉴트럴)에 현재 RFQ 파랑 · 과거 업무 이력 주황만, 챗봇은 왼쪽 원문 + 오른쪽 대화.
 
 ## 실행
+
+화면과 API를 한 번에 띄우려면 저장소 루트에서 `scripts/demo_up.sh`(Docker)를 실행합니다 — [루트 README](../../README.md)의 「한 줄로 실행」. 아래는 화면을 고치며 볼 때의 개발 서버입니다.
 
 Node 20 이상이 필요합니다(개발은 Node 26에서 확인).
 
@@ -57,9 +59,10 @@ src/
   api/types.ts       응답 타입
   session.tsx        로그인 상태(/api/v1/a-pipeline/me로 키 확인)
   sessionContext.ts  useSession · useMe
-  lib/               표시 형식, 업로드 사전 검사, useLoad(읽기 훅)
-  components/        Layout, ErrorBox, StageBadge, StageSteps
-  pages/             로그인, RFQ 목록, 새 RFQ 접수, RFQ 상세, CHATBOT(ChatbotPage)
+  lib/               표시 형식, 업로드 사전 검사, useLoad(읽기 훅), home(메인 두 칸 · 다음 할 일 · D-day),
+                     evidence(원문 칸 — 문서 · 근거 문장과 앞뒤 한 문장), history(과거 이력 — 찾기 · 거르기 · 묶기)
+  components/        Layout(상단바), DocViewer(원문 칸 — 파일 탭 · 강조), Icon, ErrorBox, StageBadge, StageSteps
+  pages/             로그인, RFQ 목록(메인), 새 RFQ 접수, RFQ 상세, 과거 이력(HistoryPage), 챗봇(ChatbotPage)
 ```
 
 ## 지금 되는 화면
@@ -67,13 +70,34 @@ src/
 | 화면 | 주관 담당 | 부서 담당 |
 |---|---|---|
 | 로그인 | 키 확인 후 역할·범위 표시 | 같음 |
-| RFQ 목록 | 접수된 RFQ 전체와 진행 단계, 남은 회신 수 | 내 부서에 배정된 RFQ만, 내 남은 회신 수 |
-| 새 RFQ 접수 | 원문·첨부 업로드(형식·크기 사전 검사), 고객·요청번호·접수 시각·메모 | 메뉴 없음 |
-| RFQ 상세 | 문서 목록·원본 받기, 진행 단계, **검토 시작**(회사·사업부, 도면 선택) → 검토 화면 | 문서 목록, 진행 단계 |
+| RFQ 목록(메인) `/` | 두 칸 — **진행 중**(다음 할 일 · 내 차례) · **기한이 가까운 것**(회신 기한 순 D-day) — 아래에 RFQ 목록(검색 · 전체/내 차례/진행 중/최종 승인 거르기). 11/30 회의에서 다른 숫자 칸은 뺐다 | 같은 두 칸과 내 부서에 배정된 RFQ만, 내 남은 회신 수 |
+| 새 RFQ 접수 | 원문·첨부 업로드(형식·크기 사전 검사), 고객·요청번호·접수 시각·**회신 기한**·메모 | 메뉴 없음 |
+| RFQ 상세 | 문서 목록·원본 받기, 진행 단계, **회신 기한**(D-day · 주관 담당이 적기·고치기·지우기), **검토 시작**(회사·사업부, 도면 선택) → 검토 화면 | 문서 목록, 진행 단계, 회신 기한(보기) |
 | **검토 화면** `/rfqs/:id/review` | 아래 단계 전체 | 내 부서 회신 + 관련 고객 요구 |
-| **CHATBOT** `/chatbot` | 왼쪽은 대화(질문은 아래), 오른쪽은 고른 답의 근거 · 원문 인용, 답의 [번호]를 누르면 그 근거를 강조. 근거가 없으면 「근거 부족」. 질문 칸 위의 토글 둘(**현재 RFQ** · **과거 업무 이력**)로 검색 범위를 고른다 — 하나씩 켜면 그 자료에서만, 둘 다 켜면 따로 찾아 한 답으로 견준다(RFQ 를 고르면 처음에는 현재 RFQ 만 · RFQ 가 없으면 과거 업무 이력뿐). 답 문장과 근거에 출처 표지가 붙고 근거 칸은 출처별로 묶인다. 이번 RFQ는 고객 · 요청번호로 고르고, 기준일 · 부서는 「그 밖의 조건」에 접어 둔다. 위쪽 메뉴의 「↗ 새 창」은 CHATBOT만 있는 창(`/chatbot/window`)을 연다 — RFQ 상세 · 검토 화면에서 열면 그 RFQ를 골라 두고, 이미 열린 창은 대화를 둔 채 RFQ만 바꾼다. 옛 주소 `/qa`는 `/chatbot`으로 넘긴다 | 같음. 이번 RFQ 는 내 부서에 배정된 범위만 |
+| **챗봇** `/chatbot` | **왼쪽은 원문**(파일마다 탭 · 쪽/시트/절마다 한 장), **오른쪽은 대화**. 답의 문장 · 번호 · 근거를 누르면 그 파일 탭으로 옮겨 **근거 문장을 강조하고 앞뒤 한 문장을 옅게** 함께 보인다(같은 쪽 · 같은 절 안에서만, 표는 앞뒤 줄). 근거는 출처별로 묶이고 핵심 근거에 표시가 붙으며, 원문 칸의 ‹ › 로 차례로 넘긴다. 검색 범위는 셋 가운데 하나(**현재 RFQ** · **둘 다** · **과거 업무 이력**) — RFQ 를 고르면 처음에는 현재 RFQ, RFQ 가 없으면 과거 업무 이력뿐. 답이 인용한 과거 문서는 조각이 아니라 **문서 전체**로 열리고 「이력에서 열기」로 이어진다. 기준일 · 부서는 「그 밖의 조건」에 접어 둔다. 상단바의 「챗봇 새 창」은 챗봇만 있는 창(`/chatbot/window`)을 연다 — RFQ 상세 · 검토 화면에서 열면 그 RFQ를 골라 두고, 이미 열린 창은 대화를 둔 채 RFQ만 바꾼다. 옛 주소 `/qa`는 `/chatbot`으로 넘긴다 | 같음. 이번 RFQ 는 내 부서에 배정된 범위만 |
+| **과거 이력** `/history` | 과거 업무 이력을 DB 처럼 찾고 열어 본다 — 검색(문서 안의 글까지 · 모델 호출 없음), 필터(종류 · 고객 · 부품 · 시기 · 부서), 묶어 보기(고객별 · 시기별 · 부품별), 표(종류 · 이력 · 고객 · 부품 · 시기 · 부서 · 문서), 한 건 열기(왼쪽 문서 파일 탭, 오른쪽 정보), 연 이력은 탭으로 남는다(`?q=` · `?open=`). 목록은 **등록된 과거 사례 · 사내 문서 전체**와 최종 승인한 RFQ 다. 과거 사례를 열면 그 사례의 문서 전체와 메타데이터(요청번호 · 고객 · 품번 · 도면 · 접수일 · 기간 · 부서 · 주제), 사내 문서를 열면 본문 전체와 적용 대상 · 시행일이 보이고, 검색으로 연 이력은 찾은 글을 원문에 짚는다 | 같음. 내 부서에 배정된 RFQ만 |
 
-CHATBOT 화면은 답 상태 · 답 문장 · 근거 번호 · 인용 · 출처(`status` · `findings` · `citations` · `notice` · `scope` · `origin` · `key_citation`)에만 기대어 그린다. 검색 과정(`interpretation` · `retrieved` · `calls` · `timing_ms`)은 임베딩 · 검색 순위 실험 중에 바뀔 수 있어 접힌 참고 칸에 서버가 준 순서와 값 그대로 보이고, 유사도로 색 · 기준선 · 재정렬을 하지 않는다(`src/lib/qa.ts`).
+챗봇 화면은 답 상태 · 답 문장 · 근거 번호 · 인용 · 출처(`status` · `findings` · `citations` · `notice` · `scope` · `origin` · `key_citation`)에만 기대어 그린다. 검색 과정(`interpretation` · `retrieved` · `calls` · `timing_ms`)은 임베딩 · 검색 순위 실험 중에 바뀔 수 있어 접힌 참고 칸에 서버가 준 순서와 값 그대로 보이고, 유사도로 색 · 기준선 · 재정렬을 하지 않는다(`src/lib/qa.ts`).
+
+원문 칸은 현재 RFQ 를 `GET /api/v1/rfqs/{id}/chunks` 로 그리고, 답이 인용한 과거 문서는 `GET /api/v1/history/document` 로 문서 전체를 받아 그린 뒤 인용의 `evidence_id` 로 그 조각을 짚는다. 읽지 못한 문서만 답이 가진 조각으로 남는다(`src/lib/evidence.ts`).
+
+### 화면이 쓰는 API
+
+| 화면 | API |
+|---|---|
+| 로그인 | `GET /api/v1/a-pipeline/me` |
+| RFQ 목록(메인) | `GET /api/v1/rfqs` · `GET /api/v1/a-pipeline/workflows` |
+| 새 RFQ 접수 | `POST /api/v1/rfqs`(회신 기한 `reply_due_at` 포함) |
+| RFQ 상세 | `GET /api/v1/rfqs/{id}` · 원본 받기 `…/documents/{문서}` · 회신 기한 `PATCH /api/v1/rfqs/{id}` · 검토 시작 `POST …/a-pipeline` |
+| 검토 화면 | `GET …/a-pipeline` · `POST …/a2` · `a2/review` · `a3/propose` · `a3/confirm` · `a4/draft` · `a4/submit` · `a5` · `a5/edit` · `a5/requery` · `a5/decision` · `GET …/a5/matrix` · `…/a5/export` |
+| 챗봇 | `POST /api/v1/qa/ask` · 현재 RFQ 원문 `GET /api/v1/rfqs/{id}/chunks` · 인용한 과거 문서 전체 `GET /api/v1/history/document` |
+| 과거 이력 | 목록 `GET /api/v1/history/records` · 한 건 `GET /api/v1/history/cases/{case_id}` · `GET /api/v1/history/document` · 문서 안 찾기 `POST /api/v1/qa/retrieve`(모델 호출 없음) |
+
+### 아직 표시만 해 둔 것
+
+| 화면 | 필요한 것 | 지금 |
+|---|---|---|
+| 원문 쪽 그림 | PDF 쪽 그림 | 글 조각을 쪽마다 한 장으로 |
 
 검토 화면은 왼쪽 사이드바에서 단계를 하나씩 골라 봅니다. 항목마다 건수·상태가 붙고, 처음 열면 지금 할 일이 있는 단계가 선택됩니다(주소의 `?view=`로 유지). 좁은 화면에서는 위쪽 가로 탭이 됩니다. 질문(Q) 카드는 한 줄 요약으로 접혀 있고 누르면 세부 내용이 열립니다. 작성 중인 초안이 있는 카드는 열린 채로 시작합니다. 요구의 원문 인용도 접어 둡니다.
 
@@ -89,6 +113,6 @@ CHATBOT 화면은 답 상태 · 답 문장 · 근거 번호 · 인용 · 출처(
 
 ## 다음 작업
 
-1. 원문 조각 뷰어(`GET /api/v1/rfqs/{id}/chunks`): 인용을 누르면 원문 위치로 이동
+1. 원문 쪽 그림(PDF 쪽 이미지) — 지금은 글 조각을 쪽마다 한 장으로 그린다
 2. 부서 담당의 최종 승인 상태 표시(부서 화면에는 보고서가 없어 `/workflows`의 `closed`를 쓴다)
-3. 디자인 정리(팀 논의 후)
+3. 공용 API 토큰을 대신할 정식 로그인(지금은 시연용 토큰 + 담당자 키)

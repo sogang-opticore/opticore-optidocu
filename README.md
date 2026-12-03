@@ -51,9 +51,33 @@ python scripts/demo_backend.py
 
 완료되면 터미널에 `"status": "succeeded"`와 `"stages": 3`이 표시됩니다. 함께 출력되는 `demo-report.json` 경로에서 단계별 결과를 확인할 수 있습니다.
 
-### 웹에서 RFQ 검토와 챗봇 실행
+### 한 줄로 실행 (Docker)
 
-위 가상환경에 검색 런타임을 추가합니다. 저장소 루트의 `.env`는 처음 설정할 때 예시 파일에서 복사합니다.
+Docker(Compose v2)와 curl 만 있으면 됩니다. 저장소 루트에서 아래 한 줄을 실행하면 화면과 API 가 함께 뜹니다.
+
+```bash
+scripts/demo_up.sh
+```
+
+끝나면 [http://127.0.0.1:8000](http://127.0.0.1:8000) 을 엽니다. 로그인 값은 **API 토큰 `web`**, **담당자 키 `sales-demo`**(주관 담당)입니다. 부서 담당은 `eng-demo` · `qa-demo` · `buy-demo` · `plan-demo` 로 로그인합니다. 시연에는 [D01 고객 요청서](datasets/automotive-rfq/rfqs/D01/rfq.md)를 본문으로, 같은 폴더의 나머지 파일을 첨부로 올립니다.
+
+스크립트는 처음 한 번 아래를 준비하고, 이미 있는 것은 건드리지 않습니다.
+
+| 준비 | 위치 | 내용 |
+|---|---|---|
+| 설정 | `.env` | `.env.example` 에서 만들고 DB 비밀번호를 무작위 값으로 채웁니다 |
+| 조직 설정 | `artifacts/config/directory.json` | 시연용 회사 `A` · 사업부 `금속부품` · 부서 넷 · 담당자 키 다섯 |
+| 검색 모델 | `artifacts/models/multilingual-e5-small` | Hugging Face 에서 두 파일(약 120MB) |
+| 과거 이력 | Docker 볼륨 | 시연 데이터셋의 과거 사례 24건 · 사내 문서를 색인에 등록(몇 분) |
+
+- **LLM:** `.env` 에 공급자와 키(`OPTIDOCU_LLM_PROVIDER` · `OPTIDOCU_LLM_API_KEY` · `OPTIDOCU_LLM_MODEL`)나 OpenAI 호환 주소(`OPTIDOCU_LLM_BASE_URL`)를 넣으면 그 모델을 씁니다. 비워 두면 자가 모델(Ollama)을 함께 띄우며 첫 실행에 모델을 받습니다. 요구 추출 · 배정 · 취합은 모델 품질에 따라 결과가 달라지므로 시연에는 외부 모델을 권합니다. [LLM 연결](docs/LLM.md)
+- **포트:** `.env` 의 `OPTIDOCU_API_PORT` 로 바꿉니다(기본 8000 · `127.0.0.1` 에만 엽니다).
+- **내리기:** `scripts/demo_up.sh down` (데이터는 남습니다. 지우려면 `scripts/demo_up.sh down -v`). 로그는 `scripts/demo_up.sh logs -f api`.
+- 화면은 이미지 안에서 빌드해 API 가 같은 주소로 내줍니다([compose.demo.yaml](compose.demo.yaml)). 운영 배포는 이 조합을 쓰지 않습니다([AWS 배포](deploy/aws/README.md)).
+
+### 개발용으로 따로 실행 (백엔드 + 화면 개발 서버)
+
+코드를 고치며 볼 때는 백엔드와 화면 개발 서버를 따로 띄웁니다. 위 가상환경에 검색 런타임을 추가합니다. 저장소 루트의 `.env`는 처음 설정할 때 예시 파일에서 복사합니다.
 
 ```bash
 python -m pip install -r requirements-a-search.txt

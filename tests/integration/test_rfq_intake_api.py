@@ -78,9 +78,29 @@ def test_intake_keeps_order_detected_types_and_survives_restart(configured, clie
         assert [item["id"] for item in reopened.get("/api/v1/rfqs").json()["intakes"]] == [body["id"]]
 
 
+def test_reply_deadline_is_kept_changed_and_cleared(configured, client):
+    body = intake(client, reply_due_at="2026-12-10T17:00:00+09:00")
+    assert body["reply_due_at"] == "2026-12-10T08:00:00+00:00"
+    url = f"/api/v1/rfqs/{body['id']}"
+    changed = client.patch(url, json={"reply_due_at": "2026-12-12T12:00:00+09:00"})
+    assert changed.status_code == 200 and changed.json() == {**body, "reply_due_at": "2026-12-12T03:00:00+00:00"}
+    # A deadline may already be past (an overdue RFQ); only a timezone is required.
+    assert client.patch(url, json={"reply_due_at": "2020-01-01T00:00:00+00:00"}).status_code == 200
+    assert_error(client.patch(url, json={"reply_due_at": "2026-12-12T12:00:00"}), 422, "reply_due_at_timezone_required")
+    assert_error(client.patch(url, json={}), 422, "invalid_request")
+    assert_error(client.patch(url, json={"reply_due_at": None, "customer": "x"}), 422, "invalid_request")
+    assert_error(client.patch(f"/api/v1/rfqs/{uuid4()}", json={"reply_due_at": None}), 404, "intake_not_found")
+    assert_error(client.post("/api/v1/rfqs", data={"reply_due_at": "2026-12-10T17:00:00"},
+                             files=files(("rfq.md", MD, "text/markdown"))), 422, "reply_due_at_timezone_required")
+    assert client.patch(url, json={"reply_due_at": None}).json()["reply_due_at"] is None
+    with TestClient(create_app(configured)) as reopened:
+        assert reopened.get(url).json() == {**body, "reply_due_at": None}
+
+
 def test_missing_optional_fields_default_and_list_is_newest_first(client):
     first = client.post("/api/v1/rfqs", files=files(("rfq.md", MD, "text/markdown"))).json()
     assert first["received_at"] == first["created_at"]
+    assert first["reply_due_at"] is None
     assert (first["customer"], first["note"], [d["role"] for d in first["documents"]]) == (None, "", ["rfq"])
     second = intake(client)
     listed = client.get("/api/v1/rfqs").json()["intakes"]
