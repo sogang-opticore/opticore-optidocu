@@ -28,6 +28,42 @@ export interface Intake {
   created_at: string
   documents: IntakeDocument[]
   notice: string
+  /** Reply deadline. The backend does not store one yet; the main page shows D-days once it does. */
+  reply_due_at?: string | null
+}
+
+// GET /api/v1/rfqs/{id}/chunks — the original text of every document, in document order, with its position.
+
+export interface IntakeChunk {
+  document_id: string
+  chunk: {
+    chunk_id: string
+    kind: 'paragraph' | 'list_item' | 'table_row' | string
+    section: string[]
+    text: string
+    table_header?: string[] | null
+  }
+  origins: SourceOrigin[]
+}
+
+export interface IntakeDocumentChunks {
+  document_id: string
+  ordinal: number
+  role: IntakeRole
+  file_format: IntakeFormat
+  filename: string
+  status: 'processed' | 'skipped' | 'failed'
+  reason: string | null
+  detail: string
+  title: string
+  chunk_count: number
+}
+
+export interface IntakeChunks {
+  intake_id: string
+  documents: IntakeDocumentChunks[]
+  chunks: IntakeChunk[]
+  notice: string
 }
 
 export interface ScopeAccess {
@@ -455,6 +491,21 @@ export interface QaAnswer {
   model: { provider: string; model: string; host: string; key_configured: boolean; calls: number }
   calls: { stage: string; status: string; duration_ms: number | null }[]
   timing_ms: { search_ms?: number; total_ms?: number }
+}
+
+/** POST /api/v1/qa/retrieve — search only, no model call. `members` are the registered pieces of one search hit. */
+export interface QaChunk extends QaRetrieved {
+  code_match?: string[]
+  members: {
+    evidence_id: string
+    chunk_id: string
+    document_id: string
+    doc_id: string
+    revision: string
+    case_id: string
+    place: string
+    text: string
+  }[]
 }
 
 export interface QaModel {

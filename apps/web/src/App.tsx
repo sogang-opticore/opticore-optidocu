@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { ChatbotPage } from './pages/ChatbotPage'
+import { HistoryPage } from './pages/HistoryPage'
 import { IntakeDetailPage } from './pages/IntakeDetailPage'
 import { IntakeListPage } from './pages/IntakeListPage'
 import { IntakeNewPage } from './pages/IntakeNewPage'
@@ -23,6 +24,7 @@ function Gate() {
         <Route path="rfqs/new" element={<IntakeNewPage />} />
         <Route path="rfqs/:id" element={<IntakeDetailPage />} />
         <Route path="rfqs/:id/review" element={<ReviewPage />} />
+        <Route path="history" element={<HistoryPage />} />
         <Route path="chatbot" element={<ChatbotPage />} />
         <Route path="qa" element={<Navigate to="/chatbot" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
