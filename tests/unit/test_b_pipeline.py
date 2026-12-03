@@ -424,6 +424,23 @@ def test_an_unconfirmed_date_from_the_question_can_be_explicitly_denied():
     assert not kept                                                    # 질문에도 근거에도 없는 값은 버린다
 
 
+def test_a_header_part_grounds_an_answer_only_when_the_document_has_one_target_part():
+    # 인용한 문서의 머리말 품번은 대상 품번이 하나인 문서에서만 근거다 — 그 문서의 값은 그 품번의 것이다. 대상 품번이 둘이면
+    # 본문이 품번을 나누지 않은 값에 품번을 붙인 답은 버린다(PR #29 리뷰). 질문에만 있는 품번은 여전히 근거가 아니다.
+    asked = "H31 건에서 C-HB110 B는 상자당 몇 개로 포장했어?"
+    finding = A.Finding(sentence_ids=["S1"], text="C-HB110 B는 상자당 50개로 포장했습니다.")
+
+    def verified(target, codes=()):
+        provided = {"S1": {"text": "상자당 50개로 BX-40 상자에 포장한다.", "source": "",
+                           "passage": {"target": target, "codes": codes}}}
+        return A.verify([finding], provided, question=asked)[0]
+    assert verified("PRG-C-H1 / C-HB110 B", ("h31-pk", "c-hb110", "prg-c-h1"))
+    assert not verified("L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1", ("h31-pk", "c-hb110", "c-cp120", "prg-c-h1"))
+    assert not verified("PRG-C-H1", ("h31-pk",))
+    assert not verified("B-EM110/B · B-MP120/A")
+    assert A.header_codes({"target": "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"}) == ["prg-c-h1"]
+
+
 def test_question_tokens_do_not_ground_factual_claims():
     asked = "C-HB110 B판 양산 착수일이 11월 7일이야?"
     provided = {"S1": {"text": "양산 착수일은 미정이다.", "source": ""}}

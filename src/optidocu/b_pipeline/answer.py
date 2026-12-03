@@ -388,6 +388,10 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         idents = evidence + " " + " ".join(str(provided[i].get("passage", {}).get(k) or "") for i in ids
                                            for k in ("doc_id", "case_id", "case_request"))
         idents += " " + _CLOCK_SPLIT.sub(r"\1 ", evidence)   # 「DB-01/FIN15:40」의 DB-01/FIN 도 번호로 맞춰 본다
+        # 인용한 문서의 머리말 번호(대상 칸 · 머리말 번호) — 같은 꼴의 번호가 하나뿐인 것만. 대상 품번이 하나인 문서의 값은 그
+        # 품번의 것이라 품번을 불러도 근거가 있다. 대상 품번이 여럿이면 본문이 품번을 나눠 적은 행 · 공통 문장만 근거다
+        # (그런 문서에서 품번을 나누지 않은 값은 unattributed 가 미확인으로 표시한다). 질문에만 있는 번호는 여전히 아니다.
+        idents += " " + " ".join(" ".join(header_codes(provided[i].get("passage", {}))) for i in ids)
         if check_numbers:
             wanted = _claim_numbers(bare, question, evidence)
             extra = wanted - evidence_numbers(evidence)
@@ -437,6 +441,17 @@ def _with_revision(target: str, code: str) -> str:
     """대상 칸에 적힌 그대로의 품번과 판 — 「C-HB110 B」 「B-EM110/B」."""
     found = re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?:\s*/?\s*[A-Z]\d?(?![A-Za-z0-9]))?", target, re.I)
     return found.group(0) if found else code
+
+
+def header_codes(passage: dict) -> list[str]:
+    """문서 머리말의 번호(대상 칸 · 머리말 번호) 가운데 같은 꼴(판을 뗀 꼴)의 번호가 하나뿐인 것 — 「PRG-C-H1 / C-HB110 B」의
+    C-HB110 은 들고, 「L01 / C-HB110 B · L02 / C-CP120 P0」의 두 품번은 뺀다(어느 쪽 값인지 머리말로는 모른다)."""
+    found = list(dict.fromkeys([*identifiers(str(passage.get("target") or "")),
+                                *(str(c).casefold() for c in passage.get("codes") or ())]))
+    groups: dict[str, set[str]] = {}
+    for code in found:
+        groups.setdefault(_shape(code.split("/")[0]), set()).add(code.split("/")[0])
+    return [code for code in found if len(groups[_shape(code.split("/")[0])]) == 1]
 
 
 def unattributed(question: str, cited: list[dict]) -> list[str]:
