@@ -1,33 +1,51 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getIntake, getIntakeChunks, getWorkflow, listIntakes, listWorkflows, searchEvidence } from '../api/endpoints'
+import {
+  getHistoryCase,
+  getHistoryDocument,
+  getIntake,
+  getIntakeChunks,
+  getWorkflow,
+  listHistory,
+  listIntakes,
+  listWorkflows,
+  searchEvidence,
+  type CompanyScope,
+} from '../api/endpoints'
 import type { QaChunk, WorkflowView } from '../api/types'
 import { DocViewer } from '../components/DocViewer'
 import { ErrorBox } from '../components/ErrorBox'
 import { Icon } from '../components/Icon'
-import { rfqDocs } from '../lib/evidence'
+import { historyDoc, rfqDocs, type Mark } from '../lib/evidence'
 import { formatDateTime } from '../lib/format'
 import {
+  caseRecords,
   closedRecords,
+  customerName,
+  documentRecords,
+  filterChoices,
   filterRecords,
-  foundRecords,
   groupRecords,
   historyLink,
-  matchRecords,
+  hitsOf,
+  NO_FILTER,
+  parseOpen,
+  partName,
   RECORD_LABEL,
+  searchRecords,
   snippetOf,
   withTab,
-  yearOf,
+  type HistoryFilter,
   type HistoryGroup,
-  type HistoryRecord,
   type OpenTab,
   type RecordKind,
 } from '../lib/history'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../sessionContext'
 
-// 과거 이력 — 과거 업무 이력을 DB 처럼 찾고 열어 본다(11/30 회의). 끝난 RFQ 는 목록 API 로, 등록된 과거 사례 · 사내 문서는
-// 검색 API(모델을 부르지 않는다)로 찾은 것만 보인다. 전체 목록 · 문서 원문 전체를 주는 API 는 아직 없어 그 자리를 표시해 둔다.
+// 과거 이력 — 과거 업무 이력을 DB 처럼 찾고 열어 본다(11/30 회의). 끝난 RFQ 는 접수 · 진행 목록에서, 등록된 과거 사례 · 사내
+// 문서는 이력 열람 API(GET /api/v1/history/…)에서 받는다. 검색어는 이력의 칸(고객 · 품번 · 부서 · 문서 이름)과, 검색
+// API(모델을 부르지 않는다)로 문서 안의 글까지 찾는다. 연 이력은 원문 전체를 보이고 찾은 글을 짚는다.
 
 const TABS = 'optidocu-history-tabs'
 const TOP = 12
@@ -138,31 +156,85 @@ function RfqRecord({ id }: { id: string }) {
   )
 }
 
-function FoundRecord({ record, words }: { record: HistoryRecord; words: string }) {
+/** Lines of facts beside an opened record; empty values are left out. */
+function Facts({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="facts">
+      {rows
+        .filter(([, value]) => value)
+        .flatMap(([label, value]) => [<dt key={`${label}-t`}>{label}</dt>, <dd key={`${label}-d`}>{value}</dd>])}
+    </dl>
+  )
+}
+
+const FOUND = { step: '찾은 곳', mark: '찾은 글' }
+
+/** A past case: every document it holds with its whole text, and what the case was about. */
+function CaseRecord({ scope, id, marks, words }: { scope: CompanyScope; id: string; marks: Mark[]; words: string }) {
   const [docKey, setDocKey] = useState('')
+  const [active, setActive] = useState<number | null>(marks[0]?.n ?? null)
+  const load = useLoad(() => getHistoryCase(scope, id), `history-case:${scope.company}/${scope.division}/${id}`)
+  if (!load.data) return load.error ? <ErrorBox error={load.error} onRetry={load.reload} /> : <p className="muted">불러오는 중…</p>
+  const { case: info, documents } = load.data
+  const docs = documents.map((d) => historyDoc(d, true))
+  const shown = marks.filter((m) => docs.some((d) => d.key === m.doc))
+  const at = shown.find((m) => m.n === active)
   return (
     <div className="rec-layout">
-      <DocViewer docs={record.docs} tag={RECORD_LABEL[record.kind]} marks={[]} active={null} docKey={docKey} onDoc={setDocKey} onMark={() => {}} empty="문서가 없습니다." />
+      <DocViewer
+        docs={docs}
+        tag={RECORD_LABEL.case}
+        noun={FOUND}
+        marks={shown}
+        active={at ? active : null}
+        docKey={docKey || at?.doc || ''}
+        onDoc={setDocKey}
+        onMark={(n) => {
+          setActive(n)
+          setDocKey('')
+        }}
+        empty="문서가 없습니다."
+      />
       <aside className="rec-side" aria-label="이력 정보">
-        <h1>{record.title}</h1>
-        <dl className="facts">
-          <dt>종류</dt>
-          <dd>{RECORD_LABEL[record.kind]}</dd>
-          <dt>찾은 말</dt>
-          <dd>{words || '—'}</dd>
-          <dt>문서</dt>
-          <dd>{record.files.join(' · ')}</dd>
-          <dt>고객 · 시기</dt>
-          <dd className="slot-note">검색 API가 아직 주지 않는 값입니다.</dd>
-        </dl>
-        <h2>찾은 조각</h2>
+        <h1>{[info.case_id, info.request].filter(Boolean).join(' · ')}</h1>
+        <Facts
+          rows={[
+            ['종류', RECORD_LABEL.case],
+            ['고객', customerName(info.customer)],
+            ['부품', info.parts.map(partName).join(' · ')],
+            ['도면', info.drawings.join(' · ')],
+            ['프로그램', info.programs.join(' · ')],
+            ['접수', info.received_on],
+            ['기간', [info.period_from, info.period_to].filter(Boolean).join(' ~ ')],
+            ['부서', info.departments.join(' · ')],
+            ['주제', info.topics.join(' · ')],
+          ]}
+        />
+        <div className="actions">
+          <Link className="button button-small" to="/chatbot">
+            <Icon name="chat" />
+            챗봇에 묻기
+          </Link>
+        </div>
+        {shown.length > 0 && (
+          <p className="hint">
+            「{words}」로 찾은 글 {shown.length}곳을 원문에 짚어 두었습니다.
+          </p>
+        )}
+        <h2>문서 {documents.length}건</h2>
         <ul className="stack">
-          {record.docs.map((doc) => (
-            <li key={doc.key} className="rec-item">
-              <button type="button" className="rec-doc" aria-pressed={(docKey || record.docs[0].key) === doc.key} onClick={() => setDocKey(doc.key)}>
-                <strong>{doc.name}</strong>
-                <small className="muted">{doc.detail}</small>
-                <Snippet text={doc.leaves[0]?.units[0]?.text ?? ''} words={words} />
+          {documents.map((d, i) => (
+            <li key={docs[i].key} className="rec-item">
+              <button
+                type="button"
+                className="rec-doc"
+                aria-pressed={(docKey || at?.doc || docs[0].key) === docs[i].key}
+                onClick={() => setDocKey(docs[i].key)}
+              >
+                <strong>{d.title || d.doc_id}</strong>
+                <small className="muted">
+                  {[d.kind_label, d.department, d.date, `${d.pieces}조각`].filter(Boolean).join(' · ')}
+                </small>
               </button>
             </li>
           ))}
@@ -172,10 +244,66 @@ function FoundRecord({ record, words }: { record: HistoryRecord; words: string }
   )
 }
 
+/** A company document (a standard, a ledger) with its whole text. */
+function DocumentRecord({ scope, id, revision, marks, words }: { scope: CompanyScope; id: string; revision: string; marks: Mark[]; words: string }) {
+  const [active, setActive] = useState<number | null>(marks[0]?.n ?? null)
+  const load = useLoad(
+    () => getHistoryDocument(scope, { doc_id: id, revision }),
+    `history-doc:${scope.company}/${scope.division}/${id}/${revision}`,
+  )
+  if (!load.data) return load.error ? <ErrorBox error={load.error} onRetry={load.reload} /> : <p className="muted">불러오는 중…</p>
+  const document = load.data
+  const doc = historyDoc(document)
+  const shown = marks.filter((m) => m.doc === doc.key)
+  return (
+    <div className="rec-layout">
+      <DocViewer
+        docs={[doc]}
+        tag={RECORD_LABEL.document}
+        noun={FOUND}
+        marks={shown}
+        active={shown.some((m) => m.n === active) ? active : null}
+        docKey={doc.key}
+        onDoc={() => {}}
+        onMark={setActive}
+        empty="문서가 없습니다."
+      />
+      <aside className="rec-side" aria-label="이력 정보">
+        <h1>{document.title || document.doc_id}</h1>
+        <Facts
+          rows={[
+            ['종류', RECORD_LABEL.document],
+            ['문서번호', document.doc_id],
+            ['개정', document.revision],
+            ['작성 · 발행', document.date],
+            ['적용 대상', document.target],
+            ['시행', document.effective_from ? formatDateTime(document.effective_from) : ''],
+            ['만료', document.effective_until ? formatDateTime(document.effective_until) : ''],
+            ['파일', document.source_name],
+            ['분량', `${document.pieces}조각`],
+          ]}
+        />
+        <div className="actions">
+          <Link className="button button-small" to="/chatbot">
+            <Icon name="chat" />
+            챗봇에 묻기
+          </Link>
+        </div>
+        {shown.length > 0 && (
+          <p className="hint">
+            「{words}」로 찾은 글 {shown.length}곳을 원문에 짚어 두었습니다.
+          </p>
+        )}
+      </aside>
+    </div>
+  )
+}
+
 const GROUPS: { id: HistoryGroup; label: string }[] = [
   { id: 'none', label: '모두' },
   { id: 'customer', label: '고객별' },
   { id: 'year', label: '시기별' },
+  { id: 'part', label: '부품별' },
 ]
 
 export function HistoryPage() {
@@ -185,37 +313,41 @@ export function HistoryPage() {
   const open = params.get('open') ?? ''
   const [typed, setTyped] = useState(words)
   const [scopeIndex, setScopeIndex] = useState(0)
-  const [department, setDepartment] = useState('')
-  const [filter, setFilter] = useState({ kind: '' as '' | RecordKind, customer: '', year: '' })
+  const [filter, setFilter] = useState<HistoryFilter>(NO_FILTER)
   const [group, setGroup] = useState<HistoryGroup>('none')
   const [tabs, setTabs] = useState<OpenTab[]>(readTabs)
   const scope = me.scopes[scopeIndex]
+  const scopeKey = scope ? `${scope.company}/${scope.division}` : ''
 
-  const lists = useLoad(async () => {
+  // Finished RFQs and the registered history are read apart: one failing leaves the other on the list.
+  const finished = useLoad(async () => {
     const [intakes, workflows] = await Promise.all([listIntakes(), listWorkflows()])
     return closedRecords(intakes, workflows)
   }, 'history-closed')
+  const registered = useLoad(
+    async () => (scope ? listHistory(scope) : null),
+    `history-records:${scopeKey}`,
+  )
+  // Words are also looked up inside the documents; the search costs no model call.
   const search = useLoad<QaChunk[]>(
     async () =>
       words && scope
-        ? searchEvidence({
-            company: scope.company,
-            division: scope.division,
-            question: words,
-            scope: 'history',
-            ...(department ? { department } : {}),
-            params: { history: { top_k: TOP } },
-          })
+        ? searchEvidence({ company: scope.company, division: scope.division, question: words, scope: 'history', params: { history: { top_k: TOP } } })
         : [],
-    `history-search:${words}|${department}|${scopeIndex}`,
+    `history-search:${words}|${scopeKey}`,
   )
-  const closed = lists.data ?? []
-  const found = foundRecords(search.data ?? [])
-  const records = [...matchRecords(closed, words), ...found]
-  const opened = [...closed, ...found].find((r) => r.open === open)
+  const all = [
+    ...(finished.data ?? []),
+    ...caseRecords(registered.data?.cases ?? []),
+    ...documentRecords(registered.data?.documents ?? []),
+  ]
+  const hits = hitsOf(search.data ?? [])
+  const records = searchRecords(all, words, hits)
+  const opened = all.find((r) => r.open === open)
+  const target = parseOpen(open)
 
   // The opened record joins the tabs as soon as its title is known.
-  const kept = opened ? withTab(tabs, { open, title: opened.title, words: opened.kind === 'rfq' ? '' : words }) : tabs
+  const kept = opened ? withTab(tabs, { open, title: opened.title, words }) : tabs
   if (kept !== tabs) {
     setTabs(kept)
     saveTabs(kept)
@@ -259,27 +391,32 @@ export function HistoryPage() {
     return (
       <section className="rec">
         {strip}
-        {open.startsWith('rfq:') ? (
-          <RfqRecord key={open} id={open.slice('rfq:'.length)} />
-        ) : opened ? (
-          <FoundRecord key={open} record={opened} words={words} />
-        ) : search.loading ? (
-          <p className="muted">이력을 찾는 중…</p>
+        {target?.kind === 'rfq' ? (
+          <RfqRecord key={open} id={target.id} />
+        ) : target?.kind === 'case' ? (
+          <CaseRecord key={`${open}|${words}|${search.loading}`} scope={scope} id={target.id} marks={hits.get(open)?.marks ?? []} words={words} />
+        ) : target?.kind === 'document' ? (
+          <DocumentRecord
+            key={`${open}|${words}|${search.loading}`}
+            scope={scope}
+            id={target.id}
+            revision={target.revision}
+            marks={hits.get(open)?.marks ?? []}
+            words={words}
+          />
         ) : (
-          <>
-            <ErrorBox error={search.error} onRetry={search.reload} />
-            <div className="card empty">
-              이 이력을 다시 찾지 못했습니다. <Link to={historyLink('', words)}>목록으로</Link>
-            </div>
-          </>
+          <div className="card empty">
+            이 이력을 찾지 못했습니다. <Link to={historyLink('', words)}>목록으로</Link>
+          </div>
         )}
       </section>
     )
 
-  const customers = [...new Set(records.map((r) => r.customer).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'))
-  const years = [...new Set(records.map(yearOf).filter(Boolean))].sort().reverse()
+  const choices = filterChoices(all)
   const shown = filterRecords(records, filter)
-  const filtered = Boolean(filter.kind || filter.customer || filter.year)
+  const filtered = Object.values(filter).some(Boolean)
+  const loading = finished.loading || registered.loading || (search.loading && Boolean(words))
+  const pick = (key: keyof HistoryFilter) => (e: { target: { value: string } }) => setFilter({ ...filter, [key]: e.target.value })
   return (
     <section>
       <div className="page-head">
@@ -299,7 +436,7 @@ export function HistoryPage() {
             type="search"
             value={typed}
             maxLength={2000}
-            placeholder="문서 안의 글까지 찾습니다 — 예: 외주 도금 리드타임"
+            placeholder="고객 · 품번 · 문서 이름, 문서 안의 글까지 찾습니다 — 예: 외주 도금 리드타임"
             aria-label="과거 이력 검색"
             onChange={(e) => setTyped(e.target.value)}
           />
@@ -322,29 +459,38 @@ export function HistoryPage() {
         </label>
         <label>
           고객
-          <select value={filter.customer} onChange={(e) => setFilter({ ...filter, customer: e.target.value })}>
+          <select value={filter.customer} onChange={pick('customer')}>
             <option value="">전체</option>
-            {customers.map((c) => (
+            {choices.customers.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
         </label>
         <label>
-          시기
-          <select value={filter.year} onChange={(e) => setFilter({ ...filter, year: e.target.value })}>
+          부품
+          <select value={filter.part} onChange={pick('part')}>
             <option value="">전체</option>
-            {years.map((y) => (
+            {choices.parts.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          시기
+          <select value={filter.year} onChange={pick('year')}>
+            <option value="">전체</option>
+            {choices.years.map((y) => (
               <option key={y} value={y}>
                 {y}년
               </option>
             ))}
           </select>
         </label>
-        <label title="검색할 때 이 부서의 이력에서만 찾습니다.">
-          부서 이력
-          <select value={department} onChange={(e) => setDepartment(e.target.value)}>
+        <label>
+          부서
+          <select value={filter.department} onChange={pick('department')}>
             <option value="">전체</option>
-            {scope.departments.map((d) => (
+            {choices.departments.map((d) => (
               <option key={d}>{d}</option>
             ))}
           </select>
@@ -362,7 +508,7 @@ export function HistoryPage() {
           </label>
         )}
         {filtered && (
-          <button type="button" className="button-small button-ghost" onClick={() => setFilter({ kind: '', customer: '', year: '' })}>
+          <button type="button" className="button-small button-ghost" onClick={() => setFilter(NO_FILTER)}>
             필터 지우기
           </button>
         )}
@@ -372,25 +518,24 @@ export function HistoryPage() {
               {g.label}
             </button>
           ))}
-          <button type="button" disabled title="부품번호를 주는 API가 아직 없습니다.">
-            부품별
-          </button>
         </div>
       </div>
-      <ErrorBox error={lists.error} onRetry={lists.reload} />
+      <ErrorBox error={finished.error} onRetry={finished.reload} />
+      <ErrorBox error={registered.error} onRetry={registered.reload} />
       <ErrorBox error={search.error} onRetry={search.reload} />
       <p className="hint hist-count">
         {shown.length}건{words && ` · 「${words}」로 찾음`}
+        {filtered && ` · 전체 ${records.length}건 가운데`}
       </p>
       {shown.length === 0 ? (
         <div className="card empty">
-          {lists.loading || (search.loading && words)
+          {loading
             ? '찾는 중…'
             : records.length
               ? '필터에 맞는 이력이 없습니다.'
               : words
                 ? '맞는 이력이 없습니다.'
-                : '최종 승인한 RFQ가 아직 없습니다. 검색하면 등록된 과거 사례와 사내 문서를 찾습니다.'}
+                : '등록된 과거 이력이 없습니다. 이력을 등록하거나(register-history) RFQ를 최종 승인하면 여기에 쌓입니다.'}
         </div>
       ) : (
         groupRecords(shown, group).map((g) => (
@@ -406,7 +551,9 @@ export function HistoryPage() {
                   <th>종류</th>
                   <th>이력</th>
                   <th>고객</th>
+                  <th>부품</th>
                   <th>시기</th>
+                  <th>부서</th>
                   <th>문서</th>
                 </tr>
               </thead>
@@ -420,11 +567,14 @@ export function HistoryPage() {
                       <Link className="row-link" to={historyLink(r.open, words)}>
                         {r.title}
                       </Link>
+                      {r.detail && <span className="muted small"> · {r.detail}</span>}
                       {r.snippet && <Snippet text={r.snippet} words={words} />}
                     </td>
                     <td>{r.customer || '—'}</td>
-                    <td>{r.at ? formatDateTime(r.at) : '—'}</td>
-                    <td className="wrap muted small">{r.files.join(' · ') || '—'}</td>
+                    <td className="wrap">{r.parts.join(' · ') || '—'}</td>
+                    <td>{r.at ? (r.at.length > 10 ? formatDateTime(r.at) : r.at) : '—'}</td>
+                    <td className="wrap muted small">{r.departments.join(' · ') || '—'}</td>
+                    <td className="wrap muted small">{r.kind === 'rfq' ? r.files.join(' · ') || '—' : `${r.files.length}건`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -432,10 +582,6 @@ export function HistoryPage() {
           </div>
         ))
       )}
-      <p className="slot-note">
-        등록된 과거 사례 · 사내 문서의 전체 목록을 주는 API가 아직 없습니다 — 검색으로 찾은 것만 표에 섭니다. 고객 · 시기 · 부품 칸도 그
-        API가 생기면 채워집니다.
-      </p>
     </section>
   )
 }

@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import type { IntakeChunks, QaAnswer, QaChunk, QaCitation } from '../api/types'
-import { findQuote, historyDocs, markLeaf, marksOf, rfqDocs, sentences, stepMark, tripleOf, type Leaf, type Mark } from './evidence'
+import type { HistoryDocument, IntakeChunks, QaAnswer, QaChunk, QaCitation } from '../api/types'
+import {
+  citedHistory,
+  contextOf,
+  findQuote,
+  historyDoc,
+  historyDocs,
+  markLeaf,
+  marksOf,
+  preferWhole,
+  rfqDocs,
+  sentences,
+  stepMark,
+  tripleOf,
+  type Leaf,
+  type Mark,
+} from './evidence'
 
 const unit = (id: string, text: string) => ({ id, text, place: '', table: false })
 const mark = (unitId: string, quotes: string[], n = 1): Mark => ({ n, doc: 'd', unit: unitId, quotes, key: false })
@@ -115,6 +130,56 @@ describe('documents beside the chatbot', () => {
       [3, 'hist:/QP-07/3', 'p9', false],
     ])
     expect(tripleOf(docs, marks[1], '승인은 3주였다.')).toEqual({ before: '외주 도금은 7일이 걸렸다.', quote: '승인은 3주였다.', after: '' })
+  })
+
+  it('reads a cited past document whole and marks the cited piece by its evidence ID', () => {
+    const document = {
+      case_id: 'H07', doc_id: 'H07-QA', revision: '1.0', kind: 'historical_reply', kind_label: '과거 회신', title: '품질 검토회신',
+      department: 'A-QA', date: '2025-04-03', source_name: 'quality-review.md', pieces: 3,
+      texts: [
+        { evidence_id: 'H-1', section: '검사', place: 'L9', piece: 'paragraph', text: '초도품은 전 치수를 측정했다. 성적서는 출하 전에 냈다.' },
+        { evidence_id: 'H-2', section: '검사', place: 'L11', piece: 'table_row', text: '항목: 시편 · 수량: 5개' },
+        { evidence_id: 'H-3', section: '', place: 'L20', piece: 'paragraph', text: '끝.' },
+      ],
+    } as HistoryDocument
+    const doc = historyDoc(document)
+    expect([doc.key, doc.name, doc.detail, doc.partial, doc.caseId]).toEqual([
+      'hist:H07/H07-QA/1.0', 'H07 · 품질 검토회신', '과거 회신 · H07-QA · 개정 1.0 · A-QA · 2025-04-03', false, 'H07',
+    ])
+    expect(historyDoc(document, true).name).toBe('품질 검토회신')
+    expect(doc.leaves.map((l) => [l.label, l.units.map((u) => [u.id, u.table])])).toEqual([
+      ['검사', [['H-1', false], ['H-2', true]]],
+      ['본문', [['H-3', false]]],
+    ])
+    const cite = (n: number, fields: Partial<QaCitation>) => ({ n, origin: 'history', quotes: [], ...fields }) as QaCitation
+    const citations = [
+      cite(1, { evidence_id: 'H-1', case_id: 'H07', doc_id: 'H07-QA', revision: '1.0', quotes: ['성적서는 출하 전에 냈다.'] }),
+      cite(2, { evidence_id: 'H-2', case_id: 'H07', doc_id: 'H07-QA', revision: '1.0', quotes: ['항목: 시편 · 수량: 5개'] }),
+      cite(3, { evidence_id: 'X', case_id: '', doc_id: 'QP-07', revision: '3', quotes: ['전 치수'] }),
+      cite(4, { origin: 'current_rfq', doc_id: 'request.md' }),
+    ]
+    expect(citedHistory(citations)).toEqual([
+      { case_id: 'H07', doc_id: 'H07-QA', revision: '1.0' },
+      { case_id: '', doc_id: 'QP-07', revision: '3' },
+    ])
+    // The whole document replaces the pieces the answer carried; a document that was not read keeps its pieces.
+    const docs = preferWhole([doc], historyDocs([], citations))
+    expect(docs.map((d) => [d.key, d.partial])).toEqual([['hist:H07/H07-QA/1.0', false], ['hist:/QP-07/3', true]])
+    const marks = marksOf({ citations, key_citation: null } as unknown as QaAnswer, docs)
+    expect(marks.map((m) => [m.n, m.doc, m.unit])).toEqual([[1, 'hist:H07/H07-QA/1.0', 'H-1'], [2, 'hist:H07/H07-QA/1.0', 'H-2'], [3, 'hist:/QP-07/3', 'X']])
+    expect(tripleOf(docs, marks[0], '성적서는 출하 전에 냈다.')).toEqual({ before: '초도품은 전 치수를 측정했다.', quote: '성적서는 출하 전에 냈다.', after: '항목: 시편 · 수량: 5개' })
+  })
+
+  it("prefers the server's own neighbours of a quote", () => {
+    const citation = {
+      contexts: [{ quote: '기한은 10월 15일이다.', neighbours: [
+        { text: '다만 도면 개정 시 다시 정한다.', place: 'L14', before: false, needed: true },
+        { text: '회신 기한을 알린다.', place: 'L12', before: true, needed: false },
+      ] }],
+    } as Pick<QaCitation, 'contexts'>
+    expect(contextOf(citation, '기한은 10월 15일이다.')).toEqual({ before: '회신 기한을 알린다.', quote: '기한은 10월 15일이다.', after: '다만 도면 개정 시 다시 정한다.' })
+    expect(contextOf(citation, '다른 문장')).toBeNull()
+    expect(contextOf({}, '기한은 10월 15일이다.')).toBeNull()
   })
 
   it('steps through the citations and wraps around', () => {

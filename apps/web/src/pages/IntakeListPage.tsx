@@ -5,7 +5,7 @@ import { ErrorBox } from '../components/ErrorBox'
 import { Icon } from '../components/Icon'
 import { StageBadge } from '../components/StageBadge'
 import { formatDateTime, intakeRows, isOwner, type IntakeRow } from '../lib/format'
-import { dday, dueRows, filterRows, nextStep, openRows, type ListFilter } from '../lib/home'
+import { daysLeft, dday, dueRows, filterRows, nextStep, openRows, type ListFilter } from '../lib/home'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../sessionContext'
 
@@ -74,8 +74,8 @@ function DueSoon({ rows }: { rows: IntakeRow[] }) {
       </header>
       {due.length === 0 ? (
         <p className="home-none">
-          회신 기한이 적힌 RFQ가 없습니다.
-          <span className="slot-note">접수 API에 회신 기한 칸(reply_due_at)이 아직 없습니다. 생기면 가까운 차례로 여기에 섭니다.</span>
+          회신 기한을 적은 진행 중 RFQ가 없습니다.
+          <span className="hint">기한은 RFQ를 접수할 때나 RFQ 상세에서 적습니다.</span>
         </p>
       ) : (
         <ul className="home-list">
@@ -110,6 +110,7 @@ export function IntakeListPage() {
   const owner = isOwner(me)
   const [filter, setFilter] = useState<ListFilter>('all')
   const [words, setWords] = useState('')
+  const [now] = useState(() => new Date())
   const load = useLoad(async () => {
     const [intakes, workflows] = await Promise.all([listIntakes(), listWorkflows()])
     return intakeRows(intakes, workflows)
@@ -179,6 +180,7 @@ export function IntakeListPage() {
                     <th>고객 요청번호</th>
                     <th>고객</th>
                     <th>접수 시각</th>
+                    <th>회신 기한</th>
                     <th>문서</th>
                     <th>진행 상태</th>
                     <th>{owner ? '남은 회신' : '내 남은 회신'}</th>
@@ -198,6 +200,21 @@ export function IntakeListPage() {
                         </td>
                         <td>{row.intake.customer ?? '—'}</td>
                         <td>{formatDateTime(row.intake.received_at)}</td>
+                        <td>
+                          {row.intake.reply_due_at ? (
+                            <>
+                              {formatDateTime(row.intake.reply_due_at)}
+                              {!row.workflow?.closed && (
+                                <span className={daysLeft(row.intake.reply_due_at, now) <= 3 ? 'due-d is-hot' : 'due-d'}>
+                                  {' '}
+                                  {dday(daysLeft(row.intake.reply_due_at, now))}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
                         <td>{row.intake.documents.length}</td>
                         <td>
                           <StageBadge workflow={row.workflow} />

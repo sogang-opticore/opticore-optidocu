@@ -14,7 +14,7 @@ export function IntakeNewPage() {
   const [scopeIndex, setScopeIndex] = useState(0)
   const [rfq, setRfq] = useState<File | null>(null)
   const [attachments, setAttachments] = useState<File[]>([])
-  const [fields, setFields] = useState({ customer: '', customerRequestId: '', customerRequestRev: '', receivedAt: '', note: '' })
+  const [fields, setFields] = useState({ customer: '', customerRequestId: '', customerRequestRev: '', receivedAt: '', replyDueAt: '', note: '' })
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const problems = uploadProblems(rfq, attachments)
@@ -99,6 +99,11 @@ export function IntakeNewPage() {
           <label>
             요청 개정
             <input value={fields.customerRequestRev} onChange={set('customerRequestRev')} placeholder="예: 01" />
+          </label>
+          <label>
+            회신 기한
+            <input type="datetime-local" value={fields.replyDueAt} onChange={set('replyDueAt')} />
+            <span className="hint">고객이 적은 회신 기한입니다. 메인 화면의 「기한이 가까운 것」에 쓰이고, 나중에 RFQ 상세에서 고칠 수 있습니다.</span>
           </label>
         </div>
         <label>

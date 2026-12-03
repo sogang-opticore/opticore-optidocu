@@ -28,7 +28,7 @@ export interface Intake {
   created_at: string
   documents: IntakeDocument[]
   notice: string
-  /** Reply deadline. The backend does not store one yet; the main page shows D-days once it does. */
+  /** The customer's reply deadline as the owner entered it (ISO, UTC); null when none was entered. */
   reply_due_at?: string | null
 }
 
@@ -515,4 +515,63 @@ export interface QaModel {
   json_mode: string
   key_configured: boolean
   external: boolean
+}
+
+// 과거 업무 이력 열람 (GET /api/v1/history/…) — the same index the chatbot cites, read only.
+
+export interface HistoryDocumentRef {
+  doc_id: string
+  revision: string
+  kind: 'assignment' | 'historical_reply' | 'company_document'
+  kind_label: string
+  title: string
+  department: string
+  /** The date written in the document's header (YYYY-MM-DD), else the day it became available. */
+  date: string
+  pieces: number
+}
+
+export interface HistoryCase {
+  case_id: string
+  /** The customer's request number that stands for the case; empty when the documents give none. */
+  request: string
+  /** The customer code of the request number (REQ-B-… → B). */
+  customer: string
+  parts: { part: string; revision: string }[]
+  programs: string[]
+  drawings: string[]
+  received_on: string
+  period_from: string
+  period_to: string
+  departments: string[]
+  topics: string[]
+  documents: HistoryDocumentRef[]
+}
+
+export interface HistoryCompanyDocument extends HistoryDocumentRef {
+  scope_kind: 'company_wide' | 'specific' | 'unspecified'
+  target: string
+  effective_from: string | null
+  effective_until: string | null
+}
+
+export interface HistoryRecords {
+  company: string
+  division: string
+  as_of: string
+  cases: HistoryCase[]
+  documents: HistoryCompanyDocument[]
+}
+
+export interface HistoryDocument extends HistoryCompanyDocument {
+  case_id: string
+  source_name: string
+  available_at: string
+  /** The whole text in document order; `evidence_id` equals a chatbot citation's `evidence_id`. */
+  texts: { evidence_id: string; section: string; place: string; piece: string; text: string }[]
+}
+
+export interface HistoryCaseDetail {
+  case: HistoryCase
+  documents: HistoryDocument[]
 }

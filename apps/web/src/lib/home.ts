@@ -59,6 +59,15 @@ export const daysLeft = (due: string, now: Date): number => Math.round((dateOf(D
 
 export const dday = (days: number): string => (days === 0 ? 'D-DAY' : days > 0 ? `D-${days}` : `D+${-days}`)
 
+/** An ISO time as the value of a datetime-local input (the browser's local time); empty for no time. */
+export function localInput(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`
+}
+
 /** Open RFQs with a reply deadline, the nearest first. */
 export function dueRows(rows: IntakeRow[], now: Date): { row: IntakeRow; days: number }[] {
   return rows

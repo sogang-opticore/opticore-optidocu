@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Intake, PendingReply, WorkflowSummary } from '../api/types'
 import type { IntakeRow } from './format'
-import { dday, daysLeft, dueRows, filterRows, nextStep, openRows } from './home'
+import { dday, daysLeft, dueRows, filterRows, localInput, nextStep, openRows } from './home'
 
 const pending = (requery_open = false) => ({ requery_open }) as PendingReply
 const row = (id: string, flow: Partial<WorkflowSummary> | null, intake: Partial<Intake> = {}): IntakeRow => ({
@@ -45,6 +45,14 @@ describe('main page', () => {
     const due = (d: number) => ({ reply_due_at: new Date(2026, 11, d, 12).toISOString() })
     const rows = [row('late', null, due(9)), row('none', null), row('soon', null, due(2)), row('closed', { closed: true }, due(1))]
     expect(dueRows(rows, now).map((d) => [d.row.intake.id, d.days])).toEqual([['soon', 2], ['late', 9]])
+  })
+
+  it('turns a stored deadline into the value of a datetime-local input', () => {
+    const value = localInput('2026-12-10T08:00:00+00:00')
+    // The input shows the browser's local time; read back, it is the same instant.
+    expect(value).toMatch(/^2026-12-1[01]T\d{2}:00$/)
+    expect(new Date(value).toISOString()).toBe('2026-12-10T08:00:00.000Z')
+    expect([localInput(null), localInput(''), localInput('not a time')]).toEqual(['', '', ''])
   })
 
   it('narrows the list by state and words', () => {

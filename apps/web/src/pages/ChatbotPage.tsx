@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { askQuestion, downloadDocument, getIntakeChunks, getQaModel, listIntakes, listWorkflows, searchEvidence, type Question } from '../api/endpoints'
+import { askQuestion, downloadDocument, getHistoryDocument, getIntakeChunks, getQaModel, listIntakes, listWorkflows, type Question } from '../api/endpoints'
 import type { QaAnswer, QaChunk, QaModel, QaScope } from '../api/types'
 import { DocViewer } from '../components/DocViewer'
 import { ErrorBox } from '../components/ErrorBox'
 import { Icon } from '../components/Icon'
 import { contextFrom } from '../lib/chatbot'
 import { saveBlob } from '../lib/download'
-import { contextOf, historyDocs, marksOf, rfqDocs, tripleOf, type Mark, type SourceDoc } from '../lib/evidence'
+import { citedHistory, contextOf, historyDoc, historyDocs, marksOf, preferWhole, rfqDocs, tripleOf, type Mark, type SourceDoc } from '../lib/evidence'
 import { formatDateTime } from '../lib/format'
 import { historyLink, openOf } from '../lib/history'
 import { answerMeta, citationGroups, ORIGIN_LABEL, originOf, QA_SCOPE, qaStatus, rfqChoices, SCOPE_ORDER, scopeFor, searchSummary } from '../lib/qa'
@@ -240,7 +240,7 @@ function AnswerBubble({
   )
 }
 
-/** What the answer itself carries about the pieces it read (texts cut short) — used until the full pieces arrive. */
+/** What the answer itself carries about the pieces it read (texts cut short) — shown until the whole documents arrive. */
 const retrievedPieces = (result: QaAnswer): QaChunk[] =>
   (result.retrieved ?? [])
     .filter((r) => originOf(r) === 'history' && result.citations.some((c) => c.evidence_id === r.evidence_id))
@@ -301,15 +301,25 @@ export function ChatbotPage({ popup = false }: { popup?: boolean }) {
   const active = shown ? (selected?.n ?? null) : null
 
   // The documents on the left: the RFQ of the chosen answer (else the one picked now) and, for an answer that used
-  // the past history, the pieces its search found. The second search costs no model call.
+  // the past history, the whole text of each past document it cites (read from the history index, no model call).
+  // A document that cannot be read stays as the pieces the answer itself carries.
   const docsRfq = shown?.request.rfq_id ?? rfq
   const original = useLoad(async () => (docsRfq ? getIntakeChunks(docsRfq) : null), `chatbot-original:${docsRfq}`)
+  const cited = shown ? citedHistory(shown.result.citations) : []
   const usesHistory = Boolean(shown?.result.citations.some((c) => originOf(c) === 'history'))
-  const pieces = useLoad<QaChunk[]>(
-    async () => (shown && usesHistory ? searchEvidence(shown.request).catch(() => []) : []),
-    `chatbot-pieces:${shown && usesHistory ? shown.key : ''}`,
-  )
-  const past = shown && usesHistory ? historyDocs([...(pieces.data ?? []), ...retrievedPieces(shown.result)], shown.result.citations) : []
+  const whole = useLoad<SourceDoc[]>(async () => {
+    if (!shown || !cited.length) return []
+    const { request } = shown
+    const read = await Promise.all(
+      cited.map((ref) =>
+        getHistoryDocument(request, { ...ref, as_of: request.as_of })
+          .then((document) => historyDoc(document))
+          .catch(() => null),
+      ),
+    )
+    return read.filter((doc): doc is SourceDoc => doc !== null)
+  }, `chatbot-history:${shown && cited.length ? shown.key : ''}`)
+  const past = shown && usesHistory ? preferWhole(whole.data ?? [], historyDocs(retrievedPieces(shown.result), shown.result.citations)) : []
   const all = [...rfqDocs(original.data), ...past]
   const marks = shown ? marksOf(shown.result, all) : []
   // Of the past history only the documents the answer cites get a tab.

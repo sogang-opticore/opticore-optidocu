@@ -1,6 +1,6 @@
 // What the original-document pane shows: documents as file tabs, their text in reading order, the cited sentence
 // highlighted, and one sentence before and after it in a lighter tone (meeting of 11/30).
-import type { IntakeChunks, QaAnswer, QaChunk, QaCitation, QaOrigin, SourceOrigin } from '../api/types'
+import type { HistoryDocument, IntakeChunks, QaAnswer, QaChunk, QaCitation, QaOrigin, SourceOrigin } from '../api/types'
 import { originOf } from './qa'
 import { originLabel } from './workflow'
 
@@ -220,9 +220,48 @@ export function rfqDocs(data: IntakeChunks | null | undefined): SourceDoc[] {
   })
 }
 
-const historyKey = (c: { case_id: string; doc_id: string; revision: string }) => `hist:${c.case_id}/${c.doc_id}/${c.revision}`
+export const historyKey = (c: { case_id: string; doc_id: string; revision: string }) => `hist:${c.case_id}/${c.doc_id}/${c.revision}`
 
-/** Past-history documents, pieced together from what the search found (there is no API for the whole document yet). */
+/**
+ * A registered past document with its whole text (GET /api/v1/history/…), one sheet per section. A piece keeps its
+ * evidence ID, so a chatbot citation finds its sentence here. `inCase` leaves the case number out of the tab name.
+ */
+export function historyDoc(document: HistoryDocument, inCase = false): SourceDoc {
+  const leaves: Leaf[] = []
+  for (const piece of document.texts) {
+    const label = piece.section || '본문'
+    if (leaves.at(-1)?.label !== label) leaves.push({ label, units: [] })
+    leaves.at(-1)!.units.push({ id: piece.evidence_id, text: piece.text, place: piece.place, table: piece.piece === 'table_row' })
+  }
+  return {
+    key: historyKey(document),
+    origin: 'history',
+    name: [!inCase && document.case_id, document.title || document.doc_id].filter(Boolean).join(' · '),
+    detail: [document.kind_label, document.doc_id, document.revision && `개정 ${document.revision}`, document.department, document.date]
+      .filter(Boolean)
+      .join(' · '),
+    format: document.kind,
+    leaves,
+    partial: false,
+    caseId: document.case_id,
+  }
+}
+
+/** The past documents an answer cites: one reference per document, to fetch its whole text. */
+export function citedHistory(citations: QaCitation[]): { case_id: string; doc_id: string; revision: string }[] {
+  const refs = new Map<string, { case_id: string; doc_id: string; revision: string }>()
+  for (const c of citations.filter((x) => originOf(x) === 'history' && x.doc_id))
+    refs.set(historyKey(c), { case_id: c.case_id, doc_id: c.doc_id, revision: c.revision })
+  return [...refs.values()]
+}
+
+/** Whole documents first; a document that could not be fetched stays as the pieces the search found. */
+export const preferWhole = (whole: SourceDoc[], pieced: SourceDoc[]): SourceDoc[] => [
+  ...whole,
+  ...pieced.filter((p) => !whole.some((w) => w.key === p.key)),
+]
+
+/** Past-history documents pieced together from what a search found — used when the whole document cannot be read. */
 export function historyDocs(chunks: QaChunk[], citations: QaCitation[] = []): SourceDoc[] {
   const docs = new Map<string, SourceDoc>()
   const open = (c: { case_id: string; doc_id: string; revision: string; title: string; kind: string; kind_label: string }) => {

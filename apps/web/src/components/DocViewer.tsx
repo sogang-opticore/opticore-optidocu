@@ -31,6 +31,7 @@ export function DocViewer({
   empty,
   actions,
   tag,
+  noun = { step: '근거', mark: '근거 문장' },
 }: {
   docs: SourceDoc[]
   marks: Mark[]
@@ -42,6 +43,8 @@ export function DocViewer({
   actions?: (doc: SourceDoc) => ReactNode
   /** What the documents are called when the screen is not about the current RFQ. */
   tag?: string
+  /** What a mark is called: evidence of an answer (default), or a piece a search found. */
+  noun?: { step: string; mark: string }
 }) {
   const doc = docs.find((d) => d.key === docKey) ?? docs[0]
   const body = useRef<HTMLDivElement>(null)
@@ -100,14 +103,14 @@ export function DocViewer({
         <span className={`origin-tag origin-${doc.origin}`}>{tag ?? ORIGIN_LABEL[doc.origin]}</span>
         <span className="dv-name">{doc.detail || doc.name}</span>
         {marks.length > 0 && (
-          <span className="dv-step" role="group" aria-label="근거 이동">
-            <button type="button" aria-label="앞 근거" onClick={() => onMark(stepMark(marks, active, -1)!)}>
+          <span className="dv-step" role="group" aria-label={`${noun.step} 이동`}>
+            <button type="button" aria-label={`앞 ${noun.step}`} onClick={() => onMark(stepMark(marks, active, -1)!)}>
               <Icon name="prev" />
             </button>
             <span>
-              근거 {at < 0 ? '–' : at + 1} / {marks.length}
+              {noun.step} {at < 0 ? '–' : at + 1} / {marks.length}
             </span>
-            <button type="button" aria-label="다음 근거" onClick={() => onMark(stepMark(marks, active, 1)!)}>
+            <button type="button" aria-label={`다음 ${noun.step}`} onClick={() => onMark(stepMark(marks, active, 1)!)}>
               <Icon name="next" />
             </button>
           </span>
@@ -116,7 +119,7 @@ export function DocViewer({
       </div>
       <div className="dv-body" ref={body} tabIndex={0} role="tabpanel" aria-label={doc.name}>
         {doc.partial && (
-          <p className="slot-note">이력 문서의 원문 전체를 주는 API가 아직 없어, 검색이 찾은 조각만 보입니다.</p>
+          <p className="slot-note">이 문서의 원문 전체를 읽지 못해, 검색이 찾은 조각만 보입니다.</p>
         )}
         {doc.leaves.length === 0 && <p className="dv-none">{doc.detail || '글자를 읽을 수 없는 파일입니다.'}</p>}
         {doc.leaves.map((leaf, i) => {
@@ -137,7 +140,7 @@ export function DocViewer({
       </div>
       {own.length > 0 && (
         <p className="dv-legend">
-          <span className={`hl hl-${doc.origin}`}>근거 문장</span>
+          <span className={`hl hl-${doc.origin}`}>{noun.mark}</span>
           <span className={`near near-${doc.origin}`}>앞뒤 한 문장</span>
         </p>
       )}
