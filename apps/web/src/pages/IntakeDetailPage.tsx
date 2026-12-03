@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { downloadDocument, getIntake, getWorkflow, setReplyDue, startWorkflow } from '../api/endpoints'
+import { downloadDocument, getIntake, getWorkflow, listWorkflows, setReplyDue, startWorkflow } from '../api/endpoints'
 import type { Intake, Me, WorkflowView } from '../api/types'
 import { ErrorBox } from '../components/ErrorBox'
 import { StageSteps } from '../components/StageSteps'
@@ -132,11 +132,19 @@ function StartForm({ intake, scopes, onStarted }: { intake: Intake; scopes: Me['
 
 function WorkflowPanel({ intake, me }: { intake: Intake; me: Me }) {
   const navigate = useNavigate()
-  const load = useLoad(() => getWorkflow(intake.id), intake.id)
-  const view = load.data
-  const denied = load.error instanceof ApiError && load.error.status === 403
   const scopes = ownerScopes(me).filter((s) =>
     !intake.company || (s.company === intake.company && s.division === intake.division))
+  // An owner sees every started workflow of their scopes in the list. An RFQ missing there has not been started
+  // (by them), and reading its workflow would only answer 404, which the browser logs as an error. Department
+  // members still read it directly: their list holds only the RFQs assigned to them.
+  const listed = scopes.length > 0
+  const load = useLoad(
+    async () =>
+      listed && !(await listWorkflows()).some((w) => w.intake_id === intake.id) ? null : getWorkflow(intake.id),
+    intake.id,
+  )
+  const view = load.data
+  const denied = load.error instanceof ApiError && load.error.status === 403
 
   let body
   if (load.loading && view === undefined) body = <p className="muted">불러오는 중…</p>
