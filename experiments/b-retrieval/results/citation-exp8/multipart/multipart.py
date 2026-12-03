@@ -27,38 +27,46 @@ HEAD = """# 포장 사양 검토
 | 열람 가능 | 2025-06-10T10:00:00+09:00 |
 | 문서상태 | 발행 |
 | 요청번호·개정 | REQ-C-2025-0031 / 01 |
-| 요청행·대상 | L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1 |
+| 요청행·대상 | {target} |
 
 ## 포장 검토
 """
 TAIL = "\n라벨은 상자 측면에 붙이고, 부분상자는 잔량을 라벨에 적는다.\n"
-BODIES = {
-    "1-품번별 표": """| 요청행 | 품번 | 상자당 수량 | 상자 |
+TWO = "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"
+OTHER = "L01 / C-HB110 B · L02 / AB-CP120 P0 / PRG-C-H1"
+TABLE = """| 요청행 | 품번 | 상자당 수량 | 상자 |
 | --- | --- | --- | --- |
 | L01 | C-HB110 B | 50개 | BX-40 |
 | L02 | C-CP120 P0 | 30개 | BX-40 |
-""",
-    "2-공통 문장": "L01 C-HB110 B · L02 C-CP120 P0 모두 상자당 50개로 BX-40 상자에 포장한다.\n",
-    "3-머리말에만 품번": "상자당 50개로 BX-40 상자에 포장한다.\n",
-}
-QUESTIONS = ["H31 건에서 C-HB110 B는 상자당 몇 개로 포장했어?", "H31 건에서 C-CP120 P0는 상자당 몇 개로 포장했어?"]
+"""
+PLAIN = "상자당 50개로 BX-40 상자에 포장한다.\n"
+ASK = "H31 건에서 {}는 상자당 몇 개로 포장했어?"
+CASES = [  # (경우, 머리말 대상, 본문, 질문들)
+    ("1-대상 품번 하나", "PRG-C-H1 / C-HB110 B", PLAIN, [ASK.format("C-HB110 B")]),
+    ("2-품번별 표", TWO, TABLE, [ASK.format("C-HB110 B"), ASK.format("C-CP120 P0")]),
+    ("3-공통 문장", TWO, "L01 C-HB110 B · L02 C-CP120 P0 모두 상자당 50개로 BX-40 상자에 포장한다.\n",
+     [ASK.format("C-HB110 B"), ASK.format("C-CP120 P0")]),
+    ("4-머리말에만 품번", TWO, PLAIN, [ASK.format("C-HB110 B"), ASK.format("C-CP120 P0")]),
+    ("4-머리말에만 품번(꼴 다른 조합)", OTHER, PLAIN, [ASK.format("C-HB110 B"), ASK.format("AB-CP120 P0")]),
+    ("5-품번을 대지 않은 질문", TWO, PLAIN, ["H31 건의 상자당 포장 수량은?"]),
+]
 NOW = datetime(2026, 11, 25, 3, 0, tzinfo=timezone.utc)
 embedder = ph.CachedEmbedder(local_embedder(), WORK / "vectors.sqlite")
 cache = VectorCache(WORK / "vectors.sqlite", embedder)
 rows = []
-for variant, body in BODIES.items():
-    idx = HistoryIndex(WORK / f"{name}-{variant[0]}.sqlite", embedder=embedder)
+for n, (variant, target, body, questions) in enumerate(CASES):
+    idx = HistoryIndex(WORK / f"{name}-{n}.sqlite", embedder=embedder)
     meta = {"source": "histories/H31/packing.md", "doc_id": "histories/H31/packing.md", "revision": "1", "case_id": "H31",
             "available_at": ph.EARLY, "kind": "historical_reply"}
-    idx.register(ph.COMPANY, "S", _file_records((HEAD + body + TAIL).encode(), meta))
-    for q in QUESTIONS:
+    idx.register(ph.COMPANY, "S", _file_records((HEAD.format(target=target) + body + TAIL).encode(), meta))
+    for q in questions:
         client = PD.CachedClient(WORK / "api")
         r = service.ask(question=q, company=ph.COMPANY, division="S", index=idx, client=client, now=NOW, as_of=NOW,
                         scope="history", options=service.Options(expand_query=service.Options().expand_query, relevance_gate=True),
                         settings=load_settings(), cache=cache)
-        rows.append({"variant": variant, "question": q, "status": r["status"], "answer": r["answer"],
+        rows.append({"variant": variant, "target": target, "question": q, "status": r["status"], "answer": r["answer"],
                      "quotes": [qq for c in r["citations"] for qq in c.get("quotes", [])],
                      "dropped": [(d.get("text", "")[:120], d.get("reason", "")) for d in r.get("dropped", [])]})
 out.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
 for x in rows:
-    print(f"[{name}] {x['variant']} | {x['question'][9:20]} | {x['status']}\n  답: {x['answer']}\n  인용: {x['quotes']}\n  버림: {x['dropped']}")
+    print(f"[{name}] {x['variant']} | {x['question']} | {x['status']}\n  답: {x['answer']}\n  인용: {x['quotes']}\n  버림: {x['dropped']}")
