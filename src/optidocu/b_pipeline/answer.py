@@ -388,9 +388,9 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
         idents = evidence + " " + " ".join(str(provided[i].get("passage", {}).get(k) or "") for i in ids
                                            for k in ("doc_id", "case_id", "case_request"))
         idents += " " + _CLOCK_SPLIT.sub(r"\1 ", evidence)   # 「DB-01/FIN15:40」의 DB-01/FIN 도 번호로 맞춰 본다
-        # 인용한 문서의 머리말 번호(대상 칸 · 머리말 번호) — 같은 꼴의 번호가 하나뿐인 것만. 대상 품번이 하나인 문서의 값은 그
-        # 품번의 것이라 품번을 불러도 근거가 있다. 대상 품번이 여럿이면 본문이 품번을 나눠 적은 행 · 공통 문장만 근거다
-        # (그런 문서에서 품번을 나누지 않은 값은 unattributed 가 미확인으로 표시한다). 질문에만 있는 번호는 여전히 아니다.
+        # 인용한 문서의 대상 칸 번호 — 대상 품번이 하나인 문서만. 그 문서의 값은 그 품번의 것이라 품번을 불러도 근거가 있다.
+        # 대상 품번이 여럿이면 본문이 품번을 나눠 적은 행 · 공통 문장만 근거다(품번을 나누지 않은 값은 아래에서 미확인으로
+        # 넘긴다). 질문에만 있는 번호는 여전히 아니다.
         idents += " " + " ".join(" ".join(header_codes(provided[i].get("passage", {}))) for i in ids)
         if check_numbers:
             wanted = _claim_numbers(bare, question, evidence)
@@ -409,6 +409,13 @@ def verify(findings: list[Finding], provided: dict[str, dict], *, check_numbers:
                 continue
             unknown = [c for c in identifiers(text)
                        if not re.search(r"(?<![a-z0-9])" + re.escape(c) + r"(?![a-z0-9])", idents.casefold())]
+            parts, named = _unattributed(question, [{"text": provided[i]["text"],
+                                                       "target": provided[i].get("passage", {}).get("target", "")} for i in ids])
+            if unknown and parts and set(unknown) <= named:
+                # 대상 품번이 여럿인 문서에서 품번을 나누지 않은 값에 그 대상 품번을 붙인 답 — 버리지 않고 미확인으로 넘긴다
+                # (service 가 기록된 원문과 대상 품번으로 다시 쓴다. 수치는 위에서 이미 대조했다)
+                kept.append({"text": text, "sentence_ids": ids, "unattributed": parts})
+                continue
             if unknown:
                 dropped.append({"text": text, "reason": "근거 문장에 없는 번호: " + ", ".join(unknown)})
                 continue
@@ -431,10 +438,13 @@ _NEGATED = re.compile(r"([가-힣A-Za-z0-9][가-힣A-Za-z0-9 ]{1,30}?)\s*(?:은|
 
 
 _ROW = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]\d{2}(?![A-Za-z0-9])")      # 요청행 · 줄 번호(L01)
+_NOT_PART = re.compile(r"(?:prg|dwg|req|lot|ms)-")                        # 대상 칸의 프로그램 · 도면 · 요청 · 로트 · 소재 규격 번호
 
 
-def _shape(code: str) -> str:
-    return re.sub(r"[a-z]", "a", re.sub(r"\d", "9", code))
+def target_parts(target: str) -> list[str]:
+    """머리말 대상 칸의 품번 — 프로그램 · 도면 · 요청 · 로트 · 소재 규격 번호와 판을 붙인 번호(B-EM110/B)는 뺀다.
+    대상 칸은 「·」를 항목 구분에도, 한 줄의 속성 구분에도 쓴다 — 칸 수가 아니라 품번 수로 센다."""
+    return [c for c in dict.fromkeys(identifiers(target or "")) if "/" not in c and not _NOT_PART.match(c)]
 
 
 def _with_revision(target: str, code: str) -> str:
@@ -444,37 +454,41 @@ def _with_revision(target: str, code: str) -> str:
 
 
 def header_codes(passage: dict) -> list[str]:
-    """문서 머리말의 번호(대상 칸 · 머리말 번호) 가운데 같은 꼴(판을 뗀 꼴)의 번호가 하나뿐인 것 — 「PRG-C-H1 / C-HB110 B」의
-    C-HB110 은 들고, 「L01 / C-HB110 B · L02 / C-CP120 P0」의 두 품번은 뺀다(어느 쪽 값인지 머리말로는 모른다)."""
-    found = list(dict.fromkeys([*identifiers(str(passage.get("target") or "")),
-                                *(str(c).casefold() for c in passage.get("codes") or ())]))
-    groups: dict[str, set[str]] = {}
-    for code in found:
-        groups.setdefault(_shape(code.split("/")[0]), set()).add(code.split("/")[0])
-    return [code for code in found if len(groups[_shape(code.split("/")[0])]) == 1]
+    """대상 품번이 하나인 문서의 대상 칸 번호(품번 · 프로그램 · 도면) — 그 문서의 값은 그 품번의 것이라 품번을 불러도 근거가
+    있다. 대상 품번이 둘 이상이거나 대상 칸이 없으면 빈 목록(어느 품번의 값인지 머리말로는 모른다 — unattributed)."""
+    target = str(passage.get("target") or "")
+    return list(dict.fromkeys(identifiers(target))) if len(target_parts(target)) == 1 else []
 
 
-def unattributed(question: str, cited: list[dict]) -> list[str]:
-    """질문이 댄 품번을 근거 문서의 머리말 대상이 같은 꼴의 다른 품번과 함께 적었는데(「L01 / C-HB110 B · L02 / C-CP120 P0」),
-    인용 문장이 어느 품번인지 말하지 않으면(그 품번들 · 그 줄 번호가 하나도 없음) 대상의 품번들(원래 표기, 판까지 —
-    「C-HB110 B」). 아니면 빈 목록 —
-    값이 어느 품번에 적용되는지 문서에서 확인되지 않는다. cited = [{"text": 인용 문장, "target": 그 문서의 머리말 대상}]."""
-    asked = identifiers(question)
+def _unattributed(question: str, cited: list[dict]) -> tuple[list[str], set[str]]:
+    asked = set(identifiers(question))
     said = " ".join(c["text"] for c in cited).casefold()
     for c in cited:
         target = c.get("target") or ""
-        found = [code for code in identifiers(target) if "/" not in code]          # 판을 붙인 번호(B-EM110/B)는 품번과 겹친다
-        for code in asked:
-            same = list(dict.fromkeys(f for f in found if _shape(f) == _shape(code)))
-            if code not in found or len(same) < 2:
-                continue
-            keys = set(same)
-            for segment in re.split(r"[·,;]", target):
-                if sum(f in identifiers(segment) for f in same) == 1:              # 품번 하나만 적힌 줄의 줄 번호도 그 품번을 가리킨다
-                    keys |= {row.casefold() for row in _ROW.findall(segment)}
-            if not any(re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", said) for k in keys):
-                return [_with_revision(target, f) for f in same]
-    return []
+        parts = target_parts(target)
+        if len(parts) < 2 or not asked & set(parts):
+            continue
+        keys = set(parts)
+        rows = _ROW.findall(target)
+        if len(rows) == len(parts):                     # 「L01 / C-HB110 B · L02 / C-CP120 P0」 — 줄 번호도 그 품번을 가리킨다
+            keys |= {row.casefold() for row in rows}
+        if not any(re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", said) for k in keys):
+            return [_with_revision(target, f) for f in parts], set(parts)
+    return [], set()
+
+
+def unattributed(question: str, cited: list[dict]) -> list[str]:
+    """질문이 댄 품번이 근거 문서의 머리말 대상에 다른 품번과 함께 있는데(「L01 / C-HB110 B · L02 / AB-CP120 P0」) 인용 문장이
+    어느 품번인지 말하지 않으면(그 품번들 · 품번과 짝인 줄 번호가 하나도 없음) 대상의 품번들(원래 표기, 판까지). 아니면 빈 목록 —
+    값이 어느 품번에 적용되는지 문서에서 확인되지 않는다. cited = [{"text": 인용 문장, "target": 그 문서의 머리말 대상}]."""
+    return _unattributed(question, cited)[0]
+
+
+def unattributed_text(quotes: list[str], parts: list[str]) -> str:
+    """미확인 값의 답 — 모델 문장 대신 기록된 원문과 대상 품번을 보이고, 어느 품번에 적용되는지는 단정하지 않는다."""
+    recorded = " ".join(f"「{q.strip()}」" for q in quotes)
+    return (f"문서에는 {recorded}라고 기록돼 있습니다. 대상 품번은 {' · '.join(parts)}이며, 인용한 본문만으로는 어느 품번에 "
+            "적용되는지 확인되지 않습니다.")
 
 
 def negated_premise(question: str, sentences: list[dict]) -> dict | None:

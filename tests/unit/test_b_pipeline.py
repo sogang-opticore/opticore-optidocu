@@ -425,20 +425,21 @@ def test_an_unconfirmed_date_from_the_question_can_be_explicitly_denied():
 
 
 def test_a_header_part_grounds_an_answer_only_when_the_document_has_one_target_part():
-    # 인용한 문서의 머리말 품번은 대상 품번이 하나인 문서에서만 근거다 — 그 문서의 값은 그 품번의 것이다. 대상 품번이 둘이면
-    # 본문이 품번을 나누지 않은 값에 품번을 붙인 답은 버린다(PR #29 리뷰). 질문에만 있는 품번은 여전히 근거가 아니다.
+    # 인용한 문서의 대상 품번이 하나면 그 품번을 답에 불러도 근거가 있다. 대상 품번이 여럿인데 인용 문장이 품번을 나누지 않으면
+    # 버리지 않고 미확인으로 넘기고(service 가 원문과 대상 품번으로 다시 씀), 다른 품번의 행을 인용해 묻는 품번으로 단정한 답 ·
+    # 질문에만 있는 품번은 버린다(PR #29 리뷰).
     asked = "H31 건에서 C-HB110 B는 상자당 몇 개로 포장했어?"
     finding = A.Finding(sentence_ids=["S1"], text="C-HB110 B는 상자당 50개로 포장했습니다.")
+    two = "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"
 
-    def verified(target, codes=()):
-        provided = {"S1": {"text": "상자당 50개로 BX-40 상자에 포장한다.", "source": "",
-                           "passage": {"target": target, "codes": codes}}}
-        return A.verify([finding], provided, question=asked)[0]
-    assert verified("PRG-C-H1 / C-HB110 B", ("h31-pk", "c-hb110", "prg-c-h1"))
-    assert not verified("L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1", ("h31-pk", "c-hb110", "c-cp120", "prg-c-h1"))
-    assert not verified("PRG-C-H1", ("h31-pk",))
-    assert not verified("B-EM110/B · B-MP120/A")
-    assert A.header_codes({"target": "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"}) == ["prg-c-h1"]
+    def verified(target, sentence="상자당 50개로 BX-40 상자에 포장한다."):
+        return A.verify([finding], {"S1": {"text": sentence, "source": "", "passage": {"target": target}}}, question=asked)[0]
+    assert verified("PRG-C-H1 / C-HB110 B") == [{"text": finding.text, "sentence_ids": ["S1"]}]
+    assert verified(two)[0]["unattributed"] == ["C-HB110 B", "C-CP120 P0"]
+    assert not verified(two, "요청행: L02 · 품번: C-CP120 P0 · 상자당 수량: 50개")
+    assert not verified("PRG-C-H1") and not verified("") and not verified("B-EM110/B · B-MP120/A")
+    assert A.header_codes({"target": two}) == [] and A.header_codes({"target": "PRG-C-H1 / C-HB110 B"}) == ["prg-c-h1", "c-hb110"]
+    assert A.target_parts("L01 · PRG-C-H1 · C-HB110 · DWG-C-HB110/B · LOT-H07-C110-B") == ["c-hb110"]
 
 
 def test_question_tokens_do_not_ground_factual_claims():

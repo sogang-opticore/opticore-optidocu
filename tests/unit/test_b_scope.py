@@ -520,41 +520,69 @@ def test_an_intake_month_list_counts_only_cases_whose_intake_date_is_known(tmp_p
     assert only["answer"].startswith("조건에 맞는 과거 사례는 0건입니다(접수일이 확인된 사례).") and "사례 H03" in only["answer"]
 
 
-def test_a_value_from_a_document_on_several_parts_is_marked_when_its_part_is_not_stated(tmp_path):
-    # 머리말 대상이 품번 둘(「L01 / C-HB110 B · L02 / C-CP120 P0」)인 문서 — 품번별 표의 행이나 두 품번 모두를 말한 문장을
-    # 인용하면 그대로 답하고, 본문이 「상자당 50개」만 적었으면 값은 안내하되 어느 품번에 적용되는지는 확인되지 않았다고
-    # 붙인다(PR #29 리뷰).
-    target = "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"
+def test_a_value_from_a_document_on_several_parts_keeps_the_record_and_leaves_its_part_unconfirmed(tmp_path):
+    # PR #29 리뷰(지우)의 다섯 경우. 모의 모델은 질문의 품번을 답에 직접 쓴다 — 대조가 그 품번을 받아 주는지 · 버리는지 본다.
+    # 대상 품번이 하나면 그 품번의 값으로 답하고, 여럿인데 본문이 품번을 나누지 않았으면 기록된 원문을 보이고 어느 품번에
+    # 적용되는지는 단정하지 않는다(품번으로 단정한 모델 문장 뒤에 안내만 붙이지 않는다).
+    import itertools
+    import re
+    serial = itertools.count()
+    question = "H31 건에서 {}는 상자당 몇 개로 포장했어?"
     reply = dict(kind="historical_reply", case_id="H31", available="2025-06-10T10:00:00+09:00")
-    bodies = {"표": "요청행: L01 · 품번: C-HB110 B · 상자당 수량: 50개 · 상자: BX-40",
-              "공통": "L01 C-HB110 B · L02 C-CP120 P0 모두 상자당 50개로 BX-40 상자에 포장한다.",
-              "머리말만": "상자당 50개로 BX-40 상자에 포장한다."}
 
-    def reply_with(payload):
-        found = [s["id"] for s in payload["sentences"] if "50개" in s["text"]][:1]
-        return {"findings": [{"sentence_ids": found, "text": "상자당 50개로 포장했습니다."}] if found else [],
-                "premise_ok": True, "status": "answered" if found else "insufficient_evidence"}
-    answers = {}
-    for name, body in bodies.items():
-        idx = HistoryIndex(tmp_path / f"parts-{len(answers)}.sqlite3", embedder=HashEmbedder())
-        idx.register("가상전자", "모듈사업부", [{**record("H31-PK", body, **reply), "target": target}])
-        answers[name] = ask(question="H31 건에서 C-HB110 B는 상자당 몇 개로 포장했어?", company="가상전자", division="모듈사업부",
-                            index=idx, client=Scripted(reply_with), now=NOW, names=NAMES, scope="history")
-    assert all(a["status"] == "answered" for a in answers.values())
-    assert "확인되지 않습니다" not in answers["표"]["answer"] and "확인되지 않습니다" not in answers["공통"]["answer"]
-    marked = answers["머리말만"]
-    assert marked["findings"][0]["unattributed"] == ["C-HB110 B", "C-CP120 P0"]
-    assert marked["answer"].startswith("상자당 50개로 포장했습니다. (근거 문서의 대상 품번은 C-HB110 B · C-CP120 P0 — 인용한 "
-                                       "본문만으로는 어느 품번에 적용되는지 확인되지 않습니다.) [1]")
-    assert marked["citations"][0]["quotes"] == ["상자당 50개로 BX-40 상자에 포장한다."]
+    def model(payload):
+        part = next(iter(re.findall(r"[A-Z]{1,2}-[A-Z]{2}\d{3} [A-Z]\d?", payload["question"])), "")
+        rows = [s for s in payload["sentences"] if "개" in s["text"]]
+        pick = next((s for s in rows if part and part.split()[0] in s["text"]), rows[0])
+        count = re.search(r"(\d+)개", pick["text"]).group(1)
+        return {"findings": [{"sentence_ids": [pick["id"]], "text": f"{part}는 상자당 {count}개로 포장했습니다." if part
+                              else f"상자당 {count}개로 포장했습니다."}], "premise_ok": True, "status": "answered"}
 
-    def unattributed(text, target_=target, question="C-HB110 의 상자당 수량은?"):
-        return A.unattributed(question, [{"text": text, "target": target_}])
-    assert unattributed("L01 은 상자당 50개.") == []                              # 품번 하나만 적힌 줄의 줄 번호
-    assert unattributed("L02 는 상자당 30개.") == []                              # 다른 품번을 말함 — 미확인이 아니다
-    assert unattributed("상자당 50개.", "PRG-C-H1 / C-HB110 B") == []             # 대상 품번이 하나
+    def fixed(text):
+        return lambda payload: {"findings": [{"sentence_ids": [payload["sentences"][0]["id"]], "text": text}],
+                                "premise_ok": True, "status": "answered"}
+
+    def ask_about(target, bodies, asked, answer_with=model):
+        idx = HistoryIndex(tmp_path / f"parts-{next(serial)}.sqlite3", embedder=HashEmbedder())
+        idx.register("가상전자", "모듈사업부", [{**record("H31-PK", body, locator=f"L{10 + n}", **reply), "target": target}
+                                          for n, body in enumerate(bodies)])
+        return ask(question=asked, company="가상전자", division="모듈사업부", index=idx, client=Scripted(answer_with), now=NOW,
+                   names=NAMES, scope="history")
+
+    plain = "상자당 50개로 BX-40 상자에 포장한다."
+    # 1. 대상 품번 하나 — 그 품번의 값으로 답한다. 본문에 없는 수량 · 다른 품번을 넣은 답은 버린다
+    one = ask_about("PRG-C-H1 / C-HB110 B", [plain], question.format("C-HB110 B"))
+    assert one["answer"] == "C-HB110 B는 상자당 50개로 포장했습니다. [1]" and one["citations"][0]["quotes"] == [plain]
+    for wrong in ("C-HB110 B는 상자당 60개로 포장했습니다.", "C-CP120 P0는 상자당 50개로 포장했습니다."):
+        refused = ask_about("PRG-C-H1 / C-HB110 B", [plain], question.format("C-HB110 B"), fixed(wrong))
+        assert refused["status"] == "insufficient_evidence" and not refused["citations"], wrong
+    two = "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"
+    # 2. 품번별 표 — 묻는 품번의 행, 안내 없음
+    table = ["요청행: L01 · 품번: C-HB110 B · 상자당 수량: 50개", "요청행: L02 · 품번: C-CP120 P0 · 상자당 수량: 30개"]
+    for part, count, row in (("C-HB110 B", 50, table[0]), ("C-CP120 P0", 30, table[1])):
+        answered = ask_about(two, table, question.format(part))
+        assert answered["answer"] == f"{part}는 상자당 {count}개로 포장했습니다. [1]" and answered["citations"][0]["quotes"] == [row]
+    # 3. 두 품번 모두를 말한 공통 문장 — 어느 품번이든 50개, 안내 없음
+    common = "L01 C-HB110 B · L02 C-CP120 P0 모두 상자당 50개로 BX-40 상자에 포장한다."
+    for part in ("C-HB110 B", "C-CP120 P0"):
+        assert ask_about(two, [common], question.format(part))["answer"] == f"{part}는 상자당 50개로 포장했습니다. [1]"
+    # 4. 머리말에만 두 품번 — 꼴이 다른 품번 조합(AB-CP120)도. 모델이 품번으로 단정해도 기록된 원문과 대상 품번만 보인다
+    for target, parts in ((two, "C-HB110 B · C-CP120 P0"), ("L01 / C-HB110 B · L02 / AB-CP120 P0 / PRG-C-H1", "C-HB110 B · AB-CP120 P0")):
+        for part in parts.split(" · "):
+            marked = ask_about(target, [plain], question.format(part))
+            assert marked["status"] == "answered" and marked["citations"][0]["quotes"] == [plain]
+            assert marked["answer"] == (f"문서에는 「{plain}」라고 기록돼 있습니다. 대상 품번은 {parts}이며, 인용한 본문만으로는 "
+                                        "어느 품번에 적용되는지 확인되지 않습니다. [1]")
+            assert marked["findings"][0]["unattributed"] == parts.split(" · ")
+    # 5. 품번을 대지 않은 질문 — 안내를 붙이지 않는다
+    general = ask_about(two, [plain], "H31 건의 상자당 포장 수량은?")
+    assert general["answer"] == "상자당 50개로 포장했습니다. [1]" and "unattributed" not in general["findings"][0]
+
+    def unattributed(text, target=two, asked="C-HB110 의 상자당 수량은?"):
+        return A.unattributed(asked, [{"text": text, "target": target}])
+    assert unattributed("L01 은 상자당 50개.") == [] and unattributed("L02 는 상자당 30개.") == []   # 줄 번호가 품번을 가리킴
     assert unattributed("상자당 50개.", "B-EM110/B · B-MP120/A", "B-EM110 의 포장은?") == ["B-EM110/B", "B-MP120/A"]
-    assert unattributed("상자당 50개.", question="포장 수량은?") == []             # 질문이 품번을 대지 않음
+    assert unattributed("상자당 50개.", "L01 · PRG-C-H1 · C-HB110 · DWG-C-HB110/B · LOT-H07-C110-B") == []   # 품번 하나
 
 
 def test_rfq_document_headers_do_not_crowd_out_the_body():
