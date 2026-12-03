@@ -27,6 +27,7 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
         ("/api/v1/rfqs", "post", 201, "RfqIntakeResponse"),
         ("/api/v1/rfqs", "get", 200, "RfqIntakesResponse"),
         ("/api/v1/rfqs/{intake_id}", "get", 200, "RfqIntakeResponse"),
+        ("/api/v1/rfqs/{intake_id}", "patch", 200, "RfqIntakeResponse"),
         ("/api/v1/rfqs/{intake_id}/chunks", "get", 200, "IntakeChunksResponse"),
         ("/api/v1/runs", "post", 202, "RunResponse"),
         ("/api/v1/runs/{run_id}", "get", 200, "RunDetailResponse"),
@@ -36,6 +37,9 @@ def test_success_models_and_custom_error_envelope_are_documented(tmp_path):
         ("/api/v1/runs/{run_id}/review", "patch", 200, "ReviewResponse"),
         ("/api/v1/a-pipeline/me", "get", 200, "Me"),
         ("/api/v1/a-pipeline/workflows", "get", 200, "Workflows"),
+        ("/api/v1/history/records", "get", 200, "HistoryRecords"),
+        ("/api/v1/history/cases/{case_id}", "get", 200, "HistoryCaseDetail"),
+        ("/api/v1/history/document", "get", 200, "HistoryDocument"),
     ]
     for path, method, status, model in expected:
         assert response_ref(schema, path, method, status) == f"#/components/schemas/{model}"

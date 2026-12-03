@@ -376,6 +376,85 @@
             }
           }
         }
+      },
+      "patch": {
+        "summary": "Update Intake",
+        "description": "접수한 RFQ 의 고객 회신 기한을 적거나 고치거나 지운다(null). 원문 · 분석 상태는 바뀌지 않는다.",
+        "operationId": "update_intake_api_v1_rfqs__intake_id__patch",
+        "parameters": [
+          {
+            "name": "intake_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Intake Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIntake"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfqIntakeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Run or allowed document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation or development input validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage, database, or internal processing failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/rfqs/{intake_id}/documents/{document_id}": {
@@ -3878,6 +3957,447 @@
           }
         }
       }
+    },
+    "/api/v1/history/records": {
+      "get": {
+        "summary": "Records",
+        "description": "과거 이력 전체 목록 — 과거 사례(고객 · 품번 · 접수일 · 부서 · 문서)와 사내 문서. 본문은 싣지 않는다.",
+        "operationId": "records_api_v1_history_records_get",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Company"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Division"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryRecords"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor outside the company scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Past case or document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/cases/{case_id}": {
+      "get": {
+        "summary": "Case",
+        "description": "과거 사례 한 건 — 메타데이터와 그 사례의 문서 전체(본문은 문서 차례 그대로).",
+        "operationId": "case_api_v1_history_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Company"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Division"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryCaseDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor outside the company scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Past case or document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/document": {
+      "get": {
+        "summary": "Document",
+        "description": "등록 문서 한 건의 본문 전체 — 사내 문서, 또는 사례(case_id)의 문서. revision 을 비우면 그 문서의 마지막 등록 판.",
+        "operationId": "document_api_v1_history_document_get",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Company"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Division"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Revision"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "X-A-Actor-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-A-Actor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer or actor authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actor outside the company scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Past case or document not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Actor directory unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4072,6 +4592,19 @@
             ],
             "title": "Received At",
             "description": "RFQ 수신 시각(시간대 포함, 없으면 업로드 시각)"
+          },
+          "reply_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Due At",
+            "description": "고객 회신 기한(시간대 포함, 없으면 비워 둔다)"
           },
           "note": {
             "type": "string",
@@ -5355,6 +5888,445 @@
         ],
         "title": "HealthResponse"
       },
+      "HistoryCase": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "request": {
+            "type": "string",
+            "title": "Request"
+          },
+          "customer": {
+            "type": "string",
+            "title": "Customer"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPart"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "programs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Programs"
+          },
+          "drawings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Drawings"
+          },
+          "received_on": {
+            "type": "string",
+            "title": "Received On"
+          },
+          "period_from": {
+            "type": "string",
+            "title": "Period From"
+          },
+          "period_to": {
+            "type": "string",
+            "title": "Period To"
+          },
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Departments"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryDocumentRef"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "request",
+          "customer",
+          "parts",
+          "programs",
+          "drawings",
+          "received_on",
+          "period_from",
+          "period_to",
+          "departments",
+          "topics",
+          "documents"
+        ],
+        "title": "HistoryCase"
+      },
+      "HistoryCaseDetail": {
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/HistoryCase"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case",
+          "documents"
+        ],
+        "title": "HistoryCaseDetail"
+      },
+      "HistoryCompanyDocument": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          },
+          "scope_kind": {
+            "type": "string",
+            "title": "Scope Kind"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "doc_id",
+          "revision",
+          "kind",
+          "kind_label",
+          "title",
+          "department",
+          "date",
+          "pieces",
+          "scope_kind",
+          "target",
+          "effective_from",
+          "effective_until"
+        ],
+        "title": "HistoryCompanyDocument"
+      },
+      "HistoryDocument": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          },
+          "scope_kind": {
+            "type": "string",
+            "title": "Scope Kind"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "available_at": {
+            "type": "string",
+            "title": "Available At"
+          },
+          "texts": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPiece"
+            },
+            "type": "array",
+            "title": "Texts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "doc_id",
+          "revision",
+          "kind",
+          "kind_label",
+          "title",
+          "department",
+          "date",
+          "pieces",
+          "scope_kind",
+          "target",
+          "effective_from",
+          "effective_until",
+          "case_id",
+          "source_name",
+          "available_at",
+          "texts"
+        ],
+        "title": "HistoryDocument"
+      },
+      "HistoryDocumentRef": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "kind_label": {
+            "type": "string",
+            "title": "Kind Label"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "doc_id",
+          "revision",
+          "kind",
+          "kind_label",
+          "title",
+          "department",
+          "date",
+          "pieces"
+        ],
+        "title": "HistoryDocumentRef"
+      },
+      "HistoryPart": {
+        "properties": {
+          "part": {
+            "type": "string",
+            "title": "Part"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "part",
+          "revision"
+        ],
+        "title": "HistoryPart"
+      },
+      "HistoryPiece": {
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "title": "Evidence Id"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "piece": {
+            "type": "string",
+            "title": "Piece"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "section",
+          "place",
+          "piece",
+          "text"
+        ],
+        "title": "HistoryPiece"
+      },
+      "HistoryRecords": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "division": {
+            "type": "string",
+            "title": "Division"
+          },
+          "as_of": {
+            "type": "string",
+            "title": "As Of"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryCase"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryCompanyDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "company",
+          "division",
+          "as_of",
+          "cases",
+          "documents"
+        ],
+        "title": "HistoryRecords"
+      },
       "IntakeChunk": {
         "properties": {
           "document_id": {
@@ -6483,13 +7455,22 @@
               "answered",
               "premise_conflict",
               "insufficient_evidence",
-              "evidence_only"
+              "evidence_only",
+              "needs_clarification"
             ],
             "title": "Status"
           },
           "answer": {
             "type": "string",
             "title": "Answer"
+          },
+          "candidates": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Candidates"
           },
           "findings": {
             "items": {
@@ -7281,6 +8262,18 @@
             "type": "string",
             "format": "date-time",
             "title": "Received At"
+          },
+          "reply_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Due At"
           },
           "created_at": {
             "type": "string",
@@ -8222,6 +9215,30 @@
           "answer"
         ],
         "title": "Submission"
+      },
+      "UpdateIntake": {
+        "properties": {
+          "reply_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Due At",
+            "description": "고객 회신 기한(시간대 포함). null 이면 지운다"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reply_due_at"
+        ],
+        "title": "UpdateIntake",
+        "description": "Change what the owner knows about a received RFQ. `null` clears the deadline."
       },
       "WorkflowSummary": {
         "properties": {

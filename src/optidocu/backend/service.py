@@ -78,6 +78,15 @@ def _optional(value: str | None) -> str | None:
     return value or None
 
 
+def _reply_due(value: datetime | None) -> datetime | None:
+    # A deadline may lie in the past (an overdue RFQ) or the future; only a timezone is required.
+    if value is None:
+        return None
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ServiceError("reply_due_at_timezone_required", "회신 기한에는 시간대가 있어야 합니다.", 422)
+    return value.astimezone(timezone.utc)
+
+
 def iso(value: datetime | None) -> str | None:
     if value is None:
         return None
@@ -122,7 +131,7 @@ class Backend:
     def create_intake(self, files: list[tuple[str, bytes]], *, customer: str | None = None,
                       customer_request_id: str | None = None, customer_request_rev: str | None = None,
                       received_at: datetime | None = None, note: str = "",
-                      scope: tuple[str, str] | None = None) -> dict:
+                      scope: tuple[str, str] | None = None, reply_due_at: datetime | None = None) -> dict:
         """Store a new RFQ (first file) and its attachments as one received intake.
 
         Every file is checked before anything is written, so a rejected intake leaves no record.
@@ -166,13 +175,14 @@ class Backend:
             raise ServiceError("received_at_in_future", "RFQ 수신 시각이 현재보다 늦습니다.", 422)
         # Same UTC form in the create response as in later reads from the database.
         received_at = received_at.astimezone(timezone.utc)
+        reply_due_at = _reply_due(reply_due_at)
         blobs = [self.store.put_bytes(content) for _, content, _ in checked]
         with self.sessions.begin() as session:
             intake = RfqIntake(id=str(uuid4()), status="received", customer=_optional(customer),
                                company=scope[0] if scope else None, division=scope[1] if scope else None,
                                customer_request_id=_optional(customer_request_id),
                                customer_request_rev=_optional(customer_request_rev), note=note.strip(),
-                               received_at=received_at, created_at=created)
+                               received_at=received_at, reply_due_at=reply_due_at, created_at=created)
             session.add(intake)
             session.flush()
             for ordinal, ((name, _, found), blob) in enumerate(zip(checked, blobs), 1):
@@ -258,7 +268,8 @@ class Backend:
         return {"id": intake.id, "status": intake.status, "customer": intake.customer,
                 "company": intake.company, "division": intake.division,
                 "customer_request_id": intake.customer_request_id, "customer_request_rev": intake.customer_request_rev,
-                "note": intake.note, "received_at": iso(intake.received_at), "created_at": iso(intake.created_at),
+                "note": intake.note, "received_at": iso(intake.received_at),
+                "reply_due_at": iso(intake.reply_due_at), "created_at": iso(intake.created_at),
                 "documents": [{**self.document_view(document), "ordinal": link.ordinal, "role": link.role,
                                "file_format": link.file_format} for document, link in rows],
                 "notice": INTAKE_NOTICE}
@@ -273,6 +284,17 @@ class Backend:
             intake = session.get(RfqIntake, intake_id)
             if not intake:
                 raise ServiceError("intake_not_found", "RFQ 접수를 찾을 수 없습니다.", 404)
+            return self._intake_view(session, intake)
+
+    def set_reply_due(self, intake_id: str, reply_due_at: datetime | None) -> dict:
+        """Record, change or clear (None) the customer's reply deadline of a received RFQ."""
+        reply_due_at = _reply_due(reply_due_at)
+        with self.sessions.begin() as session:
+            intake = session.get(RfqIntake, intake_id)
+            if not intake:
+                raise ServiceError("intake_not_found", "RFQ 접수를 찾을 수 없습니다.", 404)
+            intake.reply_due_at = reply_due_at
+            session.flush()
             return self._intake_view(session, intake)
 
     def intake_original(self, intake_id: str, document_id: str) -> tuple[dict, bytes]:

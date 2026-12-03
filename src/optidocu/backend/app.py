@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException
 
 from optidocu.a_pipeline.api import make_router
 from optidocu.b_pipeline.api import make_router as make_qa_router
+from optidocu.b_pipeline.history_api import make_router as make_history_router
 from optidocu.backend import ssh_intakes, ssh_web
 from optidocu.backend.config import Settings
 from optidocu.backend.db import make_engine, migrate, session_factory
@@ -37,6 +38,7 @@ from optidocu.backend.schemas import (
     RunDocumentsResponse,
     RunResponse,
     SaveReview,
+    UpdateIntake,
 )
 from optidocu.backend.service import Backend, ServiceError
 from optidocu.backend.ssh_sessions import SessionStore
@@ -187,6 +189,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             customer_request_id: str | None = Form(None, max_length=128),
                             customer_request_rev: str | None = Form(None, max_length=32),
                             received_at: datetime | None = Form(None, description="RFQ 수신 시각(시간대 포함, 없으면 업로드 시각)"),
+                            reply_due_at: datetime | None = Form(None, description="고객 회신 기한(시간대 포함, 없으면 비워 둔다)"),
                             note: str = Form("", max_length=10_000),
                             company: str | None = Form(None, max_length=256),
                             division: str | None = Form(None, max_length=256),
@@ -205,7 +208,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 files.append((upload.filename or "document.bin", data))
             return service.create_intake(files, customer=customer, customer_request_id=customer_request_id,
                                          customer_request_rev=customer_request_rev, received_at=received_at, note=note,
-                                         scope=scope)
+                                         scope=scope, reply_due_at=reply_due_at)
         finally:
             for upload in uploads:
                 await upload.close()
@@ -220,6 +223,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
              responses=errors(401, 404, 422, 500))
     def intake(intake_id: UUID, service: Backend = Depends(backend)):
         return service.intake(str(intake_id))
+
+    @app.patch("/api/v1/rfqs/{intake_id}", dependencies=source_auth, response_model=RfqIntakeResponse,
+               responses=errors(401, 404, 422, 500))
+    def update_intake(intake_id: UUID, body: UpdateIntake, service: Backend = Depends(backend)):
+        """접수한 RFQ 의 고객 회신 기한을 적거나 고치거나 지운다(null). 원문 · 분석 상태는 바뀌지 않는다."""
+        return service.set_reply_due(str(intake_id), body.reply_due_at)
 
     @app.get("/api/v1/rfqs/{intake_id}/documents/{document_id}", dependencies=source_auth, response_class=Response,
              responses={**errors(401, 404, 422, 500), **downloadable("Immutable source bytes uploaded with this intake")})
@@ -291,6 +300,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(make_router(product_auth))
     app.include_router(make_qa_router(product_auth))
+    app.include_router(make_history_router(product_auth))
     if ssh_store is not None:
         ssh_web.install_session_routes(app, ssh_store)
     if settings.web_dist is not None:

@@ -72,6 +72,6 @@ def install_web(app: FastAPI, dist: Path) -> None:
             "X-Content-Type-Options": "nosniff",
         })
 
-    for path in ("/", "/chatbot", "/chatbot/window", "/qa", "/rfqs/new",
+    for path in ("/", "/chatbot", "/chatbot/window", "/qa", "/history", "/rfqs/new",
                  "/rfqs/{intake_id:uuid}", "/rfqs/{intake_id:uuid}/review"):
         app.add_api_route(path, shell, methods=["GET"], include_in_schema=False)
