@@ -9,6 +9,7 @@ export const QA_STATUS: Record<QaStatus, { label: string; tone: string }> = {
   premise_conflict: { label: '전제와 다른 근거', tone: 'warn' },
   insufficient_evidence: { label: '근거 부족', tone: 'neutral' },
   evidence_only: { label: '근거만 표시', tone: 'review' },
+  needs_clarification: { label: '확인 필요', tone: 'review' },
 }
 
 export const qaStatus = (status: string) => QA_STATUS[status as QaStatus] ?? { label: status, tone: 'neutral' }

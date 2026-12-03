@@ -154,3 +154,11 @@ def test_unsupported_period_does_not_silently_return_all_time_counts():
     assert is_aggregate_question("2025년 5월에 접수된 부품 목록을 알려줘")
     for period in ("2025년", "5월부터 6월", "2025년 5월 2일", "올해 1분기", "2025-05-02 이후"):
         assert not is_aggregate_question(f"{period}에 접수된 부품 목록을 알려줘")
+
+
+def test_a_customer_letter_before_parts_names_the_customer():
+    # 「B 부품을 다룬 사례」는 고객 B 의 사례다 — 품번(B-MP120)의 머리 글자는 고객이 아니다(NUM5 기록 #40)
+    from optidocu.b_pipeline.history_views import _CUSTOMER
+    found = lambda text: {a or b for a, b in _CUSTOMER.findall(text)}  # noqa: E731
+    assert found("B 부품을 다룬 사례 이름 나열해줘") == {"B"} and found("C사 사례 목록") == {"C"}
+    assert found("B-MP120 관련 과거 사례를 모두 나열해줘") == set()

@@ -37,6 +37,7 @@ class RetrieverParams:
     table_max_chars: int = 2400    # 이보다 큰 표만 행 경계에서 나눈다(행마다 머리행이 붙어 있다)
     per_document: int = 2          # 한 문서에서 고르는 검색 조각 수 상한. 0 = 묶지 않음
     case_focus: bool = True        # 질문이 부른 과거 사례 안에서 먼저 찾는다(과거 업무 이력 검색기에만 듣는다)
+    case_route: bool = True        # 번호 없이 묘사한 과거 사례도 메타데이터 정렬로 확실하면 골라 먼저 찾는다(case_focus 가 켜졌을 때)
     header_chunks: int = 0         # 문서 머리말(제목 · 문서번호 · 발행 줄) 조각을 몇 개까지 고르나(현재 RFQ 검색기에만 듣는다)
 
     def check(self, name: str) -> RetrieverParams:

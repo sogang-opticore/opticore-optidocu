@@ -360,6 +360,22 @@ def test_citation_repair_adds_the_only_sentence_holding_the_missing_value():
     assert not kept and dropped                                        # 그 수치를 가진 문장이 둘이면 보정하지 않는다
 
 
+def test_answers_are_asked_in_full_and_a_case_request_number_backs_its_citation():
+    # 「짧은 답」을 문자 그대로 따라 조건 · 시각을 빼던 답을 막는다 — 다섯 지시문 모두(NUM5 기록 #36)
+    for instruction in (A.INSTRUCTION, A.RFQ_INSTRUCTION, A.BOTH_INSTRUCTION, A.RFQ_INSTRUCTION_TOPIC_FIRST,
+                        A.BOTH_INSTRUCTION_TOPIC_FIRST):
+        assert "짧은 답" not in instruction and "빠짐없이" in instruction and "그대로 옮긴다" in instruction
+        assert "모두 sentence_ids" in instruction and "질문에만 나오고" in instruction
+    passage = {"kind": "historical_reply", "doc_id": "H07-CAP", "case_id": "H07", "case_request": "REQ-V-2025-0007"}
+    assert "사례 H07(요청번호 REQ-V-2025-0007)" in A.source_label(passage)
+    assert "요청번호" not in A.source_label({**passage, "case_request": None})
+    finding = A.Finding(sentence_ids=["S1"], text="REQ-V-2025-0007 건의 운송은 20상자 1회였다.")
+    provided = {"S1": {"text": "운송은 20상자 1회로 잡았다.", "source": "", "passage": passage}}
+    assert A.verify([finding], provided)[0]                            # 인용한 사례의 요청번호는 근거다
+    bare = {"S1": {**provided["S1"], "passage": {k: v for k, v in passage.items() if k != "case_request"}}}
+    assert not A.verify([finding], bare, question="REQ-V-2025-0007 건의 운송은?")[0]   # 질문의 번호만으로는 아니다
+
+
 def test_compressed_records_keep_values_written_after_code_like_heads():
     # 띄어쓰기 없이 줄여 쓴 기록 — 식별자처럼 보이는 머리(S1 · PK · QA) 뒤에 붙은 값도 근거다(실험 6, 기록 #25 · #26)
     assert A.numbers("S1왕복40,000원") == {"40000"}                  # 식별자는 영문 · 숫자로만 잇는다
@@ -406,6 +422,24 @@ def test_an_unconfirmed_date_from_the_question_can_be_explicitly_denied():
     assert kept and not dropped                                        # 원문이 같은 품번의 날짜를 미정으로 둔다
     kept, _ = A.verify([A.Finding(sentence_ids=["S1"], text="양산 착수일은 12월 3일이다.")], provided, question=asked)
     assert not kept                                                    # 질문에도 근거에도 없는 값은 버린다
+
+
+def test_a_header_part_grounds_an_answer_only_when_the_document_has_one_target_part():
+    # 인용한 문서의 대상 품번이 하나면 그 품번을 답에 불러도 근거가 있다. 대상 품번이 여럿인데 인용 문장이 품번을 나누지 않으면
+    # 버리지 않고 미확인으로 넘기고(service 가 원문과 대상 품번으로 다시 씀), 다른 품번의 행을 인용해 묻는 품번으로 단정한 답 ·
+    # 질문에만 있는 품번은 버린다(PR #29 리뷰).
+    asked = "H31 건에서 C-HB110 B는 상자당 몇 개로 포장했어?"
+    finding = A.Finding(sentence_ids=["S1"], text="C-HB110 B는 상자당 50개로 포장했습니다.")
+    two = "L01 / C-HB110 B · L02 / C-CP120 P0 / PRG-C-H1"
+
+    def verified(target, sentence="상자당 50개로 BX-40 상자에 포장한다."):
+        return A.verify([finding], {"S1": {"text": sentence, "source": "", "passage": {"target": target}}}, question=asked)[0]
+    assert verified("PRG-C-H1 / C-HB110 B") == [{"text": finding.text, "sentence_ids": ["S1"]}]
+    assert verified(two)[0]["unattributed"] == ["C-HB110 B", "C-CP120 P0"]
+    assert not verified(two, "요청행: L02 · 품번: C-CP120 P0 · 상자당 수량: 50개")
+    assert not verified("PRG-C-H1") and not verified("") and not verified("B-EM110/B · B-MP120/A")
+    assert A.header_codes({"target": two}) == [] and A.header_codes({"target": "PRG-C-H1 / C-HB110 B"}) == ["prg-c-h1", "c-hb110"]
+    assert A.target_parts("L01 · PRG-C-H1 · C-HB110 · DWG-C-HB110/B · LOT-H07-C110-B") == ["c-hb110"]
 
 
 def test_question_tokens_do_not_ground_factual_claims():
