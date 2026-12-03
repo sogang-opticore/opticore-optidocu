@@ -51,6 +51,7 @@ curl http://127.0.0.1:8000/api/v1/runs/RUN_ID/result
 | `POST /api/v1/rfqs` | 신규 RFQ 접수. multipart `rfq`(본문 1개)·`attachments`(첨부 여러 개)와 고객·요청번호·수신 시각, 201 반환 |
 | `GET /api/v1/rfqs` | 접수 목록(최신순, `limit` 1–200) |
 | `GET /api/v1/rfqs/{id}` | 접수 상세: 파일 순서·역할·형식·해시 |
+| `PATCH /api/v1/rfqs/{id}` | 접수의 회신 기한(`reply_due_at`)을 적거나 고치거나 비운다(`null`) |
 | `GET /api/v1/rfqs/{id}/documents/{document_id}` | 해당 접수에 올린 원문 다운로드 |
 | `GET /api/v1/rfqs/{id}/chunks` | 접수 파일의 조각·원본 위치(쪽·셀·줄)·파일 사이 관계·진단 |
 | `GET /api/v1/rfqs/{id}/documents/{document_id}/rendered` | 조각 줄 범위가 가리키는 글: Markdown 원문 또는 PDF·Excel·Word·메일 변환본(`text/plain`) |
@@ -81,6 +82,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/rfqs \
 - **한 건 단위:** 파일 하나라도 거부되면 접수 전체를 저장하지 않는다. 오류 메시지는 「RFQ 본문」·「첨부 N」으로 위치를 알린다. 빈 파일과 같은 접수 안의 같은 내용은 400이다. 본문·첨부 사이에 경로를 제거한 이름이 대소문자와 유니코드 정규화를 거쳐 일치하면 400 `duplicate_filename`을 반환한다.
 - **식별:** 접수 `id`(UUID)가 내부 요청 ID다. 고객이 적은 요청번호·개정은 `customer_request_id`·`customer_request_rev`에 원문 그대로 둔다(공통 구조 README의 T3-2 방침). 사람이 읽는 접수번호 형식은 아직 정하지 않았다.
 - **수신 시각:** `received_at`은 시간대가 있어야 하고 현재보다 5분 넘게 늦을 수 없다. 비우면 업로드 시각이다. 응답은 다른 시각과 같이 UTC로 낸다. 이후 접수 판단 시각의 바탕이 된다.
+- **회신 기한:** `reply_due_at`(선택)은 고객이 회신을 요청한 시각이다. 시간대가 있어야 하고 지난 시각도 받는다(늦은 접수). 응답은 UTC이며 없으면 `null`이다. 접수 뒤에는 `PATCH /api/v1/rfqs/{id}`에 `{"reply_due_at": "…"}` 또는 `{"reply_due_at": null}`을 보내 고친다(키를 빼면 422). 화면의 「기한이 가까운 것」과 D-day가 이 값을 쓴다. 마이그레이션 `0004_rfq_intake_reply_due`가 칸을 더하며 기존 접수는 `null`이다.
 - **제한:** 파일마다 `OPTIDOCU_MAX_UPLOAD_BYTES`, 한 접수의 파일 수 `OPTIDOCU_MAX_INTAKE_FILES`, 전체 크기 `OPTIDOCU_MAX_INTAKE_BYTES`. 넘으면 400(파일 수) 또는 413(크기)이다.
 - **원문:** 파일명은 경로 부분을 버린 표시용이다. 같은 바이트라도 접수마다 문서 식별을 따로 둔다. 원문 다운로드는 그 접수에 속한 문서만 `application/octet-stream`으로 낸다.
 
@@ -170,6 +172,14 @@ python -m pytest -q tests/unit/test_backend_*.py \
 ```
 
 새 DB 재생성, API·별도 워커·재접속, 세 판단 시점의 순서, 동시 워커 확보, 입력 변경·미래 문서·경로 탈출, 실패 이후 중단, 원문 범위, 사람 수정 충돌과 기존 산출물 보존을 확인한다. 신규 RFQ 접수는 형식·내용 불일치, 한 건 단위 거부, 크기·개수 제한, 수신 시각, 접수 범위 다운로드, 재시작 후 조회, 실행 미생성을 확인한다. 접수 파일의 조각은 PDF 표·문단·쪽 넘김의 원본 위치, Excel 셀 범위·병합·수식·숨김/빈 시트, Markdown 처리의 재사용, 파일 사이 관계, 손상 파일의 단독 실패, 변환본과 줄 범위의 일치, 보관 결과의 재사용을 확인한다. PDF·Excel 시험 파일은 시험 때 만든다(원본 형식 파일은 저장소에 두지 않는다). 실제 D01 시연은 `scripts/demo_backend.py`로 별도 실행한다.
+
+### 2026-12-03 화면 연결 — 과거 이력 열람 · 회신 기한 · 한 줄 실행
+
+- 과거 이력 열람 API 셋(`GET /api/v1/history/records` · `/cases/{case_id}` · `/document`)을 더했다. 이력 색인을 읽기만 하며 모델 · 임베딩을 부르지 않는다. 권한 · 열람 범위(기준 시각)는 질의응답과 같다. 상세는 [B 파이프라인](B_PIPELINE.md)의 「과거 이력 열람」.
+- 접수에 회신 기한 `reply_due_at`을 더했다(접수 폼 칸 · `PATCH /api/v1/rfqs/{id}` · 마이그레이션 `0004_rfq_intake_reply_due`). 응답 `RfqIntakeResponse`에 같은 이름의 칸이 생겼다(없으면 `null`).
+- 화면 셸 경로에 `/history`를 더했다(`OPTIDOCU_WEB_DIST`로 화면을 함께 내줄 때 새로 고침이 404가 되지 않게).
+- `scripts/demo_up.sh` 한 줄로 화면과 API를 함께 띄운다(`compose.yaml` + `compose.demo.yaml`). `Dockerfile`은 다단계가 됐고 기본 대상(마지막 단계)은 지금까지와 같은 백엔드 이미지다. 화면을 든 이미지는 `--target demo`만 짓는다.
+- 확인: 단위 · 통합 시험 전체, Docker 조합(PostgreSQL)에서 접수 → 요구 추출 → 배정 → 부서 회신 → 취합 → 최종 승인, 과거 이력 24건 · 사내 문서 69건 열람. LLM 단계는 키 없이 OpenAI 호환 가짜 서버(통합 시험과 같은 방식)로 확인했다.
 
 ### 2026-11-29 B 질의응답 검색 범위 세 갈래 · 검색 파라미터
 

@@ -221,6 +221,20 @@ curl -fsS -H "Authorization: Bearer $OPTIDOCU_API_TOKEN" -H "X-A-Actor-Key: $ACT
 
 웹 화면은 `/chatbot`(CHATBOT, 옛 `/qa`) · 새 창 `/chatbot/window?rfq=…` — 질문 칸 위의 토글 둘로 검색 범위를 고른다.
 
+### 과거 이력 열람
+
+질의응답이 근거로 쓰는 것과 같은 이력 색인을 **읽기만** 하는 API다. 모델 · 임베딩을 부르지 않는다. 화면의 「과거 이력」(목록 · 필터 · 한 건 열기)과 챗봇의 원문 칸(인용한 과거 문서 전체)이 쓴다. 권한과 열람 범위는 질의응답과 같다 — 그 회사 · 사업부의 주관 담당이나 부서 담당만, 기준 시각(`as_of`, 비우면 지금)에 열람 가능했던 기록만 본다.
+
+| 경로 | 하는 일 |
+|---|---|
+| `GET /api/v1/history/records?company=&division=[&as_of=]` | 전체 목록 — `cases`(과거 사례: 요청번호 · 고객 부호 · 품번과 판 · 프로그램 · 도면 · 접수일 · 기간 · 부서 · 주제 · 문서 목록)와 `documents`(사내 문서: 문서번호 · 개정 · 제목 · 부서 · 날짜 · 적용 대상 · 시행 기간). 본문은 싣지 않는다 |
+| `GET /api/v1/history/cases/{case_id}?company=&division=[&as_of=]` | 과거 사례 한 건 — 메타데이터와 그 사례의 문서 전체(본문은 문서 차례 그대로) |
+| `GET /api/v1/history/document?company=&division=&doc_id=[&revision=][&case_id=][&as_of=]` | 등록 문서 한 건의 본문 전체 — 사내 문서, 또는 `case_id` 사례의 문서. `revision`을 비우면 마지막 등록 판 |
+
+- 본문 조각 `texts[]`의 `evidence_id`는 질의응답 인용(`citations[].evidence_id`)과 같은 값이다. 화면은 문서 전체를 그린 뒤 그 값으로 인용한 조각을 짚는다.
+- 사례의 고객 · 품번 · 접수일 · 부서는 등록 문서에서 만든 사례 메타데이터다(사례 고르기 · 사례 목록 질문과 같은 값). 원문 파일 경로는 내보내지 않고 파일 이름(`source_name`)만 낸다.
+- 없는 사례 · 문서는 404 `history_not_found`, 범위 밖 담당자는 403이다. 평가용 자료는 색인에 없으므로 여기에도 없다.
+
 ## 설정 · 시간
 
 - 모델은 [LLM 공급자](LLM.md) — 키가 없으면 자가 모델. `OPTIDOCU_QA_TIMEOUT`(초)으로 질의응답만 시간 상한을 따로 둔다.
